@@ -250,10 +250,23 @@ The private key is not in the repo and isn't needed: unpacked loads only use the
 (`*.pem` is git-ignored). It would only matter for packing a self-hosted `.crx`.
 The Chrome Web Store and Edge Add-ons assign their own IDs when the extension is first published (they
 sign the package themselves; remove `key` from the uploaded manifest, since the stores reject or ignore
-it). Until then the desktop app does not allow store installs from Chrome or Edge. Add the Chrome Web Store ID to
-`CHROME_STORE_EXTENSION_IDS` and the Edge Add-ons ID to `EDGE_STORE_EXTENSION_IDS` (both empty for now), one line
-each; the Opera Add-ons ID is already in `OPERA_STORE_EXTENSION_IDS`. `npm test` checks every entry of all
-lists is a well-formed ID.
+it). The Chrome Web Store ID, `ilhijdcecmibehaghbmfdleehhakkcgp`, is in `CHROME_STORE_EXTENSION_IDS` and the
+Opera Add-ons ID in `OPERA_STORE_EXTENSION_IDS`. `npm test` checks every entry of all lists is a well-formed ID.
+
+**Edge Add-ons: not listed yet** (as of 2026-12-01 no Edge listing or ID is known; `EDGE_STORE_EXTENSION_IDS` is
+empty, so the desktop app refuses an Edge store install). Once Partner Center assigns the ID (32 letters a to p,
+on the listing's page and in its URL `microsoftedge.microsoft.com/addons/detail/<id>`):
+
+1. `Core/desktop-app/src-tauri/src/native_messaging.rs`: add it to `EDGE_STORE_EXTENSION_IDS` (one line), and ship
+   a desktop release with it, before or with the listing.
+2. `src/shared/app-versions.js`: `STORE_URLS[Platform.EDGE]` becomes
+   `https://microsoftedge.microsoft.com/addons/detail/<id>` (and `test/app-versions.test.js`).
+3. `Core/desktop-app/src-tauri/src/setup_guide.rs`: `EDGE_ADD_ONS` the same listing URL.
+4. The Website's `/get/edge` redirect (`_redirects` and `deploy/downloads.conf`) to that URL.
+5. The account service: allow the sign-in redirect `https://<id>.chromiumapp.org/` for client
+   `passyble-extension`.
+
+The package is the same `dist/pass-chromium.zip` as the Chrome Web Store's.
 
 To replace the key, generate a new pair (`openssl genrsa 2048 > pass-extension-key.pem`, then
 `openssl rsa -in pass-extension-key.pem -pubout -outform DER | openssl base64 -A`), put the output in
