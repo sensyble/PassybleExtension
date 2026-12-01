@@ -1200,7 +1200,7 @@ the site and Passyble not running (**Open Passyble**). `PASSKEY_SHOTS=<dir>` sav
 
 Please don't open a public issue for a vulnerability. How to report one privately, what to include and how
 fast we aim to answer are in [SECURITY.md](SECURITY.md), also published at
-https://passyble.com/vulnerability-disclosure/.
+https://www.passyble.com/vulnerability-disclosure/.
 
 Dependencies are checked for known vulnerabilities on every push and pull request and every Monday
 (`.github/workflows/dependency-audit.yml`: npm audit and osv-scanner), and Dependabot (`.github/dependabot.yml`)

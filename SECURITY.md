@@ -4,7 +4,7 @@ Passyble is a password manager made by Sensyble LLC (Sheridan, Wyoming, USA). We
 who helps keep its users safe, and we take every report seriously.
 
 This repository, [PassybleExtension](https://github.com/sensyble/PassybleExtension), holds the browser extension for Chrome, Edge and Brave. Firefox and Safari repackage the same source, so a bug here usually affects them too. The same policy covers every Passyble repository
-and service; it is also published at https://passyble.com/vulnerability-disclosure/.
+and service; it is also published at https://www.passyble.com/vulnerability-disclosure/.
 
 ## Supported versions
 
