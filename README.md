@@ -774,9 +774,9 @@ endpoint also answers with `Access-Control-Allow-Origin: *`, which covers Firefo
   characters). **Update** calls `runtime.requestUpdateCheck()` and, when the browser has an update, reloads the
   extension with it (`runtime.reload()` once `runtime.onUpdateAvailable` says it is downloaded); otherwise (no update
   yet, throttled, or no `requestUpdateCheck`, as in Firefox) it opens the store page: Chrome Web Store
-  `https://chromewebstore.google.com/search/Passyble`, Edge Add-ons `https://microsoftedge.microsoft.com/addons/search/Passyble`,
+  `https://chromewebstore.google.com/detail/ilhijdcecmibehaghbmfdleehhakkcgp`, Edge Add-ons `https://microsoftedge.microsoft.com/addons/search/Passyble`,
   Firefox `https://addons.mozilla.org/firefox/addon/passyble/`, Opera `https://addons.opera.com/en/search/?query=Passyble`
-  (the store searches until the listings have their own address, as in Website/README.md). **View my passwords**
+  (the Chrome Web Store listing by its ID, the same ID the desktop app allows in `CHROME_STORE_EXTENSION_IDS`; the other stores search until their listings have their own address, as in Website/README.md). **View my passwords**
   opens the read-only vault: a vault search (`logins.search`, 2 or more characters) whose rows copy the username,
   the password or the 2FA code through the desktop app (`logins.copy`), with a line that stays at the top ("The
   Passyble extension is read-only until you update it. You can still view and copy your passwords.") and Back to the
