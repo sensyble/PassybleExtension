@@ -243,37 +243,44 @@
       return;
     }
     if (op !== 'create' && op !== 'get') return;
-    if (opaqueOrigin() || !(await passkeysEnabled())) {
-      respond(rid, { fallback: true });
-      return;
-    }
-    if (op === 'get' && payload.mediation === 'conditional') {
-      conditional = { rid, publicKey: payload.publicKey };
-      notifyConditional();
-      return; // answered by completeConditional()
-    }
-    if (await waitForModalHandler()) {
-      // The page gave up on the older one without aborting it.
-      if (modal) endModal(modal.rid, { ok: false, final: true, error: { code: 'cancelled', message: 'Replaced by a newer passkey request' } });
-      const current = { rid, op, publicKey: payload.publicKey, mediation: payload.mediation, userActivated: activated, timer: 0 };
-      modal = current;
-      current.timer = setTimeout(() => endModal(rid, { ok: false, final: true, error: { code: 'cancelled', message: 'The passkey request timed out' } }),
-        modalTimeout(payload.publicKey?.timeout));
-      let taken = false;
-      try { taken = modalHandler(describeModal(current)) !== false; } catch (err) { console.error('[Passyble]', err); }
-      if (!taken && modal === current) await sendModal(current);
-      return; // answered by completeModal() / endModal() / passModal()
-    }
+    // Tracked from here: a cancel that comes while this waits (the settings, main.js starting) drops it.
     const entry = { cancelled: false };
     inflight.set(rid, entry);
-    const res = await sendBackground({
-      type: op === 'create' ? 'passkey.create' : 'passkey.get',
-      options: payload.publicKey,
-      mediation: payload.mediation,
-      userActivated: activated,
-    });
-    inflight.delete(rid);
-    if (!entry.cancelled) respond(rid, res);
+    try {
+      if (opaqueOrigin() || !(await passkeysEnabled())) {
+        if (!entry.cancelled) respond(rid, { fallback: true });
+        return;
+      }
+      if (entry.cancelled) return;
+      if (op === 'get' && payload.mediation === 'conditional') {
+        conditional = { rid, publicKey: payload.publicKey };
+        notifyConditional();
+        return; // answered by completeConditional()
+      }
+      if (await waitForModalHandler()) {
+        if (entry.cancelled) return; // aborted before the card could take it: no card for it
+        // The page gave up on the older one without aborting it.
+        if (modal) endModal(modal.rid, { ok: false, final: true, error: { code: 'cancelled', message: 'Replaced by a newer passkey request' } });
+        const current = { rid, op, publicKey: payload.publicKey, mediation: payload.mediation, userActivated: activated, timer: 0 };
+        modal = current;
+        current.timer = setTimeout(() => endModal(rid, { ok: false, final: true, error: { code: 'cancelled', message: 'The passkey request timed out' } }),
+          modalTimeout(payload.publicKey?.timeout));
+        let taken = false;
+        try { taken = modalHandler(describeModal(current)) !== false; } catch (err) { console.error('[Passyble]', err); }
+        if (!taken && modal === current) await sendModal(current);
+        return; // answered by completeModal() / endModal() / passModal()
+      }
+      if (entry.cancelled) return;
+      const res = await sendBackground({
+        type: op === 'create' ? 'passkey.create' : 'passkey.get',
+        options: payload.publicKey,
+        mediation: payload.mediation,
+        userActivated: activated,
+      });
+      if (!entry.cancelled) respond(rid, res);
+    } finally {
+      inflight.delete(rid);
+    }
   }
 
   function onHello(event) {

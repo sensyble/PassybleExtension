@@ -387,6 +387,34 @@ test('the page aborting its request takes it from the bridge (and the card with 
   assert.equal(page.sent.length, 0);
 });
 
+test('a request the page aborts while the card is still starting (page loading) gets no card and goes nowhere', async () => {
+  const page = makeIntegratedPage({
+    reply: () => ({ ok: true, result: GET_RESULT }),
+    setup: (w) => Object.defineProperty(w.document, 'readyState', { value: 'loading', configurable: true }),
+  });
+  page.run('window.__ac = new AbortController()');
+  const p = page.run(`navigator.credentials.get(Object.assign(${GET_OPTIONS}, { signal: window.__ac.signal }))`);
+  await settle(); // parked: main.js has not registered its card yet
+  page.run('window.__ac.abort()');
+  await assert.rejects(p, (e) => e.name === 'AbortError');
+  // main.js starts now and takes requests.
+  const asked = [];
+  const changes = [];
+  page.window.__passBridge.onModalChange((rid) => changes.push(rid));
+  page.window.__passBridge.onModalRequest((info) => { asked.push(info); return true; });
+  await settle();
+  assert.deepEqual(asked, [], 'no passkey card for the aborted request');
+  assert.deepEqual(changes, []);
+  assert.equal(page.sent.length, 0, 'nothing went to the background');
+
+  // A request that is not aborted still reaches the card.
+  const q = page.run(`navigator.credentials.get(${GET_OPTIONS})`);
+  await settle();
+  assert.equal(asked.length, 1);
+  page.window.__passBridge.endModal(asked[0].rid, 'cancel');
+  await assert.rejects(q, (e) => e.name === 'NotAllowedError');
+});
+
 test('an older desktop app, or a content script that declines: the request goes out as before', async () => {
   const page = modalPage(() => ({ ok: true, result: GET_RESULT }));
   const p = page.run(`navigator.credentials.get(${GET_OPTIONS})`);
