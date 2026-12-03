@@ -217,6 +217,22 @@ test('pull: a plan that is no longer live (uploads refused) stops the quick chec
   assert.equal(env.downloads, 1);
 });
 
+test('a save whose upload meets a newer copy that then can\'t be fetched: saved here, kept for the next check, no error', async () => {
+  let downloads = 0;
+  const { teams } = setup({
+    download: async () => {
+      downloads++;
+      if (downloads === 1) return firstFile();
+      throw Object.assign(new Error('no answer'), { status: 0, code: 'network' });
+    },
+    upload: async () => ({ conflict: true }),
+  });
+  await teams.refresh();
+  const res = await teams.handle('logins.create', { vault: 'v-team', fields: { title: 'Demo' } }, async () => ({}));
+  assert.equal(res.id, 'i1');
+  assert.equal(downloads, 2, 'the newer copy was asked for once');
+});
+
 test('pull: locked: the alarm is cleared and nothing is checked', async () => {
   const { teams, env, tick } = setup();
   await teams.refresh();

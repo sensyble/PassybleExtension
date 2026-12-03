@@ -311,7 +311,14 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         syncedAt.set(o.ref.id, now());
         return true;
       }
-      const dl = await files.download(device, o.path, null);
+      let dl;
+      try {
+        dl = await files.download(device, o.path, null);
+      } catch (err) {
+        // The newer copy could not be fetched: the change stays dirty here and goes up at the next check.
+        errors.set(o.ref.id, err?.code || 'network');
+        return false;
+      }
       file = await local.withAgent(async () => {
         const merged = envelope(o.sv.merge(dl.file));
         addNotices(membersNotices(o.ref.id, o.ref.name, merged?.notice));
