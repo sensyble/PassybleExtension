@@ -3,6 +3,10 @@
 import { createHost, createClickGuard, uiIntact, h, passNote, passWordmark, uiIcon } from './ui-common.js';
 import { MSG } from '../shared/messages.js';
 import { t, tp } from '../shared/i18n.js';
+import { charRuns, cssEscapedString } from './css-text.js';
+
+/** Numbers each revealed preview, so the class names of its generated content never clash. */
+let previewSeq = 0;
 
 const ICON_CSS = `
 .icon { position: absolute; width: 18px; height: 18px; padding: 0; margin: 0; border: 0; border-radius: 50%;
@@ -410,7 +414,16 @@ export class InlineMenu {
       e.stopPropagation(); // don't pick the entry
       if (!e.isTrusted) return;
       shown = !shown;
-      value.textContent = shown ? preview.password : masked;
+      if (shown) {
+        // Like reveal.js: CSS escapes in generated content, never a text node, which window.find() could search.
+        const runs = charRuns(preview.password);
+        const cls = `pv${++previewSeq}-r`;
+        const sheet = h('style');
+        sheet.textContent = runs.map((run, j) => `.${cls}${j}::before { content: ${cssEscapedString(run.text)}; }`).join('\n');
+        value.replaceChildren(sheet, ...runs.map((run, j) => h('span', { class: `${cls}${j} ${run.kind}` })));
+      } else {
+        value.textContent = masked;
+      }
       value.classList.toggle('masked', !shown);
       value.setAttribute('aria-label', shown ? t('menuGenerated') : t('menuGeneratedHidden'));
       reveal.replaceChildren(uiIcon(shown ? 'eyeOff' : 'eye', { size: 14 }));

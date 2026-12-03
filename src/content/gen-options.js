@@ -2,7 +2,7 @@
 // value at once (main.js). The value shows as CSS escapes in a closed shadow root (see reveal.js), and
 // only trusted events on UI that is really visible count.
 import { createClickGuard, createHost, h, passNote, uiIcon, uiIntact } from './ui-common.js';
-import { cssEscapedString, charRuns } from './reveal.js';
+import { cssEscapedString, charRuns } from './css-text.js';
 import { t, tp } from '../shared/i18n.js';
 import { MIN_LENGTH, PASSPHRASE_MIN_WORDS } from '../shared/generator.js';
 

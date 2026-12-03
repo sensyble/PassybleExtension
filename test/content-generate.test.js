@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { dispatchTrusted } from './helpers/dom.js';
+import { dispatchTrusted, generatedText } from './helpers/dom.js';
 import { CHARSETS } from '../src/shared/generator.js';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://shop.example/account/create', pretendToBeVisual: true });
@@ -123,11 +123,19 @@ test('focusing a new-password field by a click opens the menu with "Generate str
   assert.equal(reveal.title, 'Show password');
   assert.equal(reveal.querySelector('svg').getAttribute('data-icon'), 'eye');
   await dispatchTrusted(reveal, new w.MouseEvent('click', { bubbles: true, composed: true }));
-  assert.equal(value.textContent, AGENT_PW, 'Show reveals the generated password');
+  assert.equal(generatedText(value), AGENT_PW, 'Show reveals the generated password');
+  // As in reveal.js: CSS escapes only, never a text node that window.find() could search in the closed shadow root.
+  assert.ok(!root.textContent.includes(AGENT_PW), 'the password is not text in the menu');
+  assert.ok(![...root.querySelectorAll('style')].some((s) => s.textContent.includes(AGENT_PW)), 'nor in its CSS as plain text');
   assert.equal(reveal.title, 'Hide password');
   assert.equal(reveal.querySelector('svg').getAttribute('data-icon'), 'eyeOff');
   assert.ok(doc.querySelector('pass-menu'), 'revealing does not pick the entry');
   assert.equal(pw.value, '');
+  await dispatchTrusted(reveal, new w.MouseEvent('click', { bubbles: true, composed: true }));
+  assert.equal(value.textContent, '•'.repeat(AGENT_PW.length), 'Hide masks it again');
+  assert.equal(value.querySelector('style'), null, 'and drops its CSS');
+  await dispatchTrusted(reveal, new w.MouseEvent('click', { bubbles: true, composed: true }));
+  assert.equal(generatedText(value), AGENT_PW, 'shown again');
 });
 
 test('picking the generated password fills password + confirmation; submit captures it for the save banner', async () => {

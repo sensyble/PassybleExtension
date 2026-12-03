@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { dispatchTrusted } from './helpers/dom.js';
+import { dispatchTrusted, generatedText } from './helpers/dom.js';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://shop.example/login', pretendToBeVisual: true });
 const w = dom.window;
@@ -149,7 +149,7 @@ test('a new-password field: the generator stays with the same password, and the 
   assert.deepEqual(titles(), [t('menuGenerateEntry'), t('commonNoSymbols'), t('genOptionsEntry')]);
   const reveal = async () => {
     await dispatchTrusted(rootOf('pass-menu').querySelector('.reveal'), new w.MouseEvent('click', { bubbles: true, composed: true }));
-    return rootOf('pass-menu').querySelector('.pw-val').textContent;
+    return generatedText(rootOf('pass-menu').querySelector('.pw-val'));
   };
   const password = await reveal();
   running = true;

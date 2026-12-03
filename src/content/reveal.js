@@ -8,6 +8,7 @@
 // view, a modal dialog, or REVEAL_TTL_MS.
 import { copyText, createClickGuard, createHost, h, passNote, uiIcon } from './ui-common.js';
 import { t } from '../shared/i18n.js';
+import { cssEscapedString, charRuns } from './css-text.js';
 
 export const REVEAL_TTL_MS = 30_000;
 const CHECK_MS = 250;
@@ -36,25 +37,7 @@ const CSS = `
 .reveal.above .tip { top: auto; bottom: -5px; transform: rotate(225deg); }
 `;
 
-/** A CSS string with every character escaped, e.g. `"\00006a\000068"`. */
-export function cssEscapedString(text) {
-  let out = '"';
-  for (const ch of text) out += '\\' + ch.codePointAt(0).toString(16).padStart(6, '0');
-  return out + '"';
-}
-
-/** Runs of 'l' letters, 'd' digits, 'y' symbols or 's' spaces (shown as ␣). */
-export function charRuns(text) {
-  const runs = [];
-  for (const ch of text) {
-    const kind = /\p{Nd}/u.test(ch) ? 'd' : /\p{L}|\p{M}/u.test(ch) ? 'l' : /\s/u.test(ch) ? 's' : 'y';
-    const shown = kind === 's' ? '␣' : ch;
-    const last = runs[runs.length - 1];
-    if (last?.kind === kind) last.text += shown;
-    else runs.push({ kind, text: shown });
-  }
-  return runs;
-}
+export { cssEscapedString, charRuns };
 
 function focused(field) {
   try {

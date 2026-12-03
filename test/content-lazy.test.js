@@ -16,6 +16,12 @@ test('main.js does not import banner.js or reveal.js statically', () => {
   }
 });
 
+test('the inline menu (loaded with main.js) takes the CSS-escape helpers from css-text.js, not reveal.js', () => {
+  const statics = [...read('../src/content/menu.js').matchAll(/^import[^;]*from '([^']+)';/gms)].map((m) => m[1]);
+  assert.ok(statics.includes('./css-text.js'));
+  assert.ok(!statics.includes('./reveal.js') && !statics.includes('./banner.js'));
+});
+
 test('a banner or callout closed while loading never shows', () => {
   for (const name of ['saveBanner', 'generatedReveal']) {
     assert.match(main, new RegExp(`if \\(pending\\.closed \\|\\| ${name} !== pending\\) return;`), name);
