@@ -16,7 +16,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Top-level names that never ship (dot-files and dot-folders are skipped at every level). */
 const EXCLUDED_TOP = new Set([
-  'test', 'scripts', 'node_modules', 'dist', 'wasm', 'google-oauth.env',
+  'test', 'scripts', 'node_modules', 'dist', 'out', 'wasm', 'google-oauth.env',
   'package.json', 'package-lock.json', 'manifest.firefox.json', 'manifest.json', // manifest.json is written separately
 ]);
 // Markdown is repository documentation: only these top-level files ship, and no Markdown file below the top level.

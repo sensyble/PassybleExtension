@@ -5,6 +5,7 @@
 
 node_modules/
 dist/
+out/
 manifest.firefox.json
 *.pem
 # Built by scripts/build-wasm.mjs

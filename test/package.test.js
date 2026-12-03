@@ -138,6 +138,22 @@ test('the licence ships; notes, tool settings and repository docs never do', asy
   }
 });
 
+test('an earlier build in dist/ or out/ (BUILDING.md uses --out out) never ships in the next package', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'pass-package-'));
+  try {
+    const write = (rel, data = 'x') => {
+      mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+      writeFileSync(path.join(dir, rel), data);
+    };
+    for (const f of ['src/background.js', 'dist/pass-chromium.zip', 'out/pass-opera.zip', 'out/pass-opera-source.zip']) write(f);
+    assert.deepEqual(await listPackageFiles(dir), ['src/background.js']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  const ignored = readFileSync(path.join(root, '.gitignore'), 'utf8').split('\n').map((l) => l.trim());
+  for (const d of ['dist/', 'out/']) assert.ok(ignored.includes(d), `${d} is gitignored, so the source zip (tracked files) never takes it`);
+});
+
 test('the WebAssembly build uses ../Core unless --core or PASSYBLE_CORE_DIR names another checkout', () => {
   const ext = path.resolve('/work/Extension-sec');
   const parent = path.dirname(ext);
