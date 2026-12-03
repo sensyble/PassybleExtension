@@ -107,9 +107,14 @@ function showCode(code) {
   $('ap-code').textContent = String(code || '').replace(/^(\d{3})(\d{3})$/, '$1 $2');
 }
 
+// Bumped by stopPolling: the answer of a poll already sent then is dropped, so it can't start polling again
+// or show "expired" over the outcome of a Cancel or a fingerprint answer.
+let pollSeq = 0;
+
 function stopPolling() {
   clearTimeout(pollTimer);
   pollTimer = null;
+  pollSeq++;
 }
 
 function schedulePoll() {
@@ -119,10 +124,13 @@ function schedulePoll() {
 
 async function poll() {
   pollTimer = null;
+  const seq = pollSeq;
   let res;
   try {
     res = await send('account.approval-poll');
+    if (seq !== pollSeq) return;
   } catch (err) {
+    if (seq !== pollSeq) return;
     // A network hiccup: try again; anything else ends it.
     if (err.reason === 'account_offline') { schedulePoll(); return; }
     approvalStep('ask');

@@ -245,10 +245,20 @@ export function createAccount({ ext, fetch: fetchFn = (...a) => globalThis.fetch
     return status();
   }
 
-  /** A valid access token, refreshed when about to expire; a refused refresh token signs this browser out. */
+  /**
+   * A valid access token, refreshed when about to expire; a refused refresh token signs this browser out.
+   * One refresh at a time: the service rotates the refresh token on each use and revokes the session when
+   * a rotated one comes again, so two refreshes at once would sign the browser out.
+   */
+  let refreshing = null;
   async function accessToken() {
     const got = (await ext.storage.session.get(ACCESS_KEY))?.[ACCESS_KEY];
     if (got?.token && got.expires_at - REFRESH_EARLY_MS > now()) return got.token;
+    refreshing ??= refreshAccess().finally(() => { refreshing = null; });
+    return refreshing;
+  }
+
+  async function refreshAccess() {
     const rec = await store.get();
     if (!rec) return null;
     const res = await post('/oauth/token', { grant_type: 'refresh_token', refresh_token: rec.refresh_token, client_id: CLIENT_ID });
@@ -264,6 +274,8 @@ export function createAccount({ ext, fetch: fetchFn = (...a) => globalThis.fetch
    */
   async function signOut({ alsoApp = false } = {}) {
     if (await appMode() && await inApp(false)) return { ...(await status()), in_app: true };
+    // A refresh on its way would store its new tokens after forget() and sign this browser in again.
+    await refreshing?.catch(() => {});
     const rec = await store.get().catch(() => null);
     await forget();
     await revoke(rec?.refresh_token);

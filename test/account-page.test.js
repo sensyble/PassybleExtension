@@ -144,6 +144,27 @@ test('approve from another device: the QR, the code to type there, the fingerpri
   assert.equal(timers.length, 0, 'no more polling');
 });
 
+test('a poll still on its way when "It matches" is clicked: its late answer neither polls on nor shows "expired"', async () => {
+  background({ approval: [{ state: 'check', fingerprint: FINGERPRINT }],
+    confirm: () => ({ ok: true, result: { state: 'done', email: 'demo@example.com', unlocked: false } }) });
+  const { $ } = await openPage();
+  assert.equal($('ap-check-part').hidden, false);
+  const answer = reply;
+  let late = null;
+  reply = (msg) => (msg.type === 'account.approval-poll'
+    ? new Promise((resolve) => { late = () => resolve({ ok: true, result: { state: 'none' } }); })
+    : answer(msg));
+  await tick();
+  assert.ok(late, 'the poll went out');
+  $('ap-match').click();
+  await settle();
+  late();
+  await settle();
+  assert.equal($('ap-msg').textContent, 'This browser is approved. Your Passyble password opens your linked vaults here.');
+  assert.equal($('ap-ask').hidden, true);
+  assert.equal(timers.length, 0, 'no more polling');
+});
+
 test('approval denied, and Cancel', async () => {
   background({ approval: [{ state: 'none' }, { state: 'denied' }] });
   const { window: win, $ } = await openPage();

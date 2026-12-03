@@ -308,6 +308,36 @@ test('access token: refreshed shortly before it expires, the refresh token rotat
   assert.equal((await refused.account.status()).signed_in, false);
 });
 
+test('access token: callers at the same time share one refresh (a rotated refresh token used twice revokes the session)', async () => {
+  const { account, calls, store, tick } = setup();
+  await account.signIn();
+  tick(850_000);
+  const tokens = await Promise.all([account.accessToken(), account.accessToken(), account.accessToken()]);
+  assert.deepEqual(tokens, ['pat_2', 'pat_2', 'pat_2']);
+  assert.equal(calls.fetches.filter((f) => f.body.grant_type === 'refresh_token').length, 1, 'one refresh request');
+  assert.equal((await store.get()).refresh_token, 'prt_2');
+  assert.equal(await account.accessToken(), 'pat_2', 'the new token is kept');
+});
+
+test('sign out while a refresh is on its way: its new tokens are not stored after the sign-out', async () => {
+  let finish = null;
+  const answer = (access, refresh) => ({ status: 200, ok: true,
+    json: async () => ({ access_token: access, expires_in: 900, refresh_token: refresh, account: { id: 'u1', email: 'ada@example.com' } }) });
+  const { account, store, tick } = setup({ token: (b) => (b.grant_type === 'refresh_token'
+    ? new Promise((resolve) => { finish = () => resolve(answer('pat_2', 'prt_2')); })
+    : answer('pat_1', 'prt_1')) });
+  await account.signIn();
+  tick(850_000);
+  const token = account.accessToken();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.ok(finish, 'the refresh went out');
+  const out = account.signOut();
+  finish();
+  assert.equal(await token, 'pat_2');
+  assert.equal((await out).signed_in, false);
+  assert.equal(await store.get(), null);
+});
+
 test('the account service is account.passyble.com; a dev override only in an unpacked extension', async () => {
   const dev = setup({ installType: 'development', local: { [DEV_BASE_KEY]: 'http://127.0.0.1:8787' } });
   assert.equal(await dev.account.base(), 'http://127.0.0.1:8787');
