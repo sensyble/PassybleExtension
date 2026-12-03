@@ -112,7 +112,9 @@ test('Edit: the extension\'s frame does the editing; the token goes to the exten
   await click(edit);
   const frame = root.querySelector('iframe.edit-frame');
   assert.ok(frame, 'the edit frame');
-  assert.equal(frame.getAttribute('src'), `${ORIGIN}/src/save/edit.html`, 'no token or value in its URL');
+  // No token or value in its URL: only a random key, which tells the frame the banner's 'init' from the page's.
+  assert.match(frame.getAttribute('src'), new RegExp(`^${ORIGIN}/src/save/edit\\.html#[0-9a-f]{32}$`));
+  const key = frame.getAttribute('src').split('#')[1];
   assert.equal(frame.title, 'Passyble username and password');
   assert.equal(edit.getAttribute('aria-expanded'), 'true');
   assert.equal(root.querySelector('.issues').hidden, true, 'the frame shows the check of what is typed there');
@@ -131,7 +133,7 @@ test('Edit: the extension\'s frame does the editing; the token goes to the exten
   post({ passybleSave: 'ready', height: 90 }, { source, origin: 'https://github.com' });
   assert.deepEqual(toFrame, []);
   post({ passybleSave: 'ready', height: 90 }, { source });
-  assert.deepEqual(toFrame, [[{ passybleSave: 'init', token: 'tok-1' }, ORIGIN]], 'the token, to the extension\'s origin only');
+  assert.deepEqual(toFrame, [[{ passybleSave: 'init', token: 'tok-1', key }, ORIGIN]], 'the token and key, to the extension\'s origin only');
   assert.equal(frame.style.height, '90px');
   post({ passybleSave: 'loaded', height: 120 }, { source });
   assert.equal(frame.style.height, '120px');

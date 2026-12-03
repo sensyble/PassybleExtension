@@ -5,6 +5,7 @@ import { applyI18n, t } from '../shared/i18n.js';
 import { icon } from '../shared/svg-icon.js';
 import { brandName, shortExpiry } from '../shared/cards.js';
 import { parseExpiry } from '../shared/card-rules.js';
+import { initGate } from '../shared/frame-key.js';
 
 const STORE_DEBOUNCE_MS = 400;
 const $ = (id) => document.getElementById(id);
@@ -20,6 +21,7 @@ let wantFocus = false;
 let disabled = false;
 let timer = 0;
 let chain = Promise.resolve();
+const ownInit = initGate(location.hash); // the banner's one 'init', by the key in this frame's URL
 
 function tell(what, extra = {}) {
   try {
@@ -66,7 +68,7 @@ async function load(candidate) {
   try {
     res = await send('card.edit-get', { token: candidate });
   } catch {
-    return; // not the banner's token (the page can post here too): wait for the right one
+    return; // not taken (the banner closed, or the save expired): the banner times out and drops Edit
   } finally {
     loading = false;
   }
@@ -118,7 +120,7 @@ window.addEventListener('message', async (e) => {
   if (e.source !== window.parent) return;
   const what = e.data?.passybleSave;
   if (what === 'init') {
-    load(e.data.token);
+    if (ownInit(e.data)) load(e.data.token);
   } else if (what === 'flush') {
     const seq = typeof e.data.seq === 'string' ? e.data.seq.slice(0, 64) : '';
     const { ok, code } = await store();

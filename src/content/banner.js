@@ -7,6 +7,7 @@ import { createHost, createClickGuard, h, passWordmark, uiIcon, uiIntact } from 
 import { friendlyError } from '../shared/messages.js';
 import { t } from '../shared/i18n.js';
 import { issueTexts } from '../shared/password-issues.js';
+import { newFrameKey } from '../shared/frame-key.js';
 
 const EDIT_PATH = 'src/save/edit.html';
 const FRAME_READY_MS = 3000; // the frame has its values by then, or the Edit section goes away
@@ -159,8 +160,10 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
 
   const makeFrame = () => {
     const el = h('iframe', { class: 'edit-frame', title: labels?.frameTitle || t('bannerEditFrameTitle') });
-    el.src = ext.runtime.getURL(editPath);
-    const made = { el, loaded: false, timer: 0, watch: 0, flushes: new Map() };
+    // The key proves to the frame that an 'init' is ours: the page can post there too, but never sees it.
+    const key = newFrameKey();
+    el.src = `${ext.runtime.getURL(editPath)}#${key}`;
+    const made = { el, key, loaded: false, timer: 0, watch: 0, flushes: new Map() };
     // A page that blocks extension frames gets no Edit section; Save still works.
     made.timer = setTimeout(() => { if (frame === made && !made.loaded) editFailed(); }, FRAME_READY_MS);
     // The page must not draw over the banner or make it see-through while something is typed in it.
@@ -231,7 +234,7 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
     if (height > 0) frame.el.style.height = `${Math.min(260, Math.max(40, Math.ceil(height)))}px`;
     const what = data.passybleSave;
     if (what === 'ready') {
-      post({ passybleSave: 'init', token });
+      post({ passybleSave: 'init', token, key: frame.key });
     } else if (what === 'loaded') {
       frame.loaded = true;
       frameUsed = true;

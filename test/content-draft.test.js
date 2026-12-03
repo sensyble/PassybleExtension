@@ -267,7 +267,7 @@ test("the editable save banner: Edit opens the extension's frame; Save asks it t
   const origin = 'chrome-extension://pass-ext';
   const fromFrame = (data) => w.dispatchEvent(new w.MessageEvent('message', { data, origin, source }));
   fromFrame({ passybleSave: 'ready', height: 100 });
-  assert.deepEqual(toFrame.at(-1), [{ passybleSave: 'init', token: 't1' }, origin]);
+  assert.deepEqual(toFrame.at(-1), [{ passybleSave: 'init', token: 't1', key: frame.getAttribute('src').split('#')[1] }, origin]);
   fromFrame({ passybleSave: 'loaded', height: 100 });
   root.querySelector('.btn.primary').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   assert.ok(!sent.some((m) => m.type === 'save.commit'));

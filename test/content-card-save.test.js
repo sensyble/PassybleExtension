@@ -120,7 +120,7 @@ test('card.offer shows "Save card to Passyble?" with the last four digits; Save 
   assert.ok(!doc.documentElement.outerHTML.includes('Visa •••• 4242'), 'inside the closed shadow root only');
   await click(root.querySelector('button.edit'));
   const frame = root.querySelector('iframe.edit-frame');
-  assert.equal(frame.getAttribute('src'), `${ORIGIN}/src/save/card-edit.html`);
+  assert.match(frame.getAttribute('src'), new RegExp(`^${ORIGIN}/src/save/card-edit\\.html#[0-9a-f]{32}$`), 'only the frame key');
   assert.equal(frame.title, 'Passyble card details');
   await click(root.querySelector('button.edit')); // folded away again
   await tick(1100); // the click guard: a banner only just shown takes no clicks
