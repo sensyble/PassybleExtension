@@ -9,6 +9,8 @@ const PAIRING_PREFIX = 'pass+server://';
 export const MAX_LINK_LEN = 4096;
 
 const encoder = new TextEncoder();
+/** pass-core's `host_char`: Rust's `char::is_alphanumeric` (Alphabetic or Numeric) or `- . : [ ] _`. */
+const HOST_RE = /^[\p{Alphabetic}\p{N}\-.:[\]_]+$/u;
 
 function invalid(message) {
   return new PassError(ErrorCode.INVALID_PARAMS, message);
@@ -121,7 +123,9 @@ export function parsePairingLink(input) {
   const slash = beforeQuery.indexOf('/');
   const authority = slash < 0 ? beforeQuery : beforeQuery.slice(0, slash);
   const path = slash < 0 ? '' : beforeQuery.slice(slash);
-  if (!authority || authority.includes('@')) throw invalid(t('pairLinkAddress'));
+  // Host name characters, a port and IPv6 brackets only, as pass-core checks: a URL parser reads `\` as `/` and
+  // decodes `%`, so `evil.example\pass.example.com` would show one host and connect to another.
+  if (!authority || !HOST_RE.test(authority)) throw invalid(t('pairLinkAddress'));
 
   let version = null;
   let user = null;

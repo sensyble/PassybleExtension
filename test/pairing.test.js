@@ -53,6 +53,26 @@ test('rejects every invalid vector with invalid_params and a message', () => {
   }
 });
 
+test('the server address takes host name characters, a port and IPv6 brackets only, like pass-core', () => {
+  const tail = '/dav/a/p.vault?v=1&user=a&token=b';
+  // pass-core's errors_are_invalid_input cases, and more a URL parser would read another way.
+  for (const authority of ['evil.example\\pass.example.com', 'evil.example%2Fpass.example.com', 'u@pass.example.com',
+    'evil.example%5Cpass.example.com', 'pass.example.com%00', 'a b.example', 'a\tb', 'pass.example.com;x', "pass.example.com'",
+    'pass.example.com。evil', 'pass.example.com,evil.example', '<pass.example.com>']) {
+    const res = checkPairingLink(`pass+server://${authority}${tail}`);
+    assert.equal(res.ok, false, authority);
+    assert.equal(res.message, 'This link has no valid server address. Create a new link on the server and try again.', authority);
+    assert.ok(!res.message.includes(authority), 'the address itself is not repeated');
+  }
+  for (const authority of ['pass.example.com', 'pass.example.com:8443', '[::1]:8080', '[fe80::1]', '10.0.0.5', 'my_host.lan',
+    'bücher.example', '例え.jp', 'xn--bcher-kva.example']) {
+    const res = checkPairingLink(`pass+server://${authority}${tail}`);
+    assert.equal(res.ok, true, `${authority}: ${res.message}`);
+    assert.equal(res.info.host, authority);
+    assert.equal(res.info.url, `https://${authority}/dav/a/p.vault`);
+  }
+});
+
 test('links without a token are sign-in links (invites); token and codes are exclusive', () => {
   const info = parsePairingLink('pass+server://pass.example.com:8443/?v=1&user=alice&pin=sha256:novcWsacBi2IRLwBIN7QCQVpLOAGPBXRFHKFijjSE-g');
   assert.deepEqual(info, {
