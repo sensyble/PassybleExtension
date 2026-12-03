@@ -215,6 +215,16 @@ test('OTP toast: "Show on desktop" needs a visible toast too', async () => {
   t.close();
 });
 
+test('OTP toast: a failed refresh is not retried on every tick', async () => {
+  const { showOtpToast } = await import('../src/content/toast.js');
+  let calls = 0;
+  const t = showOtpToast({ title: 'GitHub', initial: { code: '123456', period: 30, remaining_secs: 0 },
+    refresh: async () => { calls++; throw Object.assign(new Error('gone'), { code: 'not_found' }); } });
+  await new Promise((resolve) => setTimeout(resolve, 2200));
+  t.close();
+  assert.equal(calls, 1, 'asked once, then again only after the back-off');
+});
+
 test('uiIntact: dark-mode filters on the page are fine, washing it out is not', () => {
   const host = doc.createElement('pass-probe');
   doc.documentElement.append(host);

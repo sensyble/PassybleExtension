@@ -1678,6 +1678,8 @@ function cancelUnlock() {
   }
   if (unlockOnly) { closePopup(); return; }
   state = { ...state, ask_unlock: false };
+  // Still fully locked (the browser vault's question was cancelled): the unlock form stays, without Cancel.
+  if (state.locked && !state.soft_locked) { showLocked(); return; }
   renderLoaded();
 }
 

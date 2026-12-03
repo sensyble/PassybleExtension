@@ -2297,6 +2297,8 @@ function teardown() {
   draftToast?.close();
   saveBanner?.close();
   saveBanner = null;
+  crossBanner?.close();
+  crossBanner = null;
   cardBanner?.close();
   cardBanner = null;
   dropPasskeyOffer();

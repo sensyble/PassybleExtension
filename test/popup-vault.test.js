@@ -284,6 +284,21 @@ test('the small window for an unlock (?ask=1): the master password form; Cancel 
   assert.equal(closed, 1);
 });
 
+test('the toolbar popup on a locked browser vault with a pending unlock question: Cancel keeps the unlock form', async () => {
+  const LOCKED = { ...UNLOCKED, locked: true, items: [], ask: { token: 't4', kind: 'unlock' }, ask_opened: false };
+  reply = (msg) => (msg.type === 'popup.state' ? { ok: true, result: LOCKED } : { ok: true, result: null });
+  const { $ } = await openPopup();
+  assert.equal($('view-locked').hidden, false);
+  assert.equal($('unlock-cancel').hidden, false);
+  $('unlock-cancel').click();
+  await settle();
+  assert.deepEqual(sent('popup.ask-answer').at(-1), { type: 'popup.ask-answer', token: 't4', cancel: true });
+  assert.equal($('view-locked').hidden, false, 'still locked: no empty list behind an "unlocked" lock button');
+  assert.equal($('view-list').hidden, true);
+  assert.equal($('unlock-cancel').hidden, true);
+  assert.equal(closed, 0);
+});
+
 test('app mode, no Passyble app for this browser: "Keep a vault in this browser" opens the setup guide there', async () => {
   reply = (msg) => (msg.type === 'popup.state'
     ? { ok: false, error: { code: 'agent_unavailable', message: 'Specified native messaging host not found.' } }

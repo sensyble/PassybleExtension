@@ -29,6 +29,8 @@ const CSS = `
 
 const R = 8;
 const CIRC = 2 * Math.PI * R;
+/** After a failed refresh, the next code is asked for again this much later. */
+const REFRESH_RETRY_MS = 5000;
 
 /**
  * `copyByApp` rejects with `not_supported` where the desktop app can't copy (the toast then copies the
@@ -39,6 +41,8 @@ export function showOtpToast({ title, initial, refresh, onShowDesktop, copyByApp
   let current = initial;
   let fetchedAt = Date.now();
   let refreshing = false;
+  let retryAt = 0;
+  let failedNote = '';
   let closed = false;
 
   const logo = passWordmark();
@@ -72,10 +76,20 @@ export function showOtpToast({ title, initial, refresh, onShowDesktop, copyByApp
     ringEl.title = tp('toastSecondsLeft', left);
     bar.setAttribute('stroke-dashoffset', (CIRC * (1 - left / period)).toFixed(2));
     bar.classList.toggle('low', left <= 5);
-    if (left <= 0 && !refreshing) {
+    if (left <= 0 && !refreshing && Date.now() >= retryAt) {
       refreshing = true;
-      refresh().then((next) => { current = next; fetchedAt = Date.now(); render(); },
-        (err) => { note.textContent = t('toastRefreshFailed', friendlyError(err)); })
+      refresh().then((next) => {
+        current = next;
+        fetchedAt = Date.now();
+        if (retryAt && note.textContent === failedNote) note.textContent = '';
+        retryAt = 0;
+        render();
+      }, (err) => {
+        // Not again on every tick: a failing agent would be asked once a second until the toast closes.
+        retryAt = Date.now() + REFRESH_RETRY_MS;
+        failedNote = t('toastRefreshFailed', friendlyError(err));
+        note.textContent = failedNote;
+      })
         .finally(() => { refreshing = false; });
     }
   };
