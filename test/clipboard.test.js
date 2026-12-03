@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeDom } from './helpers/dom.js';
 import { CLEAR_AFTER_MS, hmacHex, randomKeyHex, clearClipboard, writeEmptyClipboard } from '../src/shared/clipboard.js';
-import { createClipboardClearer, clearViaOffscreen, CLEAR_ALARM, OFFSCREEN_URL } from '../src/background/clipboard-clear.js';
+import { createClipboardClearer, clearViaOffscreen, defaultClearNow, writeClipboard, CLEAR_ALARM, OFFSCREEN_URL } from '../src/background/clipboard-clear.js';
 
 function fakeExt({ session = true } = {}) {
   const store = {};
@@ -147,6 +147,33 @@ test('clearViaOffscreen: CLIPBOARD offscreen document, HMAC and key sent, docume
   // An already open document is reused.
   ext.offscreen.createDocument = async () => { throw new Error('Only a single offscreen document may be created.'); };
   assert.equal(await clearViaOffscreen(ext, { mac: 'abc', key: 'k1' }), 'cleared');
+});
+
+test('a due clear waits for a copy in progress: one offscreen document at a time, never closed under the other', async () => {
+  const log = [];
+  let release;
+  const writeHeld = new Promise((r) => { release = r; });
+  const ext = {
+    offscreen: {
+      createDocument: async () => { log.push('create'); },
+      closeDocument: async () => { log.push('close'); },
+    },
+    runtime: {
+      sendMessage: async (msg) => {
+        log.push(msg.type);
+        if (msg.type === 'clipboard.write') { await writeHeld; return { result: 'written' }; }
+        return { result: 'cleared' };
+      },
+    },
+  };
+  const written = writeClipboard(ext, 'new-secret');
+  const cleared = defaultClearNow(ext)({ mac: 'abc', key: 'k1' });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual(log, ['create', 'clipboard.write'], 'the clear has not started');
+  release();
+  assert.equal(await written, true);
+  assert.equal(await cleared, 'cleared');
+  assert.deepEqual(log, ['create', 'clipboard.write', 'close', 'create', 'clipboard.clear', 'close']);
 });
 
 test('offscreen.js answers only clipboard.clear messages from the extension itself', async () => {

@@ -5,7 +5,8 @@ import { clearClipboard, writeClipboardText } from '../shared/clipboard.js';
 const runtime = (globalThis.browser ?? globalThis.chrome).runtime;
 
 runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg?.target !== 'offscreen' || sender.id !== runtime.id) return false;
+  // Only the service worker: content scripts share the extension id but run in web page processes.
+  if (msg?.target !== 'offscreen' || sender.id !== runtime.id || sender.tab) return false;
   if (msg.type === 'clipboard.write') {
     if (typeof msg.text !== 'string') return false;
     writeClipboardText(document, msg.text).then((ok) => sendResponse({ result: ok ? 'written' : 'failed' }), () => sendResponse({ result: 'failed' }));

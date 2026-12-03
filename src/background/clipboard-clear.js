@@ -68,20 +68,26 @@ export async function clearViaOffscreen(ext, { mac, key }) {
   }
 }
 
+// One offscreen document at a time, so a write and a clear never race (one would close the other's document).
+let offscreenQueue = Promise.resolve();
+
+function inOffscreenTurn(fn) {
+  const run = offscreenQueue.then(fn);
+  offscreenQueue = run.catch(() => {});
+  return run;
+}
+
 export function defaultClearNow(ext) {
   return async (what) => {
-    if (ext.offscreen?.createDocument) return clearViaOffscreen(ext, what);
+    if (ext.offscreen?.createDocument) return inOffscreenTurn(() => clearViaOffscreen(ext, what));
     if (typeof document !== 'undefined') return clearClipboard(document, what); // Firefox event page
     return 'failed';
   };
 }
 
-// One offscreen document at a time, so a write and a clear never race.
-let offscreenQueue = Promise.resolve();
-
 /** Writes a value the browser vault released as a `copy` effect (offscreen in Chrome/Edge). */
 export function writeClipboard(ext, text) {
-  const run = offscreenQueue.then(async () => {
+  return inOffscreenTurn(async () => {
     if (!ext.offscreen?.createDocument) {
       if (typeof document !== 'undefined') return writeClipboardText(document, text);
       return false;
@@ -102,6 +108,4 @@ export function writeClipboard(ext, text) {
       await ext.offscreen.closeDocument().catch(() => {});
     }
   });
-  offscreenQueue = run.catch(() => {});
-  return run;
 }
