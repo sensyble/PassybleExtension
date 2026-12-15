@@ -99,11 +99,16 @@ function cardController(shell, { actions, buttons, keep = [], onDismiss }) {
   let busy = false;
   let guard = null;
   let unlockCancel = null;
+  const closedListeners = new Set();
   const close = () => {
     if (done) return;
     done = true;
     guard?.disconnect();
     ui.remove();
+    for (const fn of [...closedListeners]) {
+      try { fn(); } catch (err) { console.error('[Passyble]', err); }
+    }
+    closedListeners.clear();
   };
   const setBusy = (on) => {
     busy = on;
@@ -126,6 +131,12 @@ function cardController(shell, { actions, buttons, keep = [], onDismiss }) {
     close,
     get closed() { return done; },
     get busy() { return busy; },
+    /** `fn()` once the card closes, however; returns a function that drops it. */
+    onClosed(fn) {
+      if (done) { fn(); return () => {}; }
+      closedListeners.add(fn);
+      return () => closedListeners.delete(fn);
+    },
     intact: () => !done && uiIntact(ui.host, box),
     setStatus(text) { if (!done) status.textContent = text || ''; },
     /** The same `frame` stays in place when shown again, so nothing typed is lost. */

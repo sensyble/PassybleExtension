@@ -755,3 +755,35 @@ test('the vault in this browser (passkeys come later there): the card says so; "
   assert.deepEqual(bridge.ended, [[rid, 'fallback']]);
   findError = null;
 });
+
+test('the card closing while Windows Hello is up (the page gave up, its timeout): the unlock is called off and nothing is saved', async () => {
+  reset();
+  locked = true;
+  let release;
+  helloAnswer = () => new Promise((r) => { release = r; });
+  const hellos = count('unlock.hello');
+  const cancels = count('unlock.cancel');
+  const rid = await pageAsks(CREATE);
+  await settle();
+  await click(button('Unlock and save'));
+  await tick(40);
+  assert.equal(count('unlock.hello'), hellos + 1, 'Windows Hello is up');
+  assert.equal(count('unlock.cancel'), cancels);
+  bridge.abort();
+  await tick(20);
+  assert.equal(card(), null);
+  assert.equal(count('unlock.cancel'), cancels + 1, 'no Windows Hello left up for nobody, holding up the next one');
+  release({ ok: false, error: { code: 'cancelled', message: 'cancelled' } });
+  await tick(20);
+  assert.deepEqual(bridge.completed, []);
+  assert.equal(bridge.hasModal(rid), false);
+
+  // The next request unlocks and saves as usual.
+  reset();
+  locked = true;
+  const next = await pageAsks(CREATE);
+  await settle();
+  await click(button('Unlock and save'));
+  await tick(40);
+  assert.deepEqual(bridge.completed, [[next, { itemId: 'ex-alice' }]]);
+});

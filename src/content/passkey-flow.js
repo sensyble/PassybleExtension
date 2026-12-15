@@ -73,6 +73,7 @@ export function createPasskeyFlow({ bg, bridge, onCardShown = () => {} }) {
       let finished = false;
       let helloRun = 0;
       let frame = null; // { el, ready, timer, watch }
+      let offClosed = null;
       const session = {
         unlocked: () => finish(true),
         locked: () => {},
@@ -89,6 +90,7 @@ export function createPasskeyFlow({ bg, bridge, onCardShown = () => {} }) {
         finished = true;
         helloRun++;
         dropFrame();
+        offClosed?.();
         window.removeEventListener('message', onFrameMessage);
         if (unlocking === session) unlocking = null;
         if (!card.closed) card.hideUnlock();
@@ -181,6 +183,10 @@ export function createPasskeyFlow({ bg, bridge, onCardShown = () => {} }) {
         finish(true);
       }
 
+      // The card closing while this waits (the page's timeout, the page giving up) calls the unlock off, so
+      // no Windows Hello prompt stays up for nobody, holding up the next unlock or passkey save.
+      offClosed = card.onClosed?.(() => back()) || null;
+      if (finished) return;
       if (opts.hello && (opts.hello_auto !== false || opts.hello_pending)) startHello();
       else showPassword();
     });
