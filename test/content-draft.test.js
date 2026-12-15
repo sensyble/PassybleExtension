@@ -281,6 +281,55 @@ test("the editable save banner: Edit opens the extension's frame; Save asks it t
   await tick(20);
   assert.deepEqual(sent.find((m) => m.type === 'save.commit'), { type: 'save.commit', token: 't1' }, 'the token only');
   assert.match(root.querySelector('.status').textContent, /Saved to Passyble/);
+  // A finished save closes the Edit fields at once; the banner shows the outcome a moment longer.
+  assert.equal(root.querySelector('iframe.edit-frame'), null, 'the edit frame is gone');
+  assert.equal(root.querySelector('.fields').hidden, true);
+  assert.equal(root.querySelector('button.edit').getAttribute('aria-expanded'), 'false');
+});
+
+test('banner: a Save whose edits the frame could not store keeps the banner and its fields open, to fix and save again', async () => {
+  doc.querySelectorAll('pass-banner').forEach((n) => n.remove());
+  sent.length = 0;
+  responses['save.query'] = () => ok({ mode: 'save', host: 'shop.example', username: 'me', editable: true, title: null, token: 't4' });
+  responses['save.commit'] = () => ok({ id: 'n4', action: 'save_new' });
+  history.pushState({}, '', '/account/retry');
+  await tick(400);
+  const root = rootOf('pass-banner');
+  assert.ok(root, 'banner shown');
+  await tick(VISIBLE);
+  await click(root.querySelector('button.edit'));
+  const frame = root.querySelector('iframe.edit-frame');
+  const source = frame.contentWindow || new JSDOM('<!doctype html>').window;
+  if (!frame.contentWindow) Object.defineProperty(frame, 'contentWindow', { configurable: true, value: source });
+  const toFrame = [];
+  source.postMessage = (data) => toFrame.push(data);
+  const origin = 'chrome-extension://pass-ext';
+  const fromFrame = (data) => w.dispatchEvent(new w.MessageEvent('message', { data, origin, source }));
+  fromFrame({ passybleSave: 'ready' });
+  fromFrame({ passybleSave: 'loaded' });
+
+  const save = root.querySelector('.btn.primary');
+  await click(save);
+  await tick(20);
+  const first = toFrame.find((d) => d.passybleSave === 'flush');
+  assert.ok(first);
+  fromFrame({ passybleSave: 'flushed', seq: first.seq, ok: false, code: 'invalid_params' });
+  await tick(20);
+  assert.ok(!sent.some((m) => m.type === 'save.commit'), 'nothing saved');
+  assert.ok(root.querySelector('.status').textContent.length > 0, 'the reason is shown');
+  assert.equal(save.disabled, false, 'Save can be pressed again');
+  assert.ok(toFrame.some((d) => d.passybleSave === 'enable'), 'the fields take edits again');
+  assert.ok(root.querySelector('iframe.edit-frame'), 'the edit frame stays');
+  assert.equal(root.querySelector('.fields').hidden, false);
+
+  await click(save);
+  await tick(20);
+  const second = toFrame.filter((d) => d.passybleSave === 'flush').at(-1);
+  assert.notEqual(second.seq, first.seq);
+  fromFrame({ passybleSave: 'flushed', seq: second.seq, ok: true });
+  await tick(20);
+  assert.deepEqual(sent.find((m) => m.type === 'save.commit'), { type: 'save.commit', token: 't4' });
+  assert.equal(root.querySelector('iframe.edit-frame'), null, 'saved: the fields close');
 });
 
 test('banner: Enter in the edit frame saves, through the same click guard', async () => {

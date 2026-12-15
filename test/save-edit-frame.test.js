@@ -109,3 +109,46 @@ test('card edit frame: the same rule, the banner\'s keyed init only, once', asyn
   assert.equal($('holder').value, 'Alice Doe');
   assert.ok(told.some((m) => m.passybleSave === 'loaded'));
 });
+
+test('card edit frame: a Save refused for an expiry it cannot read leaves the fields open to fix it ("enable")', async () => {
+  const { told, post, $ } = await openFrame('card-edit', {
+    reply: {
+      'card.edit-get': () => ({ ok: true, result: { holder: 'Alice Doe', brand: 'visa', last4: '4242', expiry_month: 4, expiry_year: 2029, mode: 'save' } }),
+      'card.edit-set': () => ({ ok: true, result: {} }),
+    },
+  });
+  post({ passybleSave: 'init', token: 'card-tok', key: KEY });
+  await flush();
+  $('expiry').value = '13/99';
+  post({ passybleSave: 'flush', seq: 's1' });
+  post({ passybleSave: 'disable' });
+  await flush();
+  const refused = told.find((m) => m.passybleSave === 'flushed');
+  assert.equal(refused.seq, 's1');
+  assert.equal(refused.ok, false);
+  assert.equal(refused.code, 'invalid_params');
+  assert.equal($('expiry').disabled, true);
+  // The banner keeps its Edit section open: the fields take edits again.
+  post({ passybleSave: 'enable' });
+  assert.equal($('expiry').disabled, false);
+  assert.equal($('holder').disabled, false);
+  $('expiry').value = '04/30';
+  post({ passybleSave: 'flush', seq: 's2' });
+  await flush();
+  assert.equal(told.filter((m) => m.passybleSave === 'flushed').at(-1).ok, true);
+  assert.ok(sent.some((m) => m.type === 'card.edit-set' && m.expiry === '04/30'));
+});
+
+test('login edit frame: "enable" after "disable" lets the user edit again', async () => {
+  const { post, $ } = await openFrame('edit', {
+    reply: { 'save.edit-get': () => ({ ok: true, result: { username: 'alice', password: 'hunter2', check: null } }) },
+  });
+  post({ passybleSave: 'init', token: 'tok-1', key: KEY });
+  await flush();
+  post({ passybleSave: 'disable' });
+  assert.equal($('username').disabled, true);
+  assert.equal($('password').disabled, true);
+  post({ passybleSave: 'enable' });
+  assert.equal($('username').disabled, false);
+  assert.equal($('password').disabled, false);
+});

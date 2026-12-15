@@ -137,6 +137,10 @@ window.addEventListener('message', async (e) => {
     disabled = true;
     clearTimeout(timer);
     setDisabled(true);
+  } else if (what === 'enable') {
+    // Save didn't go through (what these fields show wasn't stored): they stay open to fix and save again.
+    disabled = false;
+    setDisabled(false);
   }
 });
 

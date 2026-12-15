@@ -132,6 +132,11 @@ window.addEventListener('message', async (e) => {
     disabled = true;
     clearTimeout(timer);
     setDisabled(true);
+  } else if (what === 'enable') {
+    // Save didn't go through (an expiry that can't be read): the fields stay open to fix it and save again.
+    disabled = false;
+    setDisabled(false);
+    if (!expiryOk()) expiry.focus();
   }
 });
 

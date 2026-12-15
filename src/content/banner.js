@@ -288,17 +288,42 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
     post({ passybleSave: 'disable' });
   };
 
+  const enableAll = () => {
+    saveBtn.disabled = laterBtn.disabled = false;
+    if (neverBtn) neverBtn.disabled = false;
+    if (editBtn) editBtn.disabled = false;
+    post({ passybleSave: 'enable' });
+  };
+
+  /** A finished save closes the Edit fields at once, like any finished edit; the banner shows the outcome. */
+  const closeEdit = () => {
+    if (!fields || fields.hidden) return;
+    dropFrame();
+    fields.hidden = true;
+    editBtn.setAttribute('aria-expanded', 'false');
+  };
+
   const save = async (e) => {
     // A Save the user didn't see (transparent or covered banner) could overwrite a stored password.
     if (done || saving || !guard?.allows(e)) return;
     saving = true;
     clearTimeout(timer);
     status.textContent = t('bannerSaving');
+    const stored = flush(); // before 'disable'
+    disableAll();
     try {
-      const stored = flush(); // before 'disable'
-      disableAll();
       await stored;
+    } catch (err) {
+      // What the Edit fields show wasn't stored (an expiry that can't be read, no answer): nothing was saved,
+      // so the banner and its fields stay open with the reason, to fix and save again.
+      status.textContent = t('bannerSaveFailed', friendlyError(err));
+      saving = false;
+      enableAll();
+      return;
+    }
+    try {
       const res = await onSave(vaultSel ? vaultSel.value : undefined);
+      closeEdit();
       status.textContent = res?.unchanged ? t('bannerAlreadySaved')
         : (labels?.results?.[res?.action] || (labels ? '' : resultText(res?.action)) || doneText);
       setTimeout(close, 1400);
