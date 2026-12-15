@@ -744,13 +744,13 @@ const siteAgent = () => agent({
 const typeIn = (input, value) => { input.focus(); typeInto(input, value); };
 const options = (list) => [...list.querySelectorAll('[role="option"]')].map((li) => li.textContent);
 
-test('popular sites: a new login is named from its website; the Name lists popular sites, picking one fills it and an empty first website', async () => {
+test('popular sites: a typed website names a new login; the Name lists popular sites, picking one fills it and an empty first website', async () => {
   reply = siteAgent();
   const { $, document, window } = await openPopup();
   $('add-login').click();
   await flush();
-  assert.equal($('ed-title').value, 'GitHub', "the tab's site by its proper name");
-  assert.deepEqual(sent('popup.site-name')[0], { type: 'popup.site-name', url: 'https://github.com' });
+  assert.equal($('ed-title').value, 'github.com', "the tab's login by its whole host, as the save banner names it");
+  assert.equal(sent('popup.site-name').length, 0);
 
   const site = () => document.querySelector('#ed-urls .ed-url-row input');
   typeIn(site(), 'https://gitlab.com');
@@ -811,7 +811,7 @@ test('popular sites: a website row suggests domains; Esc closes the list before 
   keydown(window, input, { key: 'ArrowDown' });
   keydown(window, input, { key: 'Enter' });
   assert.equal(input.value, 'https://gitlab.com');
-  assert.equal($('ed-title').value, 'GitHub', 'only the first website names the login');
+  assert.equal($('ed-title').value, 'github.com', 'only the first website names the login');
   keydown(window, input, { key: 'Escape' });
   await flush();
   assert.equal($('view-list').hidden, false);
@@ -831,4 +831,26 @@ test('popular sites: not for a saved login, nor without sites.suggest', async ()
   assert.equal(popup.$('ed-title').value, 'github.com');
   assert.equal(popup.document.querySelector('.ed-sites'), null);
   assert.equal(sent('popup.site-name').length, 0);
+});
+
+test("a new login is named by the page's whole host, without www., not its site's name", async () => {
+  const page = 'https://www.accounts.example.com/signin';
+  const query = globalThis.chrome.tabs.query;
+  globalThis.chrome.tabs.query = async () => [{ id: 1, url: page }];
+  try {
+    reply = agent({
+      'popup.state': () => ok({ ...STATE, url: page, can_sites: true }),
+      'popup.site-name': () => ok({ name: 'Example' }),
+    });
+    const { $, document } = await openPopup();
+    $('add-login').click();
+    await flush();
+    await wait(200);
+    assert.equal($('ed-title').value, 'accounts.example.com');
+    assert.deepEqual([...document.querySelectorAll('#ed-urls .ed-url-row input')].map((i) => i.value),
+      ['https://www.accounts.example.com']);
+    assert.equal(sent('popup.site-name').length, 0);
+  } finally {
+    globalThis.chrome.tabs.query = query;
+  }
 });

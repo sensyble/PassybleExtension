@@ -849,12 +849,13 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
         const url = tab().url || '';
         // `sites`: popular sites suggest the Name and websites; `titleAuto`: the Name is still the one given here.
         // A new login goes to the home vault unless the picker (shown with several editable vaults) says otherwise.
+        // The page's login is named by its whole host (accounts.google.com), like one saved from the page; a website
+        // typed here instead may still be named after its popular site.
         const targets = state()?.can_move ? vaults() : [];
         const home = targets.find((v) => v.home) || targets[0];
         current = { id: null, hadTotp: false, totp: { kind: 'none' }, vault: home?.id ?? null, targets, rules: !!state()?.can_url_rules,
           sites: !!state()?.can_sites, titleAuto: true };
         render({ id: null, title: hostOf(url).replace(/^www\./, ''), urls: originOf(url) ? [originOf(url)] : [] });
-        if (current.sites && originOf(url)) nameFromWebsite(originOf(url));
         return true;
       }
       try {
