@@ -17,14 +17,21 @@
   const inflight = new Map(); // rid -> { cancelled }
   let conditional = null; // { rid, publicKey }
   const conditionalListeners = new Set();
-  let modal = null; // { rid, op, publicKey, mediation, userActivated, timer }: a page's own get() / create()
+  // { rid, op, publicKey, mediation, userActivated, timer, busy, expired, gone }: a page's own get() / create().
+  // `busy` counts its calls on their way to the background, `expired` is the page's timeout over while one ran,
+  // `gone` the card went away while one ran.
+  let modal = null;
   let modalHandler = null;
   const modalListeners = new Set();
   // The page's own timeout, clamped.
   const MODAL_MIN_MS = 60_000;
   const MODAL_MAX_MS = 10 * 60_000;
   const MODAL_DEFAULT_MS = 5 * 60_000;
+  // A save or sign-in the user started may finish this long after the page's timeout, so a passkey
+  // Passyble saves meanwhile still reaches the page; then the request ends whatever happens.
+  const IN_FLIGHT_MAX_MS = 2 * 60_000;
   const HANDLER_WAIT_MS = 15_000;
+  const timedOut = () => ({ ok: false, final: true, error: { code: 'cancelled', message: 'The passkey request timed out' } });
   const LOADER_GRACE_MS = 300;
   let contentComing = false; // loader.js is starting the content script
   const handlerWaiters = new Set();
@@ -60,6 +67,34 @@
     respond(rid, msg);
     notifyModal();
     return true;
+  }
+
+  // The page's timeout: a call still running gets IN_FLIGHT_MAX_MS more, once.
+  function expireModal(current) {
+    if (modal !== current) return;
+    if (current.busy > 0 && !current.expired) {
+      current.expired = true;
+      current.timer = setTimeout(() => endModal(current.rid, timedOut()), IN_FLIGHT_MAX_MS);
+      return;
+    }
+    endModal(current.rid, timedOut());
+  }
+
+  /** A call for parked request `current`; the page's timeout waits for it (see expireModal). */
+  async function sendFor(current, message) {
+    current.busy++;
+    try {
+      return await sendBackground(message);
+    } finally {
+      current.busy--;
+    }
+  }
+
+  // The last call failed after the page's timeout, or after the card went away: nothing can finish it now.
+  function settleIdle(current) {
+    if (modal !== current || current.busy > 0) return;
+    if (current.gone) endModal(current.rid, { fallback: true });
+    else if (current.expired) endModal(current.rid, timedOut());
   }
 
   // The content script never sees the challenge or the user handle.
@@ -132,7 +167,7 @@
   }
 
   async function sendModal(current) {
-    const res = await sendBackground({
+    const res = await sendFor(current, {
       type: current.op === 'create' ? 'passkey.create' : 'passkey.get',
       options: current.publicKey,
       mediation: current.mediation,
@@ -259,25 +294,42 @@
       }
       if (await waitForModalHandler()) {
         if (entry.cancelled) return; // aborted before the card could take it: no card for it
+        if (modal && modal.busy > 0) {
+          // The older one is saving or signing in after the user's click: it goes on, and this one
+          // fails as a second request does in the browser's own WebAuthn.
+          respond(rid, { ok: false, final: true, error: { code: 'cancelled', message: 'A passkey request is already pending' } });
+          return;
+        }
         // The page gave up on the older one without aborting it.
         if (modal) endModal(modal.rid, { ok: false, final: true, error: { code: 'cancelled', message: 'Replaced by a newer passkey request' } });
-        const current = { rid, op, publicKey: payload.publicKey, mediation: payload.mediation, userActivated: activated, timer: 0 };
+        const current = { rid, op, publicKey: payload.publicKey, mediation: payload.mediation, userActivated: activated, timer: 0, busy: 0, expired: false, gone: false };
         modal = current;
-        current.timer = setTimeout(() => endModal(rid, { ok: false, final: true, error: { code: 'cancelled', message: 'The passkey request timed out' } }),
-          modalTimeout(payload.publicKey?.timeout));
+        current.timer = setTimeout(() => expireModal(current), modalTimeout(payload.publicKey?.timeout));
         let taken = false;
         try { taken = modalHandler(describeModal(current)) !== false; } catch (err) { console.error('[Passyble]', err); }
         if (!taken && modal === current) await sendModal(current);
         return; // answered by completeModal() / endModal() / passModal()
       }
       if (entry.cancelled) return;
+      // No card: the page's timeout bounds this too, with the same time for a call still running.
+      let answered = false;
+      const timer = setTimeout(() => {
+        if (entry.cancelled) return;
+        answered = true;
+        respond(rid, timedOut());
+      }, modalTimeout(payload.publicKey?.timeout) + IN_FLIGHT_MAX_MS);
       const res = await sendBackground({
         type: op === 'create' ? 'passkey.create' : 'passkey.get',
         options: payload.publicKey,
         mediation: payload.mediation,
         userActivated: activated,
       });
-      if (!entry.cancelled) respond(rid, res);
+      clearTimeout(timer);
+      if (!entry.cancelled && !answered) respond(rid, res);
+    } catch (err) {
+      // Nothing leaves the page waiting: the browser's own WebAuthn takes a request that broke here.
+      console.error('[Passyble]', err);
+      if (!entry.cancelled && modal?.rid !== rid && conditional?.rid !== rid) respond(rid, { fallback: true });
     } finally {
       inflight.delete(rid);
     }
@@ -351,6 +403,12 @@
         if (modalHandler !== fn) return;
         modalHandler = null;
         contentComing = false;
+        // The content script is gone (extension reloaded or blocked) and its card with it: the browser's own
+        // WebAuthn takes the parked request now, or once a call still running for it fails.
+        const current = modal;
+        if (!current) return;
+        current.gone = true;
+        settleIdle(current);
       };
     },
     contentStarting() {
@@ -379,9 +437,10 @@
         if (typeof choice.id === 'string' && choice.id) message.id = choice.id;
         if (typeof choice.credentialId === 'string' && choice.credentialId) message.credentialId = choice.credentialId;
       }
-      const res = await sendBackground(message);
+      const res = await sendFor(current, message);
       if (modal !== current) return { ok: false, error: { code: 'cancelled', message: 'The request was aborted' } };
       if (res.ok) endModal(rid, res);
+      else settleIdle(current);
       return res;
     },
     /** `'fallback'`: the browser's own WebAuthn; `'cancel'` or an error: a `final` DOMException. */

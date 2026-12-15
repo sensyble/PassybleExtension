@@ -486,3 +486,140 @@ test('a request once the page has loaded, before loader.js came: the bridge star
   await assert.rejects(p, (e) => e.name === 'NotAllowedError');
   assert.equal(page.window.__native.length, 0);
 });
+
+// Every request ends: saved and answered, a clear error, or the browser's own WebAuthn, in bounded time.
+
+/** Timers of a minute or more (the page's timeout and the grace after it) wait for `fire()`. */
+function holdLongTimers(w) {
+  const realSet = w.setTimeout.bind(w);
+  const realClear = w.clearTimeout.bind(w);
+  const held = new Map();
+  let next = 1e9;
+  w.setTimeout = (fn, ms, ...args) => {
+    if (!(ms >= 60_000)) return realSet(fn, ms, ...args);
+    const id = next++;
+    held.set(id, { fn, ms });
+    return id;
+  };
+  w.clearTimeout = (id) => { if (!held.delete(id)) realClear(id); };
+  return {
+    get pending() { return [...held.values()].map((t) => t.ms); },
+    fire() {
+      const due = [...held.values()];
+      held.clear();
+      for (const t of due) t.fn();
+    },
+  };
+}
+
+async function until(check, ms = 2000) {
+  const end = Date.now() + ms;
+  while (!check()) {
+    if (Date.now() > end) throw new Error('timed out waiting');
+    await settle();
+  }
+}
+
+test('no card and no answer from the background: NotAllowedError after the page\'s timeout and the grace, never a page left waiting', async () => {
+  let timers;
+  const page = makeIntegratedPage({ reply: () => new Promise(() => {}), setup: (w) => { timers = holdLongTimers(w); } });
+  const p = page.run(`navigator.credentials.create(${CREATE_OPTIONS})`).catch((e) => e);
+  await until(() => page.sent.length === 1);
+  assert.deepEqual(timers.pending, [7 * 60_000], 'the page gave no timeout: 5 minutes, and 2 more for a call on its way');
+  timers.fire();
+  assert.equal((await p).name, 'NotAllowedError');
+  assert.equal(page.window.__native.length, 0);
+});
+
+test("the page's timeout while the save from the card is on its way: the passkey still reaches the page", async () => {
+  let timers;
+  let release;
+  const page = makeIntegratedPage({ reply: () => new Promise((r) => { release = r; }), setup: (w) => { timers = holdLongTimers(w); } });
+  const asked = [];
+  page.window.__passBridge.onModalRequest((info) => { asked.push(info); return true; });
+  const p = page.run(`navigator.credentials.create(${CREATE_OPTIONS})`);
+  await until(() => asked.length === 1);
+  const { rid } = asked[0];
+  assert.deepEqual(timers.pending, [5 * 60_000]);
+  const saving = page.window.__passBridge.completeModal(rid, { itemId: null });
+  await until(() => page.sent.length === 1);
+  timers.fire(); // the page's timeout, while Passyble saves
+  assert.ok(page.window.__passBridge.hasModal(rid), 'still waiting for the save');
+  assert.deepEqual(timers.pending, [2 * 60_000]);
+  release({ ok: true, result: CREATE_RESULT });
+  assert.equal((await saving).ok, true);
+  assert.equal((await p).id, 'AQID');
+  assert.deepEqual(timers.pending, []);
+});
+
+test("after the page's timeout a save that fails ends the request, and one that never answers ends 2 minutes later", async () => {
+  let timers;
+  const replies = [];
+  const page = makeIntegratedPage({ reply: () => new Promise((r) => replies.push(r)), setup: (w) => { timers = holdLongTimers(w); } });
+  const asked = [];
+  page.window.__passBridge.onModalRequest((info) => { asked.push(info); return true; });
+
+  const p1 = page.run(`navigator.credentials.create(${CREATE_OPTIONS})`).catch((e) => e);
+  await until(() => asked.length === 1);
+  const saving = page.window.__passBridge.completeModal(asked[0].rid, { itemId: null });
+  await until(() => replies.length === 1);
+  timers.fire();
+  replies[0]({ ok: false, error: { code: 'cancelled', message: 'user verification cancelled' } });
+  assert.equal((await saving).ok, false);
+  assert.equal((await p1).name, 'NotAllowedError');
+  assert.equal(page.window.__passBridge.hasModal(asked[0].rid), false);
+
+  const p2 = page.run(`navigator.credentials.create(${CREATE_OPTIONS})`).catch((e) => e);
+  await until(() => asked.length === 2);
+  page.window.__passBridge.completeModal(asked[1].rid, { itemId: null });
+  await until(() => replies.length === 2);
+  timers.fire(); // the page's timeout
+  assert.ok(page.window.__passBridge.hasModal(asked[1].rid));
+  timers.fire(); // and the grace
+  assert.equal((await p2).name, 'NotAllowedError');
+  assert.equal(page.window.__passBridge.hasModal(asked[1].rid), false);
+  assert.deepEqual(timers.pending, []);
+});
+
+test('the content script going away (extension reloaded or blocked): its parked request goes to the browser at once, or once its save fails', async () => {
+  const replies = [];
+  const page = makeIntegratedPage({ reply: () => new Promise((r) => replies.push(r)) });
+  const asked = [];
+  const changes = [];
+  page.window.__passBridge.onModalChange((rid) => changes.push(rid));
+  let off = page.window.__passBridge.onModalRequest((info) => { asked.push(info); return true; });
+  const p1 = page.run(`navigator.credentials.create(${CREATE_OPTIONS})`);
+  await until(() => asked.length === 1);
+  off();
+  assert.equal((await p1).native, 'create', "the browser's own WebAuthn, not 5 minutes of nothing");
+  assert.deepEqual(changes, [null], 'the card goes with it');
+
+  off = page.window.__passBridge.onModalRequest((info) => { asked.push(info); return true; });
+  const p2 = page.run(`navigator.credentials.create(${CREATE_OPTIONS})`);
+  await until(() => asked.length === 2);
+  const saving = page.window.__passBridge.completeModal(asked[1].rid, { itemId: null });
+  await until(() => replies.length === 1);
+  off();
+  assert.ok(page.window.__passBridge.hasModal(asked[1].rid), 'the save on its way goes on');
+  replies[0]({ ok: false, error: { code: 'agent_unavailable', message: 'gone' } });
+  await saving;
+  assert.equal((await p2).native, 'create');
+  assert.equal(page.sent.length, 1);
+});
+
+test('a second request while the first one saves is refused, as in the browser; the first still finishes', async () => {
+  let release;
+  const page = modalPage(() => new Promise((r) => { release = r; }));
+  const p1 = page.run(`navigator.credentials.create(${CREATE_OPTIONS})`);
+  await until(() => page.asked.length === 1);
+  const saving = page.window.__passBridge.completeModal(page.asked[0].rid, { itemId: null });
+  await until(() => page.sent.length === 1);
+  const p2 = page.run(`navigator.credentials.create(${CREATE_OPTIONS})`).catch((e) => e);
+  assert.equal((await p2).name, 'NotAllowedError');
+  assert.equal(page.asked.length, 1, 'no card for the second');
+  assert.ok(page.window.__passBridge.hasModal(page.asked[0].rid));
+  release({ ok: true, result: CREATE_RESULT });
+  assert.equal((await saving).ok, true);
+  assert.equal((await p1).id, 'AQID');
+  assert.equal(page.sent.length, 1, 'one passkey saved');
+});
