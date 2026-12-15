@@ -829,6 +829,29 @@ async function openMenu(field, { force = false, auto = false, passive = false, s
   show({ status: 'ok', ...buildMenuModel(info, field, data, preview, { showAll }) });
 }
 
+/**
+ * The vault changed (`vault_changed`): the open menu asks for its list again, in place, with the same filter and
+ * the same generated password, so an edit shows at once instead of when the menu next opens. Not while it shows
+ * something else (the master password frame, a message).
+ */
+async function refreshOpenMenu() {
+  const model = menuModel;
+  if (!menu?.isOpen || !model?.data || model.field !== menu.field) return false;
+  const { field } = model;
+  const auto = menuAutoField === field;
+  if (model.view === 'logins') {
+    await openMenu(field, { force: true, auto, passive: menuPassive, showAll: !!model.showAll, preview: model.preview, refresh: true });
+    return true;
+  }
+  if (model.view === 'card' || model.view === 'identity') {
+    const form = formInfo(field);
+    if (!form) return false;
+    await openFormMenu(field, form, { auto, passive: menuPassive, refresh: true });
+    return true;
+  }
+  return false;
+}
+
 function typedFilter(info, field) {
   if (info?.kind !== FieldKind.USERNAME) return '';
   return String(field?.value || '').trim();
@@ -1961,6 +1984,8 @@ function onRuntimeMessage(msg, sender, sendResponse) {
       if (msg.locked === false && resumeSuggest('unlock')) return;
       if (menu?.isOpen && menu.field) openMenu(menu.field, { force: true, passive: menuPassive, showAll: !!menuModel?.showAll });
     },
+    // A login was edited (here, in the popup, in the desktop app or in another browser): an open list asks again.
+    vault_changed: () => refreshOpenMenu(),
   }[msg.type];
   if (!run) return false;
   Promise.resolve().then(run).then((v) => sendResponse({ ok: v !== false }), (err) => sendResponse({ ok: false, error: { code: err.code || 'internal', message: err.message, reason: err.reason ?? (err.code ? undefined : 'unexpected') } }));

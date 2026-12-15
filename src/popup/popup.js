@@ -2059,6 +2059,12 @@ $('search').addEventListener('keydown', (e) => {
 
 ext.runtime.onMessage.addListener((msg) => {
   if (msg?.type === 'vault.ask') { checkAsk(); return; }
+  // An edit made elsewhere (the desktop app, another browser) while this popup stays open in a tab or window: its
+  // list is read again. Not while the user works in it: their own edits reload it already.
+  if (msg?.type === 'vault_changed') {
+    if (!unlockOnly && !askOnly && currentView === 'list' && !document.hasFocus()) load();
+    return;
+  }
   if (msg?.type !== 'lock_state') return;
   // A reply of this popup's own unlock is on its way when busy or when its Windows Hello is up for an action the
   // background finishes (`then`): that reply says how it went, so the action isn't sent twice.

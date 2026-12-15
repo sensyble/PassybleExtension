@@ -324,7 +324,7 @@ local.on('lock_state', (data) => {
   onLockState(data);
   if (data?.locked === false && pendingAsk?.kind === 'unlock') pendingAsk.resolve({});
 });
-local.on('vault_changed', () => { featuresCache = null; });
+local.on('vault_changed', () => { featuresCache = null; vaultChanged(); });
 local.on('copy', ({ text }) => {
   copySeq++;
   copyDone = writeClipboard(ext, text).then(async (ok) => {
@@ -829,6 +829,27 @@ function onLockState(data) {
 }
 
 client.on('lock_state', onLockState);
+
+// A burst of changes (a save, then the sync that follows) is one notice.
+const VAULT_CHANGED_MS = 150;
+let vaultChangedTimer = 0;
+
+/**
+ * The vault changed: an edit in the popup, the desktop app or another browser, or a merged sync. The agent says
+ * so (`vault_changed`, from the desktop app or the browser vault) and the popup's own edits call this too, so an
+ * open inline menu, a popup left open in a tab and the toolbar badge ask again at once. Nothing is polled.
+ */
+function vaultChanged() {
+  if (vaultChangedTimer) return;
+  vaultChangedTimer = setTimeout(() => {
+    vaultChangedTimer = 0;
+    broadcastToActiveTabs({ type: 'vault_changed' });
+    ext.runtime.sendMessage({ type: 'vault_changed' }).catch(() => {});
+    refreshActiveBadges();
+  }, VAULT_CHANGED_MS);
+}
+
+client.on('vault_changed', () => vaultChanged());
 
 const clipboardClearer = createClipboardClearer({ ext, clearNow: defaultClearNow(ext) });
 
@@ -2588,7 +2609,7 @@ const pageHandlers = {
     const res = msg.id
       ? await editCall('logins.update', { url, id: itemId(msg.id), fields }, promptFor(msg))
       : await editCall('logins.create', createParams, promptFor(msg));
-    refreshActiveBadges();
+    vaultChanged();
     return res;
   },
 
@@ -2613,21 +2634,21 @@ const pageHandlers = {
   async 'popup.edit-move'(msg) {
     requireWebUrl(await tabUrl(msg.tabId));
     const res = await editCall('items.move', { id: itemId(msg.id), vault: vaultId(msg.vault) }, promptFor(msg));
-    refreshActiveBadges();
+    vaultChanged();
     return res;
   },
 
   async 'popup.edit-delete'(msg) {
     const url = requireWebUrl(await tabUrl(msg.tabId));
     const res = await editCall('logins.delete', { url, id: itemId(msg.id) }, promptFor(msg));
-    refreshActiveBadges();
+    vaultChanged();
     return res;
   },
 
   async 'popup.edit-restore'(msg) {
     const url = requireWebUrl(await tabUrl(msg.tabId));
     const res = await editCall('logins.restore', { url, id: itemId(msg.id) }, promptFor(msg));
-    refreshActiveBadges();
+    vaultChanged();
     return res;
   },
 
@@ -2646,7 +2667,7 @@ const pageHandlers = {
   async 'popup.totp-attach'(msg) {
     const url = requireWebUrl(await tabUrl(msg.tabId));
     const res = await editCall('totp.set', { url, id: itemId(msg.id), totp: totpParam(msg.totp, false) }, promptFor(msg));
-    refreshActiveBadges();
+    vaultChanged();
     return res;
   },
 
