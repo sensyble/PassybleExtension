@@ -3607,5 +3607,455 @@
   },
   "httpAuthUseBrowser": {
     "message": "使用浏览器对话框"
+  },
+  "typedKindSshKey": {
+    "message": "SSH 密钥"
+  },
+  "typedKindApiCredential": {
+    "message": "API 凭据"
+  },
+  "typedKindBankAccount": {
+    "message": "银行账户"
+  },
+  "typedKindPassport": {
+    "message": "护照"
+  },
+  "typedKindDriverLicence": {
+    "message": "驾驶证"
+  },
+  "typedKindWifi": {
+    "message": "Wi-Fi 网络"
+  },
+  "typedKindSoftwareLicence": {
+    "message": "软件许可证"
+  },
+  "typedKindCryptoWallet": {
+    "message": "加密钱包"
+  },
+  "typedFilterSshKey": {
+    "message": "SSH 密钥"
+  },
+  "typedFilterApiCredential": {
+    "message": "API 凭据"
+  },
+  "typedFilterBankAccount": {
+    "message": "银行账户"
+  },
+  "typedFilterPassport": {
+    "message": "护照"
+  },
+  "typedFilterDriverLicence": {
+    "message": "驾驶证"
+  },
+  "typedFilterWifi": {
+    "message": "Wi-Fi 网络"
+  },
+  "typedFilterSoftwareLicence": {
+    "message": "软件许可证"
+  },
+  "typedFilterCryptoWallet": {
+    "message": "加密钱包"
+  },
+  "typedNewSshKey": {
+    "message": "新建 SSH 密钥"
+  },
+  "typedNewApiCredential": {
+    "message": "新建 API 凭据"
+  },
+  "typedNewBankAccount": {
+    "message": "新建银行账户"
+  },
+  "typedNewPassport": {
+    "message": "新建护照"
+  },
+  "typedNewDriverLicence": {
+    "message": "新建驾驶证"
+  },
+  "typedNewWifi": {
+    "message": "新建 Wi-Fi 网络"
+  },
+  "typedNewSoftwareLicence": {
+    "message": "新建软件许可证"
+  },
+  "typedNewCryptoWallet": {
+    "message": "新建加密钱包"
+  },
+  "typedEditSshKey": {
+    "message": "编辑 SSH 密钥"
+  },
+  "typedEditApiCredential": {
+    "message": "编辑 API 凭据"
+  },
+  "typedEditBankAccount": {
+    "message": "编辑银行账户"
+  },
+  "typedEditPassport": {
+    "message": "编辑护照"
+  },
+  "typedEditDriverLicence": {
+    "message": "编辑驾驶证"
+  },
+  "typedEditWifi": {
+    "message": "编辑 Wi-Fi 网络"
+  },
+  "typedEditSoftwareLicence": {
+    "message": "编辑软件许可证"
+  },
+  "typedEditCryptoWallet": {
+    "message": "编辑加密钱包"
+  },
+  "typedNewItem": {
+    "message": "新建项目"
+  },
+  "typedTitleHintSshKey": {
+    "message": "可选：留空则使用备注"
+  },
+  "typedTitleHintApiCredential": {
+    "message": "例如：支付 API"
+  },
+  "typedTitleHintBankAccount": {
+    "message": "可选：留空则使用银行名称"
+  },
+  "typedTitleHintDocument": {
+    "message": "可选：留空则使用全名"
+  },
+  "typedTitleHintWifi": {
+    "message": "可选：留空则使用网络名称"
+  },
+  "typedTitleHintSoftwareLicence": {
+    "message": "可选：留空则使用产品名称"
+  },
+  "typedTitleHintCryptoWallet": {
+    "message": "例如：硬件钱包"
+  },
+  "typedChoose": {
+    "message": "未设置"
+  },
+  "typedCredentialApiKey": {
+    "message": "API 密钥"
+  },
+  "typedCredentialBearer": {
+    "message": "Bearer 令牌"
+  },
+  "typedCredentialOauthClient": {
+    "message": "OAuth 客户端"
+  },
+  "typedCredentialBasic": {
+    "message": "基本身份验证"
+  },
+  "typedAccountChecking": {
+    "message": "支票账户"
+  },
+  "typedAccountSavings": {
+    "message": "储蓄账户"
+  },
+  "typedAccountBusiness": {
+    "message": "企业账户"
+  },
+  "typedSecurityNone": {
+    "message": "无（开放网络）"
+  },
+  "typedWalletHardware": {
+    "message": "硬件"
+  },
+  "typedWalletSoftware": {
+    "message": "软件"
+  },
+  "typedWalletExchange": {
+    "message": "交易所"
+  },
+  "typedWalletPaper": {
+    "message": "纸质"
+  },
+  "typedFullName": {
+    "message": "全名"
+  },
+  "typedNationality": {
+    "message": "国籍"
+  },
+  "typedIssuingCountry": {
+    "message": "签发国家"
+  },
+  "typedIssuingAuthority": {
+    "message": "签发机关"
+  },
+  "typedBirthPlace": {
+    "message": "出生地"
+  },
+  "typedSex": {
+    "message": "性别"
+  },
+  "typedIssuedOn": {
+    "message": "签发日期"
+  },
+  "typedExpiresOn": {
+    "message": "到期日期"
+  },
+  "typedPrivateKey": {
+    "message": "私钥"
+  },
+  "typedPublicKey": {
+    "message": "公钥"
+  },
+  "typedComment": {
+    "message": "备注"
+  },
+  "typedKeyId": {
+    "message": "密钥 ID"
+  },
+  "typedSecret": {
+    "message": "密钥值"
+  },
+  "typedEndpoint": {
+    "message": "端点"
+  },
+  "typedCredentialType": {
+    "message": "凭据类型"
+  },
+  "typedValidFrom": {
+    "message": "生效日期"
+  },
+  "typedBankName": {
+    "message": "银行名称"
+  },
+  "typedAccountHolder": {
+    "message": "账户持有人"
+  },
+  "typedAccountType": {
+    "message": "账户类型"
+  },
+  "typedAccountNumber": {
+    "message": "账号"
+  },
+  "typedRoutingNumber": {
+    "message": "路由号码"
+  },
+  "typedIban": {
+    "message": "IBAN"
+  },
+  "typedBic": {
+    "message": "BIC 或 SWIFT 代码"
+  },
+  "typedBranch": {
+    "message": "支行"
+  },
+  "typedPassportNumber": {
+    "message": "护照号码"
+  },
+  "typedLicenceNumber": {
+    "message": "驾驶证号码"
+  },
+  "typedLicenceClass": {
+    "message": "准驾车型"
+  },
+  "typedRegion": {
+    "message": "州或地区"
+  },
+  "typedSsid": {
+    "message": "网络名称"
+  },
+  "typedSecurity": {
+    "message": "安全性"
+  },
+  "typedHiddenNetwork": {
+    "message": "隐藏网络（不广播名称）"
+  },
+  "typedProduct": {
+    "message": "产品"
+  },
+  "typedVersion": {
+    "message": "版本"
+  },
+  "typedLicenseKey": {
+    "message": "许可证密钥"
+  },
+  "typedLicensedTo": {
+    "message": "许可给"
+  },
+  "typedRegisteredEmail": {
+    "message": "注册邮箱"
+  },
+  "typedOrderNumber": {
+    "message": "订单号"
+  },
+  "typedPurchaseDate": {
+    "message": "购买日期"
+  },
+  "typedDownloadPage": {
+    "message": "下载页面"
+  },
+  "typedWalletType": {
+    "message": "钱包类型"
+  },
+  "typedNetwork": {
+    "message": "网络"
+  },
+  "typedAddress": {
+    "message": "收款地址"
+  },
+  "typedRecoveryPhrase": {
+    "message": "助记词"
+  },
+  "typedWalletPassword": {
+    "message": "钱包密码"
+  },
+  "typedDerivationPath": {
+    "message": "派生路径"
+  },
+  "typedKeyType": {
+    "message": "密钥类型"
+  },
+  "typedFingerprint": {
+    "message": "指纹"
+  },
+  "typedSshAgent": {
+    "message": "配合 SSH 代理使用"
+  },
+  "typedBirthDate": {
+    "message": "出生日期"
+  },
+  "typedCompany": {
+    "message": "公司"
+  },
+  "typedPin": {
+    "message": "PIN"
+  },
+  "typedPassword": {
+    "message": "密码"
+  },
+  "typedYes": {
+    "message": "是"
+  },
+  "typedPrivateKeyHint": {
+    "message": "粘贴 OpenSSH 格式的完整私钥，从 -----BEGIN 到 -----END。"
+  },
+  "typedSshAgentCannot": {
+    "message": "暂时无法配合 SSH 代理使用"
+  },
+  "typedSshPassphrase": {
+    "message": "密码短语"
+  },
+  "typedSshNeedsPassphrase": {
+    "message": "此密钥受密码短语保护。输入密码短语以导入密钥。"
+  },
+  "typedSshWrongPassphrase": {
+    "message": "此密码短语无法打开该密钥。"
+  },
+  "typedSshInvalid": {
+    "message": "Passyble 无法读取此 SSH 密钥。请粘贴完整的私钥，从 BEGIN 行到 END 行。"
+  },
+  "typedShowQr": {
+    "message": "显示二维码"
+  },
+  "typedQrTitle": {
+    "message": "加入 $NETWORK$",
+    "placeholders": {
+      "network": {
+        "content": "$1",
+        "example": "Home"
+      }
+    }
+  },
+  "typedQrHint": {
+    "message": "用手机相机扫描此二维码即可加入网络。二维码包含密码，只给你信任的人看。"
+  },
+  "typedChooseType": {
+    "message": "您要保存什么?"
+  },
+  "typedShow": {
+    "message": "显示$FIELD$",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedHide": {
+    "message": "隐藏$FIELD$",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedCopy": {
+    "message": "复制$FIELD$",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedCopied": {
+    "message": "已复制$FIELD$",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "Network name"
+      }
+    }
+  },
+  "typedCopiedClears": {
+    "message": "已复制$FIELD$(45 秒后清除)",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedEditInApp": {
+    "message": "请在 Passyble 应用中编辑此项目。"
+  },
+  "typedDelete": {
+    "message": "删除项目"
+  },
+  "typedTitleNeeded": {
+    "message": "请输入标题。"
+  },
+  "typedAttachments_other": {
+    "message": "已附加 $COUNT$ 个文件",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settingBreachWatch": {
+    "message": "自动检查已保存的密码是否泄露"
+  },
+  "settingBreachWatchDetails": {
+    "message": "只有每个密码哈希的前 5 个字符会离开此浏览器。"
+  },
+  "noticeBreachTitle": {
+    "message": "在数据泄露中发现了一个已保存的密码"
+  },
+  "noticeBreachText": {
+    "message": "$TITLE$ 的密码出现在数据泄露中。请尽快更改。",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "noticeBreachMany_other": {
+    "message": "$COUNT$ 个登录的密码出现在数据泄露中。请尽快更改。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "popupBreached": {
+    "message": "已泄露"
+  },
+  "popupBreachedTitle": {
+    "message": "此密码出现在数据泄露中。请尽快更改。"
   }
 }

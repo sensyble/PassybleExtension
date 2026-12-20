@@ -108,6 +108,48 @@ export class LocalBackend {
     return this._copyCall('deleteQuarantined', [String(id)]);
   }
 
+  /**
+   * A typed item (SSH key, bank account, Wi-Fi network...) whole for the editor, secrets included:
+   * `{ id, kind, title, notes, username, password, urls, favorite, attachments, data }`. With "Confirm it's
+   * you" on, `verification_required` until a grant comes with it.
+   */
+  typedItem(id, grant = null) {
+    return this._vaultCall('getTypedItem', [String(id), grantArg(grant)]);
+  }
+
+  /** Adds or changes a typed item (`{ id?, kind, title?, notes?, username?, password?, urls?, data, passphrase? }`): `{ id, kind, title }`. */
+  typedSave(edit, grant = null) {
+    return this._vaultCall('saveTypedItem', [JSON.stringify(edit ?? {}), grantArg(grant)]);
+  }
+
+  /** Moves a typed item to the trash: `{ deleted: true }`. */
+  typedDelete(id) {
+    return this._vaultCall('deleteTypedItem', [String(id)]);
+  }
+
+  // The automatic breach checks (breach-watch.js). None of them counts as a use of the vault.
+  breachWatchEnabled() { return this._vaultCall('breachWatchEnabled', []); }
+  setBreachWatchEnabled(on) { return this._vaultCall('setBreachWatchEnabled', [!!on]); }
+  breachWatchPlan(nowMs, max) { return this._vaultCall('breachWatchPlan', [Number(nowMs), Math.max(1, Math.floor(Number(max) || 1))]); }
+  breachWatchRecord(prefix, body, nowMs) { return this._vaultCall('breachWatchRecord', [String(prefix), String(body ?? ''), Number(nowMs)]); }
+  breachWatchRecordError(prefix, nowMs) { return this._vaultCall('breachWatchRecordError', [String(prefix), Number(nowMs)]); }
+  breachWatchAlerts() { return this._vaultCall('breachWatchAlerts', []); }
+  breachWatchMarkNotified(ids) { return this._vaultCall('breachWatchMarkNotified', [JSON.stringify((ids || []).map(String))]); }
+  breachWatchFound() { return this._vaultCall('breachWatchFound', []); }
+  breachWatchNextDue(nowMs) { return this._vaultCall('breachWatchNextDue', [Number(nowMs)]); }
+
+  _vaultCall(name, args) {
+    return this.withAgent(async (agent) => {
+      if (typeof agent[name] !== 'function') {
+        throw new PassError(ErrorCode.NOT_SUPPORTED, 'This build of the browser vault cannot do this yet');
+      }
+      agent.tick();
+      const out = parse(agent[name](...args));
+      if (out.error) throw toError(out.error);
+      return out.result ?? {};
+    });
+  }
+
   _copyCall(name, args) {
     return this.withAgent(async (agent) => {
       if (typeof agent[name] !== 'function') {
@@ -585,4 +627,9 @@ function parseEffects(text) {
 function toError(error) {
   return new PassError(typeof error?.code === 'string' ? error.code : ErrorCode.INTERNAL,
     typeof error?.message === 'string' ? error.message : undefined);
+}
+
+/** A grant token for the WebAssembly's optional argument (`undefined`: none). */
+function grantArg(grant) {
+  return typeof grant === 'string' && grant ? grant : undefined;
 }

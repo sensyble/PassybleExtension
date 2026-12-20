@@ -147,6 +147,12 @@
           <span class="qrow-text"><label class="qrow-name" for="q-saveBanner" data-i18n="settingSaveBanner">Offer to save logins</label><span class="qrow-cap" data-i18n="settingSaveBannerDetails">Asks after you sign in with a new login.</span></span>
           <label class="switch"><input type="checkbox" id="q-saveBanner" data-key="saveBanner"><i></i></label>
         </div>
+        <!-- The vault in this browser only: the Passyble app checks its own vault. -->
+        <div class="qrow" id="q-breachWatch-row" hidden>
+          <span class="qrow-icon" data-icon="shield" data-icon-size="20"></span>
+          <span class="qrow-text"><label class="qrow-name" for="q-breachWatch" data-i18n="settingBreachWatch">Check saved passwords for breaches automatically</label><span class="qrow-cap" data-i18n="settingBreachWatchDetails">Only the first 5 characters of each password's hash leave this browser.</span></span>
+          <label class="switch"><input type="checkbox" id="q-breachWatch" data-key="breachWatch"><i></i></label>
+        </div>
       </div>
       <button class="qmore" id="quick-more" type="button">
         <span class="qrow-icon" data-icon="gear" data-icon-size="20"></span>
@@ -221,6 +227,11 @@
         <h3 class="section-title" id="notes-title" data-i18n="popupSecureNotes">Secure notes</h3>
         <ul class="list" id="notes-list" aria-label="Secure notes" data-i18n-aria-label="popupSecureNotes"></ul>
       </div>
+      <!-- SSH keys, bank accounts, Wi-Fi networks and the other typed kinds (items.list); the heading names the kind chosen. -->
+      <div id="typed" hidden>
+        <h3 class="section-title" id="typed-title" hidden></h3>
+        <ul class="list" id="typed-list"></ul>
+      </div>
       <div id="other" hidden>
         <h3 class="section-title" id="other-title"></h3>
         <ul class="list" id="other-list"></ul>
@@ -244,6 +255,14 @@
         <h2 id="note-heading"></h2>
       </div>
       <div id="note-body"></div>
+    </section>
+
+    <section class="view" id="view-item" hidden>
+      <div class="view-head">
+        <button class="icon-btn" id="item-back" type="button" title="Back (Esc)" aria-label="Back" data-i18n-title="popupBackEsc" data-i18n-aria-label="popupBack" data-icon="back" data-icon-size="18"></button>
+        <h2 id="item-heading"></h2>
+      </div>
+      <div id="item-body"></div>
     </section>
 
     <section class="view" id="view-review" hidden>

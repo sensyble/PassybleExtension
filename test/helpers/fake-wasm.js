@@ -49,7 +49,15 @@ export function vaultFileAccess(file) {
   }
 }
 
+/** The `WIFI:` text (pass-core `wifi_qr_text`, without escaping): enough for the tests to see what went in. */
+export function wifiQrPayload(ssid, password, security, hidden) {
+  return `WIFI:T:${security === 'none' ? 'nopass' : 'WPA'};S:${ssid};${password ? `P:${password};` : ''}${hidden ? 'H:true;' : ''};`;
+}
+
+export const fakeQr = { last: null };
+
 export function qrSvgPath(text) {
+  fakeQr.last = text;
   return text ? ok({ size: 29, path: `M4 4h1v1h-1z` }) : err('invalid_params');
 }
 
@@ -182,6 +190,7 @@ const keyOf = (password) => {
 };
 const hex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, '0')).join('');
 const ok = (result) => JSON.stringify({ result });
+const TYPED = ['ssh_key', 'api_credential', 'bank_account', 'passport', 'driver_licence', 'wifi', 'software_licence', 'crypto_wallet'];
 const err = (code, message = code) => JSON.stringify({ error: { code, message } });
 let grantSeq = 0;
 /** Every BrowserAgent made, so a test can reach the vault the background holds. */
@@ -348,6 +357,95 @@ export class BrowserAgent {
     return ok({ deleted: true });
   }
 
+  // The typed kinds (SSH keys, Wi-Fi networks...): `vault.typed` holds { id, kind, title, notes, username, password, urls,
+  // favorite, data }. The fake checks only what the background relies on.
+  _typed() { return (this.vault.typed ??= []); }
+
+  getTypedItem(id, grant) {
+    if (!this.unlocked) return err('locked');
+    const item = this._typed().find((x) => x.id === id);
+    if (!item) return err('not_found', 'no such item');
+    if (this.cfg.verify_each_fill && !(grant && this.grants.delete(grant))) return err('verification_required');
+    return ok({ ...structuredClone(item), attachments: 0 });
+  }
+
+  saveTypedItem(json, grant) {
+    if (!this.unlocked) return err('locked');
+    const e = JSON.parse(json);
+    if (!TYPED.includes(e.kind)) return err('invalid_params', 'not a typed kind');
+    if (this.cfg.verify_each_fill && !(grant && this.grants.delete(grant))) return err('verification_required');
+    let item = e.id ? this._typed().find((x) => x.id === e.id) : null;
+    if (e.id && !item) return err('not_found', 'no such item');
+    if (item && item.kind !== e.kind) return err('invalid_params', "the type of an item can't change");
+    if (!item) {
+      item = { id: `typed-${this._typed().length + 1}`, kind: e.kind, title: '', notes: '', username: '', password: '', urls: [], favorite: false, data: {} };
+      this._typed().push(item);
+    }
+    for (const k of ['title', 'notes', 'username', 'password', 'urls', 'favorite']) if (e[k] !== undefined) item[k] = e[k];
+    Object.assign(item.data, e.data || {});
+    if (!item.title) item.title = item.data.ssid || item.data.bank_name || '';
+    if (!item.title) return err('invalid_params', 'title');
+    this._changed();
+    return ok({ id: item.id, kind: item.kind, title: item.title });
+  }
+
+  deleteTypedItem(id) {
+    if (!this.unlocked) return err('locked');
+    if (!this._typed().some((x) => x.id === id)) return err('not_found');
+    this.vault.typed = this._typed().filter((x) => x.id !== id);
+    this._changed();
+    return ok({ deleted: true });
+  }
+
+  // Breach watch: one range per login with a password, prefix `PFX` + its index; a body with `FOUND` finds it.
+  _bw() { return (this.vault.breach ??= { enabled: false, checked: {}, found: {}, notified: {} }); }
+  breachWatchEnabled() { return this.unlocked ? ok({ enabled: this._bw().enabled }) : err('locked'); }
+  setBreachWatchEnabled(on) {
+    if (!this.unlocked) return err('locked');
+    this._bw().enabled = !!on;
+    this._write();
+    return ok({ enabled: !!on });
+  }
+  breachWatchPlan(now, max) {
+    if (!this.unlocked) return err('locked');
+    const bw = this._bw();
+    if (!bw.enabled) return ok({ checks: [] });
+    const checks = this.vault.logins.filter((l) => l.password).map((l, i) => ({ prefix: `ABC${String(i).padStart(2, '0')}`, item_ids: [l.id] }))
+      .filter((c) => !bw.checked[c.prefix]).slice(0, max);
+    return ok({ checks });
+  }
+  breachWatchRecord(prefix, body, now) {
+    if (!this.unlocked) return err('locked');
+    const bw = this._bw();
+    if (!/^[0-9A-Z]{5}$/.test(prefix)) return err('invalid_params', 'bad prefix');
+    bw.checked[prefix] = now;
+    const login = this.vault.logins.filter((l) => l.password)[Number(prefix.slice(3))];
+    const found = body.includes('FOUND') && login && !bw.found[login.id];
+    if (found) bw.found[login.id] = { item_id: login.id, title: login.title, count: 3, checked_at: now };
+    this._write();
+    return ok({ new_alerts: found ? 1 : 0 });
+  }
+  breachWatchRecordError(prefix, now) {
+    if (!this.unlocked) return err('locked');
+    (this._bw().errors ??= []).push([prefix, now]);
+    this._bw().checked[prefix] = now;
+    this._write();
+    return ok({});
+  }
+  breachWatchAlerts() {
+    if (!this.unlocked) return err('locked');
+    const bw = this._bw();
+    return ok({ alerts: Object.values(bw.found).filter((a) => !bw.notified[a.item_id]) });
+  }
+  breachWatchMarkNotified(ids) {
+    if (!this.unlocked) return err('locked');
+    for (const id of JSON.parse(ids)) this._bw().notified[id] = true;
+    this._write();
+    return ok({});
+  }
+  breachWatchFound() { return this.unlocked ? ok({ found: Object.values(this._bw().found) }) : err('locked'); }
+  breachWatchNextDue(now) { return this.unlocked ? ok({ next_due: this._bw().enabled ? now : null }) : err('locked'); }
+
   setOptions(json) {
     const o = JSON.parse(json);
     for (const k of Object.keys(o)) if (!['auto_lock_secs', 'keep_list', 'verify_each_fill'].includes(k)) return err('invalid_params');
@@ -475,6 +573,30 @@ export class BrowserAgent {
         const items = (this.vault.notes || []).filter((n) => words.every((w) => n.title.toLowerCase().includes(w)))
           .map(({ id, title }) => ({ id, title, favorite: false, updated: 0, vault_id: this.vault.id }));
         return out(ok({ items, truncated: false, locked: false, vaults: [] }));
+      }
+      case 'items.list': {
+        const kinds = Array.isArray(p.kinds) && p.kinds.length ? p.kinds : TYPED;
+        const items = this._typed().filter((x) => kinds.includes(x.kind)).map((x) => ({ id: x.id, kind: x.kind, title: x.title,
+          detail: x.data.ssid || x.data.bank_name || '', favorite: !!x.favorite, updated: 0, attachments: 0, vault_id: this.vault.id }));
+        return out(ok({ items, truncated: false, locked: false, vaults: [] }));
+      }
+      case 'items.get': {
+        const x = this._typed().find((i) => i.id === p.id);
+        if (!x) return out(err('not_found', 'no such item'));
+        if (needsCheck()) return out(err('verification_required', "Confirm it's you, then try again"));
+        const fields = [];
+        if (x.password) fields.push({ name: 'password', secret: true });
+        const nested = { wifi: 'wifi', bank_account: 'bank' }[x.kind] || x.kind;
+        for (const [k, v] of Object.entries(x.data)) fields.push({ name: `${nested}.${k}`, value: String(v), secret: false });
+        return out(ok({ id: x.id, kind: x.kind, title: x.title, detail: '', urls: x.urls, notes: x.notes, fields, attachments: [],
+          favorite: !!x.favorite, updated: 0, vault: null }));
+      }
+      case 'items.reveal': {
+        const x = this._typed().find((i) => i.id === p.id);
+        if (!x || p.field !== 'password' || !x.password) return out(err('not_found', 'this item has no such field'));
+        if (needsCheck()) return out(err('verification_required', "Confirm it's you, then try again"));
+        if (p.copy === true) { this.effects.push({ type: 'copy', text: x.password }); return out(ok({ copied: true })); }
+        return out(ok({ name: 'password', value: x.password }));
       }
       case 'notes.get': {
         const n = (this.vault.notes || []).find((x) => x.id === p.id);

@@ -3736,5 +3736,473 @@
   },
   "httpAuthUseBrowser": {
     "message": "Dialog des Browsers verwenden"
+  },
+  "typedKindSshKey": {
+    "message": "SSH-Schlüssel"
+  },
+  "typedKindApiCredential": {
+    "message": "API-Zugangsdaten"
+  },
+  "typedKindBankAccount": {
+    "message": "Bankkonto"
+  },
+  "typedKindPassport": {
+    "message": "Reisepass"
+  },
+  "typedKindDriverLicence": {
+    "message": "Führerschein"
+  },
+  "typedKindWifi": {
+    "message": "WLAN-Netzwerk"
+  },
+  "typedKindSoftwareLicence": {
+    "message": "Softwarelizenz"
+  },
+  "typedKindCryptoWallet": {
+    "message": "Krypto-Wallet"
+  },
+  "typedFilterSshKey": {
+    "message": "SSH-Schlüssel"
+  },
+  "typedFilterApiCredential": {
+    "message": "API-Zugangsdaten"
+  },
+  "typedFilterBankAccount": {
+    "message": "Bankkonten"
+  },
+  "typedFilterPassport": {
+    "message": "Reisepässe"
+  },
+  "typedFilterDriverLicence": {
+    "message": "Führerscheine"
+  },
+  "typedFilterWifi": {
+    "message": "WLAN-Netzwerke"
+  },
+  "typedFilterSoftwareLicence": {
+    "message": "Softwarelizenzen"
+  },
+  "typedFilterCryptoWallet": {
+    "message": "Krypto-Wallets"
+  },
+  "typedNewSshKey": {
+    "message": "Neuer SSH-Schlüssel"
+  },
+  "typedNewApiCredential": {
+    "message": "Neue API-Zugangsdaten"
+  },
+  "typedNewBankAccount": {
+    "message": "Neues Bankkonto"
+  },
+  "typedNewPassport": {
+    "message": "Neuer Reisepass"
+  },
+  "typedNewDriverLicence": {
+    "message": "Neuer Führerschein"
+  },
+  "typedNewWifi": {
+    "message": "Neues WLAN-Netzwerk"
+  },
+  "typedNewSoftwareLicence": {
+    "message": "Neue Softwarelizenz"
+  },
+  "typedNewCryptoWallet": {
+    "message": "Neues Krypto-Wallet"
+  },
+  "typedEditSshKey": {
+    "message": "SSH-Schlüssel bearbeiten"
+  },
+  "typedEditApiCredential": {
+    "message": "API-Zugangsdaten bearbeiten"
+  },
+  "typedEditBankAccount": {
+    "message": "Bankkonto bearbeiten"
+  },
+  "typedEditPassport": {
+    "message": "Reisepass bearbeiten"
+  },
+  "typedEditDriverLicence": {
+    "message": "Führerschein bearbeiten"
+  },
+  "typedEditWifi": {
+    "message": "WLAN-Netzwerk bearbeiten"
+  },
+  "typedEditSoftwareLicence": {
+    "message": "Softwarelizenz bearbeiten"
+  },
+  "typedEditCryptoWallet": {
+    "message": "Krypto-Wallet bearbeiten"
+  },
+  "typedNewItem": {
+    "message": "Neuer Eintrag"
+  },
+  "typedTitleHintSshKey": {
+    "message": "Optional: der Kommentar, wenn leer"
+  },
+  "typedTitleHintApiCredential": {
+    "message": "z. B. Zahlungs-API"
+  },
+  "typedTitleHintBankAccount": {
+    "message": "Optional: der Name der Bank, wenn leer"
+  },
+  "typedTitleHintDocument": {
+    "message": "Optional: der vollständige Name, wenn leer"
+  },
+  "typedTitleHintWifi": {
+    "message": "Optional: der Netzwerkname, wenn leer"
+  },
+  "typedTitleHintSoftwareLicence": {
+    "message": "Optional: das Produkt, wenn leer"
+  },
+  "typedTitleHintCryptoWallet": {
+    "message": "z. B. Hardware-Wallet"
+  },
+  "typedChoose": {
+    "message": "Nicht angegeben"
+  },
+  "typedCredentialApiKey": {
+    "message": "API-Schlüssel"
+  },
+  "typedCredentialBearer": {
+    "message": "Bearer-Token"
+  },
+  "typedCredentialOauthClient": {
+    "message": "OAuth-Client"
+  },
+  "typedCredentialBasic": {
+    "message": "Basic-Authentifizierung"
+  },
+  "typedAccountChecking": {
+    "message": "Girokonto"
+  },
+  "typedAccountSavings": {
+    "message": "Sparkonto"
+  },
+  "typedAccountBusiness": {
+    "message": "Geschäftskonto"
+  },
+  "typedSecurityNone": {
+    "message": "Keine (offenes Netzwerk)"
+  },
+  "typedWalletHardware": {
+    "message": "Hardware"
+  },
+  "typedWalletSoftware": {
+    "message": "Software"
+  },
+  "typedWalletExchange": {
+    "message": "Börse"
+  },
+  "typedWalletPaper": {
+    "message": "Papier"
+  },
+  "typedFullName": {
+    "message": "Vollständiger Name"
+  },
+  "typedNationality": {
+    "message": "Staatsangehörigkeit"
+  },
+  "typedIssuingCountry": {
+    "message": "Ausstellungsland"
+  },
+  "typedIssuingAuthority": {
+    "message": "Ausstellende Behörde"
+  },
+  "typedBirthPlace": {
+    "message": "Geburtsort"
+  },
+  "typedSex": {
+    "message": "Geschlecht"
+  },
+  "typedIssuedOn": {
+    "message": "Ausgestellt am"
+  },
+  "typedExpiresOn": {
+    "message": "Gültig bis"
+  },
+  "typedPrivateKey": {
+    "message": "Privater Schlüssel"
+  },
+  "typedPublicKey": {
+    "message": "Öffentlicher Schlüssel"
+  },
+  "typedComment": {
+    "message": "Kommentar"
+  },
+  "typedKeyId": {
+    "message": "Schlüssel-ID"
+  },
+  "typedSecret": {
+    "message": "Geheimnis"
+  },
+  "typedEndpoint": {
+    "message": "Endpunkt"
+  },
+  "typedCredentialType": {
+    "message": "Art der Zugangsdaten"
+  },
+  "typedValidFrom": {
+    "message": "Gültig ab"
+  },
+  "typedBankName": {
+    "message": "Name der Bank"
+  },
+  "typedAccountHolder": {
+    "message": "Kontoinhaber"
+  },
+  "typedAccountType": {
+    "message": "Kontoart"
+  },
+  "typedAccountNumber": {
+    "message": "Kontonummer"
+  },
+  "typedRoutingNumber": {
+    "message": "Bankleitzahl"
+  },
+  "typedIban": {
+    "message": "IBAN"
+  },
+  "typedBic": {
+    "message": "BIC oder SWIFT-Code"
+  },
+  "typedBranch": {
+    "message": "Filiale"
+  },
+  "typedPassportNumber": {
+    "message": "Passnummer"
+  },
+  "typedLicenceNumber": {
+    "message": "Führerscheinnummer"
+  },
+  "typedLicenceClass": {
+    "message": "Führerscheinklasse"
+  },
+  "typedRegion": {
+    "message": "Bundesland oder Region"
+  },
+  "typedSsid": {
+    "message": "Netzwerkname"
+  },
+  "typedSecurity": {
+    "message": "Sicherheit"
+  },
+  "typedHiddenNetwork": {
+    "message": "Verstecktes Netzwerk (sendet seinen Namen nicht)"
+  },
+  "typedProduct": {
+    "message": "Produkt"
+  },
+  "typedVersion": {
+    "message": "Version"
+  },
+  "typedLicenseKey": {
+    "message": "Lizenzschlüssel"
+  },
+  "typedLicensedTo": {
+    "message": "Lizenziert für"
+  },
+  "typedRegisteredEmail": {
+    "message": "Registrierte E-Mail"
+  },
+  "typedOrderNumber": {
+    "message": "Bestellnummer"
+  },
+  "typedPurchaseDate": {
+    "message": "Kaufdatum"
+  },
+  "typedDownloadPage": {
+    "message": "Downloadseite"
+  },
+  "typedWalletType": {
+    "message": "Wallet-Art"
+  },
+  "typedNetwork": {
+    "message": "Netzwerk"
+  },
+  "typedAddress": {
+    "message": "Empfangsadresse"
+  },
+  "typedRecoveryPhrase": {
+    "message": "Wiederherstellungsphrase"
+  },
+  "typedWalletPassword": {
+    "message": "Wallet-Passwort"
+  },
+  "typedDerivationPath": {
+    "message": "Ableitungspfad"
+  },
+  "typedKeyType": {
+    "message": "Schlüsseltyp"
+  },
+  "typedFingerprint": {
+    "message": "Fingerabdruck"
+  },
+  "typedSshAgent": {
+    "message": "Mit SSH-Agent verwenden"
+  },
+  "typedBirthDate": {
+    "message": "Geburtsdatum"
+  },
+  "typedCompany": {
+    "message": "Firma"
+  },
+  "typedPin": {
+    "message": "PIN"
+  },
+  "typedPassword": {
+    "message": "Passwort"
+  },
+  "typedYes": {
+    "message": "Ja"
+  },
+  "typedPrivateKeyHint": {
+    "message": "Füge den ganzen privaten Schlüssel im OpenSSH-Format ein, von -----BEGIN bis -----END."
+  },
+  "typedSshAgentCannot": {
+    "message": "Kann noch nicht mit dem SSH-Agent verwendet werden"
+  },
+  "typedSshPassphrase": {
+    "message": "Passphrase"
+  },
+  "typedSshNeedsPassphrase": {
+    "message": "Dieser Schlüssel ist mit einer Passphrase geschützt. Gib sie ein, um ihn zu importieren."
+  },
+  "typedSshWrongPassphrase": {
+    "message": "Diese Passphrase öffnet den Schlüssel nicht."
+  },
+  "typedSshInvalid": {
+    "message": "Passyble kann diesen SSH-Schlüssel nicht lesen. Füge den ganzen privaten Schlüssel ein, von der BEGIN-Zeile bis zur END-Zeile."
+  },
+  "typedShowQr": {
+    "message": "QR-Code anzeigen"
+  },
+  "typedQrTitle": {
+    "message": "$NETWORK$ beitreten",
+    "placeholders": {
+      "network": {
+        "content": "$1",
+        "example": "Home"
+      }
+    }
+  },
+  "typedQrHint": {
+    "message": "Scanne diesen Code mit der Kamera eines Telefons, um dem Netzwerk beizutreten. Er enthält das Passwort, zeige ihn also nur Personen, denen du vertraust."
+  },
+  "typedChooseType": {
+    "message": "Was möchtest du speichern?"
+  },
+  "typedShow": {
+    "message": "$FIELD$ anzeigen",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedHide": {
+    "message": "$FIELD$ verbergen",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedCopy": {
+    "message": "$FIELD$ kopieren",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedCopied": {
+    "message": "$FIELD$ kopiert",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "Network name"
+      }
+    }
+  },
+  "typedCopiedClears": {
+    "message": "$FIELD$ kopiert (wird nach 45 s gelöscht)",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedEditInApp": {
+    "message": "Bearbeite diesen Eintrag in der Passyble-App."
+  },
+  "typedDelete": {
+    "message": "Eintrag löschen"
+  },
+  "typedTitleNeeded": {
+    "message": "Gib einen Titel ein."
+  },
+  "typedAttachments_one": {
+    "message": "$COUNT$ Datei angehängt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "typedAttachments_other": {
+    "message": "$COUNT$ Dateien angehängt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settingBreachWatch": {
+    "message": "Gespeicherte Passwörter automatisch auf Datenlecks prüfen"
+  },
+  "settingBreachWatchDetails": {
+    "message": "Nur die ersten 5 Zeichen des Hashes jedes Passworts verlassen diesen Browser."
+  },
+  "noticeBreachTitle": {
+    "message": "Ein gespeichertes Passwort wurde in einem Datenleck gefunden"
+  },
+  "noticeBreachText": {
+    "message": "Das Passwort für $TITLE$ ist in einem Datenleck aufgetaucht. Ändere es bald.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "noticeBreachMany_one": {
+    "message": "Das Passwort von $COUNT$ Login ist in einem Datenleck aufgetaucht. Ändere es bald.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "noticeBreachMany_other": {
+    "message": "Die Passwörter von $COUNT$ Logins sind in einem Datenleck aufgetaucht. Ändere sie bald.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "popupBreached": {
+    "message": "Geleakt"
+  },
+  "popupBreachedTitle": {
+    "message": "Dieses Passwort ist in einem Datenleck aufgetaucht. Ändere es bald."
   }
 }

@@ -28,6 +28,8 @@ test('MV3 with the minimal permission set', () => {
     ['activeTab', 'alarms', 'clipboardWrite', 'contextMenus', 'identity', 'idle', 'nativeMessaging', 'offscreen', 'privacy', 'scripting', 'storage', 'unlimitedStorage',
       'webRequest', 'webRequestAuthProvider']);
   assert.deepEqual(manifest.host_permissions, ['<all_urls>']);
+  // Asked for when the user turns on the automatic breach checks, so an update adds no permission warning.
+  assert.deepEqual(manifest.optional_permissions, ['notifications']);
   assert.equal(manifest.background.service_worker, 'src/background.js');
   assert.equal(manifest.background.type, 'module');
 });

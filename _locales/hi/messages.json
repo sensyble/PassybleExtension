@@ -3736,5 +3736,473 @@
   },
   "httpAuthUseBrowser": {
     "message": "ब्राउज़र का डायलॉग उपयोग करें"
+  },
+  "typedKindSshKey": {
+    "message": "SSH कुंजी"
+  },
+  "typedKindApiCredential": {
+    "message": "API क्रेडेंशियल"
+  },
+  "typedKindBankAccount": {
+    "message": "बैंक खाता"
+  },
+  "typedKindPassport": {
+    "message": "पासपोर्ट"
+  },
+  "typedKindDriverLicence": {
+    "message": "ड्राइविंग लाइसेंस"
+  },
+  "typedKindWifi": {
+    "message": "वाई-फ़ाई नेटवर्क"
+  },
+  "typedKindSoftwareLicence": {
+    "message": "सॉफ़्टवेयर लाइसेंस"
+  },
+  "typedKindCryptoWallet": {
+    "message": "क्रिप्टो वॉलेट"
+  },
+  "typedFilterSshKey": {
+    "message": "SSH कुंजियां"
+  },
+  "typedFilterApiCredential": {
+    "message": "API क्रेडेंशियल"
+  },
+  "typedFilterBankAccount": {
+    "message": "बैंक खाते"
+  },
+  "typedFilterPassport": {
+    "message": "पासपोर्ट"
+  },
+  "typedFilterDriverLicence": {
+    "message": "ड्राइविंग लाइसेंस"
+  },
+  "typedFilterWifi": {
+    "message": "वाई-फ़ाई नेटवर्क"
+  },
+  "typedFilterSoftwareLicence": {
+    "message": "सॉफ़्टवेयर लाइसेंस"
+  },
+  "typedFilterCryptoWallet": {
+    "message": "क्रिप्टो वॉलेट"
+  },
+  "typedNewSshKey": {
+    "message": "नई SSH कुंजी"
+  },
+  "typedNewApiCredential": {
+    "message": "नया API क्रेडेंशियल"
+  },
+  "typedNewBankAccount": {
+    "message": "नया बैंक खाता"
+  },
+  "typedNewPassport": {
+    "message": "नया पासपोर्ट"
+  },
+  "typedNewDriverLicence": {
+    "message": "नया ड्राइविंग लाइसेंस"
+  },
+  "typedNewWifi": {
+    "message": "नया वाई-फ़ाई नेटवर्क"
+  },
+  "typedNewSoftwareLicence": {
+    "message": "नया सॉफ़्टवेयर लाइसेंस"
+  },
+  "typedNewCryptoWallet": {
+    "message": "नया क्रिप्टो वॉलेट"
+  },
+  "typedEditSshKey": {
+    "message": "SSH कुंजी बदलें"
+  },
+  "typedEditApiCredential": {
+    "message": "API क्रेडेंशियल बदलें"
+  },
+  "typedEditBankAccount": {
+    "message": "बैंक खाता बदलें"
+  },
+  "typedEditPassport": {
+    "message": "पासपोर्ट बदलें"
+  },
+  "typedEditDriverLicence": {
+    "message": "ड्राइविंग लाइसेंस बदलें"
+  },
+  "typedEditWifi": {
+    "message": "वाई-फ़ाई नेटवर्क बदलें"
+  },
+  "typedEditSoftwareLicence": {
+    "message": "सॉफ़्टवेयर लाइसेंस बदलें"
+  },
+  "typedEditCryptoWallet": {
+    "message": "क्रिप्टो वॉलेट बदलें"
+  },
+  "typedNewItem": {
+    "message": "नया आइटम"
+  },
+  "typedTitleHintSshKey": {
+    "message": "वैकल्पिक: खाली छोड़ने पर टिप्पणी"
+  },
+  "typedTitleHintApiCredential": {
+    "message": "जैसे पेमेंट API"
+  },
+  "typedTitleHintBankAccount": {
+    "message": "वैकल्पिक: खाली छोड़ने पर बैंक का नाम"
+  },
+  "typedTitleHintDocument": {
+    "message": "वैकल्पिक: खाली छोड़ने पर पूरा नाम"
+  },
+  "typedTitleHintWifi": {
+    "message": "वैकल्पिक: खाली छोड़ने पर नेटवर्क का नाम"
+  },
+  "typedTitleHintSoftwareLicence": {
+    "message": "वैकल्पिक: खाली छोड़ने पर प्रोडक्ट"
+  },
+  "typedTitleHintCryptoWallet": {
+    "message": "जैसे हार्डवेयर वॉलेट"
+  },
+  "typedChoose": {
+    "message": "नहीं चुना"
+  },
+  "typedCredentialApiKey": {
+    "message": "API कुंजी"
+  },
+  "typedCredentialBearer": {
+    "message": "बेयरर टोकन"
+  },
+  "typedCredentialOauthClient": {
+    "message": "OAuth क्लाइंट"
+  },
+  "typedCredentialBasic": {
+    "message": "बेसिक ऑथेंटिकेशन"
+  },
+  "typedAccountChecking": {
+    "message": "चालू खाता"
+  },
+  "typedAccountSavings": {
+    "message": "बचत खाता"
+  },
+  "typedAccountBusiness": {
+    "message": "व्यावसायिक खाता"
+  },
+  "typedSecurityNone": {
+    "message": "कोई नहीं (खुला नेटवर्क)"
+  },
+  "typedWalletHardware": {
+    "message": "हार्डवेयर"
+  },
+  "typedWalletSoftware": {
+    "message": "सॉफ़्टवेयर"
+  },
+  "typedWalletExchange": {
+    "message": "एक्सचेंज"
+  },
+  "typedWalletPaper": {
+    "message": "पेपर"
+  },
+  "typedFullName": {
+    "message": "पूरा नाम"
+  },
+  "typedNationality": {
+    "message": "राष्ट्रीयता"
+  },
+  "typedIssuingCountry": {
+    "message": "जारी करने वाला देश"
+  },
+  "typedIssuingAuthority": {
+    "message": "जारी करने वाला प्राधिकरण"
+  },
+  "typedBirthPlace": {
+    "message": "जन्म स्थान"
+  },
+  "typedSex": {
+    "message": "लिंग"
+  },
+  "typedIssuedOn": {
+    "message": "जारी करने की तिथि"
+  },
+  "typedExpiresOn": {
+    "message": "समाप्ति तिथि"
+  },
+  "typedPrivateKey": {
+    "message": "प्राइवेट कुंजी"
+  },
+  "typedPublicKey": {
+    "message": "पब्लिक कुंजी"
+  },
+  "typedComment": {
+    "message": "टिप्पणी"
+  },
+  "typedKeyId": {
+    "message": "कुंजी ID"
+  },
+  "typedSecret": {
+    "message": "सीक्रेट"
+  },
+  "typedEndpoint": {
+    "message": "एंडपॉइंट"
+  },
+  "typedCredentialType": {
+    "message": "क्रेडेंशियल का प्रकार"
+  },
+  "typedValidFrom": {
+    "message": "इस तिथि से मान्य"
+  },
+  "typedBankName": {
+    "message": "बैंक का नाम"
+  },
+  "typedAccountHolder": {
+    "message": "खाताधारक"
+  },
+  "typedAccountType": {
+    "message": "खाते का प्रकार"
+  },
+  "typedAccountNumber": {
+    "message": "खाता संख्या"
+  },
+  "typedRoutingNumber": {
+    "message": "रूटिंग नंबर"
+  },
+  "typedIban": {
+    "message": "IBAN"
+  },
+  "typedBic": {
+    "message": "BIC या SWIFT कोड"
+  },
+  "typedBranch": {
+    "message": "शाखा"
+  },
+  "typedPassportNumber": {
+    "message": "पासपोर्ट नंबर"
+  },
+  "typedLicenceNumber": {
+    "message": "लाइसेंस नंबर"
+  },
+  "typedLicenceClass": {
+    "message": "लाइसेंस श्रेणी"
+  },
+  "typedRegion": {
+    "message": "राज्य या क्षेत्र"
+  },
+  "typedSsid": {
+    "message": "नेटवर्क का नाम"
+  },
+  "typedSecurity": {
+    "message": "सुरक्षा"
+  },
+  "typedHiddenNetwork": {
+    "message": "छिपा नेटवर्क (अपना नाम प्रसारित नहीं करता)"
+  },
+  "typedProduct": {
+    "message": "प्रोडक्ट"
+  },
+  "typedVersion": {
+    "message": "वर्ज़न"
+  },
+  "typedLicenseKey": {
+    "message": "लाइसेंस कुंजी"
+  },
+  "typedLicensedTo": {
+    "message": "इनके नाम लाइसेंस"
+  },
+  "typedRegisteredEmail": {
+    "message": "रजिस्टर्ड ईमेल"
+  },
+  "typedOrderNumber": {
+    "message": "ऑर्डर नंबर"
+  },
+  "typedPurchaseDate": {
+    "message": "खरीद की तिथि"
+  },
+  "typedDownloadPage": {
+    "message": "डाउनलोड पेज"
+  },
+  "typedWalletType": {
+    "message": "वॉलेट का प्रकार"
+  },
+  "typedNetwork": {
+    "message": "नेटवर्क"
+  },
+  "typedAddress": {
+    "message": "प्राप्ति पता"
+  },
+  "typedRecoveryPhrase": {
+    "message": "रिकवरी फ़्रेज़"
+  },
+  "typedWalletPassword": {
+    "message": "वॉलेट पासवर्ड"
+  },
+  "typedDerivationPath": {
+    "message": "डेरिवेशन पाथ"
+  },
+  "typedKeyType": {
+    "message": "कुंजी का प्रकार"
+  },
+  "typedFingerprint": {
+    "message": "फ़िंगरप्रिंट"
+  },
+  "typedSshAgent": {
+    "message": "SSH एजेंट के साथ इस्तेमाल करें"
+  },
+  "typedBirthDate": {
+    "message": "जन्म तिथि"
+  },
+  "typedCompany": {
+    "message": "कंपनी"
+  },
+  "typedPin": {
+    "message": "PIN"
+  },
+  "typedPassword": {
+    "message": "पासवर्ड"
+  },
+  "typedYes": {
+    "message": "हां"
+  },
+  "typedPrivateKeyHint": {
+    "message": "पूरी प्राइवेट कुंजी OpenSSH फ़ॉर्मेट में चिपकाएं, -----BEGIN से -----END तक।"
+  },
+  "typedSshAgentCannot": {
+    "message": "अभी SSH एजेंट के साथ इस्तेमाल नहीं हो सकती"
+  },
+  "typedSshPassphrase": {
+    "message": "पासफ़्रेज़"
+  },
+  "typedSshNeedsPassphrase": {
+    "message": "यह कुंजी पासफ़्रेज़ से सुरक्षित है। कुंजी इंपोर्ट करने के लिए पासफ़्रेज़ डालें।"
+  },
+  "typedSshWrongPassphrase": {
+    "message": "यह पासफ़्रेज़ इस कुंजी को नहीं खोलता।"
+  },
+  "typedSshInvalid": {
+    "message": "Passyble यह SSH कुंजी नहीं पढ़ सकता। पूरी प्राइवेट कुंजी चिपकाएं, BEGIN लाइन से END लाइन तक।"
+  },
+  "typedShowQr": {
+    "message": "QR कोड दिखाएं"
+  },
+  "typedQrTitle": {
+    "message": "$NETWORK$ से जुड़ें",
+    "placeholders": {
+      "network": {
+        "content": "$1",
+        "example": "Home"
+      }
+    }
+  },
+  "typedQrHint": {
+    "message": "नेटवर्क से जुड़ने के लिए इस कोड को फ़ोन के कैमरे से स्कैन करें। इसमें पासवर्ड है, इसलिए इसे सिर्फ़ भरोसेमंद लोगों को दिखाएं।"
+  },
+  "typedChooseType": {
+    "message": "आप क्या सहेजना चाहते हैं?"
+  },
+  "typedShow": {
+    "message": "$FIELD$ दिखाएँ",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedHide": {
+    "message": "$FIELD$ छिपाएँ",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedCopy": {
+    "message": "$FIELD$ कॉपी करें",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedCopied": {
+    "message": "$FIELD$ कॉपी किया गया",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "Network name"
+      }
+    }
+  },
+  "typedCopiedClears": {
+    "message": "$FIELD$ कॉपी किया गया (45 सेकंड में साफ़ होगा)",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedEditInApp": {
+    "message": "इस आइटम को Passyble ऐप में संपादित करें।"
+  },
+  "typedDelete": {
+    "message": "आइटम हटाएँ"
+  },
+  "typedTitleNeeded": {
+    "message": "शीर्षक दर्ज करें।"
+  },
+  "typedAttachments_one": {
+    "message": "$COUNT$ फ़ाइल संलग्न",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "typedAttachments_other": {
+    "message": "$COUNT$ फ़ाइलें संलग्न",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settingBreachWatch": {
+    "message": "सहेजे गए पासवर्ड को डेटा लीक के लिए अपने आप जाँचें"
+  },
+  "settingBreachWatchDetails": {
+    "message": "हर पासवर्ड के हैश के केवल पहले 5 अक्षर इस ब्राउज़र से बाहर जाते हैं।"
+  },
+  "noticeBreachTitle": {
+    "message": "सहेजा गया एक पासवर्ड डेटा लीक में मिला"
+  },
+  "noticeBreachText": {
+    "message": "$TITLE$ का पासवर्ड एक डेटा लीक में दिखा। इसे जल्द बदलें।",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "noticeBreachMany_one": {
+    "message": "$COUNT$ लॉगिन का पासवर्ड एक डेटा लीक में दिखा। इसे जल्द बदलें।",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "noticeBreachMany_other": {
+    "message": "$COUNT$ लॉगिन के पासवर्ड एक डेटा लीक में दिखे। इन्हें जल्द बदलें।",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "popupBreached": {
+    "message": "लीक हुआ"
+  },
+  "popupBreachedTitle": {
+    "message": "यह पासवर्ड एक डेटा लीक में दिखा। इसे जल्द बदलें।"
   }
 }

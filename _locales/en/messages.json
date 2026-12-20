@@ -4670,5 +4670,607 @@
   "httpAuthUseBrowser": {
     "message": "Use browser dialog",
     "description": "Button in the HTTP sign-in window: closes it and shows the browser's own sign-in dialog instead."
+  },
+  "typedKindSshKey": {
+    "message": "SSH key",
+    "description": "Popup: the name of an item type (list rows, type picker, detail view)."
+  },
+  "typedKindApiCredential": {
+    "message": "API credential",
+    "description": "Popup: the name of an item type (list rows, type picker, detail view)."
+  },
+  "typedKindBankAccount": {
+    "message": "Bank account",
+    "description": "Popup: the name of an item type (list rows, type picker, detail view)."
+  },
+  "typedKindPassport": {
+    "message": "Passport",
+    "description": "Popup: the name of an item type (list rows, type picker, detail view)."
+  },
+  "typedKindDriverLicence": {
+    "message": "Driver's license",
+    "description": "Popup: the name of an item type (list rows, type picker, detail view)."
+  },
+  "typedKindWifi": {
+    "message": "Wi-Fi network",
+    "description": "Popup: the name of an item type (list rows, type picker, detail view)."
+  },
+  "typedKindSoftwareLicence": {
+    "message": "Software license",
+    "description": "Popup: the name of an item type (list rows, type picker, detail view)."
+  },
+  "typedKindCryptoWallet": {
+    "message": "Crypto wallet",
+    "description": "Popup: the name of an item type (list rows, type picker, detail view)."
+  },
+  "typedFilterSshKey": {
+    "message": "SSH keys",
+    "description": "Popup, Filter menu: show only items of this type."
+  },
+  "typedFilterApiCredential": {
+    "message": "API credentials",
+    "description": "Popup, Filter menu: show only items of this type."
+  },
+  "typedFilterBankAccount": {
+    "message": "Bank accounts",
+    "description": "Popup, Filter menu: show only items of this type."
+  },
+  "typedFilterPassport": {
+    "message": "Passports",
+    "description": "Popup, Filter menu: show only items of this type."
+  },
+  "typedFilterDriverLicence": {
+    "message": "Driver's licenses",
+    "description": "Popup, Filter menu: show only items of this type."
+  },
+  "typedFilterWifi": {
+    "message": "Wi-Fi networks",
+    "description": "Popup, Filter menu: show only items of this type."
+  },
+  "typedFilterSoftwareLicence": {
+    "message": "Software licenses",
+    "description": "Popup, Filter menu: show only items of this type."
+  },
+  "typedFilterCryptoWallet": {
+    "message": "Crypto wallets",
+    "description": "Popup, Filter menu: show only items of this type."
+  },
+  "typedNewSshKey": {
+    "message": "New SSH key",
+    "description": "Popup editor heading while adding an item of this type."
+  },
+  "typedNewApiCredential": {
+    "message": "New API credential",
+    "description": "Popup editor heading while adding an item of this type."
+  },
+  "typedNewBankAccount": {
+    "message": "New bank account",
+    "description": "Popup editor heading while adding an item of this type."
+  },
+  "typedNewPassport": {
+    "message": "New passport",
+    "description": "Popup editor heading while adding an item of this type."
+  },
+  "typedNewDriverLicence": {
+    "message": "New driver's license",
+    "description": "Popup editor heading while adding an item of this type."
+  },
+  "typedNewWifi": {
+    "message": "New Wi-Fi network",
+    "description": "Popup editor heading while adding an item of this type."
+  },
+  "typedNewSoftwareLicence": {
+    "message": "New software license",
+    "description": "Popup editor heading while adding an item of this type."
+  },
+  "typedNewCryptoWallet": {
+    "message": "New crypto wallet",
+    "description": "Popup editor heading while adding an item of this type."
+  },
+  "typedEditSshKey": {
+    "message": "Edit SSH key",
+    "description": "Popup editor heading while editing an item of this type."
+  },
+  "typedEditApiCredential": {
+    "message": "Edit API credential",
+    "description": "Popup editor heading while editing an item of this type."
+  },
+  "typedEditBankAccount": {
+    "message": "Edit bank account",
+    "description": "Popup editor heading while editing an item of this type."
+  },
+  "typedEditPassport": {
+    "message": "Edit passport",
+    "description": "Popup editor heading while editing an item of this type."
+  },
+  "typedEditDriverLicence": {
+    "message": "Edit driver's license",
+    "description": "Popup editor heading while editing an item of this type."
+  },
+  "typedEditWifi": {
+    "message": "Edit Wi-Fi network",
+    "description": "Popup editor heading while editing an item of this type."
+  },
+  "typedEditSoftwareLicence": {
+    "message": "Edit software license",
+    "description": "Popup editor heading while editing an item of this type."
+  },
+  "typedEditCryptoWallet": {
+    "message": "Edit crypto wallet",
+    "description": "Popup editor heading while editing an item of this type."
+  },
+  "typedNewItem": {
+    "message": "New item",
+    "description": "Popup menu entry and heading: add an item of one of the types (SSH key, bank account...)."
+  },
+  "typedTitleHintSshKey": {
+    "message": "Optional: the comment if left empty",
+    "description": "Placeholder of the Title field for an SSH key."
+  },
+  "typedTitleHintApiCredential": {
+    "message": "e.g. Payments API",
+    "description": "Placeholder of the Title field for an API credential."
+  },
+  "typedTitleHintBankAccount": {
+    "message": "Optional: the bank name if left empty",
+    "description": "Placeholder of the Title field for a bank account."
+  },
+  "typedTitleHintDocument": {
+    "message": "Optional: the full name if left empty",
+    "description": "Placeholder of the Title field for a passport or driver's license."
+  },
+  "typedTitleHintWifi": {
+    "message": "Optional: the network name if left empty",
+    "description": "Placeholder of the Title field for a Wi-Fi network."
+  },
+  "typedTitleHintSoftwareLicence": {
+    "message": "Optional: the product if left empty",
+    "description": "Placeholder of the Title field for a software license."
+  },
+  "typedTitleHintCryptoWallet": {
+    "message": "e.g. Hardware wallet",
+    "description": "Placeholder of the Title field for a crypto wallet."
+  },
+  "typedChoose": {
+    "message": "Not set",
+    "description": "A choice list's empty choice: nothing picked yet."
+  },
+  "typedCredentialApiKey": {
+    "message": "API key",
+    "description": "API credential type."
+  },
+  "typedCredentialBearer": {
+    "message": "Bearer token",
+    "description": "API credential type."
+  },
+  "typedCredentialOauthClient": {
+    "message": "OAuth client",
+    "description": "API credential type."
+  },
+  "typedCredentialBasic": {
+    "message": "Basic authentication",
+    "description": "API credential type."
+  },
+  "typedAccountChecking": {
+    "message": "Checking",
+    "description": "Bank account type."
+  },
+  "typedAccountSavings": {
+    "message": "Savings",
+    "description": "Bank account type."
+  },
+  "typedAccountBusiness": {
+    "message": "Business",
+    "description": "Bank account type."
+  },
+  "typedSecurityNone": {
+    "message": "None (open network)",
+    "description": "Wi-Fi security choice: an open network without a password."
+  },
+  "typedWalletHardware": {
+    "message": "Hardware",
+    "description": "Crypto wallet type."
+  },
+  "typedWalletSoftware": {
+    "message": "Software",
+    "description": "Crypto wallet type."
+  },
+  "typedWalletExchange": {
+    "message": "Exchange",
+    "description": "Crypto wallet type."
+  },
+  "typedWalletPaper": {
+    "message": "Paper",
+    "description": "Crypto wallet type."
+  },
+  "typedFullName": {
+    "message": "Full name",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedNationality": {
+    "message": "Nationality",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedIssuingCountry": {
+    "message": "Issuing country",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedIssuingAuthority": {
+    "message": "Issuing authority",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedBirthPlace": {
+    "message": "Place of birth",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedSex": {
+    "message": "Sex",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedIssuedOn": {
+    "message": "Issued on",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedExpiresOn": {
+    "message": "Expires on",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedPrivateKey": {
+    "message": "Private key",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedPublicKey": {
+    "message": "Public key",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedComment": {
+    "message": "Comment",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedKeyId": {
+    "message": "Key ID",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedSecret": {
+    "message": "Secret",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedEndpoint": {
+    "message": "Endpoint",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedCredentialType": {
+    "message": "Credential type",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedValidFrom": {
+    "message": "Valid from",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedBankName": {
+    "message": "Bank name",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedAccountHolder": {
+    "message": "Account holder",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedAccountType": {
+    "message": "Account type",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedAccountNumber": {
+    "message": "Account number",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedRoutingNumber": {
+    "message": "Routing number",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedIban": {
+    "message": "IBAN",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedBic": {
+    "message": "BIC or SWIFT code",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedBranch": {
+    "message": "Branch",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedPassportNumber": {
+    "message": "Passport number",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedLicenceNumber": {
+    "message": "License number",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedLicenceClass": {
+    "message": "License class",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedRegion": {
+    "message": "State or region",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedSsid": {
+    "message": "Network name",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedSecurity": {
+    "message": "Security",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedHiddenNetwork": {
+    "message": "Hidden network (doesn't broadcast its name)",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedProduct": {
+    "message": "Product",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedVersion": {
+    "message": "Version",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedLicenseKey": {
+    "message": "License key",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedLicensedTo": {
+    "message": "Licensed to",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedRegisteredEmail": {
+    "message": "Registered email",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedOrderNumber": {
+    "message": "Order number",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedPurchaseDate": {
+    "message": "Purchase date",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedDownloadPage": {
+    "message": "Download page",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedWalletType": {
+    "message": "Wallet type",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedNetwork": {
+    "message": "Network",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedAddress": {
+    "message": "Receiving address",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedRecoveryPhrase": {
+    "message": "Recovery phrase",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedWalletPassword": {
+    "message": "Wallet password",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedDerivationPath": {
+    "message": "Derivation path",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedKeyType": {
+    "message": "Key type",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedFingerprint": {
+    "message": "Fingerprint",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedSshAgent": {
+    "message": "Use with SSH agent",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedBirthDate": {
+    "message": "Birth date",
+    "description": "Field label of a passport or driver's license."
+  },
+  "typedCompany": {
+    "message": "Company",
+    "description": "Field label of a software license."
+  },
+  "typedPin": {
+    "message": "PIN",
+    "description": "Field label of a bank account: its PIN."
+  },
+  "typedPassword": {
+    "message": "Password",
+    "description": "Field label of a Wi-Fi network: its password."
+  },
+  "typedYes": {
+    "message": "Yes",
+    "description": "Detail view: a yes/no field that is on (hidden network, used with the SSH agent)."
+  },
+  "typedPrivateKeyHint": {
+    "message": "Paste the whole private key in OpenSSH format, from -----BEGIN to -----END.",
+    "description": "Editor hint under an SSH key's Private key field."
+  },
+  "typedSshAgentCannot": {
+    "message": "Can't be used with the SSH agent yet",
+    "description": "Detail view: this SSH key's type can't be used with the SSH agent yet."
+  },
+  "typedSshPassphrase": {
+    "message": "Passphrase",
+    "description": "Editor field: the passphrase of a pasted SSH private key."
+  },
+  "typedSshNeedsPassphrase": {
+    "message": "This key is protected by a passphrase. Enter it to import the key.",
+    "description": "Editor error: the pasted SSH key needs its passphrase."
+  },
+  "typedSshWrongPassphrase": {
+    "message": "That passphrase doesn't open this key.",
+    "description": "Editor error: wrong passphrase for the pasted SSH key."
+  },
+  "typedSshInvalid": {
+    "message": "Passyble can't read this SSH key. Paste the whole private key, from its BEGIN line to its END line.",
+    "description": "Editor error: the pasted text isn't an SSH private key Passyble can read."
+  },
+  "typedShowQr": {
+    "message": "Show QR code",
+    "description": "Wi-Fi detail view button: show the QR code that joins the network."
+  },
+  "typedQrTitle": {
+    "message": "Join $NETWORK$",
+    "description": "Heading above a Wi-Fi network's QR code. $NETWORK$ is the network name.",
+    "placeholders": {
+      "network": {
+        "content": "$1",
+        "example": "Home"
+      }
+    }
+  },
+  "typedQrHint": {
+    "message": "Scan this code with a phone's camera to join the network. It contains the password, so show it only to people you trust.",
+    "description": "Under a Wi-Fi network's QR code."
+  },
+  "typedChooseType": {
+    "message": "What do you want to save?",
+    "description": "Popup: heading of the list of item types to add (SSH key, bank account, Wi-Fi network...)."
+  },
+  "typedShow": {
+    "message": "Show $FIELD$",
+    "description": "Detail view button (tooltip): show a hidden field's value. $FIELD$ is the field's name.",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedHide": {
+    "message": "Hide $FIELD$",
+    "description": "Detail view button (tooltip): hide a field's value again. $FIELD$ is the field's name.",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedCopy": {
+    "message": "Copy $FIELD$",
+    "description": "Detail view button (tooltip): copy a field's value. $FIELD$ is the field's name.",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedCopied": {
+    "message": "$FIELD$ copied",
+    "description": "Notice after copying a field of an item. $FIELD$ is the field's name.",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "Network name"
+      }
+    }
+  },
+  "typedCopiedClears": {
+    "message": "$FIELD$ copied (clears in 45 s)",
+    "description": "Notice after copying a hidden field of an item; the clipboard is cleared after 45 seconds. $FIELD$ is the field's name.",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedEditInApp": {
+    "message": "Edit this item in the Passyble app.",
+    "description": "Detail view note: items of this type are edited in the Passyble desktop app, not in the extension."
+  },
+  "typedDelete": {
+    "message": "Delete item",
+    "description": "Editor button: move this item to the trash."
+  },
+  "typedTitleNeeded": {
+    "message": "Enter a title.",
+    "description": "Editor error: the item needs a title (no field gives it one)."
+  },
+  "typedAttachments_one": {
+    "message": "$COUNT$ file attached",
+    "description": "Detail view: how many files are attached to the item (singular form). Files open in the Passyble app.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "typedAttachments_other": {
+    "message": "$COUNT$ files attached",
+    "description": "Detail view: how many files are attached to the item (plural form). Files open in the Passyble app.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settingBreachWatch": {
+    "message": "Check saved passwords for breaches automatically",
+    "description": "Setting (browser vault only): check the saved login passwords against known data breaches every few hours. Off by default."
+  },
+  "settingBreachWatchDetails": {
+    "message": "Only the first 5 characters of each password's hash leave this browser.",
+    "description": "Caption of the automatic breach check setting: what leaves the browser."
+  },
+  "noticeBreachTitle": {
+    "message": "A saved password was found in a data breach",
+    "description": "Browser notification title: the automatic check found a saved password in a data breach."
+  },
+  "noticeBreachText": {
+    "message": "The password for $TITLE$ appeared in a data breach. Change it soon.",
+    "description": "Browser notification text for one login. $TITLE$ is the login's title.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "noticeBreachMany_one": {
+    "message": "The passwords of $COUNT$ login appeared in a data breach. Change them soon.",
+    "description": "Browser notification text when several logins were found at once (singular form).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "noticeBreachMany_other": {
+    "message": "The passwords of $COUNT$ logins appeared in a data breach. Change them soon.",
+    "description": "Browser notification text when several logins were found at once (plural form).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "popupBreached": {
+    "message": "Breached",
+    "description": "Popup, login row badge: the automatic check found this login's password in a data breach."
+  },
+  "popupBreachedTitle": {
+    "message": "This password appeared in a data breach. Change it soon.",
+    "description": "Popup, tooltip of the Breached badge on a login row."
   }
 }

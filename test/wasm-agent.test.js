@@ -102,3 +102,35 @@ test('checkMasterPassword: the core\'s master password rule, and create refuses 
   assert.equal(agent.hasVault(), false);
   agent.free();
 });
+
+test('the typed kinds and breach checks through the real WebAssembly: save, read, items.get masks, breach plan', { skip }, async () => {
+  const { BrowserAgent, setKdf, loadKdf, wifiQrPayload, qrMatrix, itemKindLabel, itemNamedFields } = await load();
+  setKdf(await loadKdf(readFileSync(new URL('pass_wasm_kdf.wasm', dir))));
+  const agent = new BrowserAgent(JSON.stringify({ device_id: 'node-typed' }));
+  json(agent.create(PASSWORD));
+  const made = json(agent.saveTypedItem(JSON.stringify({ kind: 'wifi', password: 'demo;pass', data: { ssid: 'HomeNet', security: 'wpa2' } })));
+  assert.equal(made.result.title, 'HomeNet', JSON.stringify(made));
+  const id = made.result.id;
+  const whole = json(agent.getTypedItem(id));
+  assert.equal(whole.result.password, 'demo;pass');
+  assert.equal(whole.result.data.ssid, 'HomeNet');
+  const got = request(agent, 'items.get', { id }).result;
+  assert.deepEqual(got.fields.find((f) => f.name === 'password'), { name: 'password', secret: true });
+  assert.equal(json(agent.saveTypedItem(JSON.stringify({ id, kind: 'passport' }))).error.code, 'invalid_params');
+  assert.equal(String(wifiQrPayload('HomeNet', 'demo;pass', 'wpa2', false)), 'WIFI:T:WPA;S:HomeNet;P:demo\\;pass;;');
+  const qr = json(qrMatrix('WIFI:T:WPA;S:HomeNet;;')).result;
+  assert.equal(qr.rows.length, qr.size);
+  assert.equal(itemKindLabel('wifi'), 'Wi-Fi network');
+  assert.equal(json(String(itemNamedFields(JSON.stringify({ kind: 'wifi', wifi: { ssid: 'X' } })))).result[0].name, 'wifi.ssid');
+  assert.deepEqual(json(agent.deleteTypedItem(id)).result, { deleted: true });
+
+  request(agent, 'logins.save', { url: URL_, username: 'octo', password: 'hunter2-Long-enough' });
+  assert.equal(json(agent.breachWatchEnabled()).result.enabled, false, 'off by default');
+  assert.deepEqual(json(agent.breachWatchPlan(Date.now(), 5)).result.checks, []);
+  json(agent.setBreachWatchEnabled(true));
+  const checks = json(agent.breachWatchPlan(Date.now(), 5)).result.checks;
+  assert.equal(checks.length, 1);
+  assert.match(checks[0].prefix, /^[0-9A-F]{5}$/);
+  assert.equal(json(agent.breachWatchRecord(checks[0].prefix, 'not a range answer', Date.now())).error.code, 'internal');
+  assert.deepEqual(json(agent.breachWatchAlerts()).result.alerts, []);
+});

@@ -459,3 +459,30 @@ label.qrow-name { cursor: pointer; }
 .quarantine-details dd { margin: 0; overflow-wrap: anywhere; user-select: text; }
 .quarantine-details ul { margin: 0; padding: 0; list-style: none; }
 .quarantine-actions { margin-top: auto; padding-bottom: 12px; }
+/* The typed kinds (SSH keys, bank accounts, Wi-Fi networks...): detail view, type picker and editor. */
+#view-item:not([hidden]) { display: flex; flex-direction: column; height: 530px; padding: 8px var(--gutter) 0; }
+#item-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ti-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px;
+  padding-bottom: 4px; }
+.ti-kind { display: flex; align-items: center; gap: var(--sp-2); color: var(--text-2); font-weight: 600; }
+.ti-rows { display: flex; flex-direction: column; gap: 2px; padding: 6px 12px; border-radius: 16px; background: var(--surface); }
+.ti-row { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; }
+.ti-row + .ti-row { border-top: 1px solid var(--border); }
+.ti-value-line { display: flex; align-items: center; gap: var(--sp-1); min-height: 30px; }
+.ti-value { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; }
+.ti-value.mono, .ti-mono { font-family: var(--mono); font-size: var(--fs-sm); }
+.ti-value.masked { color: var(--text-2); letter-spacing: .08em; user-select: none; }
+.ti-value-line > .icon-btn { flex: none; width: 30px; height: 30px; }
+.ti-notes-text { max-height: 140px; white-space: pre-wrap; }
+.ti-files { display: flex; align-items: center; gap: 6px; margin: 0; }
+.ti-in-app { margin: 0; }
+.ti-qr { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ti-qr-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; text-align: center; }
+.ti-qr-code { width: 184px; height: 184px; border-radius: 8px; }
+.ti-qr .muted { margin: 0; text-align: center; }
+.ti-lead { margin: 4px 2px 0; }
+.ti-picker { margin-top: 0; }
+.ti-check { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); cursor: pointer; }
+.ti-delete { align-self: flex-start; }
+.ti-msg { margin: 0; color: var(--danger); }
+.ti-msg:empty { display: none; }

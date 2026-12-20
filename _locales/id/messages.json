@@ -3607,5 +3607,455 @@
   },
   "httpAuthUseBrowser": {
     "message": "Pakai dialog browser"
+  },
+  "typedKindSshKey": {
+    "message": "Kunci SSH"
+  },
+  "typedKindApiCredential": {
+    "message": "Kredensial API"
+  },
+  "typedKindBankAccount": {
+    "message": "Rekening bank"
+  },
+  "typedKindPassport": {
+    "message": "Paspor"
+  },
+  "typedKindDriverLicence": {
+    "message": "SIM"
+  },
+  "typedKindWifi": {
+    "message": "Jaringan Wi-Fi"
+  },
+  "typedKindSoftwareLicence": {
+    "message": "Lisensi perangkat lunak"
+  },
+  "typedKindCryptoWallet": {
+    "message": "Dompet kripto"
+  },
+  "typedFilterSshKey": {
+    "message": "Kunci SSH"
+  },
+  "typedFilterApiCredential": {
+    "message": "Kredensial API"
+  },
+  "typedFilterBankAccount": {
+    "message": "Rekening bank"
+  },
+  "typedFilterPassport": {
+    "message": "Paspor"
+  },
+  "typedFilterDriverLicence": {
+    "message": "SIM"
+  },
+  "typedFilterWifi": {
+    "message": "Jaringan Wi-Fi"
+  },
+  "typedFilterSoftwareLicence": {
+    "message": "Lisensi perangkat lunak"
+  },
+  "typedFilterCryptoWallet": {
+    "message": "Dompet kripto"
+  },
+  "typedNewSshKey": {
+    "message": "Kunci SSH baru"
+  },
+  "typedNewApiCredential": {
+    "message": "Kredensial API baru"
+  },
+  "typedNewBankAccount": {
+    "message": "Rekening bank baru"
+  },
+  "typedNewPassport": {
+    "message": "Paspor baru"
+  },
+  "typedNewDriverLicence": {
+    "message": "SIM baru"
+  },
+  "typedNewWifi": {
+    "message": "Jaringan Wi-Fi baru"
+  },
+  "typedNewSoftwareLicence": {
+    "message": "Lisensi perangkat lunak baru"
+  },
+  "typedNewCryptoWallet": {
+    "message": "Dompet kripto baru"
+  },
+  "typedEditSshKey": {
+    "message": "Edit kunci SSH"
+  },
+  "typedEditApiCredential": {
+    "message": "Edit kredensial API"
+  },
+  "typedEditBankAccount": {
+    "message": "Edit rekening bank"
+  },
+  "typedEditPassport": {
+    "message": "Edit paspor"
+  },
+  "typedEditDriverLicence": {
+    "message": "Edit SIM"
+  },
+  "typedEditWifi": {
+    "message": "Edit jaringan Wi-Fi"
+  },
+  "typedEditSoftwareLicence": {
+    "message": "Edit lisensi perangkat lunak"
+  },
+  "typedEditCryptoWallet": {
+    "message": "Edit dompet kripto"
+  },
+  "typedNewItem": {
+    "message": "Item baru"
+  },
+  "typedTitleHintSshKey": {
+    "message": "Opsional: komentar jika dikosongkan"
+  },
+  "typedTitleHintApiCredential": {
+    "message": "mis. API pembayaran"
+  },
+  "typedTitleHintBankAccount": {
+    "message": "Opsional: nama bank jika dikosongkan"
+  },
+  "typedTitleHintDocument": {
+    "message": "Opsional: nama lengkap jika dikosongkan"
+  },
+  "typedTitleHintWifi": {
+    "message": "Opsional: nama jaringan jika dikosongkan"
+  },
+  "typedTitleHintSoftwareLicence": {
+    "message": "Opsional: produk jika dikosongkan"
+  },
+  "typedTitleHintCryptoWallet": {
+    "message": "mis. Dompet perangkat keras"
+  },
+  "typedChoose": {
+    "message": "Tidak diisi"
+  },
+  "typedCredentialApiKey": {
+    "message": "Kunci API"
+  },
+  "typedCredentialBearer": {
+    "message": "Token bearer"
+  },
+  "typedCredentialOauthClient": {
+    "message": "Klien OAuth"
+  },
+  "typedCredentialBasic": {
+    "message": "Autentikasi dasar"
+  },
+  "typedAccountChecking": {
+    "message": "Giro"
+  },
+  "typedAccountSavings": {
+    "message": "Tabungan"
+  },
+  "typedAccountBusiness": {
+    "message": "Bisnis"
+  },
+  "typedSecurityNone": {
+    "message": "Tidak ada (jaringan terbuka)"
+  },
+  "typedWalletHardware": {
+    "message": "Perangkat keras"
+  },
+  "typedWalletSoftware": {
+    "message": "Perangkat lunak"
+  },
+  "typedWalletExchange": {
+    "message": "Bursa"
+  },
+  "typedWalletPaper": {
+    "message": "Kertas"
+  },
+  "typedFullName": {
+    "message": "Nama lengkap"
+  },
+  "typedNationality": {
+    "message": "Kewarganegaraan"
+  },
+  "typedIssuingCountry": {
+    "message": "Negara penerbit"
+  },
+  "typedIssuingAuthority": {
+    "message": "Instansi penerbit"
+  },
+  "typedBirthPlace": {
+    "message": "Tempat lahir"
+  },
+  "typedSex": {
+    "message": "Jenis kelamin"
+  },
+  "typedIssuedOn": {
+    "message": "Diterbitkan pada"
+  },
+  "typedExpiresOn": {
+    "message": "Berlaku hingga"
+  },
+  "typedPrivateKey": {
+    "message": "Kunci privat"
+  },
+  "typedPublicKey": {
+    "message": "Kunci publik"
+  },
+  "typedComment": {
+    "message": "Komentar"
+  },
+  "typedKeyId": {
+    "message": "ID kunci"
+  },
+  "typedSecret": {
+    "message": "Rahasia"
+  },
+  "typedEndpoint": {
+    "message": "Endpoint"
+  },
+  "typedCredentialType": {
+    "message": "Jenis kredensial"
+  },
+  "typedValidFrom": {
+    "message": "Berlaku sejak"
+  },
+  "typedBankName": {
+    "message": "Nama bank"
+  },
+  "typedAccountHolder": {
+    "message": "Pemilik rekening"
+  },
+  "typedAccountType": {
+    "message": "Jenis rekening"
+  },
+  "typedAccountNumber": {
+    "message": "Nomor rekening"
+  },
+  "typedRoutingNumber": {
+    "message": "Nomor routing"
+  },
+  "typedIban": {
+    "message": "IBAN"
+  },
+  "typedBic": {
+    "message": "Kode BIC atau SWIFT"
+  },
+  "typedBranch": {
+    "message": "Cabang"
+  },
+  "typedPassportNumber": {
+    "message": "Nomor paspor"
+  },
+  "typedLicenceNumber": {
+    "message": "Nomor SIM"
+  },
+  "typedLicenceClass": {
+    "message": "Golongan SIM"
+  },
+  "typedRegion": {
+    "message": "Provinsi atau wilayah"
+  },
+  "typedSsid": {
+    "message": "Nama jaringan"
+  },
+  "typedSecurity": {
+    "message": "Keamanan"
+  },
+  "typedHiddenNetwork": {
+    "message": "Jaringan tersembunyi (tidak menyiarkan namanya)"
+  },
+  "typedProduct": {
+    "message": "Produk"
+  },
+  "typedVersion": {
+    "message": "Versi"
+  },
+  "typedLicenseKey": {
+    "message": "Kunci lisensi"
+  },
+  "typedLicensedTo": {
+    "message": "Dilisensikan kepada"
+  },
+  "typedRegisteredEmail": {
+    "message": "Email terdaftar"
+  },
+  "typedOrderNumber": {
+    "message": "Nomor pesanan"
+  },
+  "typedPurchaseDate": {
+    "message": "Tanggal pembelian"
+  },
+  "typedDownloadPage": {
+    "message": "Halaman unduhan"
+  },
+  "typedWalletType": {
+    "message": "Jenis dompet"
+  },
+  "typedNetwork": {
+    "message": "Jaringan"
+  },
+  "typedAddress": {
+    "message": "Alamat penerima"
+  },
+  "typedRecoveryPhrase": {
+    "message": "Frasa pemulihan"
+  },
+  "typedWalletPassword": {
+    "message": "Kata sandi dompet"
+  },
+  "typedDerivationPath": {
+    "message": "Jalur derivasi"
+  },
+  "typedKeyType": {
+    "message": "Jenis kunci"
+  },
+  "typedFingerprint": {
+    "message": "Sidik jari"
+  },
+  "typedSshAgent": {
+    "message": "Gunakan dengan agen SSH"
+  },
+  "typedBirthDate": {
+    "message": "Tanggal lahir"
+  },
+  "typedCompany": {
+    "message": "Perusahaan"
+  },
+  "typedPin": {
+    "message": "PIN"
+  },
+  "typedPassword": {
+    "message": "Kata sandi"
+  },
+  "typedYes": {
+    "message": "Ya"
+  },
+  "typedPrivateKeyHint": {
+    "message": "Tempel seluruh kunci privat dalam format OpenSSH, dari -----BEGIN sampai -----END."
+  },
+  "typedSshAgentCannot": {
+    "message": "Belum dapat digunakan dengan agen SSH"
+  },
+  "typedSshPassphrase": {
+    "message": "Frasa sandi"
+  },
+  "typedSshNeedsPassphrase": {
+    "message": "Kunci ini dilindungi frasa sandi. Masukkan frasa sandi untuk mengimpor kunci."
+  },
+  "typedSshWrongPassphrase": {
+    "message": "Frasa sandi itu tidak membuka kunci ini."
+  },
+  "typedSshInvalid": {
+    "message": "Passyble tidak dapat membaca kunci SSH ini. Tempel seluruh kunci privat, dari baris BEGIN sampai baris END."
+  },
+  "typedShowQr": {
+    "message": "Tampilkan kode QR"
+  },
+  "typedQrTitle": {
+    "message": "Gabung ke $NETWORK$",
+    "placeholders": {
+      "network": {
+        "content": "$1",
+        "example": "Home"
+      }
+    }
+  },
+  "typedQrHint": {
+    "message": "Pindai kode ini dengan kamera ponsel untuk bergabung ke jaringan. Kode ini berisi kata sandi, jadi tunjukkan hanya kepada orang yang Anda percaya."
+  },
+  "typedChooseType": {
+    "message": "Apa yang ingin Anda simpan?"
+  },
+  "typedShow": {
+    "message": "Tampilkan $FIELD$",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedHide": {
+    "message": "Sembunyikan $FIELD$",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedCopy": {
+    "message": "Salin $FIELD$",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedCopied": {
+    "message": "$FIELD$ disalin",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "Network name"
+      }
+    }
+  },
+  "typedCopiedClears": {
+    "message": "$FIELD$ disalin (dihapus dalam 45 dtk)",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedEditInApp": {
+    "message": "Edit item ini di aplikasi Passyble."
+  },
+  "typedDelete": {
+    "message": "Hapus item"
+  },
+  "typedTitleNeeded": {
+    "message": "Masukkan judul."
+  },
+  "typedAttachments_other": {
+    "message": "$COUNT$ file terlampir",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settingBreachWatch": {
+    "message": "Periksa kata sandi tersimpan dari kebocoran data secara otomatis"
+  },
+  "settingBreachWatchDetails": {
+    "message": "Hanya 5 karakter pertama hash setiap kata sandi yang keluar dari browser ini."
+  },
+  "noticeBreachTitle": {
+    "message": "Kata sandi tersimpan ditemukan dalam kebocoran data"
+  },
+  "noticeBreachText": {
+    "message": "Kata sandi untuk $TITLE$ muncul dalam kebocoran data. Segera ganti.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "noticeBreachMany_other": {
+    "message": "Kata sandi dari $COUNT$ login muncul dalam kebocoran data. Segera ganti.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "popupBreached": {
+    "message": "Bocor"
+  },
+  "popupBreachedTitle": {
+    "message": "Kata sandi ini muncul dalam kebocoran data. Segera ganti."
   }
 }

@@ -45,8 +45,9 @@ test('Settings opens Quick settings with the common toggles, saved at once', asy
   $('options').click();
   await flush();
   assert.equal($('view-quick').hidden, false);
-  const inputs = [...$('quick-list').querySelectorAll('input[data-key]')];
+  const inputs = [...$('quick-list').querySelectorAll('input[data-key]')].filter((i) => !i.closest('.qrow').hidden);
   assert.deepEqual(inputs.map((i) => i.dataset.key), ['inlineMenu', 'autoSuggest', 'autoGenerate', 'autoFillOtp', 'saveBanner']);
+  assert.equal($('q-breachWatch-row').hidden, true, 'the breach checks are the vault in this browser\'s (the app checks its own)');
   assert.deepEqual(inputs.map((i) => i.checked), [true, true, true, true, false], 'stored values, defaults otherwise');
   for (const input of inputs) {
     const label = window.document.querySelector(`label[for="${input.id}"].qrow-name`);
@@ -86,4 +87,41 @@ test('More settings opens the options page; the back arrow and Esc return to the
   window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   await flush();
   assert.equal($('view-quick').hidden, true, 'Esc goes back');
+});
+
+test('the vault in this browser: automatic breach checks are off until turned on, which asks for notifications', async () => {
+  const requested = [];
+  const realSend = chrome.runtime.sendMessage;
+  chrome.runtime.sendMessage = async (msg) => (msg?.type === 'popup.state'
+    ? { ok: true, result: { url: 'https://github.com/login', supported: true, locked: false, browser: true, items: [] } }
+    : { ok: false, error: { code: 'not_supported', message: 'no' } });
+  chrome.permissions = { request: async (p) => { requested.push(p); return true; } };
+  try {
+    delete local.breachWatch;
+    const { window, $ } = await openPopup();
+    await flush();
+    $('menu-btn').click();
+    $('options').click();
+    await flush();
+    assert.equal($('q-breachWatch-row').hidden, false);
+    const input = $('q-breachWatch');
+    assert.equal(input.checked, false, 'off by default');
+    const label = window.document.querySelector('label[for="q-breachWatch"].qrow-name');
+    assert.match(label.textContent, /breaches automatically/);
+    input.checked = true;
+    input.dispatchEvent(new window.Event('change', { bubbles: true }));
+    await flush();
+    await flush();
+    assert.deepEqual(requested, [{ permissions: ['notifications'] }]);
+    assert.equal(local.breachWatch, true, 'kept on this device only (storage.local)');
+    assert.equal(sync.breachWatch, undefined);
+    input.checked = false;
+    input.dispatchEvent(new window.Event('change', { bubbles: true }));
+    await flush();
+    assert.equal(requested.length, 1, 'turning it off asks nothing');
+    assert.equal(local.breachWatch, false);
+  } finally {
+    chrome.runtime.sendMessage = realSend;
+    delete chrome.permissions;
+  }
 });

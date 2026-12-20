@@ -12,6 +12,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   formFill: true,
   cardSave: true,
   mentionWebsite: false,
+  // The vault in this browser checks its saved passwords against known breaches (owner decision: off by default).
+  breachWatch: false,
 });
 
 // Synced via chrome.storage.sync (no secrets); everything else stays in chrome.storage.local.

@@ -23,6 +23,8 @@ import { mountVaultFilter, vaultName } from './vault-filter.js';
 import { mountTypeFilter } from './type-filter.js';
 import { mountFilterMenu } from './filter-menu.js';
 import { mountNoteViewer } from './note-viewer.js';
+import { mountItemViewer } from './item-viewer.js';
+import { filterLabel, kindIcon, kindLabel, subtitle as typedSubtitle } from '../shared/item-types.js';
 import { isQuarantined, mountQuarantineReview, quarantineMarker } from './quarantine.js';
 import { mountVaultSwitch } from './vault-switch.js';
 
@@ -33,7 +35,7 @@ fillWordmark(document.getElementById('logo'));
 const $ = (id) => document.getElementById(id);
 
 $('main').addEventListener('scroll', () => $('main').classList.toggle('scrolled', $('main').scrollTop > 0), { passive: true });
-const views = ['loading', 'locked', 'offline', 'list', 'server', 'quick', 'edit', 'novault', 'ask', 'update', 'readonly', 'qa', 'note', 'review'];
+const views = ['loading', 'locked', 'offline', 'list', 'server', 'quick', 'edit', 'novault', 'ask', 'update', 'readonly', 'qa', 'note', 'review', 'item'];
 let currentView = 'loading';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const R = 6;
@@ -95,6 +97,8 @@ function show(view) {
   if (view !== 'qa' && view !== 'locked' && quick?.isOpen) quick.clear();
   // A note's text leaves the page as soon as its viewer does (an unlock asked before it opens shows no text).
   if (view !== 'note' && noteViewer?.isOpen) noteViewer.clear();
+  // A shown secret, the Wi-Fi QR code or the typed item editor's form leave the page with their view.
+  if (view !== 'item' && itemViewer?.isOpen) itemViewer.clear();
   // An unverified copy's review is read again each time it opens (its version must be the one shown).
   if (view !== 'review' && quarantineReview?.isOpen) quarantineReview.clear();
 }
@@ -337,7 +341,7 @@ function answersHome() {
 
 function filtersChanged() {
   filterMenu.render();
-  renderSimilar(); applyFilter(); renderResults(); setActive(-1); renderForms(); renderNotes();
+  renderSimilar(); applyFilter(); renderResults(); setActive(-1); renderForms(); renderNotes(); renderTyped();
 }
 const vaultFilter = mountVaultFilter({
   send, snack, onChange: filtersChanged, onPins: () => filterMenu.render(),
@@ -500,6 +504,7 @@ function signerRows(raw) {
 
 function tagEl(tag) {
   if (typeof tag === 'string') return el('span', { class: 'tag' }, tag);
+  if (tag.danger) return el('span', { class: 'tag danger', title: tag.title }, tag.danger);
   if (tag.vault) return el('span', { class: 'tag tag-vault', title: tag.vault }, tag.vault);
   return el('span', { class: 'tag tag-icon', title: tag.label, role: 'img', 'aria-label': tag.label }, icon(tag.icon, { size: 12 }));
 }
@@ -541,7 +546,7 @@ function itemRow(item, { pending = false, lookupUrl = null } = {}) {
       ? { title: t('popupCopyPassword'), ariaLabel: t('popupCopyPasswordOf', label), onclick: () => copyField(item, 'password', lookupUrl) }
       : { title: t('popupCopyUsername'), ariaLabel: t('popupCopyUsername'), onclick: () => copyField(item, 'username', lookupUrl) })
     : { title: t('popupFillHere'), ariaLabel: t('popupFillItem', label), onclick: () => fill(item) };
-  const tags = [passkeyTag(item), vaultTag(item), rights.reveal ? null : t('teamsFillOnly')];
+  const tags = [passkeyTag(item), vaultTag(item), rights.reveal ? null : t('teamsFillOnly'), breachTag(item)];
   const li = row({ item, sub: item.username || t('commonNoUsername'), main, actions, otp, pending, tag: tags });
   li.dataset.search = `${item.title || ''} ${item.username || ''}`.toLowerCase();
   li.dataset.id = item.id;
@@ -642,8 +647,7 @@ function renderList() {
         { pending: true, itemId: pendingId, byApp: true, fallBackOn: ['url_mismatch'] })));
   }
   renderHostNote();
-  typeFilter.update({ cards: !!state?.can_cards, addresses: !!state?.can_identities, favorites: !!state?.can_favorites,
-    notes: !!state?.can_note_list });
+  updateTypeFilter();
   filterMenu.render();
   renderSimilar();
   applyFilter();
@@ -1008,18 +1012,88 @@ function noteRow(note) {
   });
 }
 
+let typedData = null;    // the vault's typed items (no secrets), loaded when the popup opens
+let typedLoading = null;
+
+function updateTypeFilter() {
+  typeFilter.update({ cards: !!state?.can_cards, addresses: !!state?.can_identities, favorites: !!state?.can_favorites,
+    notes: !!state?.can_note_list, typed: !!state?.can_typed, kinds: [...new Set((typedData || []).map((i) => i.kind))] });
+}
+
+/** Ids, kinds, titles, public lines and vaults only; never a secret. */
+async function loadTyped() {
+  if (typedData) return typedData;
+  typedLoading ??= send('popup.items').then((res) => {
+    typedData = Array.isArray(res?.items) ? res.items.filter((i) => i && typeof i.id === 'string' && typeof i.kind === 'string') : [];
+    noteVaults(res?.vaults);
+    updateTypeFilter();
+    filterMenu.render();
+    return typedData;
+  }, () => {
+    typedLoading = null;
+    return [];
+  });
+  return typedLoading;
+}
+
+/** Without a search: the kind chosen in the filter (or Favorites). With one: every typed item it matches, under All too. */
+async function renderTyped() {
+  const box = $('typed');
+  const list = $('typed-list');
+  if (vaultOnly || !state?.can_typed || (state?.locked && !state?.soft_locked)) {
+    box.hidden = true;
+    list.replaceChildren();
+    return;
+  }
+  const q = $('search').value.trim().toLowerCase();
+  const items = await loadTyped();
+  if ($('search').value.trim().toLowerCase() !== q) return; // changed meanwhile
+  const words = q.split(/\s+/).filter(Boolean);
+  const searching = q.length >= 2 && !typeFilter.active; // All: a search finds them too
+  const rows = items
+    .filter((i) => (typeFilter.showsTyped(i.kind) || searching) && vaultFilter.matches(i.vault_id)
+      && typeFilter.keeps(i) && words.every((w) => `${i.title || ''} ${i.detail || ''}`.toLowerCase().includes(w)))
+    .map(typedRow);
+  list.replaceChildren(...rows);
+  const kind = typeFilter.typedKind;
+  $('typed-title').hidden = !kind;
+  $('typed-title').textContent = kind ? filterLabel(kind) : '';
+  if (kind) list.setAttribute('aria-label', filterLabel(kind));
+  else list.removeAttribute('aria-label');
+  box.hidden = rows.length === 0;
+  if (kind) setEmpty(rows.length ? '' : t('popupNoFilterMatches'), { iconName: 'search' });
+  settleFavoritesEmpty();
+}
+
+function typedRow(entry) {
+  const label = entry.title || t('popupUntitled');
+  return row({
+    item: { id: entry.id, title: label, vault_id: entry.vault_id }, sub: typedSubtitle(entry), tag: vaultTag(entry),
+    actions: [],
+    main: { title: kindLabel(entry.kind), ariaLabel: `${kindLabel(entry.kind)}: ${label}`, onclick: () => itemViewer.open(entry) },
+    avatar: el('span', { class: 'avatar' }, icon(kindIcon(entry.kind))),
+    attrs: { 'data-kind': entry.kind, 'data-id': entry.id },
+  });
+}
+
+/** A login the vault in this browser found in a data breach (the automatic check). */
+function breachTag(item) {
+  return Array.isArray(state?.breached) && state.breached.includes(item.id) ? { danger: t('popupBreached'), title: t('popupBreachedTitle') } : null;
+}
+
 function settleFavoritesEmpty() {
   if (vaultOnly || !typeFilter.browses || typeFilter.noLogins) return;
   if ($('search').value.trim() && state?.can_search) return;
   const shown = (id) => [...$(id).children].some((li) => !li.hidden);
-  const any = shown('list') || (!$('forms').hidden && shown('forms-list')) || (!$('notes').hidden && shown('notes-list'));
+  const any = shown('list') || (!$('forms').hidden && shown('forms-list')) || (!$('notes').hidden && shown('notes-list'))
+    || (!$('typed').hidden && shown('typed-list'));
   setEmpty(any ? '' : t('popupNoFilterMatches'), { iconName: 'search' });
 }
 
 let activeIndex = -1;
 
 function selectableRows() {
-  return [...$('list').children, ...$('result-list').children, ...$('forms-list').children, ...$('notes-list').children]
+  return [...$('list').children, ...$('result-list').children, ...$('forms-list').children, ...$('notes-list').children, ...$('typed-list').children]
     .filter((li) => !li.hidden && li.classList.contains('item') && li.querySelector('button.item-main'));
 }
 
@@ -1133,6 +1207,10 @@ async function load() {
   $('notes-list').replaceChildren();
   notesData = null;
   notesLoading = null;
+  $('typed').hidden = true;
+  $('typed-list').replaceChildren();
+  typedData = null;
+  typedLoading = null;
   if (state.supported === false) {
     setStatus('');
     placeQuickRow(null);
@@ -1180,6 +1258,7 @@ function renderLoaded() {
   if ($('search').value.trim().length >= 2) scheduleSearch();
   if ($('search').value.trim().length >= 2 || typeFilter.browses) renderForms();
   renderNotes();
+  renderTyped();
   $('search').focus();
 }
 
@@ -1389,6 +1468,31 @@ const noteViewer = mountNoteViewer({
 });
 $('note-back').addEventListener('click', () => noteViewer.close());
 
+/** The browser's clipboard for a typed item's field: true when it will be cleared, null when the copy failed. */
+async function copyText(text, { secret = true } = {}) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    snack(t('popupCopyFailed'));
+    return null;
+  }
+  if (!secret || !text) return false;
+  try { return !!(await send('clipboard.copied', { value: text }))?.scheduled; } catch { return false; }
+}
+
+const itemViewer = mountItemViewer({
+  body: $('item-body'),
+  setHeading: (text) => { $('item-heading').textContent = text; },
+  call: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
+  showView: () => show('item'),
+  onClose: () => { show('list'); $('search').focus(); },
+  snack,
+  copyText,
+  canEdit: () => !!(state?.browser && state?.can_typed_edit),
+  onChanged: () => { typedData = null; typedLoading = null; renderTyped(); },
+});
+$('item-back').addEventListener('click', () => itemViewer.close());
+
 const quarantineReview = mountQuarantineReview({
   body: $('review-body'),
   call: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
@@ -1424,6 +1528,9 @@ function quickMenuItems() {
   return [
     state?.can_edit ? { id: 'menu-scan', icon: 'qr', label: t('qaScanQr'), detail: t('qaScanQrTitle'), onSelect: run('scan') } : null,
     state?.can_notes ? { id: 'menu-note', icon: 'note', label: t('qaNewNote'), onSelect: run('note') } : null,
+    // The vault in this browser makes the typed kinds here; the Passyble app makes them in its own window.
+    state?.browser && state?.can_typed_edit && state?.can_typed
+      ? { id: 'menu-new-item', icon: 'plus', label: t('typedNewItem'), onSelect: () => itemViewer.openPicker() } : null,
     { id: 'menu-generate', icon: 'dice', label: t('qaGenerateTitle'), onSelect: run('generate') },
     'sep',
   ];
@@ -2001,12 +2108,17 @@ function openServer() {
 const quickInputs = () => [...document.querySelectorAll('#quick-list input[data-key]')];
 async function openQuick() {
   show('quick');
+  $('q-breachWatch-row').hidden = !state?.browser;
   const settings = await getSettings();
   for (const input of quickInputs()) input.checked = !!settings[input.dataset.key];
   quickInputs()[0]?.focus();
 }
 for (const input of quickInputs()) {
   input.addEventListener('change', async () => {
+    // Turning the breach checks on asks for the notifications they show (the click is the browser's user gesture).
+    if (input.dataset.key === 'breachWatch' && input.checked) {
+      try { await ext.permissions?.request?.({ permissions: ['notifications'] }); } catch { /* checks run; found logins are marked */ }
+    }
     try { await setSettings({ [input.dataset.key]: input.checked }); } catch { /* the switch shows the stored value on reopen */ }
   });
 }
@@ -2030,11 +2142,12 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && currentView === 'quick') { e.preventDefault(); $('quick-back').click(); }
   if (e.key === 'Escape' && currentView === 'qa') { e.preventDefault(); quick.back(); }
   if (e.key === 'Escape' && currentView === 'note') { e.preventDefault(); noteViewer.close(); }
+  if (e.key === 'Escape' && currentView === 'item') { e.preventDefault(); itemViewer.close(); }
   if (e.key === 'Escape' && currentView === 'review') { e.preventDefault(); quarantineReview.close(); }
   if (e.key === 'Escape' && currentView === 'readonly' && !$('ro-back').hidden) { e.preventDefault(); backToUpdate(); }
   if (e.key === 'Escape' && currentView === 'locked' && !$('unlock-cancel').hidden) { e.preventDefault(); cancelUnlock(); }
 });
-$('search').addEventListener('input', () => { applyFilter(); setActive(-1); scheduleSearch(); renderForms(); renderNotes(); });
+$('search').addEventListener('input', () => { applyFilter(); setActive(-1); scheduleSearch(); renderForms(); renderNotes(); renderTyped(); });
 $('search').addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();

@@ -7,7 +7,7 @@
 import { ext, isGecko } from './shared/api.js';
 import { NativeClient } from './background/native-client.js';
 import { ErrorCode, PassError, Reason } from './shared/errors.js';
-import { getSettings } from './shared/settings.js';
+import { getSettings, onSettingsChanged } from './shared/settings.js';
 import { shouldOfferPendingOtp, latePendingOtp, PENDING_OTP_WINDOW_MS } from './shared/otp-logic.js';
 import { createClipboardClearer, defaultClearNow, writeClipboard } from './background/clipboard-clear.js';
 import { parsePairingLink, normalizeServerAddress } from './shared/pairing.js';
@@ -26,6 +26,8 @@ import { openWelcome } from './shared/welcome-link.js';
 import { friendlyError, isHostMissing } from './shared/messages.js';
 import { LocalBackend, TICK_ALARM } from './background/local/local-backend.js';
 import { loadWasm } from './background/local/wasm.js';
+import { BREACH_NOTIFICATION, breachNotice, createBreachWatch } from './background/local/breach-watch.js';
+import { TYPED_KINDS } from './shared/item-types.js';
 import { defaultVaultStore } from './background/local/vault-store.js';
 import { keySession } from './background/local/session.js';
 import { createAccount, DEV_BASE_KEY } from './background/account.js';
@@ -172,6 +174,39 @@ const local = new LocalBackend({
 });
 
 let modeCache = null;
+
+// Automatic breach checks of the vault in this browser (the setting is off by default; the app checks its own).
+const breachWatch = createBreachWatch({
+  local,
+  alarms: ext.alarms,
+  enabled: async () => (await getSettings()).breachWatch === true,
+  browserMode: () => inBrowserMode(),
+  notify: showBreachNotice,
+});
+
+/** One notification for the logins just found (grouped when several); false without the notifications permission. */
+async function showBreachNotice(alerts) {
+  const api = ext.notifications;
+  if (typeof api?.create !== 'function') return false;
+  try {
+    if (typeof ext.permissions?.contains === 'function' && !(await ext.permissions.contains({ permissions: ['notifications'] }))) return false;
+  } catch {
+    return false;
+  }
+  const { title, message } = breachNotice(alerts, { t, tp });
+  await api.create(BREACH_NOTIFICATION, { type: 'basic', iconUrl: ext.runtime.getURL('icons/icon-128.png'), title, message, priority: 1 });
+  return true;
+}
+
+let breachSetting = null;
+try {
+  onSettingsChanged((s) => {
+    const on = s?.breachWatch === true;
+    if (on === breachSetting) return;
+    breachSetting = on;
+    breachWatch.onSetting(on).catch(() => {});
+  });
+} catch { /* no storage events here */ }
 
 async function inBrowserMode() {
   modeCache ??= getVaultMode();
@@ -324,6 +359,7 @@ local.on('lock_state', (data) => {
   if (data?.locked === false) cloudPull('unlock');
   onLockState(data);
   if (data?.locked === false && pendingAsk?.kind === 'unlock') pendingAsk.resolve({});
+  breachWatch.onLockState(data?.locked === true).catch(() => {});
 });
 local.on('vault_changed', () => { featuresCache = null; vaultChanged(); });
 local.on('copy', ({ text }) => {
@@ -552,10 +588,14 @@ async function vaultFlags(info) {
 
 async function browserPopupExtras() {
   const info = await local.info();
+  // Alongside the rest, so the popup opens no later than without it.
+  const breachedSoon = info.hasVault && !info.locked ? breachWatch.found() : Promise.resolve([]);
   lookForApp().catch(() => {});
   const accountUnlock = info.hasVault ? await accountKeys.unlockInfo().catch(() => null) : null;
   const canSync = info.hasVault ? await browserCanSync() : false;
-  return { browser: true, ...(await vaultFlags(info)), ask: publicAsk(), account_unlock: accountUnlock, can_sync: canSync };
+  const breached = await breachedSoon;
+  return { browser: true, ...(await vaultFlags(info)), ask: publicAsk(), account_unlock: accountUnlock, can_sync: canSync,
+    can_typed_edit: true, breached };
 }
 
 async function vaultState() {
@@ -861,6 +901,7 @@ ext.alarms?.onAlarm.addListener((alarm) => {
     inBrowserMode().then((on) => (on ? local.tick() : null)).catch((err) => console.warn('[Passyble] vault timer failed', err));
   }
   versionCheck.onAlarm(alarm);
+  breachWatch.onAlarm(alarm)?.catch(() => {});
   if (alarm?.name === VERSIONS_ALARM) account.syncWithApp().catch(() => {});
   if (alarm?.name === CLOUD_SYNC_ALARM) cloudPull('alarm');
 });
@@ -2349,6 +2390,7 @@ const pageHandlers = {
       can_url_rules: features.includes('url_rules'), can_sites: features.includes('sites.suggest'), can_icons: features.includes('icons.get'), can_search: features.includes('logins.search'),
       can_cards: forms && features.includes('cards'), can_identities: forms && features.includes('identities'),
       can_favorites: features.includes('items.favorite'), can_note_list: features.includes('notes.list'),
+      can_typed: features.includes('items.typed'),
       can_generate_username: features.includes('generate.username'), can_generate_email: features.includes('generate.email'), ...unlock, ...quickAction };
   },
 
@@ -2378,6 +2420,64 @@ const pageHandlers = {
       { done: (r) => t(r?.copied === true ? notice.done : notice.notDone), notDone: t(notice.notDone) });
     if (res?.copied === true) return { copied: true };
     return { value: String((msg.field === 'number' ? res?.number : res?.security_code) || '') };
+  },
+
+  /** Every typed item (SSH keys, bank accounts, Wi-Fi networks...) for the popup's lists (`items.list`), never a secret. */
+  async 'popup.items'() {
+    return callNew(() => agent('items.list', { kinds: TYPED_KINDS, limit: TYPED_LIMIT }));
+  },
+
+  /** A typed item for the detail view (`items.get`): its secret fields come without their values. */
+  async 'popup.item-get'(msg) {
+    return callNew(() => withUnlock(() => agent('items.get', { id: itemId(msg.id) }), promptFor(msg)));
+  },
+
+  /** One field's value (`items.reveal`), or with `copy` copied by the app (or this browser's vault) and cleared after 45 s. */
+  async 'popup.item-reveal'(msg) {
+    const params = { id: itemId(msg.id), field: fieldName(msg.field), ...(msg.copy === true ? { copy: true } : {}) };
+    return callNew(() => withUnlock(() => agent('items.reveal', params), promptFor(msg)));
+  },
+
+  /** A Wi-Fi network's QR code (`WIFI:` text, the password included) as one SVG path. Asked for with a click only. */
+  async 'popup.wifi-qr'(msg) {
+    const id = itemId(msg.id);
+    const item = await callNew(() => withUnlock(() => agent('items.get', { id }), promptFor(msg)));
+    if (item?.kind !== 'wifi') throw badParams('Not a Wi-Fi network');
+    const field = (name) => (Array.isArray(item.fields) ? item.fields : []).find((f) => f?.name === name);
+    const ssid = String(field('wifi.ssid')?.value || '');
+    if (!ssid) throw new PassError(ErrorCode.NOT_FOUND, 'This network has no name');
+    let password = '';
+    if (field('password')) password = String((await agent('items.reveal', { id, field: 'password' }))?.value || '');
+    const { glue } = await loadWasm((p) => ext.runtime.getURL(p));
+    if (typeof glue.wifiQrPayload !== 'function' || typeof glue.qrSvgPath !== 'function') {
+      throw new PassError(ErrorCode.NOT_SUPPORTED, 'This build cannot draw QR codes');
+    }
+    const payload = String(glue.wifiQrPayload(ssid, password, String(field('wifi.security')?.value || ''), field('wifi.hidden')?.value === 'true'));
+    const out = JSON.parse(glue.qrSvgPath(payload));
+    if (!out?.result) throw new PassError(ErrorCode.INTERNAL, 'No QR code');
+    return { ssid, size: Number(out.result.size) || 0, path: String(out.result.path || '') };
+  },
+
+  /** The vault in this browser: a typed item whole for its editor (secrets included). */
+  async 'popup.typed-get'(msg) {
+    await requireBrowserMode();
+    const id = itemId(msg.id);
+    return withUnlock(() => withGrant((grant) => local.typedItem(id, grant)), promptFor(msg));
+  },
+
+  /** The vault in this browser: adds or changes a typed item. Its kind never changes. */
+  async 'popup.typed-save'(msg) {
+    await requireBrowserMode();
+    const edit = typedEditParam(msg.edit);
+    const res = await withUnlock(() => withGrant((grant) => local.typedSave(edit, grant)), promptFor(msg));
+    return { id: res?.id, kind: res?.kind, title: res?.title };
+  },
+
+  /** The vault in this browser: moves a typed item to the trash. */
+  async 'popup.typed-delete'(msg) {
+    await requireBrowserMode();
+    const id = itemId(msg.id);
+    return withUnlock(() => local.typedDelete(id), promptFor(msg));
   },
 
   /** Secure note titles for the popup (`notes.list`), never a note's text. */
@@ -3294,6 +3394,51 @@ Object.assign(pageHandlers, {
 const SEARCH_LIMIT = 20;
 // The popup's notes list: the agent's largest page (a note is a title, so this stays small).
 const NOTES_LIMIT = 200;
+const TYPED_LIMIT = 200;
+const FIELD_NAME_RE = /^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)?$/;
+const TYPED_EDIT_KEYS = new Set(['id', 'kind', 'title', 'notes', 'username', 'password', 'urls', 'favorite', 'data', 'passphrase']);
+
+/** A field name of `items.get` (`password`, `wifi.ssid`, `bank.iban`). */
+function fieldName(name) {
+  if (typeof name !== 'string' || name.length > 64 || !FIELD_NAME_RE.test(name)) throw badParams('Bad field');
+  return name;
+}
+
+/** The popup's typed item edit, checked for shape (the vault checks the values and their limits). */
+function typedEditParam(edit) {
+  if (!edit || typeof edit !== 'object' || Array.isArray(edit)) throw badParams('Bad item');
+  const out = {};
+  for (const [key, value] of Object.entries(edit)) {
+    if (!TYPED_EDIT_KEYS.has(key)) throw badParams('Bad item');
+    out[key] = value;
+  }
+  if (!TYPED_KINDS.includes(out.kind)) throw badParams('Bad kind');
+  if (out.id !== undefined) out.id = itemId(out.id);
+  for (const key of ['title', 'notes', 'username', 'password', 'passphrase']) {
+    if (out[key] !== undefined && typeof out[key] !== 'string') throw badParams(`Bad ${key}`);
+  }
+  if (out.urls !== undefined && !(Array.isArray(out.urls) && out.urls.length <= 100 && out.urls.every((u) => typeof u === 'string'))) {
+    throw badParams('Bad websites');
+  }
+  if (out.data !== undefined && (!out.data || typeof out.data !== 'object' || Array.isArray(out.data))) throw badParams('Bad fields');
+  return out;
+}
+
+async function requireBrowserMode() {
+  if (!(await inBrowserMode())) throw new PassError(ErrorCode.NOT_SUPPORTED, 'Edit this item in the Passyble app');
+}
+
+/** The browser vault asks "Confirm it's you" in the popup when each use is confirmed, then the call goes again with the grant. */
+async function withGrant(fn) {
+  try {
+    return await fn(null);
+  } catch (err) {
+    const e = PassError.from(err);
+    if (e.code !== ErrorCode.VERIFICATION_REQUIRED) throw e;
+    const { grant } = await askUser('verify', {});
+    return fn(grant);
+  }
+}
 const FIELD_LIMITS = Object.freeze({ title: 256, username: 512, password: 4096, notes: 20_000 });
 const MAX_URLS = 32;
 const MAX_URL = 2048;
@@ -3437,7 +3582,7 @@ const CONTENT_WHILE_READ_ONLY = new Set(['ui.font', 'menu.target', 'clipboard.co
 const REFUSED_WHILE_READ_ONLY = new Set([
   'popup.fill', 'popup.fill-cross', 'popup.copy', 'popup.totp', 'popup.edit-get', 'popup.edit-save', 'popup.edit-move', 'popup.edit-delete',
   'popup.edit-restore', 'popup.totp-check', 'popup.totp-scan', 'popup.totp-attach', 'popup.note-create', 'popup.generate-email', 'popup.server-pair',
-  'popup.identity-copy', 'clip.append', 'clip.create', 'save.edit-get', 'save.edit-set', 'card.edit-get', 'card.edit-set', 'vault.create', 'vault.open-file',
+  'popup.identity-copy', 'popup.typed-get', 'popup.typed-save', 'popup.typed-delete', 'clip.append', 'clip.create', 'save.edit-get', 'save.edit-set', 'card.edit-get', 'card.edit-set', 'vault.create', 'vault.open-file',
 ]);
 
 ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {

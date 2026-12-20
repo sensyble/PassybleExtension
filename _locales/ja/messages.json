@@ -3607,5 +3607,455 @@
   },
   "httpAuthUseBrowser": {
     "message": "ブラウザのダイアログを使う"
+  },
+  "typedKindSshKey": {
+    "message": "SSHキー"
+  },
+  "typedKindApiCredential": {
+    "message": "API認証情報"
+  },
+  "typedKindBankAccount": {
+    "message": "銀行口座"
+  },
+  "typedKindPassport": {
+    "message": "パスポート"
+  },
+  "typedKindDriverLicence": {
+    "message": "運転免許証"
+  },
+  "typedKindWifi": {
+    "message": "Wi-Fiネットワーク"
+  },
+  "typedKindSoftwareLicence": {
+    "message": "ソフトウェアライセンス"
+  },
+  "typedKindCryptoWallet": {
+    "message": "暗号資産ウォレット"
+  },
+  "typedFilterSshKey": {
+    "message": "SSHキー"
+  },
+  "typedFilterApiCredential": {
+    "message": "API認証情報"
+  },
+  "typedFilterBankAccount": {
+    "message": "銀行口座"
+  },
+  "typedFilterPassport": {
+    "message": "パスポート"
+  },
+  "typedFilterDriverLicence": {
+    "message": "運転免許証"
+  },
+  "typedFilterWifi": {
+    "message": "Wi-Fiネットワーク"
+  },
+  "typedFilterSoftwareLicence": {
+    "message": "ソフトウェアライセンス"
+  },
+  "typedFilterCryptoWallet": {
+    "message": "暗号資産ウォレット"
+  },
+  "typedNewSshKey": {
+    "message": "新しいSSHキー"
+  },
+  "typedNewApiCredential": {
+    "message": "新しいAPI認証情報"
+  },
+  "typedNewBankAccount": {
+    "message": "新しい銀行口座"
+  },
+  "typedNewPassport": {
+    "message": "新しいパスポート"
+  },
+  "typedNewDriverLicence": {
+    "message": "新しい運転免許証"
+  },
+  "typedNewWifi": {
+    "message": "新しいWi-Fiネットワーク"
+  },
+  "typedNewSoftwareLicence": {
+    "message": "新しいソフトウェアライセンス"
+  },
+  "typedNewCryptoWallet": {
+    "message": "新しい暗号資産ウォレット"
+  },
+  "typedEditSshKey": {
+    "message": "SSHキーを編集"
+  },
+  "typedEditApiCredential": {
+    "message": "API認証情報を編集"
+  },
+  "typedEditBankAccount": {
+    "message": "銀行口座を編集"
+  },
+  "typedEditPassport": {
+    "message": "パスポートを編集"
+  },
+  "typedEditDriverLicence": {
+    "message": "運転免許証を編集"
+  },
+  "typedEditWifi": {
+    "message": "Wi-Fiネットワークを編集"
+  },
+  "typedEditSoftwareLicence": {
+    "message": "ソフトウェアライセンスを編集"
+  },
+  "typedEditCryptoWallet": {
+    "message": "暗号資産ウォレットを編集"
+  },
+  "typedNewItem": {
+    "message": "新しいアイテム"
+  },
+  "typedTitleHintSshKey": {
+    "message": "任意: 空欄の場合はコメントになります"
+  },
+  "typedTitleHintApiCredential": {
+    "message": "例: 決済API"
+  },
+  "typedTitleHintBankAccount": {
+    "message": "任意: 空欄の場合は銀行名になります"
+  },
+  "typedTitleHintDocument": {
+    "message": "任意: 空欄の場合は氏名になります"
+  },
+  "typedTitleHintWifi": {
+    "message": "任意: 空欄の場合はネットワーク名になります"
+  },
+  "typedTitleHintSoftwareLicence": {
+    "message": "任意: 空欄の場合は製品名になります"
+  },
+  "typedTitleHintCryptoWallet": {
+    "message": "例: ハードウェアウォレット"
+  },
+  "typedChoose": {
+    "message": "未設定"
+  },
+  "typedCredentialApiKey": {
+    "message": "APIキー"
+  },
+  "typedCredentialBearer": {
+    "message": "Bearerトークン"
+  },
+  "typedCredentialOauthClient": {
+    "message": "OAuthクライアント"
+  },
+  "typedCredentialBasic": {
+    "message": "Basic認証"
+  },
+  "typedAccountChecking": {
+    "message": "当座預金"
+  },
+  "typedAccountSavings": {
+    "message": "普通預金"
+  },
+  "typedAccountBusiness": {
+    "message": "法人口座"
+  },
+  "typedSecurityNone": {
+    "message": "なし（オープンネットワーク）"
+  },
+  "typedWalletHardware": {
+    "message": "ハードウェア"
+  },
+  "typedWalletSoftware": {
+    "message": "ソフトウェア"
+  },
+  "typedWalletExchange": {
+    "message": "取引所"
+  },
+  "typedWalletPaper": {
+    "message": "ペーパー"
+  },
+  "typedFullName": {
+    "message": "氏名"
+  },
+  "typedNationality": {
+    "message": "国籍"
+  },
+  "typedIssuingCountry": {
+    "message": "発行国"
+  },
+  "typedIssuingAuthority": {
+    "message": "発行機関"
+  },
+  "typedBirthPlace": {
+    "message": "出生地"
+  },
+  "typedSex": {
+    "message": "性別"
+  },
+  "typedIssuedOn": {
+    "message": "発行日"
+  },
+  "typedExpiresOn": {
+    "message": "有効期限"
+  },
+  "typedPrivateKey": {
+    "message": "秘密鍵"
+  },
+  "typedPublicKey": {
+    "message": "公開鍵"
+  },
+  "typedComment": {
+    "message": "コメント"
+  },
+  "typedKeyId": {
+    "message": "キーID"
+  },
+  "typedSecret": {
+    "message": "シークレット"
+  },
+  "typedEndpoint": {
+    "message": "エンドポイント"
+  },
+  "typedCredentialType": {
+    "message": "認証情報の種類"
+  },
+  "typedValidFrom": {
+    "message": "有効開始日"
+  },
+  "typedBankName": {
+    "message": "銀行名"
+  },
+  "typedAccountHolder": {
+    "message": "口座名義"
+  },
+  "typedAccountType": {
+    "message": "口座の種類"
+  },
+  "typedAccountNumber": {
+    "message": "口座番号"
+  },
+  "typedRoutingNumber": {
+    "message": "ルーティング番号"
+  },
+  "typedIban": {
+    "message": "IBAN"
+  },
+  "typedBic": {
+    "message": "BICまたはSWIFTコード"
+  },
+  "typedBranch": {
+    "message": "支店"
+  },
+  "typedPassportNumber": {
+    "message": "パスポート番号"
+  },
+  "typedLicenceNumber": {
+    "message": "免許証番号"
+  },
+  "typedLicenceClass": {
+    "message": "免許の種類"
+  },
+  "typedRegion": {
+    "message": "州または地域"
+  },
+  "typedSsid": {
+    "message": "ネットワーク名"
+  },
+  "typedSecurity": {
+    "message": "セキュリティ"
+  },
+  "typedHiddenNetwork": {
+    "message": "非公開ネットワーク（名前を通知しない）"
+  },
+  "typedProduct": {
+    "message": "製品"
+  },
+  "typedVersion": {
+    "message": "バージョン"
+  },
+  "typedLicenseKey": {
+    "message": "ライセンスキー"
+  },
+  "typedLicensedTo": {
+    "message": "ライセンス所有者"
+  },
+  "typedRegisteredEmail": {
+    "message": "登録メールアドレス"
+  },
+  "typedOrderNumber": {
+    "message": "注文番号"
+  },
+  "typedPurchaseDate": {
+    "message": "購入日"
+  },
+  "typedDownloadPage": {
+    "message": "ダウンロードページ"
+  },
+  "typedWalletType": {
+    "message": "ウォレットの種類"
+  },
+  "typedNetwork": {
+    "message": "ネットワーク"
+  },
+  "typedAddress": {
+    "message": "受取アドレス"
+  },
+  "typedRecoveryPhrase": {
+    "message": "リカバリーフレーズ"
+  },
+  "typedWalletPassword": {
+    "message": "ウォレットのパスワード"
+  },
+  "typedDerivationPath": {
+    "message": "導出パス"
+  },
+  "typedKeyType": {
+    "message": "キーの種類"
+  },
+  "typedFingerprint": {
+    "message": "フィンガープリント"
+  },
+  "typedSshAgent": {
+    "message": "SSH エージェントで使用"
+  },
+  "typedBirthDate": {
+    "message": "生年月日"
+  },
+  "typedCompany": {
+    "message": "会社"
+  },
+  "typedPin": {
+    "message": "PIN"
+  },
+  "typedPassword": {
+    "message": "パスワード"
+  },
+  "typedYes": {
+    "message": "はい"
+  },
+  "typedPrivateKeyHint": {
+    "message": "OpenSSH形式の秘密鍵を -----BEGIN から -----END まですべて貼り付けてください。"
+  },
+  "typedSshAgentCannot": {
+    "message": "まだ SSH エージェントでは使用できません"
+  },
+  "typedSshPassphrase": {
+    "message": "パスフレーズ"
+  },
+  "typedSshNeedsPassphrase": {
+    "message": "このキーはパスフレーズで保護されています。インポートするにはパスフレーズを入力してください。"
+  },
+  "typedSshWrongPassphrase": {
+    "message": "そのパスフレーズではこのキーを開けません。"
+  },
+  "typedSshInvalid": {
+    "message": "Passyble はこの SSH キーを読み取れません。秘密鍵を BEGIN の行から END の行まですべて貼り付けてください。"
+  },
+  "typedShowQr": {
+    "message": "QRコードを表示"
+  },
+  "typedQrTitle": {
+    "message": "$NETWORK$ に接続",
+    "placeholders": {
+      "network": {
+        "content": "$1",
+        "example": "Home"
+      }
+    }
+  },
+  "typedQrHint": {
+    "message": "スマートフォンのカメラでこのコードを読み取ると、ネットワークに接続できます。パスワードが含まれるため、信頼できる人にだけ見せてください。"
+  },
+  "typedChooseType": {
+    "message": "何を保存しますか?"
+  },
+  "typedShow": {
+    "message": "$FIELD$ を表示",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedHide": {
+    "message": "$FIELD$ を隠す",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedCopy": {
+    "message": "$FIELD$ をコピー",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedCopied": {
+    "message": "$FIELD$ をコピーしました",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "Network name"
+      }
+    }
+  },
+  "typedCopiedClears": {
+    "message": "$FIELD$ をコピーしました (45 秒後に消去)",
+    "placeholders": {
+      "field": {
+        "content": "$1",
+        "example": "IBAN"
+      }
+    }
+  },
+  "typedEditInApp": {
+    "message": "このアイテムは Passyble アプリで編集してください。"
+  },
+  "typedDelete": {
+    "message": "アイテムを削除"
+  },
+  "typedTitleNeeded": {
+    "message": "タイトルを入力してください。"
+  },
+  "typedAttachments_other": {
+    "message": "添付ファイル $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settingBreachWatch": {
+    "message": "保存したパスワードの漏えいを自動でチェック"
+  },
+  "settingBreachWatchDetails": {
+    "message": "このブラウザーの外に出るのは、各パスワードのハッシュの最初の 5 文字だけです。"
+  },
+  "noticeBreachTitle": {
+    "message": "保存したパスワードがデータ漏えいで見つかりました"
+  },
+  "noticeBreachText": {
+    "message": "$TITLE$ のパスワードがデータ漏えいで見つかりました。早めに変更してください。",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "noticeBreachMany_other": {
+    "message": "$COUNT$ 件のログインのパスワードがデータ漏えいで見つかりました。早めに変更してください。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "popupBreached": {
+    "message": "漏えい"
+  },
+  "popupBreachedTitle": {
+    "message": "このパスワードはデータ漏えいで見つかりました。早めに変更してください。"
   }
 }

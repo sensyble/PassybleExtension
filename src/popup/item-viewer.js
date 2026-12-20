@@ -1,0 +1,362 @@
+// The typed kinds in the popup (SSH key, API credential, bank account, passport, driver's license, Wi-Fi
+// network, software license, crypto wallet): the detail view, the type picker and, for the vault in this
+// browser, the editor. Secret fields stay masked until Show; a value shown, the Wi-Fi QR code and the
+// editor's form live in this view's DOM only and are dropped when it closes. Copy goes through the app (or
+// the vault in this browser), which clears the clipboard after 45 s.
+import { t, tp } from '../shared/i18n.js';
+import { icon } from '../shared/svg-icon.js';
+import { friendlyError } from '../shared/messages.js';
+import {
+  TYPED_KINDS, choices, detailRows, editorHeading, formValues, kindIcon, kindLabel, namedByField, sshErrorKey, titleHint, typedEdit,
+  typedForm, urlLabel,
+} from '../shared/item-types.js';
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of children.flat()) if (c !== null && c !== undefined && c !== false) node.append(c instanceof Node ? c : String(c));
+  return node;
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function iconButton(name, label, onclick, extra = {}) {
+  return el('button', { class: 'icon-btn', type: 'button', title: label, 'aria-label': label, onclick, ...extra }, icon(name, { size: 16 }));
+}
+
+/**
+ * `call(type, payload)`: a background request (unlock handled). `copyText(text, { secret })`: the browser's
+ * clipboard: true when it will be cleared, false when not, null when the copy failed (already reported). `canEdit()`: the vault in this browser (only it edits here).
+ * `onChanged()`: an item was saved or deleted.
+ */
+export function mountItemViewer({ body, setHeading, call, showView, onClose, snack, copyText, canEdit = () => false, onChanged = () => {} }) {
+  let current = null; // { mode: 'detail' | 'edit' | 'pick', entry?, item? } on screen
+  let seq = 0;        // the latest open wins; Close calls off one still on its way
+
+  const report = (err) => {
+    if (err?.code === 'cancelled') return;
+    snack(friendlyError(err));
+  };
+
+  function clear() {
+    current = null;
+    seq++;
+    body.replaceChildren();
+  }
+
+  function close() {
+    clear();
+    onClose();
+  }
+
+  // ---- Detail view --------------------------------------------------------------------------------
+
+  async function open(entry) {
+    const mine = ++seq;
+    let item;
+    try {
+      item = await call('popup.item-get', { id: entry.id });
+    } catch (err) {
+      if (mine === seq) report(err);
+      return;
+    }
+    if (mine !== seq) return;
+    current = { mode: 'detail', entry, item };
+    renderDetail(item);
+    showView();
+  }
+
+  function renderDetail(item) {
+    const kind = item.kind;
+    setHeading(item.title || t('popupUntitled'));
+    const head = el('div', { class: 'ti-kind' }, el('span', { class: 'avatar' }, icon(kindIcon(kind))), el('span', {}, kindLabel(kind)));
+    const rows = detailRows(kind, item.fields, item.detail).map((r) => detailRow(item, r));
+    const urls = (Array.isArray(item.urls) ? item.urls : []).filter((u) => typeof u === 'string' && u);
+    const urlName = urlLabel(kind);
+    if (urlName) for (const url of urls) rows.push(plainRow(urlName, url, { mono: false }));
+    if (typeof item.notes === 'string' && item.notes) {
+      rows.push(el('div', { class: 'ti-row ti-notes' }, el('span', { class: 'ed-label' }, t('editorNotes')),
+        el('pre', { class: 'note-text ti-notes-text', tabindex: 0 }, item.notes)));
+    }
+    const files = Array.isArray(item.attachments) ? item.attachments.length : Number(item.attachments) || 0;
+    const extras = [];
+    if (files > 0) extras.push(el('p', { class: 'muted small ti-files', id: 'ti-files' }, icon('note', { size: 14 }), tp('typedAttachments', files)));
+    const qr = kind === 'wifi' ? el('div', { class: 'ti-qr', id: 'ti-qr' }) : null;
+    if (qr) {
+      qr.append(el('button', { class: 'btn', type: 'button', id: 'ti-show-qr', onclick: () => showQr(item, qr) }, icon('qr'), el('span', {}, t('typedShowQr'))));
+    }
+    const edit = canEdit()
+      ? el('button', { class: 'btn primary', type: 'button', id: 'ti-edit', onclick: () => openEditor(item.kind, item.id) }, icon('edit'), t('popupEdit'))
+      : null;
+    const note = canEdit() ? null : el('p', { class: 'muted small ti-in-app' }, t('typedEditInApp'));
+    const closeBtn = el('button', { class: 'btn', type: 'button', id: 'ti-close', onclick: () => close() }, t('commonClose'));
+    body.replaceChildren(
+      el('div', { class: 'ti-scroll' }, head, el('div', { class: 'ti-rows' }, rows), qr, ...extras, note),
+      el('div', { class: 'ed-actions' }, closeBtn, edit),
+    );
+  }
+
+  function plainRow(label, value, { mono }) {
+    return el('div', { class: 'ti-row' },
+      el('span', { class: 'ed-label' }, label),
+      el('div', { class: 'ti-value-line' },
+        el('span', { class: `ti-value${mono ? ' mono' : ''}` }, value),
+        iconButton('copy', t('typedCopy', label), async () => {
+          if ((await copyText(value, { secret: false })) !== null) snack(t('typedCopied', label));
+        })));
+  }
+
+  function detailRow(item, row) {
+    if (!row.secret) return plainRow(row.label, row.value, row);
+    const value = el('span', { class: 'ti-value mono masked', 'data-field': row.key }, row.mask);
+    let shown = null;
+    const toggle = iconButton('eye', t('typedShow', row.label), async () => {
+      if (shown !== null) {
+        shown = null;
+        value.textContent = row.mask;
+        value.classList.add('masked');
+        setToggle(false);
+        return;
+      }
+      try {
+        const res = await call('popup.item-reveal', { id: item.id, field: row.key });
+        if (current?.item !== item) return;
+        shown = String(res?.value ?? '');
+        value.textContent = shown;
+        value.classList.remove('masked');
+        setToggle(true);
+      } catch (err) {
+        report(err);
+      }
+    });
+    const setToggle = (on) => {
+      const label = t(on ? 'typedHide' : 'typedShow', row.label);
+      toggle.title = label;
+      toggle.setAttribute('aria-label', label);
+      toggle.replaceChildren(icon(on ? 'eyeOff' : 'eye', { size: 16 }));
+    };
+    const copyBtn = iconButton('copy', t('typedCopy', row.label), () => copySecret(item, row));
+    return el('div', { class: 'ti-row' }, el('span', { class: 'ed-label' }, row.label),
+      el('div', { class: 'ti-value-line' }, value, toggle, copyBtn));
+  }
+
+  async function copySecret(item, row) {
+    try {
+      const res = await call('popup.item-reveal', { id: item.id, field: row.key, copy: true });
+      if (res?.copied === true) { snack(t('typedCopiedClears', row.label)); return; }
+      if (typeof res?.value === 'string') await copyWithNotice(res.value, row.label);
+    } catch (err) {
+      // An app that can't copy: the value comes here and goes through the browser's clipboard.
+      if (err?.code === 'not_supported') {
+        try {
+          const res = await call('popup.item-reveal', { id: item.id, field: row.key });
+          await copyWithNotice(String(res?.value ?? ''), row.label);
+        } catch (again) {
+          report(again);
+        }
+        return;
+      }
+      report(err);
+    }
+  }
+
+  async function copyWithNotice(value, label) {
+    const clears = await copyText(value, { secret: true });
+    if (clears !== null) snack(t(clears ? 'typedCopiedClears' : 'typedCopied', label));
+  }
+
+  async function showQr(item, box) {
+    let qr;
+    try {
+      qr = await call('popup.wifi-qr', { id: item.id });
+    } catch (err) {
+      report(err);
+      return;
+    }
+    if (current?.item !== item || !qr?.path || !qr.size) return;
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${qr.size} ${qr.size}`);
+    svg.setAttribute('class', 'ti-qr-code');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', t('typedQrTitle', qr.ssid || ''));
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    const bg = document.createElementNS(SVG_NS, 'rect');
+    bg.setAttribute('width', String(qr.size));
+    bg.setAttribute('height', String(qr.size));
+    bg.setAttribute('fill', '#ffffff');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', qr.path);
+    path.setAttribute('fill', '#000000');
+    svg.append(bg, path);
+    box.replaceChildren(el('p', { class: 'ti-qr-title' }, t('typedQrTitle', qr.ssid || '')), svg, el('p', { class: 'muted small' }, t('typedQrHint')));
+  }
+
+  // ---- Type picker (the vault in this browser) -----------------------------------------------------
+
+  function openPicker() {
+    seq++;
+    current = { mode: 'pick' };
+    setHeading(t('typedNewItem'));
+    const list = el('ul', { class: 'list ti-picker', id: 'ti-picker', 'aria-label': t('typedChooseType') },
+      TYPED_KINDS.map((kind) => el('li', { class: 'item' },
+        el('button', { class: 'item-main', type: 'button', 'data-kind': kind, onclick: () => openEditor(kind, null) },
+          el('span', { class: 'avatar' }, icon(kindIcon(kind))),
+          el('span', { class: 'item-text' }, el('span', { class: 'title' }, kindLabel(kind)))))));
+    body.replaceChildren(el('div', { class: 'ti-scroll' }, el('p', { class: 'muted ti-lead' }, t('typedChooseType')), list),
+      el('div', { class: 'ed-actions' }, el('button', { class: 'btn', type: 'button', onclick: () => close() }, t('commonCancel'))));
+    showView();
+    list.querySelector('button')?.focus();
+  }
+
+  // ---- Editor (the vault in this browser) ---------------------------------------------------------
+
+  async function openEditor(kind, id) {
+    const mine = ++seq;
+    let item = null;
+    if (id) {
+      try {
+        item = await call('popup.typed-get', { id });
+      } catch (err) {
+        if (mine === seq) report(err);
+        return;
+      }
+      if (mine !== seq) return;
+      kind = item.kind;
+    }
+    current = { mode: 'edit', kind, item };
+    renderEditor(kind, item);
+    showView();
+  }
+
+  function input(f, value) {
+    const id = `ti-f-${f.key.replace(/[^a-z0-9]/g, '-')}`;
+    if (f.type === 'check') {
+      return el('label', { class: 'ti-check' }, el('input', { type: 'checkbox', id, 'data-key': f.key, checked: value === true }),
+        el('span', {}, t(f.label)));
+    }
+    let control;
+    if (f.type === 'select') {
+      control = el('select', { id, 'data-key': f.key, 'aria-label': t(f.label) },
+        choices(f, value).map(([v, text]) => el('option', { value: v, selected: v === value }, text)));
+    } else if (f.type === 'area' || f.type === 'secret_area') {
+      control = el('textarea', { id, 'data-key': f.key, rows: f.key === 'ssh_key.private_key' ? 5 : 3, spellcheck: 'false',
+        autocomplete: 'off', 'aria-label': t(f.label), readonly: !!f.readonly, class: f.mono ? 'qa-mono ti-mono' : null });
+      control.value = String(value ?? '');
+    } else {
+      const type = f.type === 'secret' ? 'password' : f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : 'text';
+      control = el('input', { id, 'data-key': f.key, type, autocomplete: 'off', spellcheck: 'false', 'aria-label': t(f.label),
+        class: f.mono ? 'ti-mono' : null });
+      control.value = String(value ?? '');
+    }
+    const parts = [el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t(f.label))];
+    if (control.tagName === 'TEXTAREA') parts.push(control);
+    else if (f.type === 'secret') {
+      const eye = iconButton('eye', t('commonShowPassword'), () => {
+        const show = control.type === 'password';
+        control.type = show ? 'text' : 'password';
+        eye.replaceChildren(icon(show ? 'eyeOff' : 'eye', { size: 16 }));
+      });
+      parts.push(el('div', { class: 'ed-box' }, control, eye));
+    } else parts.push(el('div', { class: 'ed-box' }, control));
+    if (f.hint) parts.push(el('span', { class: 'muted small' }, t(f.hint)));
+    return el('div', { class: 'ed-field' }, ...parts);
+  }
+
+  function renderEditor(kind, item) {
+    setHeading(editorHeading(kind, !!item));
+    const values = formValues(item, kind);
+    const title = el('input', { id: 'ti-title', type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: 500,
+      placeholder: titleHint(kind), 'aria-label': t('editorTitle') });
+    title.value = item?.title || '';
+    const fields = typedForm(kind).map((f) => input(f, values[f.key]));
+    const passphrase = kind === 'ssh_key'
+      ? el('div', { class: 'ed-field', id: 'ti-passphrase-field', hidden: true },
+        el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('typedSshPassphrase')),
+        el('div', { class: 'ed-box' }, el('input', { id: 'ti-passphrase', type: 'password', autocomplete: 'off', 'aria-label': t('typedSshPassphrase') })))
+      : null;
+    const notes = el('textarea', { id: 'ti-notes', rows: 3, spellcheck: 'false', maxlength: 20000, 'aria-label': t('editorNotes') });
+    notes.value = item?.notes || '';
+    const msg = el('p', { class: 'muted small ti-msg', id: 'ti-msg', role: 'status', 'aria-live': 'polite' });
+    const form = el('form', { class: 'ed', id: 'ti-form', novalidate: true, onsubmit: (e) => { e.preventDefault(); save(); } },
+      el('div', { class: 'ed-scroll' }, el('div', { class: 'ed-body' },
+        el('div', { class: 'ed-field' }, el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('editorTitle')), el('div', { class: 'ed-box' }, title)),
+        ...fields, passphrase,
+        el('div', { class: 'ed-field' }, el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('editorNotes')), notes),
+        item?.id ? el('button', { class: 'btn ghost danger ti-delete', type: 'button', id: 'ti-delete', onclick: () => remove() }, icon('trash'), t('typedDelete')) : null,
+        msg)),
+      el('div', { class: 'ed-actions' },
+        el('button', { class: 'btn', type: 'button', id: 'ti-cancel', onclick: () => (item?.id ? open({ id: item.id }) : close()) }, t('commonCancel')),
+        el('button', { class: 'btn primary', type: 'submit', id: 'ti-save' }, t('commonSave'))));
+    body.replaceChildren(form);
+    (item ? title : fields[0]?.querySelector('input, textarea, select') || title).focus?.();
+
+    function read() {
+      const out = {};
+      for (const f of typedForm(kind)) {
+        const node = form.querySelector(`[data-key="${f.key}"]`);
+        out[f.key] = f.type === 'check' ? !!node?.checked : String(node?.value ?? '');
+      }
+      return out;
+    }
+
+    async function save() {
+      const now = read();
+      if (!title.value.trim() && !namedByField(kind, now)) {
+        msg.textContent = t('typedTitleNeeded');
+        title.focus();
+        return;
+      }
+      const edit = typedEdit(item, kind, now, { title: title.value, notes: notes.value });
+      const pass = form.querySelector('#ti-passphrase');
+      if (pass?.value) edit.passphrase = pass.value;
+      const saveBtn = form.querySelector('#ti-save');
+      saveBtn.disabled = true;
+      let res;
+      try {
+        res = await call('popup.typed-save', { edit });
+      } catch (err) {
+        saveBtn.disabled = false;
+        const ssh = sshErrorKey(err?.message);
+        if (ssh) {
+          msg.textContent = t(ssh);
+          if (passphrase && ssh !== 'typedSshInvalid') { passphrase.hidden = false; pass?.focus(); }
+          return;
+        }
+        if (/^title$/.test(String(err?.message || ''))) { msg.textContent = t('typedTitleNeeded'); return; }
+        if (err?.code !== 'cancelled') msg.textContent = friendlyError(err);
+        return;
+      }
+      if (pass) pass.value = '';
+      snack(t('editorSaved'));
+      onChanged();
+      open({ id: res?.id || item?.id });
+    }
+
+    async function remove() {
+      try {
+        await call('popup.typed-delete', { id: item.id });
+      } catch (err) {
+        report(err);
+        return;
+      }
+      snack(t('popupDeleted', item.title || kindLabel(kind)));
+      onChanged();
+      close();
+    }
+  }
+
+  return {
+    open,
+    openPicker,
+    openEditor,
+    close,
+    clear,
+    get isOpen() { return current !== null; },
+    get mode() { return current?.mode ?? null; },
+  };
+}

@@ -285,6 +285,107 @@ test('secure notes in browser mode: listed by title, opened and copied by the va
   await settle();
 });
 
+test('typed items in browser mode: made and changed by the vault here, listed and opened through it, secrets copied by it', async () => {
+  const made = await ok({ type: 'popup.typed-save', edit: { kind: 'wifi', title: '', password: 'demo-wifi-pass', data: { ssid: 'HomeNet', security: 'wpa2' } }, inline: true });
+  assert.equal(made.kind, 'wifi');
+  assert.equal(made.title, 'HomeNet');
+  const list = await ok({ type: 'popup.items' });
+  const listed = list.items.find((i) => i.id === made.id);
+  assert.equal(listed.detail, 'HomeNet');
+  assert.equal(JSON.stringify(list).includes('demo-wifi-pass'), false, 'no secret in the list');
+  const got = await ok({ type: 'popup.item-get', id: made.id, inline: true });
+  assert.deepEqual(got.fields.find((f) => f.name === 'password'), { name: 'password', secret: true });
+  const copied = await ok({ type: 'popup.item-reveal', id: made.id, field: 'password', copy: true, inline: true });
+  assert.deepEqual(copied, { copied: true });
+  assert.deepEqual(offscreenWrites.slice(-1), ['demo-wifi-pass'], 'written to the clipboard by the background, cleared later');
+  assert.equal((await send({ type: 'popup.item-reveal', id: made.id, field: 'Pass word' }, page)).error.code, 'invalid_params');
+
+  // The QR code: the network and password from the vault, drawn by the WebAssembly.
+  const { fakeQr } = await import('./helpers/fake-wasm.js');
+  const qr = await ok({ type: 'popup.wifi-qr', id: made.id, inline: true });
+  assert.deepEqual(qr, { ssid: 'HomeNet', size: 29, path: 'M4 4h1v1h-1z' });
+  assert.equal(fakeQr.last, 'WIFI:T:WPA;S:HomeNet;P:demo-wifi-pass;;');
+
+  // The editor reads it whole and saves only what it sends; the kind never changes; the shape is checked here first.
+  const whole = await ok({ type: 'popup.typed-get', id: made.id, inline: true });
+  assert.equal(whole.password, 'demo-wifi-pass');
+  await ok({ type: 'popup.typed-save', edit: { id: made.id, kind: 'wifi', data: { hidden: true } }, inline: true });
+  assert.equal((await ok({ type: 'popup.typed-get', id: made.id, inline: true })).data.ssid, 'HomeNet');
+  assert.equal((await send({ type: 'popup.typed-save', edit: { id: made.id, kind: 'bank_account' } }, page)).error.code, 'invalid_params');
+  assert.equal((await send({ type: 'popup.typed-save', edit: { kind: 'login', title: 'x' } }, page)).error.code, 'invalid_params');
+  assert.equal((await send({ type: 'popup.typed-save', edit: { kind: 'wifi', evil: 1 } }, page)).error.code, 'invalid_params');
+  assert.equal(await send({ type: 'popup.typed-save', edit: { kind: 'wifi', title: 'x' } }, content), undefined, 'extension pages only');
+
+  // "Confirm each fill": the editor asks for the master password in the popup first.
+  await ok({ type: 'vault.settings', settings: { vaultVerifyEachFill: true } });
+  const popup = openPopupPort();
+  const reading = send({ type: 'popup.typed-get', id: made.id, inline: true }, page);
+  await settle();
+  const ask = await ok({ type: 'popup.ask-get' });
+  assert.equal(ask.kind, 'verify');
+  await ok({ type: 'popup.ask-answer', token: ask.token, password: MASTER });
+  assert.equal((await reading).result.data.ssid, 'HomeNet');
+  popup.close();
+  await ok({ type: 'vault.settings', settings: { vaultVerifyEachFill: false } });
+
+  assert.deepEqual(await ok({ type: 'popup.typed-delete', id: made.id, inline: true }), { deleted: true });
+  assert.equal((await ok({ type: 'popup.items' })).items.some((i) => i.id === made.id), false);
+  const state = await ok({ type: 'popup.state', tabId: 1 });
+  assert.equal(state.can_typed_edit, true);
+  await settle();
+});
+
+test('automatic breach checks in browser mode: off by default; on, an alarm while unlocked, prefix-only requests, one notification, the login marked', async () => {
+  const { BREACH_ALARM, RANGE_URL } = await import('../src/background/local/breach-watch.js');
+  const agent = fakeAgents.findLast((a) => !a.freed && a.unlocked);
+  assert.ok(agent.vault.logins.some((l) => l.password), 'a saved login');
+  assert.equal(alarms.has(BREACH_ALARM), false, 'off by default: no alarm');
+  assert.deepEqual((await ok({ type: 'popup.state', tabId: 1 })).breached, []);
+
+  await chrome.storage.local.set({ breachWatch: true });
+  await settle(20);
+  assert.equal(agent.vault.breach.enabled, true, 'the vault\'s own switch follows the setting');
+  assert.deepEqual(alarms.get(BREACH_ALARM), { delayInMinutes: 1, periodInMinutes: 360 });
+
+  // Offline: the range request fails, the vault waits before that prefix again, nothing is notified.
+  fetches.length = 0;
+  onAlarm.fns.forEach((f) => f({ name: BREACH_ALARM }));
+  await settle(30);
+  assert.deepEqual(fetches, [`${RANGE_URL}ABC00`], 'only a 5-character prefix leaves the browser');
+  assert.equal(agent.vault.breach.errors.length, 1);
+
+  // Online: a range answer that holds the password finds it; one notification; the popup marks the login.
+  const shown = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { fetches.push(String(url)); assert.equal(init.headers['Add-Padding'], 'true'); return { ok: true, text: async () => 'FOUND:3' }; };
+  chrome.notifications = { create: async (id, o) => { shown.push([id, o]); } };
+  chrome.permissions = { contains: async () => true };
+  try {
+    agent.vault.breach.checked = {};
+    onAlarm.fns.forEach((f) => f({ name: BREACH_ALARM }));
+    await settle(40);
+    assert.equal(shown.length, 1);
+    assert.equal(shown[0][1].title, 'A saved password was found in a data breach');
+    assert.match(shown[0][1].message, /^The password for .+ appeared in a data breach\. Change it soon\.$/);
+    const id = Object.keys(agent.vault.breach.found)[0];
+    assert.equal(agent.vault.breach.notified[id], true, 'notified once');
+    assert.deepEqual((await ok({ type: 'popup.state', tabId: 1 })).breached, [id]);
+    onAlarm.fns.forEach((f) => f({ name: BREACH_ALARM }));
+    await settle(30);
+    assert.equal(shown.length, 1, 'not again');
+  } finally {
+    globalThis.fetch = realFetch;
+    delete chrome.notifications;
+    delete chrome.permissions;
+  }
+
+  await chrome.storage.local.set({ breachWatch: false });
+  await settle(20);
+  assert.equal(alarms.has(BREACH_ALARM), false, 'off: no alarm');
+  assert.equal(agent.vault.breach.enabled, false);
+  delete local.breachWatch;
+});
+
 test('unverified copies in browser mode: reviewed in the popup (keep the version shown, delete), extension pages only', async () => {
   const agent = fakeAgents.findLast((a) => !a.freed && a.unlocked);
   agent.vault.logins.push({ id: 'qcopy', title: 'Bank (conflict)', username: 'kim', password: 'not-shown', url: 'https://bank.example',
