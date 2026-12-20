@@ -4057,5 +4057,59 @@
   },
   "popupBreachedTitle": {
     "message": "このパスワードはデータ漏えいで見つかりました。早めに変更してください。"
+  },
+  "typedFilesShow": {
+    "message": "ファイルを表示"
+  },
+  "typedFilesTitle": {
+    "message": "ファイル"
+  },
+  "typedFileDownloadOf": {
+    "message": "$NAME$ をダウンロード",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileDownload": {
+    "message": "ダウンロード"
+  },
+  "typedFileProgress": {
+    "message": "ダウンロード中、$PERCENT$%",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "typedFileDone": {
+    "message": "$NAME$ をダウンロードしました",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileUnavailable": {
+    "message": "ファイルはまだ利用できません"
+  },
+  "typedFileRetry": {
+    "message": "再試行"
+  },
+  "typedFileBad": {
+    "message": "ファイルを読み取れませんでした。もう一度お試しください。"
+  },
+  "typedFilesNone": {
+    "message": "この項目にファイルはありません。"
+  },
+  "typedFilesBrowserNote": {
+    "message": "ファイルは Passyble アプリからダウンロードできます。このブラウザーの保管庫では件数のみ表示されます。"
+  },
+  "typedFilesOldApp": {
+    "message": "ここからファイルを開くには Passyble アプリを更新してください。"
   }
 }

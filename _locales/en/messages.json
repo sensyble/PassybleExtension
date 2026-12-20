@@ -5272,5 +5272,71 @@
   "popupBreachedTitle": {
     "message": "This password appeared in a data breach. Change it soon.",
     "description": "Popup, tooltip of the Breached badge on a login row."
+  },
+  "typedFilesShow": {
+    "message": "Show files",
+    "description": "Detail view button: ask the app for the list of files attached to the item."
+  },
+  "typedFilesTitle": {
+    "message": "Files",
+    "description": "Detail view heading of the attached files list."
+  },
+  "typedFileDownloadOf": {
+    "message": "Download $NAME$",
+    "description": "Download button tooltip. $NAME$ is the file name.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileDownload": {
+    "message": "Download",
+    "description": "Download button label."
+  },
+  "typedFileProgress": {
+    "message": "Downloading, $PERCENT$%",
+    "description": "Shown while a file downloads. $PERCENT$ is a number from 0 to 100.",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "typedFileDone": {
+    "message": "Downloaded $NAME$",
+    "description": "Notice after a file was downloaded. $NAME$ is the file name.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileUnavailable": {
+    "message": "File not available yet",
+    "description": "Shown when the app does not have the file yet (still syncing)."
+  },
+  "typedFileRetry": {
+    "message": "Retry",
+    "description": "Button to try the file download again."
+  },
+  "typedFileBad": {
+    "message": "The file could not be read. Try again.",
+    "description": "Shown when the downloaded file data is damaged or incomplete."
+  },
+  "typedFilesNone": {
+    "message": "This item has no files.",
+    "description": "Shown when the app lists no files for the item."
+  },
+  "typedFilesBrowserNote": {
+    "message": "Files can be downloaded from the Passyble app. This browser's vault shows the count only.",
+    "description": "Detail view note in this browser's own vault: files cannot be downloaded here."
+  },
+  "typedFilesOldApp": {
+    "message": "Update the Passyble app to open files from here.",
+    "description": "Detail view note when the Passyble app is too old to give out files."
   }
 }

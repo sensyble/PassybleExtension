@@ -6,6 +6,7 @@
 import { t, tp } from '../shared/i18n.js';
 import { icon } from '../shared/svg-icon.js';
 import { friendlyError } from '../shared/messages.js';
+import { fetchAttachment, formatSize, safeFileName } from '../shared/attachments.js';
 import {
   TYPED_KINDS, choices, detailRows, editorHeading, formValues, kindIcon, kindLabel, namedByField, sshErrorKey, titleHint, typedEdit,
   typedForm, urlLabel,
@@ -34,7 +35,8 @@ function iconButton(name, label, onclick, extra = {}) {
  * clipboard: true when it will be cleared, false when not, null when the copy failed (already reported). `canEdit()`: the vault in this browser (only it edits here).
  * `onChanged()`: an item was saved or deleted.
  */
-export function mountItemViewer({ body, setHeading, call, showView, onClose, snack, copyText, canEdit = () => false, onChanged = () => {} }) {
+export function mountItemViewer({ body, setHeading, call, showView, onClose, snack, copyText, canEdit = () => false, onChanged = () => {},
+  canFiles = () => false, inBrowser = () => false }) {
   let current = null; // { mode: 'detail' | 'edit' | 'pick', entry?, item? } on screen
   let seq = 0;        // the latest open wins; Close calls off one still on its way
 
@@ -46,6 +48,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
   function clear() {
     current = null;
     seq++;
+    cancelDownloads();
     body.replaceChildren();
   }
 
@@ -60,7 +63,10 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     const mine = ++seq;
     let item;
     try {
-      item = await call('popup.item-get', { id: entry.id });
+      // A login has no typed detail: only its files show here (the title and file count come from the list).
+      item = entry.kind === 'login'
+        ? { id: entry.id, kind: 'login', title: entry.title, urls: [], fields: [], attachments: Number(entry.attachments) || 0 }
+        : await call('popup.item-get', { id: entry.id });
     } catch (err) {
       if (mine === seq) report(err);
       return;
@@ -74,18 +80,22 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
   function renderDetail(item) {
     const kind = item.kind;
     setHeading(item.title || t('popupUntitled'));
-    const head = el('div', { class: 'ti-kind' }, el('span', { class: 'avatar' }, icon(kindIcon(kind))), el('span', {}, kindLabel(kind)));
+    const head = kind === 'login' ? null : el('div', { class: 'ti-kind' }, el('span', { class: 'avatar' }, icon(kindIcon(kind))), el('span', {}, kindLabel(kind)));
     const rows = detailRows(kind, item.fields, item.detail).map((r) => detailRow(item, r));
     const urls = (Array.isArray(item.urls) ? item.urls : []).filter((u) => typeof u === 'string' && u);
     const urlName = urlLabel(kind);
-    if (urlName) for (const url of urls) rows.push(plainRow(urlName, url, { mono: false }));
+    if (urlName && kind !== 'login') for (const url of urls) rows.push(plainRow(urlName, url, { mono: false }));
     if (typeof item.notes === 'string' && item.notes) {
       rows.push(el('div', { class: 'ti-row ti-notes' }, el('span', { class: 'ed-label' }, t('editorNotes')),
         el('pre', { class: 'note-text ti-notes-text', tabindex: 0 }, item.notes)));
     }
     const files = Array.isArray(item.attachments) ? item.attachments.length : Number(item.attachments) || 0;
     const extras = [];
-    if (files > 0) extras.push(el('p', { class: 'muted small ti-files', id: 'ti-files' }, icon('note', { size: 14 }), tp('typedAttachments', files)));
+    if (files > 0) {
+      extras.push(el('p', { class: 'muted small ti-files', id: 'ti-files' }, icon('note', { size: 14 }), tp('typedAttachments', files)));
+      if (canFiles()) extras.push(filesBox(item));
+      else extras.push(el('p', { class: 'muted small ti-in-app', id: 'ti-files-note' }, t(inBrowser() ? 'typedFilesBrowserNote' : 'typedFilesOldApp')));
+    }
     const qr = kind === 'wifi' ? el('div', { class: 'ti-qr', id: 'ti-qr' }) : null;
     if (qr) {
       qr.append(el('button', { class: 'btn', type: 'button', id: 'ti-show-qr', onclick: () => showQr(item, qr) }, icon('qr'), el('span', {}, t('typedShowQr'))));
@@ -93,12 +103,104 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     const edit = canEdit()
       ? el('button', { class: 'btn primary', type: 'button', id: 'ti-edit', onclick: () => openEditor(item.kind, item.id) }, icon('edit'), t('popupEdit'))
       : null;
-    const note = canEdit() ? null : el('p', { class: 'muted small ti-in-app' }, t('typedEditInApp'));
+    const note = canEdit() || kind === 'login' ? null : el('p', { class: 'muted small ti-in-app' }, t('typedEditInApp'));
     const closeBtn = el('button', { class: 'btn', type: 'button', id: 'ti-close', onclick: () => close() }, t('commonClose'));
     body.replaceChildren(
       el('div', { class: 'ti-scroll' }, head, el('div', { class: 'ti-rows' }, rows), qr, ...extras, note),
       el('div', { class: 'ed-actions' }, closeBtn, edit),
     );
+  }
+
+  // ---- Files (the Passyble app only; view and download) ---------------------------------------------
+
+  const downloads = new Set(); // { cancelled } of each download on its way
+  function cancelDownloads() {
+    for (const d of downloads) d.cancelled = true;
+    downloads.clear();
+  }
+
+  function filesBox(item) {
+    const box = el('div', { class: 'ti-files-box', id: 'ti-files-box' });
+    const show = el('button', { class: 'btn', type: 'button', id: 'ti-files-show', onclick: () => loadFiles(item, box) }, t('typedFilesShow'));
+    box.append(show);
+    return box;
+  }
+
+  async function loadFiles(item, box) {
+    const mine = seq;
+    let res;
+    try {
+      res = await call('popup.attachments', { id: item.id });
+    } catch (err) {
+      if (mine === seq) report(err);
+      return;
+    }
+    if (mine !== seq) return;
+    const list = Array.isArray(res?.attachments) ? res.attachments : [];
+    box.replaceChildren(el('span', { class: 'ed-label' }, t('typedFilesTitle')),
+      list.length ? el('ul', { class: 'ti-file-list', id: 'ti-file-list' }, list.map((f) => fileRow(item, f))) : el('p', { class: 'muted small' }, t('typedFilesNone')));
+  }
+
+  function fileRow(item, file) {
+    const status = el('span', { class: 'muted small ti-file-status', role: 'status' });
+    const retry = el('button', { class: 'btn small', type: 'button', hidden: true, 'data-act': 'retry' }, t('typedFileRetry'));
+    const button = el('button', { class: 'btn small', type: 'button', title: t('typedFileDownloadOf', file.name), 'aria-label': t('typedFileDownloadOf', file.name),
+      'data-act': 'download', onclick: () => start() }, icon('download', { size: 14 }), t('typedFileDownload'));
+    let busy = false;
+    async function start() {
+      if (busy) return;
+      busy = true;
+      retry.hidden = true;
+      button.disabled = true;
+      const run = { cancelled: false };
+      downloads.add(run);
+      try {
+        const { parts } = await fetchAttachment({
+          size: file.size,
+          read: (offset, length) => call('popup.attachment-read', { id: item.id, file: file.id, offset, length }),
+          onProgress: (done, total) => { status.textContent = t('typedFileProgress', String(total ? Math.floor((done / total) * 100) : 100)); },
+          isCancelled: () => run.cancelled,
+        });
+        if (run.cancelled) return;
+        save(parts, file.name);
+        status.textContent = t('typedFileDone', file.name);
+        snack(t('typedFileDone', file.name));
+      } catch (err) {
+        if (run.cancelled || err?.code === 'cancelled') return;
+        if (err?.notAvailable) {
+          status.textContent = t('typedFileUnavailable');
+          retry.hidden = false;
+        } else if (err?.corrupt) {
+          status.textContent = t('typedFileBad');
+          retry.hidden = false;
+        } else {
+          status.textContent = '';
+          report(err);
+        }
+      } finally {
+        downloads.delete(run);
+        busy = false;
+        button.disabled = false;
+      }
+    }
+    retry.addEventListener('click', start);
+    return el('li', { class: 'ti-file', 'data-id': file.id },
+      el('span', { class: 'ti-file-name' }, el('span', { class: 'ti-value' }, file.name || ''), el('span', { class: 'muted small' }, formatSize(file.size))),
+      button, retry, status);
+  }
+
+  // No `downloads` permission (it adds a Chrome permission warning): an extension page saves a Blob through a link click.
+  // The bytes are dropped with the link a moment later.
+  function save(parts, name) {
+    const url = URL.createObjectURL(new Blob(parts, { type: 'application/octet-stream' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = safeFileName(name);
+    a.hidden = true;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
   function plainRow(label, value, { mono }) {

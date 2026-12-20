@@ -4057,5 +4057,59 @@
   },
   "popupBreachedTitle": {
     "message": "이 비밀번호는 데이터 유출에서 발견되었습니다. 곧 변경하세요."
+  },
+  "typedFilesShow": {
+    "message": "파일 보기"
+  },
+  "typedFilesTitle": {
+    "message": "파일"
+  },
+  "typedFileDownloadOf": {
+    "message": "$NAME$ 다운로드",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileDownload": {
+    "message": "다운로드"
+  },
+  "typedFileProgress": {
+    "message": "다운로드 중, $PERCENT$%",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "typedFileDone": {
+    "message": "$NAME$ 다운로드 완료",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileUnavailable": {
+    "message": "파일을 아직 사용할 수 없습니다"
+  },
+  "typedFileRetry": {
+    "message": "다시 시도"
+  },
+  "typedFileBad": {
+    "message": "파일을 읽을 수 없습니다. 다시 시도하세요."
+  },
+  "typedFilesNone": {
+    "message": "이 항목에는 파일이 없습니다."
+  },
+  "typedFilesBrowserNote": {
+    "message": "파일은 Passyble 앱에서 다운로드할 수 있습니다. 이 브라우저의 보관함에는 개수만 표시됩니다."
+  },
+  "typedFilesOldApp": {
+    "message": "여기서 파일을 열려면 Passyble 앱을 업데이트하세요."
   }
 }

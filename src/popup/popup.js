@@ -531,6 +531,9 @@ function itemRow(item, { pending = false, lookupUrl = null } = {}) {
     item.has_totp ? { icon: 'clock', label: t('popupCopyOtp'), onSelect: () => copyTotp(item, lookupUrl) } : null,
     // Editing and showing are bound to the tab's site (the agent checks it).
     lookupUrl || state?.browser ? null : { icon: 'external', label: t('commonOpenInPassyble'), onSelect: () => showItem(item) },
+    // Files attached to a login: the detail view lists them (the Passyble app only; this browser's vault shows the count).
+    !lookupUrl && rights.reveal && Number(item.attachments) > 0 && (state?.can_attachments || state?.browser)
+      ? { id: 'row-files', icon: 'note', label: tp('typedAttachments', Number(item.attachments)), onSelect: () => itemViewer.open({ ...item, kind: 'login' }) } : null,
   ].filter(Boolean);
   const actions = [iconButton('user', t('popupCopyUsername'), () => copyField(item, 'username', lookupUrl))];
   if (!lookupUrl && rights.reveal) actions.push(iconButton('key', t('popupCopyPassword'), () => copyField(item, 'password', lookupUrl)));
@@ -1489,6 +1492,8 @@ const itemViewer = mountItemViewer({
   snack,
   copyText,
   canEdit: () => !!(state?.browser && state?.can_typed_edit),
+  canFiles: () => !!(state?.can_attachments && !state?.browser),
+  inBrowser: () => !!state?.browser,
   onChanged: () => { typedData = null; typedLoading = null; renderTyped(); },
 });
 $('item-back').addEventListener('click', () => itemViewer.close());

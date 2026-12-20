@@ -4204,5 +4204,59 @@
   },
   "popupBreachedTitle": {
     "message": "यह पासवर्ड एक डेटा लीक में दिखा। इसे जल्द बदलें।"
+  },
+  "typedFilesShow": {
+    "message": "फ़ाइलें दिखाएँ"
+  },
+  "typedFilesTitle": {
+    "message": "फ़ाइलें"
+  },
+  "typedFileDownloadOf": {
+    "message": "$NAME$ डाउनलोड करें",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileDownload": {
+    "message": "डाउनलोड करें"
+  },
+  "typedFileProgress": {
+    "message": "डाउनलोड हो रही है, $PERCENT$%",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "typedFileDone": {
+    "message": "$NAME$ डाउनलोड हो गई",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileUnavailable": {
+    "message": "फ़ाइल अभी उपलब्ध नहीं है"
+  },
+  "typedFileRetry": {
+    "message": "फिर कोशिश करें"
+  },
+  "typedFileBad": {
+    "message": "फ़ाइल पढ़ी नहीं जा सकी। फिर कोशिश करें।"
+  },
+  "typedFilesNone": {
+    "message": "इस आइटम में कोई फ़ाइल नहीं है।"
+  },
+  "typedFilesBrowserNote": {
+    "message": "फ़ाइलें Passyble ऐप से डाउनलोड की जा सकती हैं। इस ब्राउज़र का वॉल्ट केवल गिनती दिखाता है।"
+  },
+  "typedFilesOldApp": {
+    "message": "यहाँ से फ़ाइलें खोलने के लिए Passyble ऐप अपडेट करें।"
   }
 }

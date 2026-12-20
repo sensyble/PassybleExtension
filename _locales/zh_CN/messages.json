@@ -4057,5 +4057,59 @@
   },
   "popupBreachedTitle": {
     "message": "此密码出现在数据泄露中。请尽快更改。"
+  },
+  "typedFilesShow": {
+    "message": "显示文件"
+  },
+  "typedFilesTitle": {
+    "message": "文件"
+  },
+  "typedFileDownloadOf": {
+    "message": "下载 $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileDownload": {
+    "message": "下载"
+  },
+  "typedFileProgress": {
+    "message": "正在下载,$PERCENT$%",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "typedFileDone": {
+    "message": "已下载 $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileUnavailable": {
+    "message": "文件暂时不可用"
+  },
+  "typedFileRetry": {
+    "message": "重试"
+  },
+  "typedFileBad": {
+    "message": "无法读取该文件。请重试。"
+  },
+  "typedFilesNone": {
+    "message": "此项目没有文件。"
+  },
+  "typedFilesBrowserNote": {
+    "message": "文件可从 Passyble 应用下载。此浏览器中的保管库只显示数量。"
+  },
+  "typedFilesOldApp": {
+    "message": "请更新 Passyble 应用,以便在此处打开文件。"
   }
 }

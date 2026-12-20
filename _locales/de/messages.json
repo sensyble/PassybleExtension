@@ -4204,5 +4204,59 @@
   },
   "popupBreachedTitle": {
     "message": "Dieses Passwort ist in einem Datenleck aufgetaucht. Ändere es bald."
+  },
+  "typedFilesShow": {
+    "message": "Dateien anzeigen"
+  },
+  "typedFilesTitle": {
+    "message": "Dateien"
+  },
+  "typedFileDownloadOf": {
+    "message": "$NAME$ herunterladen",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileDownload": {
+    "message": "Herunterladen"
+  },
+  "typedFileProgress": {
+    "message": "Wird heruntergeladen, $PERCENT$ %",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "typedFileDone": {
+    "message": "$NAME$ heruntergeladen",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileUnavailable": {
+    "message": "Datei noch nicht verfügbar"
+  },
+  "typedFileRetry": {
+    "message": "Erneut versuchen"
+  },
+  "typedFileBad": {
+    "message": "Die Datei konnte nicht gelesen werden. Versuche es erneut."
+  },
+  "typedFilesNone": {
+    "message": "Dieser Eintrag hat keine Dateien."
+  },
+  "typedFilesBrowserNote": {
+    "message": "Dateien lassen sich in der Passyble-App herunterladen. Der Tresor in diesem Browser zeigt nur die Anzahl."
+  },
+  "typedFilesOldApp": {
+    "message": "Aktualisiere die Passyble-App, um Dateien von hier zu öffnen."
   }
 }

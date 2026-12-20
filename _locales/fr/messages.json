@@ -4270,5 +4270,59 @@
   },
   "popupBreachedTitle": {
     "message": "Ce mot de passe est apparu dans une fuite de données. Changez-le rapidement."
+  },
+  "typedFilesShow": {
+    "message": "Afficher les fichiers"
+  },
+  "typedFilesTitle": {
+    "message": "Fichiers"
+  },
+  "typedFileDownloadOf": {
+    "message": "Télécharger $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileDownload": {
+    "message": "Télécharger"
+  },
+  "typedFileProgress": {
+    "message": "Téléchargement, $PERCENT$ %",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "typedFileDone": {
+    "message": "$NAME$ téléchargé",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileUnavailable": {
+    "message": "Fichier pas encore disponible"
+  },
+  "typedFileRetry": {
+    "message": "Réessayer"
+  },
+  "typedFileBad": {
+    "message": "Le fichier n'a pas pu être lu. Réessayez."
+  },
+  "typedFilesNone": {
+    "message": "Cet élément n'a aucun fichier."
+  },
+  "typedFilesBrowserNote": {
+    "message": "Les fichiers se téléchargent depuis l'app Passyble. Le coffre de ce navigateur n'affiche que le nombre."
+  },
+  "typedFilesOldApp": {
+    "message": "Mettez à jour l'app Passyble pour ouvrir les fichiers d'ici."
   }
 }

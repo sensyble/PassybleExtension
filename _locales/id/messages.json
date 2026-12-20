@@ -4057,5 +4057,59 @@
   },
   "popupBreachedTitle": {
     "message": "Kata sandi ini muncul dalam kebocoran data. Segera ganti."
+  },
+  "typedFilesShow": {
+    "message": "Tampilkan file"
+  },
+  "typedFilesTitle": {
+    "message": "File"
+  },
+  "typedFileDownloadOf": {
+    "message": "Unduh $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileDownload": {
+    "message": "Unduh"
+  },
+  "typedFileProgress": {
+    "message": "Mengunduh, $PERCENT$%",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "typedFileDone": {
+    "message": "$NAME$ diunduh",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileUnavailable": {
+    "message": "File belum tersedia"
+  },
+  "typedFileRetry": {
+    "message": "Coba lagi"
+  },
+  "typedFileBad": {
+    "message": "File tidak dapat dibaca. Coba lagi."
+  },
+  "typedFilesNone": {
+    "message": "Item ini tidak punya file."
+  },
+  "typedFilesBrowserNote": {
+    "message": "File dapat diunduh dari aplikasi Passyble. Brankas di browser ini hanya menampilkan jumlahnya."
+  },
+  "typedFilesOldApp": {
+    "message": "Perbarui aplikasi Passyble untuk membuka file dari sini."
   }
 }

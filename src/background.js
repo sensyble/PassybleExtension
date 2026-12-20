@@ -1058,6 +1058,13 @@ async function agentFeatures({ automatic = false } = {}) {
   return features;
 }
 
+/** Files are read from the Passyble app only: an app without the `attachments` feature (or this browser's vault) gets a clear refusal. */
+async function requireAttachments() {
+  if (await inBrowserMode() || !(await agentFeatures()).includes('attachments')) {
+    throw new PassError(ErrorCode.NOT_SUPPORTED, 'Attachments need the Passyble app', Reason.NEEDS_UPDATE);
+  }
+}
+
 async function formFeatures({ automatic = false } = {}) {
   if (!(await getSettings()).formFill) return { cards: false, identities: false };
   const features = await agentFeatures({ automatic });
@@ -2390,7 +2397,7 @@ const pageHandlers = {
       can_url_rules: features.includes('url_rules'), can_sites: features.includes('sites.suggest'), can_icons: features.includes('icons.get'), can_search: features.includes('logins.search'),
       can_cards: forms && features.includes('cards'), can_identities: forms && features.includes('identities'),
       can_favorites: features.includes('items.favorite'), can_note_list: features.includes('notes.list'),
-      can_typed: features.includes('items.typed'),
+      can_typed: features.includes('items.typed'), can_attachments: features.includes('attachments'),
       can_generate_username: features.includes('generate.username'), can_generate_email: features.includes('generate.email'), ...unlock, ...quickAction };
   },
 
@@ -2436,6 +2443,27 @@ const pageHandlers = {
   async 'popup.item-reveal'(msg) {
     const params = { id: itemId(msg.id), field: fieldName(msg.field), ...(msg.copy === true ? { copy: true } : {}) };
     return callNew(() => withUnlock(() => agent('items.reveal', params), promptFor(msg)));
+  },
+
+  /** The files attached to an item (`attachments.list`; the app asks the user first). Only the Passyble app, never this browser's vault. */
+  async 'popup.attachments'(msg) {
+    await requireAttachments();
+    const res = await callNew(() => withUnlock(() => agent('attachments.list', { item: itemId(msg.id) }), promptFor(msg)));
+    const files = (Array.isArray(res?.attachments) ? res.attachments : []).filter((f) => f && typeof f.id === 'string' && f.id && f.id.length <= 128)
+      .map((f) => ({ id: f.id, name: String(f.name ?? '').slice(0, 255), mime: String(f.mime ?? '').slice(0, 128),
+        size: Number.isFinite(Number(f.size)) ? Number(f.size) : 0, created: Number(f.created) || 0 }));
+    return { item: String(res?.item ?? msg.id), title: String(res?.title ?? ''), attachments: files };
+  },
+
+  /** One chunk of an attached file (`attachments.read`). The bytes pass through; nothing is kept in the background. */
+  async 'popup.attachment-read'(msg) {
+    await requireAttachments();
+    const offset = msg.offset === undefined ? 0 : msg.offset;
+    const length = msg.length === undefined ? 524288 : msg.length;
+    if (!Number.isInteger(offset) || offset < 0 || offset > 64 * 1024 * 1024) throw badParams('Bad offset');
+    if (!Number.isInteger(length) || length < 1 || length > 524288) throw badParams('Bad length');
+    const params = { item: itemId(msg.id), id: itemId(msg.file), offset, length };
+    return callNew(() => withUnlock(() => agent('attachments.read', params), promptFor(msg)));
   },
 
   /** A Wi-Fi network's QR code (`WIFI:` text, the password included) as one SVG path. Asked for with a click only. */

@@ -4270,5 +4270,59 @@
   },
   "popupBreachedTitle": {
     "message": "Esta contraseña apareció en una filtración de datos. Cámbiala pronto."
+  },
+  "typedFilesShow": {
+    "message": "Mostrar archivos"
+  },
+  "typedFilesTitle": {
+    "message": "Archivos"
+  },
+  "typedFileDownloadOf": {
+    "message": "Descargar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileDownload": {
+    "message": "Descargar"
+  },
+  "typedFileProgress": {
+    "message": "Descargando, $PERCENT$ %",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "typedFileDone": {
+    "message": "$NAME$ descargado",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "passport.pdf"
+      }
+    }
+  },
+  "typedFileUnavailable": {
+    "message": "El archivo aún no está disponible"
+  },
+  "typedFileRetry": {
+    "message": "Reintentar"
+  },
+  "typedFileBad": {
+    "message": "No se pudo leer el archivo. Inténtalo de nuevo."
+  },
+  "typedFilesNone": {
+    "message": "Este elemento no tiene archivos."
+  },
+  "typedFilesBrowserNote": {
+    "message": "Los archivos se descargan desde la app de Passyble. La bóveda de este navegador solo muestra el número."
+  },
+  "typedFilesOldApp": {
+    "message": "Actualiza la app de Passyble para abrir archivos desde aquí."
   }
 }
