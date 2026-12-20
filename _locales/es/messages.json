@@ -3769,5 +3769,26 @@
   },
   "quarantineGone": {
     "message": "Esta copia ya no está pendiente de revisión."
+  },
+  "httpAuthHeading": {
+    "message": "Iniciar sesión en este sitio"
+  },
+  "httpAuthLead": {
+    "message": "Este sitio pide un nombre de usuario y una contraseña. Elige un inicio de sesión para entrar."
+  },
+  "httpAuthInsecure": {
+    "message": "Este sitio no usa una conexión segura, así que la contraseña se envía sin cifrar."
+  },
+  "httpAuthLogins": {
+    "message": "Inicios de sesión de este sitio"
+  },
+  "httpAuthLocked": {
+    "message": "Desbloquea Passyble para ver tus inicios de sesión de este sitio."
+  },
+  "httpAuthSignIn": {
+    "message": "Iniciar sesión"
+  },
+  "httpAuthUseBrowser": {
+    "message": "Usar el diálogo del navegador"
   }
 }

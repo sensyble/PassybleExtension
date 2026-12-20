@@ -16,6 +16,7 @@ import { createCardSave } from './background/card-save.js';
 import { prefersNoSymbols, rememberSymbols, rememberOptions } from './shared/generate-prefs.js';
 import { createCommands } from './background/commands.js';
 import { MENU_SAVE_SELECTION, createNoteClip } from './background/note-clip.js';
+import { createHttpAuth } from './background/http-auth.js';
 import { generatePassword, isPlainPassword, DEFAULT_LENGTH } from './shared/generator.js';
 import { autoSavePlan, createGeneratedPasswords } from './background/generated.js';
 import { changedPlan, changesOf, filledLogin, liveFilled } from './background/fill-changes.js';
@@ -3402,6 +3403,10 @@ Object.assign(pageHandlers, cardSave.pageHandlers);
 
 const noteClip = createNoteClip({ ext, agent, editCall, noteFields, itemId });
 Object.assign(pageHandlers, noteClip.pageHandlers);
+
+// HTTP sign-in prompts (basic and digest auth): the listener is added here, at the worker's first run.
+const httpAuth = createHttpAuth({ api: ext, agent, withUnlock, gecko: isGecko, safari });
+Object.assign(pageHandlers, httpAuth.pageHandlers);
 
 // Read-only below the minimum version (forced updates): content scripts get only these, extension pages lose
 // these too, and agent() refuses the rest of what isn't view or copy.

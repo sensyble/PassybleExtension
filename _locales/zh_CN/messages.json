@@ -3574,5 +3574,26 @@
   },
   "quarantineGone": {
     "message": "此副本已不再等待检查。"
+  },
+  "httpAuthHeading": {
+    "message": "登录此网站"
+  },
+  "httpAuthLead": {
+    "message": "此网站要求输入用户名和密码。请选择用于登录的登录信息。"
+  },
+  "httpAuthInsecure": {
+    "message": "此网站未使用安全连接，因此密码将以未加密的方式发送。"
+  },
+  "httpAuthLogins": {
+    "message": "此网站的登录信息"
+  },
+  "httpAuthLocked": {
+    "message": "解锁 Passyble 即可查看你在此网站的登录信息。"
+  },
+  "httpAuthSignIn": {
+    "message": "登录"
+  },
+  "httpAuthUseBrowser": {
+    "message": "使用浏览器对话框"
   }
 }

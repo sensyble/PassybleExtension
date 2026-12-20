@@ -41,7 +41,9 @@
     "offscreen",
     "idle",
     "identity",
-    "unlimitedStorage"
+    "unlimitedStorage",
+    "webRequest",
+    "webRequestAuthProvider"
   ],
   "host_permissions": ["<all_urls>"],
   "content_security_policy": {

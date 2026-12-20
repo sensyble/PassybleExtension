@@ -25,7 +25,8 @@ test('localized: default_locale en; name, description, action title and command 
 test('MV3 with the minimal permission set', () => {
   assert.equal(manifest.manifest_version, 3);
   assert.deepEqual([...manifest.permissions].sort(),
-    ['activeTab', 'alarms', 'clipboardWrite', 'contextMenus', 'identity', 'idle', 'nativeMessaging', 'offscreen', 'privacy', 'scripting', 'storage', 'unlimitedStorage']);
+    ['activeTab', 'alarms', 'clipboardWrite', 'contextMenus', 'identity', 'idle', 'nativeMessaging', 'offscreen', 'privacy', 'scripting', 'storage', 'unlimitedStorage',
+      'webRequest', 'webRequestAuthProvider']);
   assert.deepEqual(manifest.host_permissions, ['<all_urls>']);
   assert.equal(manifest.background.service_worker, 'src/background.js');
   assert.equal(manifest.background.type, 'module');
@@ -114,7 +115,8 @@ test('Firefox variant: background.scripts, gecko id, Chrome-only keys removed', 
   assert.equal(ff.minimum_chrome_version, undefined);
   assert.equal(ff.key, undefined);
   assert.ok(!ff.permissions.includes('offscreen'), 'offscreen is Chrome-only');
-  assert.deepEqual(ff.permissions, manifest.permissions.filter((p) => p !== 'offscreen'));
+  assert.deepEqual(ff.permissions, [...manifest.permissions.filter((p) => p !== 'offscreen'), 'webRequestBlocking'],
+    'webRequestBlocking: the HTTP sign-in prompt answers with a Promise in Firefox');
   assert.ok(manifest.permissions.includes('offscreen'), 'source manifest untouched');
   assert.deepEqual(ff.content_scripts, manifest.content_scripts);
   assert.equal(manifest.background.service_worker, 'src/background.js', 'source manifest untouched');

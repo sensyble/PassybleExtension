@@ -3703,5 +3703,26 @@
   },
   "quarantineGone": {
     "message": "Diese Kopie wartet nicht mehr auf eine Prüfung."
+  },
+  "httpAuthHeading": {
+    "message": "Bei dieser Website anmelden"
+  },
+  "httpAuthLead": {
+    "message": "Diese Website fragt nach Benutzername und Passwort. Wähle ein Login für die Anmeldung."
+  },
+  "httpAuthInsecure": {
+    "message": "Diese Website nutzt keine sichere Verbindung, das Passwort wird also unverschlüsselt gesendet."
+  },
+  "httpAuthLogins": {
+    "message": "Logins für diese Website"
+  },
+  "httpAuthLocked": {
+    "message": "Entsperre Passyble, um deine Logins für diese Website zu sehen."
+  },
+  "httpAuthSignIn": {
+    "message": "Anmelden"
+  },
+  "httpAuthUseBrowser": {
+    "message": "Dialog des Browsers verwenden"
   }
 }

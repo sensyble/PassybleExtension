@@ -3574,5 +3574,26 @@
   },
   "quarantineGone": {
     "message": "Salinan ini tidak lagi menunggu ditinjau."
+  },
+  "httpAuthHeading": {
+    "message": "Masuk ke situs ini"
+  },
+  "httpAuthLead": {
+    "message": "Situs ini meminta nama pengguna dan kata sandi. Pilih info masuk untuk masuk."
+  },
+  "httpAuthInsecure": {
+    "message": "Situs ini tidak memakai koneksi aman, jadi kata sandi dikirim tanpa enkripsi."
+  },
+  "httpAuthLogins": {
+    "message": "Info masuk untuk situs ini"
+  },
+  "httpAuthLocked": {
+    "message": "Buka kunci Passyble untuk melihat info masuk Anda untuk situs ini."
+  },
+  "httpAuthSignIn": {
+    "message": "Masuk"
+  },
+  "httpAuthUseBrowser": {
+    "message": "Pakai dialog browser"
   }
 }

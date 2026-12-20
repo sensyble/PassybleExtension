@@ -3574,5 +3574,26 @@
   },
   "quarantineGone": {
     "message": "このコピーはもう確認待ちではありません。"
+  },
+  "httpAuthHeading": {
+    "message": "このサイトにサインイン"
+  },
+  "httpAuthLead": {
+    "message": "このサイトがユーザー名とパスワードを求めています。サインインに使うログイン情報を選んでください。"
+  },
+  "httpAuthInsecure": {
+    "message": "このサイトは安全な接続を使っていないため、パスワードは暗号化されずに送信されます。"
+  },
+  "httpAuthLogins": {
+    "message": "このサイトのログイン情報"
+  },
+  "httpAuthLocked": {
+    "message": "このサイトのログイン情報を表示するには、Passyble のロックを解除してください。"
+  },
+  "httpAuthSignIn": {
+    "message": "サインイン"
+  },
+  "httpAuthUseBrowser": {
+    "message": "ブラウザのダイアログを使う"
   }
 }

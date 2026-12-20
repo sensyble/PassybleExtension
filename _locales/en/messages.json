@@ -4626,5 +4626,33 @@
   "quarantineGone": {
     "message": "This copy is no longer waiting for review.",
     "description": "Notice when the copy is no longer waiting for review (kept or deleted elsewhere)."
+  },
+  "httpAuthHeading": {
+    "message": "Sign in to this site",
+    "description": "Heading of the small window Passyble shows when a site asks for a username and password in the browser's own sign-in dialog (HTTP basic or digest sign-in). The site's address shows below it."
+  },
+  "httpAuthLead": {
+    "message": "This site asks for a username and password. Pick a login to sign in with.",
+    "description": "Text under the heading of the HTTP sign-in window, above the list of saved logins for the site."
+  },
+  "httpAuthInsecure": {
+    "message": "This site doesn't use a secure connection, so the password is sent without encryption.",
+    "description": "Warning in the HTTP sign-in window when the site uses plain http: the password would cross the network unencrypted."
+  },
+  "httpAuthLogins": {
+    "message": "Logins for this site",
+    "description": "Not shown on screen: screen reader label of the list of saved logins in the HTTP sign-in window."
+  },
+  "httpAuthLocked": {
+    "message": "Unlock Passyble to see your logins for this site.",
+    "description": "HTTP sign-in window while the vault is locked, above the Unlock button."
+  },
+  "httpAuthSignIn": {
+    "message": "Sign in",
+    "description": "Button in the HTTP sign-in window: sends the picked login's username and password to the site."
+  },
+  "httpAuthUseBrowser": {
+    "message": "Use browser dialog",
+    "description": "Button in the HTTP sign-in window: closes it and shows the browser's own sign-in dialog instead."
   }
 }

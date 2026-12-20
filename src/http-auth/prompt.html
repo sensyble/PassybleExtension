@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passyble</title>
+  <link rel="stylesheet" href="../ui/tokens.css">
+  <link rel="stylesheet" href="prompt.css">
+  <script type="module" src="prompt.js"></script>
+</head>
+<body>
+  <!-- A site asked for a username and password (HTTP basic or digest sign-in). Nothing is sent until Sign in is clicked. -->
+  <header class="top"><span class="logo" id="logo"></span></header>
+  <main class="card" id="main" aria-busy="true">
+    <h1 id="title" data-i18n="httpAuthHeading">Sign in to this site</h1>
+    <p class="host" id="host"></p>
+    <p class="lead" id="lead" data-i18n="httpAuthLead">This site asks for a username and password. Pick a login to sign in with.</p>
+    <p class="warn" id="insecure" role="note" hidden><span id="insecure-icon" data-icon="alert" data-icon-size="14"></span><span data-i18n="httpAuthInsecure">This site doesn't use a secure connection, so the password is sent without encryption.</span></p>
+
+    <form id="form" novalidate>
+      <fieldset class="logins" id="logins" hidden>
+        <legend class="visually-hidden" data-i18n="httpAuthLogins">Logins for this site</legend>
+        <div class="list" id="list"></div>
+      </fieldset>
+      <p class="lead" id="locked" hidden data-i18n="httpAuthLocked">Unlock Passyble to see your logins for this site.</p>
+      <p class="msg" id="msg" role="alert"></p>
+      <div class="actions">
+        <button class="btn primary" id="sign-in" type="submit" hidden><span data-i18n="httpAuthSignIn">Sign in</span></button>
+        <button class="btn primary" id="unlock" type="button" hidden><span data-i18n="popupUnlock">Unlock</span></button>
+        <button class="btn" id="use-browser" type="button"><span data-i18n="httpAuthUseBrowser">Use browser dialog</span></button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

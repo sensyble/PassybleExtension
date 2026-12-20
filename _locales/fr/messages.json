@@ -3769,5 +3769,26 @@
   },
   "quarantineGone": {
     "message": "Cette copie n’attend plus de vérification."
+  },
+  "httpAuthHeading": {
+    "message": "Se connecter à ce site"
+  },
+  "httpAuthLead": {
+    "message": "Ce site demande un nom d’utilisateur et un mot de passe. Choisissez un identifiant pour vous connecter."
+  },
+  "httpAuthInsecure": {
+    "message": "Ce site n’utilise pas de connexion sécurisée : le mot de passe est envoyé sans chiffrement."
+  },
+  "httpAuthLogins": {
+    "message": "Identifiants pour ce site"
+  },
+  "httpAuthLocked": {
+    "message": "Déverrouillez Passyble pour voir vos identifiants pour ce site."
+  },
+  "httpAuthSignIn": {
+    "message": "Se connecter"
+  },
+  "httpAuthUseBrowser": {
+    "message": "Utiliser la boîte de dialogue du navigateur"
   }
 }

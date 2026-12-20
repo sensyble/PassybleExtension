@@ -3703,5 +3703,26 @@
   },
   "quarantineGone": {
     "message": "यह कॉपी अब जाँच की प्रतीक्षा में नहीं है।"
+  },
+  "httpAuthHeading": {
+    "message": "इस साइट में साइन इन करें"
+  },
+  "httpAuthLead": {
+    "message": "यह साइट यूज़रनेम और पासवर्ड मांग रही है। साइन इन करने के लिए कोई लॉगिन चुनें।"
+  },
+  "httpAuthInsecure": {
+    "message": "यह साइट सुरक्षित कनेक्शन का उपयोग नहीं करती, इसलिए पासवर्ड बिना एन्क्रिप्शन के भेजा जाता है।"
+  },
+  "httpAuthLogins": {
+    "message": "इस साइट के लॉगिन"
+  },
+  "httpAuthLocked": {
+    "message": "इस साइट के अपने लॉगिन देखने के लिए Passyble अनलॉक करें।"
+  },
+  "httpAuthSignIn": {
+    "message": "साइन इन करें"
+  },
+  "httpAuthUseBrowser": {
+    "message": "ब्राउज़र का डायलॉग उपयोग करें"
   }
 }
