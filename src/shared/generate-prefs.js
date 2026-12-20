@@ -3,6 +3,7 @@
 import { ext } from './api.js';
 import {
   DEFAULT_LENGTH, MIN_LENGTH, MAX_LENGTH, PASSPHRASE_DEFAULT_WORDS, PASSPHRASE_MIN_WORDS, PASSPHRASE_MAX_WORDS,
+  PIN_DEFAULT_LENGTH, PIN_MIN_LENGTH, PIN_MAX_LENGTH,
 } from './generator.js';
 
 export const NO_SYMBOLS_KEY = `generateNoSymbols`; // backticks: not a message name (test/i18n.test.js)
@@ -11,6 +12,7 @@ export const OPTIONS_KEY = `generateOptions`;
 
 export const DEFAULT_OPTIONS = Object.freeze({
   mode: 'password', length: DEFAULT_LENGTH, lowercase: true, uppercase: true, digits: true, words: PASSPHRASE_DEFAULT_WORDS,
+  pinLength: PIN_DEFAULT_LENGTH, avoidWeak: true,
 });
 
 // Second levels under a country code that are a public suffix themselves (co.uk, com.au, or.jp, gob.mx).
@@ -80,12 +82,14 @@ export function cleanOptions(options) {
   const o = options && typeof options === 'object' ? options : {};
   const flag = (name) => (typeof o[name] === 'boolean' ? o[name] : DEFAULT_OPTIONS[name]);
   return {
-    mode: o.mode === 'passphrase' ? 'passphrase' : 'password',
+    mode: o.mode === 'passphrase' || o.mode === 'pin' ? o.mode : 'password',
     length: intIn(o.length, MIN_LENGTH, MAX_LENGTH, DEFAULT_OPTIONS.length),
     lowercase: flag('lowercase'),
     uppercase: flag('uppercase'),
     digits: flag('digits'),
     words: intIn(o.words, PASSPHRASE_MIN_WORDS, PASSPHRASE_MAX_WORDS, DEFAULT_OPTIONS.words),
+    pinLength: intIn(o.pinLength, PIN_MIN_LENGTH, PIN_MAX_LENGTH, DEFAULT_OPTIONS.pinLength),
+    avoidWeak: flag('avoidWeak'),
   };
 }
 
@@ -103,7 +107,10 @@ export async function generatorOptions() {
 export async function rememberOptions(options) {
   if (!options || typeof options !== 'object') return;
   const next = cleanOptions(options);
-  if (sameOptions(next, await generatorOptions())) return;
+  const before = await generatorOptions();
+  // PIN is chosen per field (a field that looks like a PIN field, or the card's choice): it never becomes the default for passwords.
+  if (next.mode === 'pin') next.mode = before.mode === 'pin' ? 'password' : before.mode;
+  if (sameOptions(next, before)) return;
   try {
     await ext.storage.local.set({ [OPTIONS_KEY]: next });
   } catch { /* storage unavailable: nothing remembered */ }

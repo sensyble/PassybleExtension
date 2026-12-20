@@ -158,7 +158,7 @@ test('length, character types and passphrase change the filled value live and ar
   await change(card().querySelector('#g-length'), 32);
   assert.equal(pw.value.length, 32);
   assert.notEqual(pw.value, AGENT_PW);
-  assert.deepEqual(filled().at(-1).options, { mode: 'password', length: 32, lowercase: true, uppercase: true, digits: true, words: 6 });
+  assert.deepEqual(filled().at(-1).options, { mode: 'password', length: 32, lowercase: true, uppercase: true, digits: true, words: 6, pinLength: 6, avoidWeak: true });
 
   await change(chip('symbols'), false);
   assert.match(pw.value, /^[A-Za-z0-9]{32}$/, 'no special characters');

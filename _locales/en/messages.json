@@ -2091,6 +2091,22 @@
     "message": "Passphrase",
     "description": "Generator's options card: make a passphrase of random words."
   },
+  "genModePin": {
+    "message": "PIN",
+    "description": "Generator's options card: make a random PIN of digits."
+  },
+  "genPinLength": {
+    "message": "PIN length",
+    "description": "Generator's options card: label of the slider for the number of digits in a PIN."
+  },
+  "genAvoidEasyPins": {
+    "message": "Avoid easy PINs",
+    "description": "Generator's options card, PIN: switch to skip PINs that are easy to guess (repeats, runs, years, common PINs)."
+  },
+  "genPinEntry": {
+    "message": "Generate PIN",
+    "description": "In-page menu entry in PIN fields."
+  },
   "genLength": {
     "message": "Length",
     "description": "Generator's options card: label of the slider for the password's number of characters."

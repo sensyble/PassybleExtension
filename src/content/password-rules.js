@@ -62,7 +62,24 @@ export function parsePattern(pattern) {
   return out;
 }
 
-/** { symbols?: false, minLength?, maxLength? }. maxLength only when 8 or more, minLength capped at 128 like the generator. */
+const PIN_NAME = /(?:^|[^a-z])pin(?:[^a-z]|$)|[a-z]Pin(?:[^a-z]|$)/;
+
+/** { minLength?, maxLength? } (4 to 12 digits) when the field looks like a PIN field, else null: a name or id with "pin", or numeric input with a length of 4 to 12. */
+export function pinFieldOf(el) {
+  if (!el?.getAttribute) return null;
+  const max = int(el.getAttribute('maxlength'));
+  const min = int(el.getAttribute('minlength'));
+  const fits = max >= 4 && max <= 12;
+  const named = PIN_NAME.test(el.getAttribute('name') || '') || PIN_NAME.test(el.id || '');
+  const numeric = /^(?:numeric|decimal)$/i.test(el.getAttribute('inputmode') || '');
+  if (!(named && (!max || fits)) && !(numeric && fits)) return null;
+  const out = {};
+  if (min >= 4 && min <= 12) out.minLength = min;
+  if (fits) out.maxLength = max;
+  return out;
+}
+
+/** { symbols?: false, minLength?, maxLength?, pin? }. maxLength only when 8 or more, minLength capped at 128 like the generator. */
 export function passwordLimitsOf(el) {
   if (!el?.getAttribute) return {};
   const rules = parsePasswordRules(el.getAttribute('passwordrules'));
@@ -73,6 +90,8 @@ export function passwordLimitsOf(el) {
   if (rules.symbols === false || pattern.symbols === false) out.symbols = false;
   if (mins.length) out.minLength = Math.min(128, Math.max(...mins));
   if (maxes.length) out.maxLength = Math.min(...maxes);
+  const pin = pinFieldOf(el);
+  if (pin) out.pin = pin;
   return out;
 }
 

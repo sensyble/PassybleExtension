@@ -1603,6 +1603,18 @@
   "genModePassphrase": {
     "message": "パスフレーズ"
   },
+  "genModePin": {
+    "message": "PIN"
+  },
+  "genPinLength": {
+    "message": "PINの長さ"
+  },
+  "genAvoidEasyPins": {
+    "message": "推測されやすいPINを避ける"
+  },
+  "genPinEntry": {
+    "message": "PINを生成"
+  },
   "genLength": {
     "message": "長さ"
   },

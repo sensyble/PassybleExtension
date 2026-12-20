@@ -96,9 +96,9 @@ test('storage unavailable: symbols by default, nothing thrown', async () => {
 test('generator options: defaults, cleaning, remembered only on a change, storage that fails', async () => {
   const { generatorOptions, rememberOptions, cleanOptions, DEFAULT_OPTIONS, OPTIONS_KEY } = await import('../src/shared/generate-prefs.js');
   assert.deepEqual(await generatorOptions(), { ...DEFAULT_OPTIONS });
-  assert.deepEqual(DEFAULT_OPTIONS, { mode: 'password', length: 20, lowercase: true, uppercase: true, digits: true, words: 6 });
+  assert.deepEqual(DEFAULT_OPTIONS, { mode: 'password', length: 20, lowercase: true, uppercase: true, digits: true, words: 6, pinLength: 6, avoidWeak: true });
   assert.deepEqual(cleanOptions({ mode: 'words', length: 3, words: 99, digits: 'no', uppercase: false, extra: 1 }),
-    { mode: 'password', length: 20, lowercase: true, uppercase: false, digits: true, words: 6 });
+    { mode: 'password', length: 20, lowercase: true, uppercase: false, digits: true, words: 6, pinLength: 6, avoidWeak: true });
   assert.deepEqual(cleanOptions({ mode: 'passphrase', length: 128, words: 4 }).length, 128);
   await rememberOptions({ mode: 'passphrase', words: 8 });
   assert.deepEqual(store[OPTIONS_KEY], { ...DEFAULT_OPTIONS, mode: 'passphrase', words: 8 });
@@ -115,4 +115,19 @@ test('generator options: defaults, cleaning, remembered only on a change, storag
   failing = true;
   assert.deepEqual(await generatorOptions(), { ...DEFAULT_OPTIONS });
   await rememberOptions({ length: 30 });
+});
+
+test('generator options: PIN mode and its settings are cleaned, and PIN is never stored as the default mode', async () => {
+  const { cleanOptions, rememberOptions, generatorOptions } = await import('../src/shared/generate-prefs.js');
+  assert.equal(cleanOptions({ mode: 'pin' }).mode, 'pin');
+  assert.equal(cleanOptions({ pinLength: 3 }).pinLength, 6);
+  assert.equal(cleanOptions({ pinLength: 13 }).pinLength, 6);
+  assert.equal(cleanOptions({ pinLength: 9, avoidWeak: false }).pinLength, 9);
+  assert.equal(cleanOptions({ avoidWeak: false }).avoidWeak, false);
+  assert.equal(cleanOptions({ avoidWeak: 'no' }).avoidWeak, true);
+  await rememberOptions({ mode: 'pin', pinLength: 8, avoidWeak: false });
+  const kept = await generatorOptions();
+  assert.equal(kept.mode, 'password', 'PIN is chosen per field');
+  assert.equal(kept.pinLength, 8);
+  assert.equal(kept.avoidWeak, false);
 });

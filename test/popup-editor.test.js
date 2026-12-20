@@ -569,7 +569,7 @@ test('generator: one click fills one with the saved options; the chevron opens t
     $('ed-gen-regenerate').click();
     await flush(6);
     assert.notEqual($('ed-password').value, before, 'Regenerate: a new one, same options');
-    assert.deepEqual({ ...store.generateOptions }, { mode: 'password', length: 30, lowercase: false, uppercase: true, digits: false, words: 6 });
+    assert.deepEqual({ ...store.generateOptions }, { mode: 'password', length: 30, lowercase: false, uppercase: true, digits: false, words: 6, pinLength: 6, avoidWeak: true });
     $('ed-cancel').click();
     await flush();
 

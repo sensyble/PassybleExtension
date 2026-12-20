@@ -1638,6 +1638,18 @@
   "genModePassphrase": {
     "message": "Passphrase"
   },
+  "genModePin": {
+    "message": "PIN"
+  },
+  "genPinLength": {
+    "message": "PIN-Länge"
+  },
+  "genAvoidEasyPins": {
+    "message": "Einfache PINs vermeiden"
+  },
+  "genPinEntry": {
+    "message": "PIN erzeugen"
+  },
   "genLength": {
     "message": "Länge"
   },

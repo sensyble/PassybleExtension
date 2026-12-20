@@ -1603,6 +1603,18 @@
   "genModePassphrase": {
     "message": "密码短语"
   },
+  "genModePin": {
+    "message": "PIN"
+  },
+  "genPinLength": {
+    "message": "PIN 长度"
+  },
+  "genAvoidEasyPins": {
+    "message": "避免简单的 PIN"
+  },
+  "genPinEntry": {
+    "message": "生成 PIN"
+  },
   "genLength": {
     "message": "长度"
   },

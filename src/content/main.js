@@ -96,6 +96,13 @@ const loadReveal = () => (revealModule ??= import('./reveal.js').catch((err) => 
 // Also lazy: the options card and the passphrase word list (62 KB).
 let genOptionsModule = null;
 let passphraseWords = null;
+// Whether the app makes PINs (feature `generate.pin`), asked once per page and retried while the answer was no.
+let pinSupport = null;
+const pinSupported = async () => {
+  if (pinSupport === true) return true;
+  pinSupport = (await bg('generate.pin_supported').catch(() => null))?.supported === true;
+  return pinSupport;
+};
 const loadGenOptions = () => (genOptionsModule ??= import('./gen-options.js').catch((err) => { genOptionsModule = null; throw err; }));
 const loadPassphraseWords = () => (passphraseWords ??= import('../shared/passphrase-words.js')
   .then((m) => wordsOf(m.PASSPHRASE_WORDS)).catch((err) => { passphraseWords = null; throw err; }));
@@ -720,16 +727,29 @@ async function defaultSymbols(field) {
   try { return !(await prefersNoSymbols(location.href)); } catch { return true; }
 }
 
+/** A PIN field gets a PIN by default, the stored options otherwise (the PIN choice is never stored as the default). */
+async function optionsFor(field, stored) {
+  const pin = passwordLimitsOf(field).pin;
+  if (!pin || stored.mode === 'passphrase' || !(await pinSupported())) return stored;
+  return { ...stored, mode: 'pin' };
+}
+
 // From the agent when it can make the plan, else made here. An explicit `symbols: true` overrides a
 // field that seems to forbid them.
 async function preparePassword(field, { symbols, options } = {}) {
   const explicit = typeof symbols === 'boolean';
   if (!explicit) symbols = await defaultSymbols(field);
-  options ??= await generatorOptions();
+  options ??= await optionsFor(field, await generatorOptions());
   const limits = passwordLimitsOf(field);
   if (explicit && symbols) delete limits.symbols;
-  const plan = planFor(options, limits, symbols);
+  const plan = planFor(options, limits, symbols, { pin: options.mode === 'pin' && await pinSupported() });
   let result = null;
+  if (plan.mode === 'pin') {
+    const res = await bg('generate', { mode: 'pin', length: plan.pinLength, avoid_weak: plan.avoidWeak, automatic: true });
+    if (typeof res?.password !== 'string' || !/^\d{4,12}$/.test(res.password)) throw new Error('no PIN');
+    result = { password: res.password, mode: 'pin', notes: plan.notes };
+    return { ...result, symbols: plan.symbols, ...strengthOf(result) };
+  }
   if (agentCanMake(plan)) {
     let timer = 0;
     try {
@@ -762,6 +782,12 @@ function generateEntries(preview) {
   const plain = preview.symbols === false;
   const strong = preview.mode === 'passphrase' ? t('genPassphraseEntry') : t('menuGenerateEntry');
   const title = (symbols) => (symbols ? strong : t('commonNoSymbols'));
+  if (preview.mode === 'pin') {
+    return [
+      { kind: 'generate', symbols: true, title: t('genPinEntry'), icon: 'dice', preview },
+      { kind: 'generate-options', title: t('genOptionsEntry'), subtitle: t('genOptionsEntrySub'), icon: 'gear' },
+    ];
+  }
   return [
     { kind: 'generate', symbols: !plain, title: title(!plain), icon: 'dice', preview },
     { kind: 'generate', symbols: plain, title: title(plain), subtitle: plain ? t('menuGenerateSymbolsSub') : t('menuGenerateNoSymbolsSub'), icon: 'dice' },
@@ -1458,7 +1484,7 @@ function fillGenerated(password, group, field, { onlyField = false, symbols, opt
   generated = { password, fields, at: Date.now(), mode: made?.mode || 'password', words: made?.words, symbols };
   // The background keeps a hash of it for this tab and origin: the submit is saved without asking.
   if (fields.length) {
-    bg('generate.filled', { password, ...(typeof symbols === 'boolean' ? { symbols } : {}), ...(options ? { options } : {}) }).catch(() => {});
+    bg('generate.filled', { password, ...(made?.mode === 'pin' ? { mode: 'pin' } : {}), ...(typeof symbols === 'boolean' ? { symbols } : {}), ...(options ? { options } : {}) }).catch(() => {});
   }
   if (reveal) revealGenerated(fields.find((el) => el === deepActiveElement()), password);
   return fields;
@@ -1503,7 +1529,7 @@ async function generateAndSave(field) {
   const made = await preparePassword(field);
   const { password, symbols } = made;
   fillGenerated(password, group, field, { symbols, made });
-  await saveDraft(password, group);
+  if (made.mode !== 'pin') await saveDraft(password, group);
 }
 
 // Every change fills a new password and is remembered as the options. Opened from the button, the
@@ -1521,10 +1547,13 @@ async function openGeneratorOptions(field, { keyboard = false, preview = null } 
   const pending = { ...pendingUi(), field };
   genOptions = pending;
   const group = groupOf(field);
-  const [{ showGeneratorOptions }, options, symbols] = await Promise.all([loadGenOptions(), generatorOptions(), defaultSymbols(field)]);
+  const [{ showGeneratorOptions }, stored, symbols, pin] = await Promise.all([loadGenOptions(), generatorOptions(), defaultSymbols(field), pinSupported()]);
+  const options = pin ? await optionsFor(field, stored) : stored;
   if (pending.closed || genOptions !== pending || !field.isConnected) return;
   const limits = passwordLimitsOf(field);
+  let lastMode = 'password';
   const fill = (result, changed) => {
+    lastMode = result.mode;
     fillGenerated(result.password, group, field, { symbols: result.symbols, options: changed, reveal: false, made: result });
     return result;
   };
@@ -1538,6 +1567,7 @@ async function openGeneratorOptions(field, { keyboard = false, preview = null } 
   const startPassword = field.value;
   const card = showGeneratorOptions(field, {
     options,
+    pin,
     symbols: current.symbols,
     limits,
     current,
@@ -1550,7 +1580,7 @@ async function openGeneratorOptions(field, { keyboard = false, preview = null } 
       // Saved like the button's own: one filled or changed here (a draft saved before gets the change).
       const changed = password !== startPassword;
       const save = changed ? fromButton || !!draft : fromButton && !keptHere;
-      if (password && field.value === password && save) saveDraft(password, group).catch(() => {});
+      if (password && field.value === password && save && !(lastMode === 'pin')) saveDraft(password, group).catch(() => {});
       if (reason === 'outside') return;
       try { field.focus({ preventScroll: true }); } catch { /* gone */ }
       if (deepActiveElement() === field) revealGenerated(field, password);
@@ -1561,7 +1591,7 @@ async function openGeneratorOptions(field, { keyboard = false, preview = null } 
 }
 
 function planned(field, kept, options, symbols) {
-  const plan = planFor(options, passwordLimitsOf(field), symbols);
+  const plan = planFor(options, passwordLimitsOf(field), symbols, { pin: options.mode === 'pin' });
   const result = { password: kept.password, mode: kept.mode || 'password', words: kept.words };
   return { ...result, symbols: kept.symbols ?? plan.symbols, notes: plan.notes, ...strengthOf(result) };
 }
@@ -1672,7 +1702,7 @@ async function commandGenerateHere(symbols, { focused = false } = {}) {
   const group = groupOf(target);
   // Only a choice the user made becomes the site's default (the shortcut follows it).
   fillGenerated(password, group, target, { onlyField: true, symbols, made });
-  await saveDraft(password, group);
+  if (made.mode !== 'pin') await saveDraft(password, group);
   return true;
 }
 

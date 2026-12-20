@@ -62,3 +62,17 @@ test('passwordLimitsOf and fitLength: what the field allows, and a length made t
   assert.equal(fitLength(10, { minLength: 12 }), 12);
   assert.equal(fitLength(4, {}), 8);
 });
+
+test('pin fields: a pin name or id, or numeric input of 4 to 12 digits; the field limits come along', async () => {
+  const { pinFieldOf, passwordLimitsOf } = await import('../src/content/password-rules.js');
+  assert.deepEqual(pinFieldOf(input({ name: 'pin', maxlength: '6' })), { maxLength: 6 });
+  assert.deepEqual(pinFieldOf(input({ id: 'userPin' })), {});
+  assert.deepEqual(pinFieldOf(input({ inputmode: 'numeric', maxlength: '4', minlength: '4' })), { minLength: 4, maxLength: 4 });
+  assert.equal(pinFieldOf(input({ inputmode: 'numeric' })), null, 'numeric without a length says nothing');
+  assert.equal(pinFieldOf(input({ inputmode: 'numeric', maxlength: '20' })), null);
+  assert.equal(pinFieldOf(input({ name: 'shipping' })), null);
+  assert.equal(pinFieldOf(input({ name: 'password', maxlength: '64' })), null);
+  assert.equal(pinFieldOf(input({ name: 'pin', maxlength: '40' })), null);
+  assert.deepEqual(passwordLimitsOf(input({ name: 'pin', maxlength: '6' })).pin, { maxLength: 6 });
+  assert.equal(passwordLimitsOf(input({ name: 'password' })).pin, undefined);
+});

@@ -1603,6 +1603,18 @@
   "genModePassphrase": {
     "message": "Frasa sandi"
   },
+  "genModePin": {
+    "message": "PIN"
+  },
+  "genPinLength": {
+    "message": "Panjang PIN"
+  },
+  "genAvoidEasyPins": {
+    "message": "Hindari PIN yang mudah ditebak"
+  },
+  "genPinEntry": {
+    "message": "Buat PIN"
+  },
   "genLength": {
     "message": "Panjang"
   },

@@ -1638,6 +1638,18 @@
   "genModePassphrase": {
     "message": "पासफ़्रेज़"
   },
+  "genModePin": {
+    "message": "PIN"
+  },
+  "genPinLength": {
+    "message": "PIN की लंबाई"
+  },
+  "genAvoidEasyPins": {
+    "message": "आसान PIN न रखें"
+  },
+  "genPinEntry": {
+    "message": "PIN बनाएँ"
+  },
   "genLength": {
     "message": "लंबाई"
   },

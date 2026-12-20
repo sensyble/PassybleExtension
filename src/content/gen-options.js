@@ -4,7 +4,7 @@
 import { createClickGuard, createHost, h, passNote, uiIcon, uiIntact } from './ui-common.js';
 import { cssEscapedString, charRuns } from './css-text.js';
 import { t, tp } from '../shared/i18n.js';
-import { MIN_LENGTH, PASSPHRASE_MIN_WORDS } from '../shared/generator.js';
+import { MIN_LENGTH, PASSPHRASE_MIN_WORDS, PIN_MIN_LENGTH, PIN_MAX_LENGTH } from '../shared/generator.js';
 
 /** Slider ranges (the generator itself takes up to 128 characters and 20 words). */
 export const LENGTH_MAX = 64;
@@ -73,9 +73,9 @@ function focusables(root) {
 
 /**
  * Shows the options card for `field`. `generate(options, symbols)` makes and fills a new value and resolves
- * to the new `current`; `onClose({ reason, password })`, reason: done, escape, close, outside, typed, gone.
+ * to the new `current`; `pin`: offer the PIN choice (the app makes PINs); `onClose({ reason, password })`, reason: done, escape, close, outside, typed, gone.
  */
-export function showGeneratorOptions(field, { options, symbols, limits = {}, current, generate, focus = false, onClose }) {
+export function showGeneratorOptions(field, { options, symbols, limits = {}, current, generate, focus = false, pin = false, onClose }) {
   const doc = field.ownerDocument;
   const view = doc.defaultView || window;
   const href = view.location?.href;
@@ -99,7 +99,8 @@ export function showGeneratorOptions(field, { options, symbols, limits = {}, cur
   const modeInput = (mode, label) => h('label', {},
     h('input', { type: 'radio', name: 'mode', value: mode, 'aria-label': label }), h('span', { 'aria-hidden': 'true' }, label));
   const modes = h('div', { class: 'modes', role: 'radiogroup', 'aria-label': t('genModeLabel') },
-    modeInput('password', t('genModePassword')), modeInput('passphrase', t('genModePassphrase')));
+    modeInput('password', t('genModePassword')), modeInput('passphrase', t('genModePassphrase')),
+    ...(pin ? [modeInput('pin', t('genModePin'))] : []));
 
   const lengthOut = h('output', { for: id('length') });
   const length = h('input', { id: id('length'), type: 'range', min: String(MIN_LENGTH), max: String(LENGTH_MAX), step: '1',
@@ -121,6 +122,15 @@ export function showGeneratorOptions(field, { options, symbols, limits = {}, cur
     h('div', { class: 'row' }, h('label', { for: id('words') }, t('genWords')), wordsOut), words,
     h('div', { class: 'types' }, chip('hyphens', t('genHyphensChip'), t('genHyphens'), 'chip wide')));
 
+  const pinOut = h('output', { for: id('pin-length') });
+  const pinLength = h('input', { id: id('pin-length'), type: 'range', min: String(PIN_MIN_LENGTH), max: String(PIN_MAX_LENGTH), step: '1',
+    'aria-label': t('genPinLength') });
+  const weakInput = h('input', { type: 'checkbox', name: 'avoidWeak', 'aria-label': t('genAvoidEasyPins') });
+  const pinPart = h('div', { class: 'part-pin' },
+    h('div', { class: 'row' }, h('label', { for: id('pin-length') }, t('genPinLength')), pinOut), pinLength,
+    h('div', { class: 'types' }, h('label', { class: 'chip wide', title: t('genAvoidEasyPins') }, weakInput,
+      h('span', { 'aria-hidden': 'true' }, t('genAvoidEasyPins')))));
+
   const notes = h('div', { class: 'notes', id: id('notes'), 'aria-live': 'polite' });
   const regenerate = h('button', { class: 'btn', type: 'button' }, uiIcon('retry', { size: 14 }), t('genRegenerate'));
   const done = h('button', { class: 'btn primary', type: 'button' }, t('genDone'));
@@ -129,16 +139,25 @@ export function showGeneratorOptions(field, { options, symbols, limits = {}, cur
     h('div', { class: 'top' }, passNote(), h('span', { class: 'title' }, t('genOptionsTitle')), closeBtn),
     value,
     h('div', { class: 'strength' }, h('span', { class: 'meter' }, bar), strengthText),
-    modes, passwordPart, passphrasePart, notes,
+    modes, passwordPart, passphrasePart, pinPart, notes,
     h('div', { class: 'actions' }, regenerate, done));
   ui.root.append(sheet, h('div', { class: 'pass-ui' }, box));
   const guard = createClickGuard(ui.host, box);
 
   function render() {
-    const passphrase = state.mode === 'passphrase';
-    for (const input of modes.querySelectorAll('input')) input.checked = input.value === state.mode;
-    passwordPart.hidden = passphrase;
-    passphrasePart.hidden = !passphrase;
+    const mode = state.mode === 'pin' && !pin ? 'password' : state.mode;
+    for (const input of modes.querySelectorAll('input')) input.checked = input.value === mode;
+    passwordPart.hidden = mode !== 'password';
+    passphrasePart.hidden = mode !== 'passphrase';
+    pinPart.hidden = mode !== 'pin';
+    const pinLimits = limits.pin || {};
+    const minPin = Math.max(PIN_MIN_LENGTH, pinLimits.minLength || PIN_MIN_LENGTH);
+    const maxPin = Math.max(minPin, Math.min(PIN_MAX_LENGTH, pinLimits.maxLength || PIN_MAX_LENGTH));
+    pinLength.min = String(minPin);
+    pinLength.max = String(maxPin);
+    pinLength.value = String(Math.max(minPin, Math.min(maxPin, state.pinLength ?? 6)));
+    pinOut.textContent = pinLength.value;
+    weakInput.checked = state.avoidWeak !== false;
     const minLength = Math.max(MIN_LENGTH, Math.min(LENGTH_MAX, limits.minLength || MIN_LENGTH));
     const maxLength = Math.max(minLength, Math.min(LENGTH_MAX, limits.maxLength || LENGTH_MAX));
     length.min = String(minLength);
@@ -211,6 +230,13 @@ export function showGeneratorOptions(field, { options, symbols, limits = {}, cur
   });
   onSlide(length, 'length', lengthOut);
   onSlide(words, 'words', wordsOut);
+  onSlide(pinLength, 'pinLength', pinOut);
+  weakInput.addEventListener('change', (e) => {
+    if (!real(e)) { render(); return; }
+    state = { ...state, avoidWeak: weakInput.checked };
+    render();
+    refill();
+  });
   for (const [name, input] of chips) {
     input.addEventListener('change', (e) => {
       if (!real(e)) { render(); return; }

@@ -288,8 +288,35 @@ test('generate.filled { options }: the generator options changed in the page are
   const url = 'https://shop.example/signup';
   const sender = { tab: { id: 1, url }, frameId: 0, url };
   await send({ type: 'generate.filled', password: 'Agent-Pw-1234567890!', options: { mode: 'passphrase', words: 7, length: 3 } }, sender);
-  assert.deepEqual(local.generateOptions, { mode: 'passphrase', length: 20, lowercase: true, uppercase: true, digits: true, words: 7 });
+  assert.deepEqual(local.generateOptions, { mode: 'passphrase', length: 20, lowercase: true, uppercase: true, digits: true, words: 7, pinLength: 6, avoidWeak: true });
   await send({ type: 'generate.filled', password: 'Agent-Pw-1234567890!', options: ['passphrase'] }, sender);
   await send({ type: 'generate.filled', password: 'Agent-Pw-1234567890!' }, sender);
   assert.equal(local.generateOptions.words, 7, 'no options given (or not an object): nothing changes');
+});
+
+test('generate { mode: "pin" }: the agent makes it; the length and avoid_weak are checked', async () => {
+  agent = (m, p) => (m === 'generate' ? { password: '482913', got: p } : m === 'status' ? { features: ['generate', 'generate.pin'] } : {});
+  calls.length = 0;
+  const made = await send({ type: 'generate', mode: 'pin', length: 8, avoid_weak: false }, content());
+  assert.equal(made.result.password, '482913');
+  assert.deepEqual(lastCall('generate'), { mode: 'pin', length: 8, avoid_weak: false });
+  await send({ type: 'generate', mode: 'pin', length: 99 }, content());
+  assert.deepEqual(lastCall('generate'), { mode: 'pin', length: 6, avoid_weak: true }, 'a bad length is the default');
+});
+
+test('generate.pin_supported: answers with whether the app advertises generate.pin (the features are cached briefly)', async () => {
+  agent = (m) => (m === 'status' ? { features: ['generate'] } : {});
+  await new Promise((r) => setTimeout(r, 0));
+  const res = await send({ type: 'generate.pin_supported' }, content());
+  assert.ok(typeof res.result.supported === 'boolean');
+});
+
+test('generate.filled { mode: "pin" }: the PIN is no login password, only the options are remembered', async () => {
+  agent = () => ({});
+  delete local.generateOptions;
+  const url = 'https://shop.example/signup';
+  const sender = { tab: { id: 1, url }, frameId: 0, url };
+  await send({ type: 'generate.filled', password: '482913', mode: 'pin', symbols: false, options: { mode: 'pin', pinLength: 9 } }, sender);
+  assert.equal(local.generateOptions.pinLength, 9);
+  assert.equal(local.generateOptions.mode, 'password');
 });

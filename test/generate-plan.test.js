@@ -74,3 +74,22 @@ test('makeLocally: a password as planned, a passphrase that fits the field, else
   made = makeLocally(planFor(opts({ mode: 'passphrase' }), {}, true), {}, { words: null });
   assert.equal(made.mode, 'password', 'no wordlist: a password');
 });
+
+test('planFor: a PIN fits the field and is a password where the app cannot make PINs', () => {
+  const o = opts({ mode: 'pin', pinLength: 8 });
+  let plan = planFor(o, {}, true, { pin: true });
+  assert.equal(plan.mode, 'pin');
+  assert.equal(plan.pinLength, 8);
+  assert.equal(plan.avoidWeak, true);
+  assert.deepEqual(plan.notes, []);
+  plan = planFor(o, { pin: { maxLength: 6 } }, true, { pin: true });
+  assert.equal(plan.pinLength, 6);
+  assert.deepEqual(keys(plan), ['genNoteMaxLength:6']);
+  plan = planFor(opts({ mode: 'pin', pinLength: 4 }), { pin: { minLength: 6 } }, true, { pin: true });
+  assert.equal(plan.pinLength, 6);
+  assert.deepEqual(keys(plan), ['genNoteMinLength:6']);
+  assert.equal(planFor(opts({ mode: 'pin', avoidWeak: false }), {}, true, { pin: true }).avoidWeak, false);
+  assert.equal(planFor(o, {}, true).mode, 'password', 'no PIN support: a password');
+  assert.equal(agentCanMake(planFor(o, {}, true, { pin: true })), true);
+  assert.deepEqual(strengthOf({ password: '482913', mode: 'pin' }), { bits: 20, label: strengthOf({ password: '482913', mode: 'pin' }).label, length: 6 });
+});

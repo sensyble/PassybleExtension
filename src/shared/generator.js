@@ -19,6 +19,10 @@ export const MAX_LENGTH = 128;
 export const PASSPHRASE_MIN_WORDS = 4;
 export const PASSPHRASE_DEFAULT_WORDS = 6;
 export const PASSPHRASE_MAX_WORDS = 20;
+/** PIN digits, as in the core (PIN_MIN_LENGTH, PIN_DEFAULT_LENGTH, PIN_MAX_LENGTH). */
+export const PIN_MIN_LENGTH = 4;
+export const PIN_DEFAULT_LENGTH = 6;
+export const PIN_MAX_LENGTH = 12;
 /** The EFF large wordlist has 7,776 words: about 12.9 bits each. */
 export const PASSPHRASE_LIST_SIZE = 7776;
 
@@ -81,6 +85,13 @@ export function passphraseStrength(passphrase, words) {
   const n = Math.max(1, Math.floor(Number(words) || 1));
   const bits = Math.round(n * Math.log2(PASSPHRASE_LIST_SIZE) + Math.log2(10 * n));
   return { bits, label: strengthLabel(bits), length: [...String(passphrase || '')].length };
+}
+
+/** A PIN's strength: its digits, about 3.3 bits each. Shown the same way as the others, only for the preview. */
+export function pinStrength(pin) {
+  const length = [...String(pin || '')].length;
+  const bits = Math.round(length * Math.log2(10));
+  return { bits, label: strengthLabel(bits), length };
 }
 
 function strengthLabel(bits) {

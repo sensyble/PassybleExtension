@@ -17,7 +17,7 @@ import { prefersNoSymbols, rememberSymbols, rememberOptions } from './shared/gen
 import { createCommands } from './background/commands.js';
 import { MENU_SAVE_SELECTION, createNoteClip } from './background/note-clip.js';
 import { createHttpAuth } from './background/http-auth.js';
-import { generatePassword, isPlainPassword, DEFAULT_LENGTH } from './shared/generator.js';
+import { generatePassword, isPlainPassword, DEFAULT_LENGTH, PIN_DEFAULT_LENGTH, PIN_MIN_LENGTH, PIN_MAX_LENGTH } from './shared/generator.js';
 import { autoSavePlan, createGeneratedPasswords } from './background/generated.js';
 import { changedPlan, changesOf, filledLogin, liveFilled } from './background/fill-changes.js';
 import { isSecureFormUrl } from './shared/cards.js';
@@ -1094,6 +1094,20 @@ async function rememberFilled(sender, itemId, result, cross) {
   s.filled = await filledLogin({ itemId, origin, frameId: sender.frameId ?? 0, result, cross });
 }
 
+/** A PIN from the agent; the browser's own wasm makes it when the desktop app is not running. */
+async function generatePin(msg) {
+  const length = Number.isInteger(msg.length) && msg.length >= PIN_MIN_LENGTH && msg.length <= PIN_MAX_LENGTH ? msg.length : PIN_DEFAULT_LENGTH;
+  const avoidWeak = msg.avoid_weak !== false;
+  try {
+    return await agent('generate', { mode: 'pin', length, avoid_weak: avoidWeak }, { automatic: !!msg.automatic });
+  } catch (err) {
+    if (PassError.from(err).code !== ErrorCode.AGENT_UNAVAILABLE) throw err;
+    const { glue } = await loadWasm((p) => ext.runtime.getURL(p));
+    if (typeof glue.generatePin !== 'function') throw err;
+    return { password: String(glue.generatePin(length, avoidWeak)), local: true };
+  }
+}
+
 const contentHandlers = {
   async 'logins.find'(msg, sender) {
     return agent('logins.find', { url: requireWebUrl(frameUrl(sender)) }, { automatic: !!msg.automatic });
@@ -1218,6 +1232,7 @@ const contentHandlers = {
    * its answer is replaced by one generated here (`local: true`, so the browser's clipboard copies it).
    */
   async generate(msg) {
+    if (msg.mode === 'pin') return generatePin(msg);
     const params = {};
     if (Number.isInteger(msg.length) && msg.length >= 8 && msg.length <= 128) params.length = msg.length;
     if (msg.symbols === false) params.symbols = false;
@@ -1226,6 +1241,11 @@ const contentHandlers = {
       return { password: generatePassword({ length: params.length ?? DEFAULT_LENGTH, symbols: false }), local: true };
     }
     return res;
+  },
+
+  /** Whether the app (or the browser vault) makes PINs: older desktop apps do not advertise `generate.pin`, and get no PIN choice. */
+  async 'generate.pin_supported'() {
+    try { return { supported: (await agentFeatures({ automatic: true })).includes('generate.pin') }; } catch { return { supported: false }; }
   },
 
   /** The desktop app copies a password it just generated, out of clipboard history; on error the callout copies it. */
@@ -1468,8 +1488,11 @@ const contentHandlers = {
     const url = requireWebUrl(frameUrl(sender));
     const password = typeof msg.password === 'string' ? msg.password : '';
     if (!password || password.length > FIELD_LIMITS.password) throw badParams('Bad password');
-    await rememberGenerated(tabState(sender.tab.id), url, password);
-    if (typeof msg.symbols === 'boolean') await rememberSymbols(url, msg.symbols).catch(() => {});
+    // A PIN is no login's password: only the options are kept.
+    if (msg.mode !== 'pin') {
+      await rememberGenerated(tabState(sender.tab.id), url, password);
+      if (typeof msg.symbols === 'boolean') await rememberSymbols(url, msg.symbols).catch(() => {});
+    }
     if (msg.options && typeof msg.options === 'object' && !Array.isArray(msg.options)) await rememberOptions(msg.options).catch(() => {});
     return {};
   },

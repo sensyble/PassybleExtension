@@ -1,7 +1,8 @@
 // The in-page generator's plan for one field: the user's options fitted to what the field allows
 // (password-rules.js). A passphrase that can't fit becomes a password; each forced change adds a note.
 import {
-  generatePassword, generatePassphrase, passwordStrength, passphraseStrength, PASSPHRASE_MIN_WORDS,
+  generatePassword, generatePassphrase, passwordStrength, passphraseStrength, pinStrength, PASSPHRASE_MIN_WORDS,
+  PIN_MIN_LENGTH, PIN_MAX_LENGTH, PIN_DEFAULT_LENGTH,
 } from '../shared/generator.js';
 import { fitLength } from './password-rules.js';
 
@@ -10,10 +11,32 @@ export const PASSPHRASE_MIN_CHARS = 20;
 /** Passphrases tried per word count before one fits the field's length limits. */
 const PASSPHRASE_TRIES = 40;
 
-/** { mode, length, lowercase, uppercase, digits, symbols, words, notes }; `notes`: [{ key, count? }] in card order. */
-export function planFor(options, limits = {}, symbols = true) {
+/** The PIN's digits fitted to the field's own limits (`limits.pin`, from its maxlength) and the allowed 4 to 12. */
+export function fitPinLength(length, limits = {}) {
+  const pin = limits.pin || {};
+  let n = Math.min(PIN_MAX_LENGTH, Math.max(PIN_MIN_LENGTH, Math.floor(Number(length) || PIN_DEFAULT_LENGTH)));
+  if (pin.minLength) n = Math.max(n, pin.minLength);
+  if (pin.maxLength) n = Math.min(n, pin.maxLength);
+  return n;
+}
+
+/**
+ * { mode, length, lowercase, uppercase, digits, symbols, words, pinLength, avoidWeak, notes }; `notes`: [{ key, count? }] in card order.
+ * `pin`: the desktop app or browser vault can make a PIN; without it a PIN choice becomes a password.
+ */
+export function planFor(options, limits = {}, symbols = true, { pin = false } = {}) {
   const notes = [];
   const plan = { ...options, symbols: symbols !== false, notes };
+  if (plan.mode === 'pin') {
+    if (pin) {
+      const length = fitPinLength(options.pinLength, limits);
+      if (length !== (options.pinLength ?? PIN_DEFAULT_LENGTH)) notes.push({ key: length > options.pinLength ? 'genNoteMinLength' : 'genNoteMaxLength', count: length });
+      plan.pinLength = length;
+      plan.avoidWeak = options.avoidWeak !== false;
+      return plan;
+    }
+    plan.mode = 'password';
+  }
   if (limits.symbols === false) {
     plan.symbols = false;
     notes.push({ key: 'genNoteNoSymbols' });
@@ -40,7 +63,7 @@ export function planFor(options, limits = {}, symbols = true) {
 
 /** True when the desktop app's `generate` (length and symbols only) makes what `plan` asks for. */
 export function agentCanMake(plan) {
-  return plan.mode === 'password' && plan.lowercase && plan.uppercase && plan.digits;
+  return plan.mode === 'pin' || (plan.mode === 'password' && plan.lowercase && plan.uppercase && plan.digits);
 }
 
 function fits(value, limits) {
@@ -73,5 +96,6 @@ export function makeLocally(plan, limits = {}, { words = null, rng } = {}) {
 
 /** Strength for the preview: a passphrase by its words, a password by its characters. */
 export function strengthOf(result) {
+  if (result.mode === 'pin') return pinStrength(result.password);
   return result.mode === 'passphrase' ? passphraseStrength(result.password, result.words) : passwordStrength(result.password);
 }
