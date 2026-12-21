@@ -4,6 +4,8 @@
 // namespace so a build without some functions still loads instead of stopping the whole service worker.
 import init, * as glue from '../../wasm/pass_wasm.js';
 import { loadKdf } from '../../wasm/kdf.js';
+import { coreLanguageFor, setCoreLanguage } from '../../shared/core-message.js';
+import { uiLanguage } from '../../shared/i18n.js';
 
 let loading = null;
 
@@ -14,6 +16,8 @@ export function loadWasm(url) {
     response.catch(() => {}); // init() reports it
     await init({ module_or_path: response });
     glue.setKdf(await loadKdf(url('src/wasm/pass_wasm_kdf.wasm')));
+    // The core's error texts come in the browser's language (English where the build has no setLanguage).
+    setCoreLanguage(glue, coreLanguageFor(uiLanguage()));
     return { BrowserAgent: glue.BrowserAgent, checkMasterPassword: glue.checkMasterPassword, glue };
   })();
   loading.catch(() => { loading = null; });

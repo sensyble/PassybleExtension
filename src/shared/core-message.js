@@ -16,3 +16,17 @@ export function setCoreLanguage(glue, tag) {
   if (typeof glue?.setLanguage !== 'function') return false;
   try { glue.setLanguage(tag || undefined); return true; } catch { return false; }
 }
+
+const CORE_TAGS = ['en', 'de', 'es', 'fr', 'hi', 'id', 'ja', 'ko', 'zh-CN'];
+
+/** The core's language for a browser UI language (`de-AT`, `zh_CN`, `in`): one of the 9 supported tags, else `en`. */
+export function coreLanguageFor(uiLanguage) {
+  const tag = String(uiLanguage || '').trim().replace(/_/g, '-');
+  if (!tag) return 'en';
+  const lower = tag.toLowerCase();
+  if (lower === 'zh' || lower.startsWith('zh-')) {
+    return /^zh-(tw|hk|mo|hant)/.test(lower) ? 'en' : 'zh-CN';
+  }
+  const base = lower.split('-')[0] === 'in' ? 'id' : lower.split('-')[0];
+  return CORE_TAGS.find((c) => c.toLowerCase() === base) || 'en';
+}
