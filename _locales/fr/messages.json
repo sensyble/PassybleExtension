@@ -4324,5 +4324,41 @@
   },
   "typedFilesOldApp": {
     "message": "Mettez à jour l'app Passyble pour ouvrir les fichiers d'ici."
+  },
+  "accountApproveOlder": {
+    "message": "Approuvé par une ancienne version de Passyble. Mettez-la à jour pour la protection quantique."
+  },
+  "errApproverOutdated": {
+    "message": "L’autre appareil utilise une ancienne version de Passyble. Mettez-la à jour, puis réessayez."
+  },
+  "teamsErrWaitingUpdate": {
+    "message": "L’accès revient dès que le Passyble d’un gestionnaire le synchronise"
+  },
+  "teamsLinePqBehind_one": {
+    "message": "$COUNT$ en attente de la mise à jour de membres",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsLinePqBehind_other": {
+    "message": "$COUNT$ en attente de la mise à jour de membres",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsPersonNeedsUpdate": {
+    "message": "$PERSON$ utilise une ancienne version de Passyble. Demandez-lui de la mettre à jour, puis confirmez de nouveau.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "alex@example.com"
+      }
+    }
   }
 }

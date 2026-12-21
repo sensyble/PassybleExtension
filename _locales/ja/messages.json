@@ -4111,5 +4111,32 @@
   },
   "typedFilesOldApp": {
     "message": "ここからファイルを開くには Passyble アプリを更新してください。"
+  },
+  "accountApproveOlder": {
+    "message": "古いバージョンの Passyble で承認されました。量子耐性の保護を受けるには更新してください。"
+  },
+  "errApproverOutdated": {
+    "message": "もう一方のデバイスの Passyble が古いバージョンです。更新してから、もう一度お試しください。"
+  },
+  "teamsErrWaitingUpdate": {
+    "message": "管理者の Passyble が同期すると、アクセスが戻ります"
+  },
+  "teamsLinePqBehind_other": {
+    "message": "$COUNT$ 件がメンバーのアップデート待ち",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsPersonNeedsUpdate": {
+    "message": "$PERSON$ は古いバージョンの Passyble を使っています。更新してもらってから、もう一度確認してください。",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "alex@example.com"
+      }
+    }
   }
 }

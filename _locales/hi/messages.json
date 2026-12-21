@@ -4258,5 +4258,41 @@
   },
   "typedFilesOldApp": {
     "message": "यहाँ से फ़ाइलें खोलने के लिए Passyble ऐप अपडेट करें।"
+  },
+  "accountApproveOlder": {
+    "message": "Passyble के पुराने संस्करण ने स्वीकृति दी। क्वांटम सुरक्षा के लिए उसे अपडेट करें।"
+  },
+  "errApproverOutdated": {
+    "message": "दूसरे डिवाइस पर Passyble का पुराना संस्करण है। उसे अपडेट करें, फिर दोबारा कोशिश करें।"
+  },
+  "teamsErrWaitingUpdate": {
+    "message": "किसी प्रबंधक का Passyble इसे सिंक करते ही पहुँच वापस मिलेगी"
+  },
+  "teamsLinePqBehind_one": {
+    "message": "$COUNT$ सदस्यों के अपडेट का इंतज़ार",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsLinePqBehind_other": {
+    "message": "$COUNT$ सदस्यों के अपडेट का इंतज़ार",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsPersonNeedsUpdate": {
+    "message": "$PERSON$ Passyble का पुराना संस्करण इस्तेमाल करते हैं। उनसे अपडेट करने को कहें, फिर दोबारा पुष्टि करें।",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "alex@example.com"
+      }
+    }
   }
 }

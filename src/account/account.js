@@ -97,8 +97,10 @@ function approvalStep(step) {
   $('ap-cancel').hidden = step !== 'wait' && step !== 'code';
 }
 
-function showCheck(fingerprint) {
+function showCheck(fingerprint, older = false) {
   $('ap-fingerprint').textContent = String(fingerprint || '');
+  // Keys an older Passyble sealed (no X-Wing): accepted during the move to 0.2, with this notice.
+  $('ap-older').hidden = older !== true;
   approvalStep('check');
   say('ap-msg', '');
 }
@@ -145,7 +147,7 @@ async function poll() {
       break;
     case 'check':
       // Polled on while the user compares: it keeps the service worker that holds the keys up.
-      if ($('ap-check-part').hidden) showCheck(res.fingerprint);
+      if ($('ap-check-part').hidden) showCheck(res.fingerprint, res.older);
       schedulePoll();
       break;
     case 'denied':
@@ -242,7 +244,7 @@ async function init() {
   // A request this browser made before the page was (re)opened goes on.
   const going = await send('account.approval-poll').catch(() => null);
   if (going?.state === 'check') {
-    showCheck(going.fingerprint);
+    showCheck(going.fingerprint, going.older);
     schedulePoll();
   } else if (going?.state === 'waiting' || going?.state === 'code') {
     approvalStep(going.state === 'code' ? 'code' : 'wait');

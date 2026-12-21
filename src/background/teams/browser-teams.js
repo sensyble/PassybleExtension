@@ -25,6 +25,11 @@ const UPLOAD_TRIES = 3;
 const PASSWORD_MODES = Object.freeze(['choice', 'second_password', 'one_password']);
 export const PIN_SCOPE = 'personal';
 const PIN_STATUSES = Object.freeze(['pinned', 'not_pinned', 'changed']);
+/** How often a manager's browser asks the account service for one shared vault's members' keys. */
+export const PQ_CHECK_MS = 15 * 60_000;
+// The core's English texts (the WebAssembly has no other language): share.waiting_update, share.needs_update.
+const WAITING_UPDATE = /quantum-resistant shared vault again/i;
+const NEEDS_UPDATE = /uses an older Passyble/i;
 
 export function hasPinApi(agent) {
   return !!agent && ['pinContact', 'contactPinStatus', 'unpinnedChanges'].every((f) => typeof agent[f] === 'function');
@@ -44,6 +49,28 @@ function pinStatusOf(answer) {
 
 function accountOfChange(change) {
   return String(change?.keys?.account ?? change?.account ?? '');
+}
+
+/**
+ * The members whose published keys matter for quantum resistance (`SharedInfo`): before the upgrade everyone but
+ * this account (all need X-Wing keys), after it the members still waiting for access.
+ */
+export function pqAccounts(info) {
+  if (!info || !Array.isArray(info.members)) return [];
+  const resistant = info.quantum_resistant === true;
+  return info.members.filter((m) => m && typeof m.account === 'string' && m.account !== info.account && (!resistant || m.waiting === true))
+    .map((m) => m.account);
+}
+
+/**
+ * The popup's short status of a shared vault (`QuantumStatus` or null): `behind` counts only names the manager's
+ * browser checked against the account service (`known`), as the desktop app does.
+ */
+export function pqView(status, known) {
+  if (!status || typeof status !== 'object') return null;
+  const resistant = status.quantum_resistant === true;
+  const behind = Array.isArray(status.behind) ? status.behind.length : 0;
+  return { quantum_resistant: resistant, behind: resistant || known ? behind : 0, known: resistant || known === true };
 }
 
 export const ACROSS_VAULTS = Object.freeze(new Set([
@@ -66,6 +93,8 @@ export function envelope(text) {
 /** The `teams_errors` code of an openShared failure. The WebAssembly gives only the core's English message. */
 function openErrorCode(err) {
   const text = String(err?.message || err || '');
+  // share.waiting_update: a quantum-resistant vault this account waits to get access to again.
+  if (WAITING_UPDATE.test(text)) return 'waiting_update';
   if (/not a member|removed|no longer/i.test(text)) return 'not_a_member';
   if (/older|rollback|roll back/i.test(text)) return 'rollback';
   if (/keyset|other keys|keys? (?:do|does)n.t match|mismatch/i.test(text)) return 'keys_mismatch';
@@ -138,6 +167,11 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   let reported = '';
   let pulling = null;
   let filesTurn = Promise.resolve();
+  // The keys the account service has for this account (GET /v1/keys), kept while `sharing_keys.uploaded_at` stays.
+  let published = null;
+  // Quantum-resistant shared vaults (a manager): when each vault's members' keys were fetched, and those keys.
+  const pqChecked = new Map();
+  const pqDirs = new Map();
 
   const teamsOn = async () => hasTeamsApi(await glue().catch(() => null));
 
@@ -356,20 +390,58 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     status = 'off';
     passwordRule = null;
     reported = '';
+    published = null;
+    pqChecked.clear();
+    pqDirs.clear();
     await store.clear().catch(() => {});
     await saveSeen({ rule: null });
     await cloudState.remove().catch(() => {});
     await Promise.resolve(cloudAlarm(false)).catch(() => {});
   }
 
+  /** The public keys the account service has for this account, or null; fetched again when `uploaded_at` changes. */
+  async function publishedKeys() {
+    if (!sharingKeys) return null;
+    const at = sharingKeys.uploaded_at ?? null;
+    if (published && at !== null && published.at === at) return published.keys;
+    let keys = null;
+    try {
+      keys = (await orgApi.keys())?.keys || null;
+    } catch (err) {
+      if ((err?.serviceCode || err?.code) !== 'keys_missing') throw err;
+    }
+    published = { at, keys };
+    return keys;
+  }
+
+  /**
+   * Makes this account's keyset (with its X-Wing key) and uploads the public keys when the account service has none,
+   * other ones, or not the current X-Wing key (the core's `keysNeedPublish`). Run after every refresh.
+   */
   async function publishKeys(acc) {
-    const made = await local.withAgent(async (agent, meta) => (meta.locked ? null : envelope(agent.ensureKeyset(acc.id))));
+    const made = await local.withAgent(async (agent, meta) => (meta.locked ? null
+      : { ...envelope(agent.ensureKeyset(acc.id)), ask: typeof agent.keysNeedPublish === 'function' }));
     if (!made) return;
     myFingerprint = made.fingerprint || '';
-    if (sharingKeys?.fingerprint === made.fingerprint) return;
+    if (!made.ask) {
+      // A WebAssembly without the question: the fingerprint only (classic keys).
+      if (sharingKeys?.fingerprint === made.fingerprint) return;
+    } else {
+      let needed;
+      try {
+        const kept = await publishedKeys();
+        needed = await local.withAgent(async (agent, meta) => (meta.locked ? false
+          : envelope(agent.keysNeedPublish(acc.id, kept ? JSON.stringify(kept) : undefined))?.needed === true));
+      } catch (err) {
+        lastError = err?.serviceCode || err?.code || 'internal';
+        return;
+      }
+      if (!needed) return;
+    }
     try {
       const res = await orgApi.putKeys(made.public_keys);
-      sharingKeys = { fingerprint: res?.fingerprint || made.fingerprint };
+      sharingKeys = { fingerprint: res?.fingerprint || made.fingerprint, uploaded_at: null };
+      published = null;
     } catch (err) {
       // `reauth_required`: other keys are registered; replacing them needs a fresh sign-in on the website.
       lastError = err?.serviceCode || err?.code || 'internal';
@@ -448,7 +520,75 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     for (const o of open.values()) {
       if (dirty.has(o.path) && o.ref.can_edit) await upload(o);
     }
+    await maintainPq();
     return failed;
+  }
+
+  /** This account manages the vault and may change it here (no plan or password rule holding it). */
+  function manages(o) {
+    return o?.info?.role === 'manage' && o.ref?.can_edit === true && typeof o.sv?.pqMaintain === 'function';
+  }
+
+  /** The members' published keys, verified by the core against the signed members list; missing ones count as not updated. */
+  async function directoryOf(o, accounts) {
+    const org = String(o.entry?.org || o.info?.org || '');
+    if (!org) return [];
+    const out = [];
+    for (const account of accounts) {
+      try {
+        const keys = (await orgApi.personKeys(org, account))?.keys;
+        if (keys && typeof keys === 'object' && keys.account === account) out.push(keys);
+      } catch { /* no keys, offline: not updated for now */ }
+    }
+    return out;
+  }
+
+  /** The keys fetched for `o` that still matter, or null when none were fetched. */
+  function directoryKept(o, accounts) {
+    const dir = pqDirs.get(o.ref.id);
+    return dir ? dir.filter((k) => accounts.includes(k.account)) : null;
+  }
+
+  /**
+   * After a sync, in every shared vault this account manages that isn't fully quantum-resistant: the members' keys
+   * (fetched at most every PQ_CHECK_MS per vault) go to the core, which upgrades the vault to version 4 once
+   * every member has an X-Wing key, or gives waiting members access once they have. Uploaded when it changed.
+   */
+  async function maintainPq() {
+    for (const o of [...open.values()]) {
+      if (!manages(o)) continue;
+      const accounts = pqAccounts(o.info);
+      if (o.info.quantum_resistant === true && !accounts.length) continue;
+      const id = o.ref.id;
+      if (accounts.length && now() - (pqChecked.get(id) ?? -Infinity) >= PQ_CHECK_MS) {
+        pqChecked.set(id, now());
+        pqDirs.set(id, await directoryOf(o, accounts));
+      }
+      const dir = directoryKept(o, accounts) || [];
+      let changed = false;
+      try {
+        changed = await local.withAgent(async (agent, meta) => {
+          if (meta.locked || open.get(id) !== o) return false;
+          const res = envelope(o.sv.pqMaintain(JSON.stringify(dir)));
+          if (res?.changed === true) readVault(o);
+          return res?.changed === true;
+        });
+      } catch (err) {
+        log.debug?.('[Passyble] quantum-resistance upgrade', err?.code || err);
+        continue;
+      }
+      if (changed) await upload(o);
+    }
+  }
+
+  /** The short quantum-resistance status of `o` for the popup, or null (no shared vault API, a personal vault). */
+  function pqOf(o) {
+    if (!o || typeof o.sv?.pqStatus !== 'function') return null;
+    const accounts = manages(o) ? pqAccounts(o.info) : [];
+    const dir = accounts.length ? directoryKept(o, accounts) : null;
+    let status = null;
+    try { status = safeEnvelope(o.sv.pqStatus(JSON.stringify(dir || []))); } catch { status = null; }
+    return pqView(status, manages(o) && (!accounts.length || dir !== null));
   }
 
   async function applyPasswordRule(acc) {
@@ -712,7 +852,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       const ref = o?.ref || sharedRef({ vault_id: e.vault_id, role: e.role, can_edit: false, can_reveal: e.role !== 'fill' }, e, { writable: false });
       const code = errors.get(e.vault_id) || '';
       vaults.push({ ...ref, items: o ? (o.summaries?.summaries || []).filter((x) => !x.kind || x.kind === 'login').length : 0,
-        open: !!o, error: code ? { code, message: '' } : null, last_sync: syncedAt.get(e.vault_id) ?? null, signer: o?.signer ?? null });
+        open: !!o, error: code ? { code, message: '' } : null, last_sync: syncedAt.get(e.vault_id) ?? null, signer: o?.signer ?? null,
+        pq: pqOf(o) });
     }
     const shown = notices.filter((n) => !s.dismissed.includes(n.id));
     const confirmable = pending.filter((p) => !waitsForSecondPassword(p.org));
@@ -770,6 +911,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       try {
         envelope(o.sv.changeMembers(JSON.stringify(kept)));
       } catch (err) {
+        // share.needs_update: a quantum-resistant vault takes only people with X-Wing keys (Passyble 0.2 or later).
+        if (NEEDS_UPDATE.test(String(err?.message || ''))) throw new PassError('needs_update', String(err.message));
         if (err?.code === ErrorCode.INTERNAL) throw new PassError('keys_not_verified', String(err.message || 'keys not verified'));
         throw err;
       }
@@ -801,6 +944,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     try { regs = (await orgApi.orgVaults(orgId))?.vaults || []; } catch { regs = []; }
     let added = 0;
     let skipped = 0;
+    let needsUpdate = false;
     const leftOut = new Map();
     for (const reg of regs) {
       if (!p.vaults.includes(String(reg.id)) && !p.vaults.includes(String(reg.vault_id))) continue;
@@ -812,7 +956,14 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       if (!member) change = { op: 'add', keys: p.keys, role };
       else if (normalizeFingerprint(member.fingerprint) !== normalizeFingerprint(p.fingerprint)) change = { op: 'replace_keys', keys: p.keys };
       if (change) {
-        const res = await local.withAgent(async (agent) => changeMembersPinned(agent, o, [change]));
+        let res;
+        try {
+          res = await local.withAgent(async (agent) => changeMembersPinned(agent, o, [change]));
+        } catch (err) {
+          // Asked again once they updated: the confirmation stays open.
+          if (err?.code === 'needs_update') { needsUpdate = true; continue; }
+          throw err;
+        }
         for (const x of res.left_out) leftOut.set(x.account, x);
         if (!res.applied) continue;
         if (!(await upload(o))) throw new PassError('network', 'the vault could not be uploaded');
@@ -820,6 +971,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       added++;
     }
     const left_out = [...leftOut.values()];
+    if (needsUpdate) return { added, skipped, left_out, needs_update: true };
     if (left_out.length) return { added, skipped, left_out };
     await orgApi.confirm(orgId, accountId, p.fingerprint);
     pending = pending.filter((x) => x !== p);

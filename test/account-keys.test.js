@@ -262,12 +262,14 @@ test('approved as a new device: the request without a session, the code, then th
   assert.equal(start.id, 'akq_1');
   assert.deepEqual(start.qr, { size: 29, path: 'M4 4h1v1h-1z' });
   const req = svc.calls[0].body;
-  assert.deepEqual(Object.keys(req).sort(), ['client_id', 'commitment', 'device_name', 'email', 'enc_pub', 'platform']);
+  // v2 (quantum-resistant): the one-time X-Wing key and the hash of the key set go with the request.
+  assert.deepEqual(Object.keys(req).sort(), ['client_id', 'commitment', 'device_name', 'email', 'enc_pub', 'kem_pub', 'kh', 'platform']);
+  assert.ok(req.kem_pub.startsWith('kem-') && req.kh.startsWith('kh-'));
   assert.equal(req.email, EMAIL);
   assert.equal(req.client_id, 'passyble-extension');
   assert.equal(svc.calls[0].headers.Authorization, undefined);
   // The one-time key waits in storage.session (a restarted service worker goes on).
-  assert.ok(area.data[APPROVAL_KEY].secret.startsWith('dak-'));
+  assert.ok(area.data[APPROVAL_KEY].secret.startsWith('dak2-'));
 
   assert.equal((await keys.approvalPoll()).state, 'waiting');
   state = 'accepted';
@@ -283,7 +285,7 @@ test('approved as a new device: the request without a session, the code, then th
   state = 'sealed';
   // The keys arrived: held for the fingerprint check, nothing kept and no session taken yet.
   const check = await keys.approvalPoll();
-  assert.deepEqual(check, { state: 'check', fingerprint: glue.fakeAkFingerprint(AK) });
+  assert.deepEqual(check, { state: 'check', fingerprint: glue.fakeAkFingerprint(AK), older: false });
   assert.equal(account.state.kept.length, 0);
   assert.equal((await store.get())?.accounts?.[ACCOUNT]?.secret_key, undefined);
   assert.equal((await local.info()).locked, true);
@@ -413,4 +415,48 @@ test('a build that cannot show the account key fingerprint keeps no arrived keys
   await assert.rejects(made.keys.approvalPoll(), (e) => e.code === 'update_required' && e.reason === 'extension_update');
   await assertNothingKept(made, freed);
   assert.equal((await made.keys.approvalConfirm({ matches: true })).state, 'expired');
+});
+
+/** A fake account service that seals with `seal` options (an older approving device) as soon as it is asked. */
+function olderSealingRoutes(sealOptions) {
+  let enc = null;
+  return {
+    'POST /v1/account-key/requests': ({ body }) => { enc = body.enc_pub; return { status: 201, body: { id: 'akq_9', poll_token: 'akp_9' } }; },
+    'GET /v1/account-key/requests/akq_9': () => ({ id: 'akq_9', state: 'sealed', account: ACCOUNT, ak_id: glue.fakeAkId(ACCOUNT, AK), r_a: 'r-a',
+      sealed: glue.fakeSealFor(enc, AK, SK, sealOptions), session: tokens() }),
+  };
+}
+
+test('keys an older Passyble sealed (classic, no X-Wing) are accepted with the "older Passyble" notice', async () => {
+  const area = sessionArea();
+  const { keys, local, store } = await make({ area, routes: olderSealingRoutes({ classic: true }) });
+  await keys.approvalStart({ email: EMAIL });
+  const check = await keys.approvalPoll();
+  assert.deepEqual(check, { state: 'check', fingerprint: glue.fakeAkFingerprint(AK), older: true });
+  // A page opened again while the user compares says it too.
+  assert.equal((await keys.approvalPoll()).older, true);
+  assert.equal((await keys.approvalConfirm({ matches: true })).state, 'done');
+  assert.equal((await store.get()).accounts[ACCOUNT].secret_key, SK);
+  assert.equal((await local.info()).locked, false);
+});
+
+test('a classic seal the core refuses (Passyble 0.3 on) says to update the other device; nothing is kept', async () => {
+  const area = sessionArea();
+  const { keys, account, store } = await make({ area, routes: olderSealingRoutes({ outdated: true }) });
+  await keys.approvalStart({ email: EMAIL });
+  await assert.rejects(keys.approvalPoll(), (e) => e.reason === 'approver_outdated');
+  assert.equal(account.state.kept.length, 0);
+  assert.deepEqual(account.state.revoked, ['prt_x']);
+  assert.equal((await store.get())?.accounts?.[ACCOUNT] ?? null, null);
+});
+
+test('a WebAssembly without v2 approval keys still asks the v1 way (no kem_pub, no notice)', async () => {
+  const area = sessionArea();
+  class V1Keys extends glue.DeviceApprovalKeys {}
+  Object.defineProperty(V1Keys, 'newV2', { value: undefined });
+  const { keys, svc } = await make({ area, wasm: { ...glue, DeviceApprovalKeys: V1Keys }, routes: olderSealingRoutes({ classic: true }) });
+  await keys.approvalStart({ email: EMAIL });
+  assert.deepEqual(Object.keys(svc.calls[0].body).sort(), ['client_id', 'commitment', 'device_name', 'email', 'enc_pub', 'platform']);
+  assert.ok(area.data[APPROVAL_KEY].secret.startsWith('dak-'));
+  assert.equal((await keys.approvalPoll()).state, 'check');
 });

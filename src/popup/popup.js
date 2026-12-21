@@ -396,6 +396,7 @@ function teamsParts(model) {
   if (model.errors) parts.push(tp('teamsLineErrors', model.errors));
   if (model.toConfirm) parts.push(tp('teamsLineConfirm', model.toConfirm));
   if (model.invites) parts.push(tp('teamsLineInvites', model.invites));
+  if (model.pqBehind) parts.push(tp('teamsLinePqBehind', model.pqBehind));
   return parts;
 }
 
@@ -453,7 +454,8 @@ function renderBrowserTeams(model, raw) {
         const res = await send('teams.confirm', { org: p.org, account: p.account_id, fingerprint: input.value });
         // Someone a change had to leave out (keys not verified on this device): nothing was recorded for them.
         const left = Array.isArray(res?.left_out) ? res.left_out : [];
-        snack(left.length ? t(left.some((x) => x?.status === 'changed') ? 'teamsKeysChanged' : 'teamsLeftOut', person)
+        if (res?.needs_update) snack(t('teamsPersonNeedsUpdate', person));
+        else snack(left.length ? t(left.some((x) => x?.status === 'changed') ? 'teamsKeysChanged' : 'teamsLeftOut', person)
           : t('teamsConfirmed', person));
         renderVaults();
       } catch (err) {
@@ -475,6 +477,7 @@ function pinErrorText(err, person) {
     case 'fingerprint_mismatch': return t('teamsFingerprintMismatch');
     case 'keys_mismatch': return t('teamsKeysWrong');
     case 'keys_not_verified': return t('teamsLeftOut', person);
+    case 'needs_update': return t('teamsPersonNeedsUpdate', person);
     default: return friendlyError(err);
   }
 }

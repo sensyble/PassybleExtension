@@ -5338,5 +5338,47 @@
   "typedFilesOldApp": {
     "message": "Update the Passyble app to open files from here.",
     "description": "Detail view note when the Passyble app is too old to give out files."
+  },
+  "accountApproveOlder": {
+    "message": "Approved by an older Passyble. Update it for quantum protection.",
+    "description": "Shown beside the account key fingerprint when an older Passyble (before 0.2) approved this browser without quantum-resistant encryption."
+  },
+  "errApproverOutdated": {
+    "message": "The other device runs an older Passyble. Update it, then try again.",
+    "description": "Error: the device that approved this browser runs a Passyble too old to seal the keys with quantum-resistant encryption."
+  },
+  "teamsErrWaitingUpdate": {
+    "message": "Access comes back once a manager's Passyble syncs it",
+    "description": "A quantum-resistant shared vault this person waits to open again: a manager's Passyble gives access back when it syncs."
+  },
+  "teamsLinePqBehind_one": {
+    "message": "$COUNT$ waiting for members to update",
+    "description": "Popup line: shared vaults the user manages that wait for members on an older Passyble to update (before they become quantum-resistant, or to give them access again). $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsLinePqBehind_other": {
+    "message": "$COUNT$ waiting for members to update",
+    "description": "Popup line: shared vaults the user manages that wait for members on an older Passyble to update (before they become quantum-resistant, or to give them access again). $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsPersonNeedsUpdate": {
+    "message": "$PERSON$ uses an older Passyble. Ask them to update it, then confirm again.",
+    "description": "Notice: a person could not be added to a quantum-resistant shared vault because they use a Passyble older than 0.2. $PERSON$ is an e-mail address.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "alex@example.com"
+      }
+    }
   }
 }

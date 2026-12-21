@@ -4111,5 +4111,32 @@
   },
   "typedFilesOldApp": {
     "message": "请更新 Passyble 应用,以便在此处打开文件。"
+  },
+  "accountApproveOlder": {
+    "message": "由旧版 Passyble 批准。请更新它以获得抗量子保护。"
+  },
+  "errApproverOutdated": {
+    "message": "另一台设备上的 Passyble 版本较旧。请更新后重试。"
+  },
+  "teamsErrWaitingUpdate": {
+    "message": "管理员的 Passyble 同步后即可恢复访问"
+  },
+  "teamsLinePqBehind_other": {
+    "message": "$COUNT$ 个在等待成员更新",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsPersonNeedsUpdate": {
+    "message": "$PERSON$ 使用的是旧版 Passyble。请让对方更新后再确认。",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "alex@example.com"
+      }
+    }
   }
 }

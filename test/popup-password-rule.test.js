@@ -118,3 +118,18 @@ test('browser mode: what this browser can\'t do for the rule, and where it can b
   assert.equal($('teams-line'), null, 'open shared vaults alone: no line');
   assert.equal($('teams-rule'), null);
 });
+
+test('browser mode: managed vaults waiting for members on an older Passyble get one short part in the line', async () => {
+  const browser = { ...STATE, browser: true, local_only: true };
+  const pq = (behind) => ({ quantum_resistant: false, behind, known: true });
+  reply = agent(browser, { ...LIST, browser: { status: 'ready', orgs: [], held: [], confirm: [] },
+    vaults: [LIST.vaults[0], { ...LIST.vaults[1], pq: pq(2) }, { id: 'v-two', name: 'Two', kind: 'org', role: 'manage', can_edit: true,
+      can_reveal: true, items: 0, open: true, error: null, pq: pq(1) }] });
+  let $ = await openPopup();
+  assert.equal($('teams-line').querySelector('.grow').textContent, '2 waiting for members to update');
+
+  reply = agent(browser, { ...LIST, browser: { status: 'ready', orgs: [], held: [], confirm: [] },
+    vaults: [LIST.vaults[0], { ...LIST.vaults[1], pq: { quantum_resistant: true, behind: 0, known: true } }] });
+  $ = await openPopup();
+  assert.equal($('teams-line'), null, 'quantum-resistant with nobody waiting: nothing to say');
+});

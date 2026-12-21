@@ -56,6 +56,7 @@ export const Reason = Object.freeze({
   OTHER_ACCOUNT: 'other_account',
   OTHER_ACCOUNT_KEY: 'other_account_key',
   APPROVAL_MISMATCH: 'approval_mismatch',
+  APPROVER_OUTDATED: 'approver_outdated',
 });
 
 export class PassError extends Error {

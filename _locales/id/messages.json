@@ -4111,5 +4111,32 @@
   },
   "typedFilesOldApp": {
     "message": "Perbarui aplikasi Passyble untuk membuka file dari sini."
+  },
+  "accountApproveOlder": {
+    "message": "Disetujui oleh Passyble versi lama. Perbarui untuk perlindungan kuantum."
+  },
+  "errApproverOutdated": {
+    "message": "Perangkat lain memakai Passyble versi lama. Perbarui, lalu coba lagi."
+  },
+  "teamsErrWaitingUpdate": {
+    "message": "Akses kembali setelah Passyble pengelola menyinkronkannya"
+  },
+  "teamsLinePqBehind_other": {
+    "message": "$COUNT$ menunggu anggota memperbarui",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsPersonNeedsUpdate": {
+    "message": "$PERSON$ memakai Passyble versi lama. Minta mereka memperbaruinya, lalu konfirmasi lagi.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "alex@example.com"
+      }
+    }
   }
 }

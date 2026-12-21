@@ -150,6 +150,7 @@ const TEAMS_ERROR_KEYS = Object.freeze({
   keys_mismatch: 'teamsErrKeysMismatch',
   untrusted: 'teamsErrUntrusted',
   rollback: 'teamsErrRollback',
+  waiting_update: 'teamsErrWaitingUpdate',
   read_only_member: 'teamsErrReadOnlyMember',
   subscription_inactive: 'teamsErrSubscriptionInactive',
   account_suspended: 'teamsErrAccountSuspended',
@@ -183,6 +184,8 @@ export function sharedWithMe(list) {
       id: ref.id, name: ref.name, kind: ref.kind, role: ref.role, roleKey: roleKey(ref.role),
       items: count(raw.items), open: raw.open === true,
       errorCode: code, errorKey: code ? teamsErrorKey(code) : '', fixInApp: FIX_IN_APP.has(code),
+      // Members on an older Passyble hold back its quantum resistance, or wait for access since an upgrade.
+      pqBehind: count(raw.pq?.behind),
     });
   }
   const teams = list?.teams && typeof list.teams === 'object' ? list.teams : null;
@@ -194,6 +197,7 @@ export function sharedWithMe(list) {
     vaults,
     open: vaults.filter((v) => v.open).length,
     errors: vaults.filter((v) => v.errorCode).length,
+    pqBehind: vaults.filter((v) => v.pqBehind > 0).length,
     invites,
     toConfirm,
     notices,

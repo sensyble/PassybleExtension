@@ -64,6 +64,7 @@ export const MSG = Object.freeze({
   otherAccount: t('errOtherAccount'),
   otherAccountKey: t('errOtherAccountKey'),
   approvalMismatch: t('errApprovalMismatch'),
+  approverOutdated: t('errApproverOutdated'),
 });
 
 // Browsers' wording when the native host is not registered, not allowed for this extension, or cannot start.
@@ -135,6 +136,7 @@ function reasonText(reason, context) {
     case 'other_account': return MSG.otherAccount;
     case 'other_account_key': return MSG.otherAccountKey;
     case 'approval_mismatch': return MSG.approvalMismatch;
+    case 'approver_outdated': return MSG.approverOutdated;
     case 'bad_request':
     case 'unexpected': return MSG.generic;
     default: return '';

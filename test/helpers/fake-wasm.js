@@ -107,32 +107,46 @@ export class AccountKey {
 let approvalSeq = 0;
 
 export class DeviceApprovalKeys {
-  constructor(id = `${Date.now().toString(16)}${++approvalSeq}`) { this._id = id; }
+  constructor(id = `${Date.now().toString(16)}${++approvalSeq}`, v2 = false) { this._id = id; this._v2 = v2; }
+  /** A v2 key set (quantum-resistant): the request carries kemPub() and kh(). */
+  static newV2() { return new DeviceApprovalKeys(undefined, true); }
   static restore(secret) {
-    const m = /^dak-(.+)$/.exec(String(secret));
+    const m = /^dak(2?)-(.+)$/.exec(String(secret));
     if (!m) throw thrown('invalid_params', 'damaged');
-    return new DeviceApprovalKeys(m[1]);
+    return new DeviceApprovalKeys(m[2], m[1] === '2');
   }
-  secret() { return `dak-${this._id}`; }
+  secret() { return `dak${this._v2 ? '2' : ''}-${this._id}`; }
   encPub() { return `enc-${this._id}`; }
+  kemPub() { return this._v2 ? `kem-${this._id}` : undefined; }
+  kh() { return this._v2 ? `kh-${this._id}` : undefined; }
+  isV2() { return this._v2; }
   commitment() { return `com-${this._id}`; }
   reveal() { return `rn-${this._id}`; }
-  approvalQr(requestId) { return `passyble:approve/v1?id=${encodeURIComponent(requestId)}&k=${this.encPub()}&r=${this.reveal()}`; }
+  approvalQr(requestId) {
+    return this._v2 ? `passyble:approve/v2?id=${encodeURIComponent(requestId)}&kh=${this.kh()}&r=${this.reveal()}`
+      : `passyble:approve/v1?id=${encodeURIComponent(requestId)}&k=${this.encPub()}&r=${this.reveal()}`;
+  }
   code(requestId, account, rA) { return fakeApprovalCode(requestId, account, this.encPub(), rA); }
+  /** An X-Wing seal (`enc: "xwing"`) opens only for a v2 key set; a classic one (0.1.4 approver) opens with quantumResistant false. */
   open(requestId, account, akId, rA, sealedJson) {
-    const m = /^sealed:([^:]+):([0-9a-f]{64}):(.+)$/.exec(String(JSON.parse(sealedJson)?.ct || ''));
+    const sealed = JSON.parse(sealedJson);
+    const m = /^sealed:([^:]+):([0-9a-f]{64}):(.+)$/.exec(String(sealed?.ct || ''));
     if (!m || m[1] !== this.encPub() || !rA) throw thrown('invalid_params', "The keys don't match");
-    return new ApprovedKeys(AccountKey.fromBytes(account, unhex(m[2]), akId), m[3]);
+    const quantum = sealed.enc === 'xwing';
+    if (quantum && !this._v2) throw thrown('invalid_params', "The keys don't match");
+    if (!quantum && sealed.enc === 'outdated') throw thrown('invalid_params', 'the other device runs an older Passyble. Update it, then try again');
+    return new ApprovedKeys(AccountKey.fromBytes(account, unhex(m[2]), akId), m[3], quantum);
   }
   free() {}
 }
 
 export class ApprovedKeys {
-  constructor(ak, sk) { this._ak = ak; this._sk = sk; }
+  constructor(ak, sk, quantum = false) { this._ak = ak; this._sk = sk; this._quantum = quantum; }
   /** The arrived account key's fingerprint, as Settings shows it on the approving device (the fake's). */
   fingerprint() { return fakeAkFingerprint(this._ak._hex); }
   accountKey() { return this._ak; }
   secretKey() { return this._sk; }
+  quantumResistant() { return this._quantum; }
   free() { fakeStats.approvedFreed++; }
 }
 
@@ -146,9 +160,12 @@ export function fakeApprovalCode(requestId, account, encPub, rA) {
   return String(parseInt(fnv(`${requestId}|${account}|${encPub}|${rA}`), 16) % 1_000_000).padStart(6, '0');
 }
 
-/** What an approving device seals for `encPub` (the fake's `{ enc, ct }`). */
-export function fakeSealFor(encPub, akHex, secretKey) {
-  return { enc: 'e', ct: `sealed:${encPub}:${akHex}:${secretKey}` };
+/**
+ * What an approving device seals for `encPub` (the fake's `{ enc, ct }`): X-Wing by default (a 0.2 approver),
+ * `{ classic: true }` as a 0.1.4 approver, `{ outdated: true }` once the core refuses classic seals (0.3).
+ */
+export function fakeSealFor(encPub, akHex, secretKey, { classic = false, outdated = false } = {}) {
+  return { enc: outdated ? 'outdated' : classic ? 'e' : 'xwing', ct: `sealed:${encPub}:${akHex}:${secretKey}` };
 }
 
 const COMMON = ['password', 'qwerty', 'iloveyou', 'dragon', 'monkey', 'letmein', 'sunshine', 'football'];

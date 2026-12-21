@@ -128,6 +128,7 @@ test('approve from another device: the QR, the code to type there, the fingerpri
   assert.equal($('ap-code-part').hidden, true);
   assert.equal($('ap-cancel').hidden, true);
   assert.equal($('ap-fingerprint').textContent, FINGERPRINT);
+  assert.equal($('ap-older').hidden, true, 'sealed with X-Wing: no notice');
   assert.equal($('ap-check-part').querySelector('p').textContent,
     'Check that your other device shows this fingerprint in Settings, Passyble password.');
   assert.equal($('ap-match').textContent, 'It matches');
@@ -189,6 +190,18 @@ test('app mode: the Passyble app holds the account key; the page offers nothing'
   assert.equal($('pw-form').hidden, true);
   assert.equal($('approve').hidden, true);
   assert.equal(sent('account.approval-poll').length, 0);
+});
+
+test('keys an older Passyble sealed: the fingerprint check says to update it for quantum protection', async () => {
+  background({ approval: [{ state: 'check', fingerprint: FINGERPRINT, older: true }],
+    confirm: () => ({ ok: true, result: { state: 'done', email: 'demo@example.com', unlocked: true } }) });
+  const { $ } = await openPage();
+  assert.equal($('ap-check-part').hidden, false);
+  assert.equal($('ap-older').hidden, false);
+  assert.equal($('ap-older').textContent, 'Approved by an older Passyble. Update it for quantum protection.');
+  $('ap-match').click();
+  await settle();
+  assert.equal($('ap-check-part').hidden, true);
 });
 
 test('attack: the fingerprint differs: a mismatch drops the keys with a loud warning', async () => {

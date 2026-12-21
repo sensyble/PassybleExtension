@@ -4111,5 +4111,32 @@
   },
   "typedFilesOldApp": {
     "message": "여기서 파일을 열려면 Passyble 앱을 업데이트하세요."
+  },
+  "accountApproveOlder": {
+    "message": "이전 버전의 Passyble이 승인했어요. 양자 보호를 받으려면 업데이트하세요."
+  },
+  "errApproverOutdated": {
+    "message": "다른 기기의 Passyble이 이전 버전이에요. 업데이트한 다음 다시 시도하세요."
+  },
+  "teamsErrWaitingUpdate": {
+    "message": "관리자의 Passyble이 동기화하면 접근 권한이 돌아와요"
+  },
+  "teamsLinePqBehind_other": {
+    "message": "$COUNT$개가 멤버 업데이트 대기 중",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsPersonNeedsUpdate": {
+    "message": "$PERSON$ 님이 이전 버전의 Passyble을 사용하고 있어요. 업데이트를 요청한 다음 다시 확인하세요.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "alex@example.com"
+      }
+    }
   }
 }

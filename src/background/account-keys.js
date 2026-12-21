@@ -410,11 +410,15 @@ export function createAccountKeys({ glue, account, local, store, session, fetch:
     await dropPending();
     await dropArrived();
     const g = await glue();
-    const keys = new g.DeviceApprovalKeys();
+    // v2 (quantum-resistant): a one-time X-Wing key too, sent as kem_pub with the hash of the key set (kh).
+    const keys = typeof g.DeviceApprovalKeys.newV2 === 'function' ? g.DeviceApprovalKeys.newV2() : new g.DeviceApprovalKeys();
     try {
       const me = await account.current().catch(() => null);
       const token = me?.email === address ? await account.accessToken().catch(() => null) : null;
       const body = { enc_pub: keys.encPub(), commitment: keys.commitment() };
+      const kemPub = typeof keys.kemPub === 'function' ? keys.kemPub() : undefined;
+      const kh = typeof keys.kh === 'function' ? keys.kh() : undefined;
+      if (kemPub && kh) Object.assign(body, { kem_pub: String(kemPub), kh: String(kh) });
       if (!token) Object.assign(body, { email: address, client_id: CLIENT_ID, device_name: device(), platform: PLATFORM });
       const made = await call(...ACCOUNT_KEY_ROUTES.request, { body, token });
       const id = String(made?.id || '');
@@ -438,7 +442,7 @@ export function createAccountKeys({ glue, account, local, store, session, fetch:
   async function approvalPoll() {
     if (arrived) {
       if (now() > arrived.until) { await dropArrived(); return { state: 'expired' }; }
-      return { state: 'check', fingerprint: arrived.fingerprint };
+      return { state: 'check', fingerprint: arrived.fingerprint, older: arrived.older };
     }
     const p = await pending();
     if (!p) return { state: 'none' };
@@ -495,8 +499,10 @@ export function createAccountKeys({ glue, account, local, store, session, fetch:
     let approved;
     try {
       approved = keys.open(p.id, accountId, akId, String(v.r_a || ''), JSON.stringify(v.sealed));
-    } catch {
+    } catch (err) {
       await giveBack(sessionBody);
+      // account_key.approver_outdated (from Passyble 0.3): a classic seal from an older approving device.
+      if (/runs an older Passyble/i.test(String(err?.message || ''))) throw keyError(Reason.APPROVER_OUTDATED, 'the approving device is outdated');
       throw keyError(Reason.APPROVAL_MISMATCH, 'the sealed keys do not open');
     }
     let fingerprint = '';
@@ -507,10 +513,13 @@ export function createAccountKeys({ glue, account, local, store, session, fetch:
       await giveBack(sessionBody);
       throw new PassError(ErrorCode.UPDATE_REQUIRED, 'no account key fingerprint', Reason.EXTENSION_UPDATE);
     }
+    // Sealed classically by an older Passyble (accepted until 0.3): said beside the fingerprint.
+    let older = false;
+    try { older = typeof approved.quantumResistant === 'function' && approved.quantumResistant() === false; } catch { older = false; }
     await dropArrived();
-    arrived = { approved, accountId, akId, session: sessionBody, email: p.email, shared: p.shared === true, fingerprint,
+    arrived = { approved, accountId, akId, session: sessionBody, email: p.email, shared: p.shared === true, fingerprint, older,
       until: now() + CHECK_TTL_MS };
-    return { state: 'check', fingerprint };
+    return { state: 'check', fingerprint, older };
   }
 
   async function giveBack(sessionBody) {
