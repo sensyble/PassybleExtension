@@ -10,6 +10,7 @@
 // This browser can't add or remove a vault's own password (that stays in the apps), so a Team rule of
 // `second_password` keeps that Team's vaults read-only here until the vault with its keys has one.
 import { ErrorCode, PassError } from '../../shared/errors.js';
+import { coreMessageIs } from '../../shared/core-message.js';
 import { afterCheck, cadenceOf, cloudLive, PLAN_CODES, shouldCheck, TRANSIENT_CODES } from './cloud-cadence.js';
 import {
   applyFields, groupsJson, homeRef, mergeFind, mergeSaveCheck, mergeSearch, newLoginItem, sharedRef, urlRulesOf, vaultIdOf, withoutRules,
@@ -27,7 +28,7 @@ export const PIN_SCOPE = 'personal';
 const PIN_STATUSES = Object.freeze(['pinned', 'not_pinned', 'changed']);
 /** How often a manager's browser asks the account service for one shared vault's members' keys. */
 export const PQ_CHECK_MS = 15 * 60_000;
-// The core's English texts (the WebAssembly has no other language): share.waiting_update, share.needs_update.
+// The English texts of share.waiting_update and share.needs_update: only for a WebAssembly without coreMessageIs.
 const WAITING_UPDATE = /quantum-resistant shared vault again/i;
 const NEEDS_UPDATE = /uses an older Passyble/i;
 
@@ -91,10 +92,10 @@ export function envelope(text) {
 }
 
 /** The `teams_errors` code of an openShared failure. The WebAssembly gives only the core's English message. */
-function openErrorCode(err) {
+function openErrorCode(err, g) {
   const text = String(err?.message || err || '');
   // share.waiting_update: a quantum-resistant vault this account waits to get access to again.
-  if (WAITING_UPDATE.test(text)) return 'waiting_update';
+  if (coreMessageIs(g, text, 'share.waiting_update', WAITING_UPDATE)) return 'waiting_update';
   if (/not a member|removed|no longer/i.test(text)) return 'not_a_member';
   if (/older|rollback|roll back/i.test(text)) return 'rollback';
   if (/keyset|other keys|keys? (?:do|does)n.t match|mismatch/i.test(text)) return 'keys_mismatch';
@@ -241,7 +242,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         try {
           openOne(agent, rec.file, acc.id, entry, rec.path, rec.etag);
         } catch (err) {
-          errors.set(entry.vault_id, openErrorCode(err));
+          errors.set(entry.vault_id, openErrorCode(err, g));
         }
       }
       return open.size > 0;
@@ -463,6 +464,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   async function syncFilesNow(acc, { fast = false } = {}) {
     const failed = [];
     if (!device) return failed;
+    const syncGlue = await glue().catch(() => null);
     const stored = new Map((await store.all().catch(() => [])).map((r) => [r.path, r]));
     const listed = new Set(shared.map((e) => e.vault_path));
     for (const [path, rec] of stored) {
@@ -509,7 +511,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         try {
           openOne(agent, dl.file, acc.id, entry, entry.vault_path, dl.etag);
         } catch (err) {
-          errors.set(entry.vault_id, openErrorCode(err));
+          errors.set(entry.vault_id, openErrorCode(err, syncGlue));
         }
         return null;
       });
@@ -901,7 +903,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   }
 
   /** Applies member `changes`, leaving out adds and replace_keys whose keys aren't pinned (`left_out`). */
-  function changeMembersPinned(agent, o, changes) {
+  function changeMembersPinned(agent, o, changes, g) {
     if (!hasPinApi(agent)) throw new PassError(ErrorCode.NOT_SUPPORTED, 'this build cannot verify keys');
     const problems = (envelope(agent.unpinnedChanges(JSON.stringify(changes))) || [])
       .map((x) => ({ account: String(x?.account || ''), fingerprint: String(x?.fingerprint || ''), ...pinStatusOf(x) }));
@@ -912,7 +914,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         envelope(o.sv.changeMembers(JSON.stringify(kept)));
       } catch (err) {
         // share.needs_update: a quantum-resistant vault takes only people with X-Wing keys (Passyble 0.2 or later).
-        if (NEEDS_UPDATE.test(String(err?.message || ''))) throw new PassError('needs_update', String(err.message));
+        if (coreMessageIs(g, err?.message, 'share.needs_update', NEEDS_UPDATE)) throw new PassError('needs_update', String(err.message));
         if (err?.code === ErrorCode.INTERNAL) throw new PassError('keys_not_verified', String(err.message || 'keys not verified'));
         throw err;
       }
@@ -958,7 +960,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       if (change) {
         let res;
         try {
-          res = await local.withAgent(async (agent) => changeMembersPinned(agent, o, [change]));
+          res = await local.withAgent(async (agent) => changeMembersPinned(agent, o, [change], g));
         } catch (err) {
           // Asked again once they updated: the confirmation stays open.
           if (err?.code === 'needs_update') { needsUpdate = true; continue; }

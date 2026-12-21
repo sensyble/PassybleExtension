@@ -7,6 +7,7 @@
 // The Secret Key and the password wrap are kept in IndexedDB (out of reach of content scripts) unless the
 // user says the computer is shared; AK itself is never stored.
 import { ErrorCode, PassError, Reason } from '../shared/errors.js';
+import { coreMessageIs } from '../shared/core-message.js';
 import { ACCOUNT_DATA, hasDataConsent } from '../shared/data-consent.js';
 import { CLIENT_ID, deviceName as defaultDeviceName, idbAccountRecord } from './account.js';
 
@@ -502,7 +503,7 @@ export function createAccountKeys({ glue, account, local, store, session, fetch:
     } catch (err) {
       await giveBack(sessionBody);
       // account_key.approver_outdated (from Passyble 0.3): a classic seal from an older approving device.
-      if (/runs an older Passyble/i.test(String(err?.message || ''))) throw keyError(Reason.APPROVER_OUTDATED, 'the approving device is outdated');
+      if (coreMessageIs(await glue().catch(() => null), err?.message, 'account_key.approver_outdated', /runs an older Passyble/i)) throw keyError(Reason.APPROVER_OUTDATED, 'the approving device is outdated');
       throw keyError(Reason.APPROVAL_MISMATCH, 'the sealed keys do not open');
     }
     let fingerprint = '';

@@ -11,6 +11,16 @@ export default async function init() { return {}; }
 export function initSync() { return {}; }
 export function setKdf() {}
 
+// The core's catalog keys the extension tells apart, by their English text (the real one knows every language).
+const FAKE_CORE_TEXTS = {
+  'share.waiting_update': /quantum-resistant shared vault again/i,
+  'share.needs_update': /uses an older Passyble/i,
+  'account_key.approver_outdated': /runs an older Passyble/i,
+};
+export const fakeLanguage = { tag: null };
+export function coreMessageIs(message, key) { return !!FAKE_CORE_TEXTS[key]?.test(String(message)); }
+export function setLanguage(tag) { fakeLanguage.tag = tag ?? null; }
+
 // One Passyble password, test-only: a Secret Key is `P1-` and 30 of [0-9A-Z] in groups of five; a password wrap's `ct`
 // is `pw:<hash of password, Secret Key and salt>:<AK hex>`, sealed keys' `sealed:<enc_pub>:<AK hex>:<Secret Key>`;
 // an `ak_id` is `ak-<account>-<first 12 hex of AK>`. Errors throw `"<code>: <message>"` as the real bindings do.
