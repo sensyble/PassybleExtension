@@ -183,8 +183,9 @@ Linux. Reviews can take weeks. To submit:
 5. Once it is published, copy the ID from its addons.opera.com page and:
    * check it is in `OPERA_STORE_EXTENSION_IDS` in `Core/desktop-app/src-tauri/src/native_messaging.rs`
      (currently `elckicaofoomkdcfbkkbnjdljhbbmkch`), and release the desktop app, so the native host allows it;
-   * add it to `[apps] extension_ids` of the account service (Accounts) if that list is set (empty accepts
-     any well-formed ID), so the account sign-in's `https://<id>.chromiumapp.org/` redirect is allowed.
+   * check it is in `OWN_EXTENSION_IDS` in `Accounts/src/oauth.rs` (or add it to `[apps] extension_ids` of the
+     account service), so the account sign-in's `https://<id>.chromiumapp.org/` redirect is allowed. Other
+     IDs are refused.
 6. Updates: bump `version`, `npm run package:opera`, upload the new `pass-opera.zip` (and the source zip
    when the WebAssembly changed).
 
