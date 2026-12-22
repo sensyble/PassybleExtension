@@ -742,7 +742,16 @@ function renderResults() {
   msg.textContent = items.length ? '' : t('popupNoOtherMatches');
   if (typeFilter.noLogins) $('results').hidden = true; // cards, addresses or notes only: their lists below show
   setActive(-1);
+  settleSearchMessage();
   if (items.length && state?.can_icons) showIcons(list, { ids: items.map((i) => i.id) });
+}
+
+/** "No other logins match" only when the search found nothing else either (a card, a note, a typed item). */
+function settleSearchMessage() {
+  const msg = $('results-msg');
+  if (!searchFound || !msg.textContent || msg.hidden || typeFilter.noLogins) return;
+  const elsewhere = ['forms', 'notes', 'typed'].some((id) => !$(id).hidden && $(`${id}-list`).children.length > 0);
+  $('results').hidden = elsewhere;
 }
 
 /** A login of another site: its secrets stay in the desktop app (copy, fill after a confirmation there). */
@@ -1089,6 +1098,7 @@ function breachTag(item) {
 }
 
 function settleFavoritesEmpty() {
+  settleSearchMessage();
   if (vaultOnly || !typeFilter.browses || typeFilter.noLogins) return;
   if ($('search').value.trim() && state?.can_search) return;
   const shown = (id) => [...$(id).children].some((li) => !li.hidden);
@@ -2245,7 +2255,9 @@ ext.runtime.onMessage.addListener((msg) => {
     return;
   }
   if (unlockOnly) return;
-  if (currentView !== 'server' && currentView !== 'quick' && ((currentView !== 'edit' && currentView !== 'qa' && currentView !== 'note') || msg.locked)) load();
+  // Unlocked elsewhere while something is being typed here: reading the list again would drop it.
+  const typing = currentView === 'edit' || currentView === 'qa' || currentView === 'note' || (currentView === 'item' && itemViewer.mode === 'edit');
+  if (currentView !== 'server' && currentView !== 'quick' && (!typing || msg.locked)) load();
 });
 
 load();

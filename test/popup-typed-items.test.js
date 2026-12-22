@@ -11,6 +11,7 @@ let instance = 0;
 let store = {};
 let sent = [];
 let clipboard = [];
+let listeners = [];
 
 const ok = (result) => ({ ok: true, result });
 const fail = (code, message = code) => ({ ok: false, error: { code, message } });
@@ -77,7 +78,7 @@ const snackText = ($) => $('snack').textContent;
 before(() => {
   globalThis.chrome = {
     runtime: { id: 'pass-ext', getURL: (p) => `chrome-extension://pass-ext/${p}`, sendMessage: async (msg) => reply(msg),
-      onMessage: { addListener: () => {} }, openOptionsPage: () => {} },
+      onMessage: { addListener: (fn) => { listeners.push(fn); } }, openOptionsPage: () => {} },
     tabs: { query: async () => [{ id: 1, windowId: 7, url: 'https://example.com/login' }], create: async () => ({ id: 9 }) },
     storage: {
       local: { get: async (key) => (typeof key === 'string' && key in store ? { [key]: store[key] } : {}), set: async (obj) => { Object.assign(store, obj); } },
@@ -93,6 +94,7 @@ function fresh(options) {
   store = {};
   sent = [];
   clipboard = [];
+  listeners = [];
   reply = agent(options);
 }
 
@@ -337,4 +339,44 @@ test('a login found in a breach carries a Breached badge (the vault in this brow
   assert.ok(tag);
   assert.equal(tag.textContent, 'Breached');
   assert.equal(tag.title, 'This password appeared in a data breach. Change it soon.');
+});
+
+test('a search that only a typed item matches does not also say that nothing matches', async () => {
+  fresh({ extra: { 'popup.search': () => ok({ items: [] }) } });
+  const $ = await openPopup();
+  const search = async (q) => {
+    $('search').value = q;
+    $('search').dispatchEvent(new Event('input'));
+    await new Promise((r) => setTimeout(r, 400));
+    await flush();
+  };
+  await search('sav');
+  assert.deepEqual(typedRows($), ['b1']);
+  assert.equal($('results').hidden, true);
+  await search('nothing like it');
+  assert.deepEqual(typedRows($), []);
+  assert.equal($('results').hidden, false);
+  assert.ok($('results-msg').textContent, 'nothing at all: said once');
+});
+
+test('an unlock elsewhere keeps what is being typed into a typed item; a lock still closes it', async () => {
+  fresh({ state: { ...STATE, browser: true, can_typed_edit: true },
+    extra: { 'popup.typed-get': (msg) => ok({ id: msg.id, kind: 'wifi', title: 'Home Wi-Fi', notes: '', password: 'demo-wifi-pass',
+      urls: [], favorite: true, attachments: 0, data: { ssid: 'HomeNet', security: 'wpa2', hidden: true } }) } });
+  const $ = await openPopup();
+  await press('wifi');
+  $('typed-list').querySelector('button.item-main').click();
+  await flush();
+  $('ti-edit').click();
+  await flush();
+  $('ti-title').value = 'Renamed';
+  const loads = () => sent.filter((m) => m.type === 'popup.state').length;
+  const before = loads();
+  for (const fn of listeners) fn({ type: 'lock_state', locked: false });
+  await flush();
+  assert.equal(loads(), before);
+  assert.equal($('ti-title').value, 'Renamed');
+  for (const fn of listeners) fn({ type: 'lock_state', locked: true });
+  await flush();
+  assert.equal(loads(), before + 1);
 });
