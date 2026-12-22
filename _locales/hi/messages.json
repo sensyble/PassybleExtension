@@ -199,6 +199,9 @@
   "errTimeout": {
     "message": "Passyble ने जवाब नहीं दिया। कोई खुली Passyble विंडो देखें।"
   },
+  "errAppFrozen": {
+    "message": "Passyble ने जवाब देना बंद कर दिया है। इसे बंद करें, फिर से खोलें और दोबारा कोशिश करें।"
+  },
   "errExtensionReloaded": {
     "message": "Passyble अपडेट हो गया है। इसे इस्तेमाल करने के लिए यह पेज रीलोड करें।"
   },
@@ -361,6 +364,9 @@
   "popupLoading": {
     "message": "लोड हो रहा है"
   },
+  "popupConnecting": {
+    "message": "Passyble से कनेक्ट हो रहा है। इसमें कुछ सेकंड लग सकते हैं।"
+  },
   "popupStatusLocked": {
     "message": "लॉक है। अनलॉक करने के लिए क्लिक करें"
   },
@@ -379,6 +385,9 @@
   "popupHelloOrPassword": {
     "message": "Windows Hello से पुष्टि करें, या अपना मास्टर पासवर्ड टाइप करें।"
   },
+  "popupHelloHidden": {
+    "message": "Windows Hello नहीं दिख रहा? इस विंडो के पीछे देखें, या अपना मास्टर पासवर्ड टाइप करें।"
+  },
   "popupUnlockEmpty": {
     "message": "अपना मास्टर पासवर्ड दर्ज करें।"
   },
@@ -387,6 +396,9 @@
   },
   "popupWaitingWindow": {
     "message": "Passyble विंडो का इंतज़ार है…"
+  },
+  "popupWindowOrPassword": {
+    "message": "Passyble विंडो में अनलॉक करें, या अपना मास्टर पासवर्ड यहां टाइप करें।"
   },
   "popupOfflineTitle": {
     "message": "Passyble चल नहीं रहा है"
@@ -2371,6 +2383,12 @@
   "popupOfflineText": {
     "message": "यहां अपने लॉगिन भरने के लिए इस कंप्यूटर पर Passyble ऐप शुरू करें।"
   },
+  "popupFrozenTitle": {
+    "message": "Passyble जवाब नहीं दे रहा है"
+  },
+  "popupFrozenText": {
+    "message": "Passyble को बंद करें और फिर से खोलें। अगर यह बंद न हो, तो इसे Task Manager में बंद करें (Mac पर: Force Quit)।"
+  },
   "popupNoVaultText": {
     "message": "इस ब्राउज़र में वॉल्ट बनाएं, या Google Drive सिंक के लिए Passyble ऐप इस्तेमाल करें।"
   },
@@ -4141,6 +4159,15 @@
   },
   "typedDelete": {
     "message": "आइटम हटाएँ"
+  },
+  "typedDeleteConfirm": {
+    "message": "$TITLE$ हटाएं? इसे यहां वापस नहीं लाया जा सकता।",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Home Wi-Fi"
+      }
+    }
   },
   "typedTitleNeeded": {
     "message": "शीर्षक दर्ज करें।"

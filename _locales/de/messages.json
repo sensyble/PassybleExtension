@@ -199,6 +199,9 @@
   "errTimeout": {
     "message": "Passyble hat nicht geantwortet. Sieh nach einem offenen Passyble-Fenster."
   },
+  "errAppFrozen": {
+    "message": "Passyble reagiert nicht mehr. Beende es, öffne es wieder und versuche es dann erneut."
+  },
   "errExtensionReloaded": {
     "message": "Passyble wurde aktualisiert. Lade diese Seite neu, um es zu verwenden."
   },
@@ -361,6 +364,9 @@
   "popupLoading": {
     "message": "Wird geladen"
   },
+  "popupConnecting": {
+    "message": "Verbindung mit Passyble wird hergestellt. Das kann ein paar Sekunden dauern."
+  },
   "popupStatusLocked": {
     "message": "Gesperrt. Zum Entsperren klicken"
   },
@@ -379,6 +385,9 @@
   "popupHelloOrPassword": {
     "message": "Bestätige mit Windows Hello oder gib dein Master-Passwort ein."
   },
+  "popupHelloHidden": {
+    "message": "Windows Hello nicht zu sehen? Sieh hinter diesem Fenster nach oder gib dein Master-Passwort ein."
+  },
   "popupUnlockEmpty": {
     "message": "Gib dein Master-Passwort ein."
   },
@@ -387,6 +396,9 @@
   },
   "popupWaitingWindow": {
     "message": "Warten auf das Passyble-Fenster…"
+  },
+  "popupWindowOrPassword": {
+    "message": "Entsperre im Passyble-Fenster oder gib dein Master-Passwort hier ein."
   },
   "popupOfflineTitle": {
     "message": "Passyble läuft nicht"
@@ -2371,6 +2383,12 @@
   "popupOfflineText": {
     "message": "Starte die Passyble-App auf diesem Computer, um deine Logins hier auszufüllen."
   },
+  "popupFrozenTitle": {
+    "message": "Passyble reagiert nicht"
+  },
+  "popupFrozenText": {
+    "message": "Beende Passyble und öffne es wieder. Lässt es sich nicht beenden, schließe es im Task-Manager (auf dem Mac: „Sofort beenden“)."
+  },
   "popupNoVaultText": {
     "message": "Erstelle einen Tresor in diesem Browser oder nutze die Passyble-App, um mit Google Drive zu synchronisieren."
   },
@@ -4141,6 +4159,15 @@
   },
   "typedDelete": {
     "message": "Eintrag löschen"
+  },
+  "typedDeleteConfirm": {
+    "message": "$TITLE$ löschen? Das lässt sich hier nicht rückgängig machen.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Home Wi-Fi"
+      }
+    }
   },
   "typedTitleNeeded": {
     "message": "Gib einen Titel ein."

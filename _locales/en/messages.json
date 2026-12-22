@@ -251,6 +251,10 @@
     "message": "Passyble didn't answer. Check for an open Passyble window.",
     "description": "Error: the Passyble desktop app is running but did not answer in time, for example while a Windows Hello or confirmation window waits for the user."
   },
+  "errAppFrozen": {
+    "message": "Passyble stopped responding. Quit it, open it again, then try again.",
+    "description": "Error: the desktop app runs but stopped answering."
+  },
   "errExtensionReloaded": {
     "message": "Passyble was updated. Reload this page to use it.",
     "description": "Error in a web page: the extension was updated or reloaded, so the page must be reloaded before Passyble works on it again."
@@ -457,6 +461,10 @@
     "message": "Loading",
     "description": "Accessible name of the loading spinner."
   },
+  "popupConnecting": {
+    "message": "Connecting to Passyble. This can take a few seconds.",
+    "description": "Popup, under the spinner once the desktop app takes more than a moment to answer."
+  },
   "popupStatusLocked": {
     "message": "Locked. Click to unlock",
     "description": "Popup header icon: the vault is locked; clicking it unlocks."
@@ -481,6 +489,10 @@
     "message": "Confirm with Windows Hello, or type your master password.",
     "description": "Popup unlock form while Windows Hello is open on its own; the master password field is right there as the other way. \"Windows Hello\" is a Microsoft product name."
   },
+  "popupHelloHidden": {
+    "message": "Can't see Windows Hello? Look behind this window, or type your master password.",
+    "description": "Popup, a while after Windows Hello was asked for and nobody answered it: its window may be behind others."
+  },
   "popupUnlockEmpty": {
     "message": "Enter your master password.",
     "description": "Error: Unlock was pressed with an empty password field."
@@ -492,6 +504,10 @@
   "popupWaitingWindow": {
     "message": "Waiting for the Passyble window…",
     "description": "Status while the desktop app's unlock window is open."
+  },
+  "popupWindowOrPassword": {
+    "message": "Unlock in the Passyble window, or type your master password here.",
+    "description": "Popup, after \"Open Passyble\" on the unlock form: the app shows its own unlock window, the password field here keeps working."
   },
   "popupOfflineTitle": {
     "message": "Passyble isn't running",
@@ -2997,6 +3013,14 @@
     "message": "Start the Passyble app on this computer to fill your logins here.",
     "description": "Popup: the line under \"Passyble isn't running\"."
   },
+  "popupFrozenTitle": {
+    "message": "Passyble isn't responding",
+    "description": "Popup heading and toolbar tooltip: the desktop app runs but stopped answering."
+  },
+  "popupFrozenText": {
+    "message": "Quit Passyble and open it again. If it won't quit, end it in Task Manager (on a Mac: Force Quit).",
+    "description": "Popup, under \"Passyble isn't responding\": the way forward. Task Manager and Force Quit are the names Windows and macOS use."
+  },
   "popupNoVaultText": {
     "message": "Create a vault in this browser, or use the Passyble app for Google Drive sync.",
     "description": "Popup, browser mode with no vault yet: what the user can do."
@@ -5198,6 +5222,16 @@
   "typedDelete": {
     "message": "Delete item",
     "description": "Editor button: move this item to the trash."
+  },
+  "typedDeleteConfirm": {
+    "message": "Delete $TITLE$? You can't undo this here.",
+    "description": "Popup, the item editor of the vault in this browser: asks before an item (SSH key, bank account, Wi-Fi network...) is deleted. No undo here.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Home Wi-Fi"
+      }
+    }
   },
   "typedTitleNeeded": {
     "message": "Enter a title.",

@@ -5,7 +5,7 @@
 // pages, and lives in memory for a few minutes. The agent compares numbers itself, so a saved number never
 // comes to the browser, and the banner gets only the brand, last four digits and expiry. The edit frame and
 // Save act by the banner's one-time token.
-import { ErrorCode, PassError, Reason } from '../shared/errors.js';
+import { ErrorCode, PassError, Reason, canTryAgain } from '../shared/errors.js';
 import { isSecureFormUrl } from '../shared/cards.js';
 import { cardBrand, cardMonth, cardYear, cleanHolder, cleanTitle, parseExpiry, validCardNumber } from '../shared/card-rules.js';
 import { chosenVault, newLoginVaultChoice } from '../shared/vaults.js';
@@ -96,6 +96,7 @@ export function createCardSave(deps) {
       if (vault && vault.home !== true && typeof vault.name === 'string') out.vault_name = vault.name.slice(0, 120);
     }
     if (card.vaultChoice) out.vaults = card.vaultChoice;
+    card.offered = out;
     return out;
   }
 
@@ -171,7 +172,9 @@ export function createCardSave(deps) {
       const s = deps.tabState(sender.tab.id);
       if (msg?.recheck === true) return recheck(s);
       const card = s.card;
-      if (!card || card.shown || card.held || !fresh(card, CARD_SHOW_MS)) return null;
+      if (!card || card.held || !fresh(card, CARD_SHOW_MS)) return null;
+      // A checkout moves on by itself: the next page shows the banner that went away with the last.
+      if (card.shown) return msg?.newDocument === true ? card.offered ?? null : null;
       card.shown = true;
       if (!(await deps.getSettings()).cardSave || (await deps.isNeverSave(card.url)) || !(await supported())) {
         drop(s, card);
@@ -192,37 +195,18 @@ export function createCardSave(deps) {
       return bannerInfo(card, decided);
     },
 
-    /** Save / Update on the banner, by its one-time token. The card leaves memory whatever happens. */
+    /** Save / Update on the banner, by its one-time token. The card leaves memory, unless Save can be tried again. */
     async 'card.commit'(msg, sender) {
       const s = deps.tabState(sender.tab.id);
       const card = byToken(s, msg);
       if (!card) throw nothing();
       drop(s, card);
-      const t = target(card);
-      const edited = !!card.edits && (t.month !== card.month || t.year !== card.year);
-      let action = card.action;
-      let id = card.id;
-      if (!card.decided || edited) {
-        const decided = await deps.withUnlock(() => deps.agent('cards.save_check', checkParams(t)));
-        action = decided?.action || 'save_new';
-        if (action === 'none') return { id: decided.id ?? null, unchanged: true, action };
-        id = action === 'update_expiry' ? decided.id ?? null : null;
+      try {
+        return await commit(card, msg);
+      } catch (err) {
+        if (canTryAgain(PassError.from(err)) && !s.card && fresh(card)) s.card = card;
+        throw err;
       }
-      const params = checkParams(t);
-      if (t.holder) params.cardholder_name = t.holder;
-      if (id) {
-        params.id = id;
-      } else {
-        if (t.title) params.title = t.title;
-        const vault = chosenVault(card.vaultChoice, msg.vault);
-        if (vault) params.vault = vault;
-      }
-      const res = await deps.withUnlock(() => deps.agent('cards.save', params));
-      return {
-        id: res?.id ?? null, title: typeof res?.title === 'string' ? res.title : null,
-        unchanged: res?.unchanged === true, updated: res?.updated === true,
-        action: res?.updated ? 'update_expiry' : action,
-      };
     },
 
     /** "Never for this site": the origin comes from the browser's sender URL. */
@@ -243,6 +227,34 @@ export function createCardSave(deps) {
       return {};
     },
   };
+
+  async function commit(card, msg) {
+    const t = target(card);
+    const edited = !!card.edits && (t.month !== card.month || t.year !== card.year);
+    let action = card.action;
+    let id = card.id;
+    if (!card.decided || edited) {
+      const decided = await deps.withUnlock(() => deps.agent('cards.save_check', checkParams(t)));
+      action = decided?.action || 'save_new';
+      if (action === 'none') return { id: decided.id ?? null, unchanged: true, action };
+      id = action === 'update_expiry' ? decided.id ?? null : null;
+    }
+    const params = checkParams(t);
+    if (t.holder) params.cardholder_name = t.holder;
+    if (id) {
+      params.id = id;
+    } else {
+      if (t.title) params.title = t.title;
+      const vault = chosenVault(card.vaultChoice, msg.vault);
+      if (vault) params.vault = vault;
+    }
+    const res = await deps.withUnlock(() => deps.agent('cards.save', params));
+    return {
+      id: res?.id ?? null, title: typeof res?.title === 'string' ? res.title : null,
+      unchanged: res?.unchanged === true, updated: res?.updated === true,
+      action: res?.updated ? 'update_expiry' : action,
+    };
+  }
 
   const pageHandlers = {
     /** What the edit frame starts with. Never the number. */

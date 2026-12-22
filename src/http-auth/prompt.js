@@ -35,7 +35,8 @@ function close() {
 
 function setBusy(on) {
   busy = on;
-  for (const b of document.querySelectorAll('button')) b.disabled = on;
+  // "Use browser dialog" stays: the way out when the app doesn't come back.
+  for (const b of document.querySelectorAll('button')) b.disabled = on && b.id !== 'use-browser';
   $('main').setAttribute('aria-busy', String(on));
 }
 
@@ -129,7 +130,7 @@ async function start() {
   $('unlock').addEventListener('click', unlock);
   $('use-browser').addEventListener('click', useBrowser);
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !busy) {
+    if (e.key === 'Escape') {
       e.preventDefault();
       useBrowser();
     }

@@ -182,6 +182,9 @@
   "errTimeout": {
     "message": "Passyble 没有响应。请查看是否有打开的 Passyble 窗口。"
   },
+  "errAppFrozen": {
+    "message": "Passyble 已停止响应。请退出并重新打开它，然后重试。"
+  },
   "errExtensionReloaded": {
     "message": "Passyble 已更新。请刷新此页面以继续使用。"
   },
@@ -326,6 +329,9 @@
   "popupLoading": {
     "message": "正在加载"
   },
+  "popupConnecting": {
+    "message": "正在连接 Passyble，可能需要几秒钟。"
+  },
   "popupStatusLocked": {
     "message": "已锁定。点击解锁"
   },
@@ -344,6 +350,9 @@
   "popupHelloOrPassword": {
     "message": "请使用 Windows Hello 确认，或输入你的主密码。"
   },
+  "popupHelloHidden": {
+    "message": "没看到 Windows Hello？请查看此窗口后面，或输入你的主密码。"
+  },
   "popupUnlockEmpty": {
     "message": "请输入主密码。"
   },
@@ -352,6 +361,9 @@
   },
   "popupWaitingWindow": {
     "message": "正在等待 Passyble 窗口…"
+  },
+  "popupWindowOrPassword": {
+    "message": "请在 Passyble 窗口中解锁，或在此处输入你的主密码。"
   },
   "popupOfflineTitle": {
     "message": "Passyble 未运行"
@@ -2287,6 +2299,12 @@
   "popupOfflineText": {
     "message": "请在这台电脑上启动 Passyble 应用，以便在此处填充你的登录信息。"
   },
+  "popupFrozenTitle": {
+    "message": "Passyble 没有响应"
+  },
+  "popupFrozenText": {
+    "message": "请退出 Passyble 并重新打开。如果无法退出，请在任务管理器中结束它（Mac 上使用“强制退出”）。"
+  },
   "popupNoVaultText": {
     "message": "在此浏览器中创建密码库，或使用 Passyble 应用进行 Google Drive 同步。"
   },
@@ -4012,6 +4030,15 @@
   },
   "typedDelete": {
     "message": "删除项目"
+  },
+  "typedDeleteConfirm": {
+    "message": "删除 $TITLE$？此处无法撤销。",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Home Wi-Fi"
+      }
+    }
   },
   "typedTitleNeeded": {
     "message": "请输入标题。"

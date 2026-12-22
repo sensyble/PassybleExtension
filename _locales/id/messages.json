@@ -182,6 +182,9 @@
   "errTimeout": {
     "message": "Passyble tidak menjawab. Periksa jendela Passyble yang terbuka."
   },
+  "errAppFrozen": {
+    "message": "Passyble berhenti merespons. Tutup, buka lagi, lalu coba lagi."
+  },
   "errExtensionReloaded": {
     "message": "Passyble telah diperbarui. Muat ulang halaman ini untuk menggunakannya."
   },
@@ -326,6 +329,9 @@
   "popupLoading": {
     "message": "Memuat"
   },
+  "popupConnecting": {
+    "message": "Menghubungkan ke Passyble. Ini bisa memakan waktu beberapa detik."
+  },
   "popupStatusLocked": {
     "message": "Terkunci. Klik untuk membuka kunci"
   },
@@ -344,6 +350,9 @@
   "popupHelloOrPassword": {
     "message": "Konfirmasi dengan Windows Hello, atau ketik kata sandi utama Anda."
   },
+  "popupHelloHidden": {
+    "message": "Windows Hello tidak terlihat? Lihat di belakang jendela ini, atau ketik kata sandi utama Anda."
+  },
   "popupUnlockEmpty": {
     "message": "Masukkan kata sandi utama Anda."
   },
@@ -352,6 +361,9 @@
   },
   "popupWaitingWindow": {
     "message": "Menunggu jendela Passyble…"
+  },
+  "popupWindowOrPassword": {
+    "message": "Buka kunci di jendela Passyble, atau ketik kata sandi utama Anda di sini."
   },
   "popupOfflineTitle": {
     "message": "Passyble tidak berjalan"
@@ -2287,6 +2299,12 @@
   "popupOfflineText": {
     "message": "Jalankan aplikasi Passyble di komputer ini untuk mengisi info masuk Anda di sini."
   },
+  "popupFrozenTitle": {
+    "message": "Passyble tidak merespons"
+  },
+  "popupFrozenText": {
+    "message": "Tutup Passyble lalu buka lagi. Jika tidak mau tertutup, akhiri di Task Manager (di Mac: Paksa Keluar)."
+  },
   "popupNoVaultText": {
     "message": "Buat brankas di browser ini, atau gunakan aplikasi Passyble untuk sinkronisasi Google Drive."
   },
@@ -4012,6 +4030,15 @@
   },
   "typedDelete": {
     "message": "Hapus item"
+  },
+  "typedDeleteConfirm": {
+    "message": "Hapus $TITLE$? Ini tidak dapat diurungkan di sini.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Home Wi-Fi"
+      }
+    }
   },
   "typedTitleNeeded": {
     "message": "Masukkan judul."

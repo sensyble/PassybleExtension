@@ -4,6 +4,7 @@
 // The banner only passes that frame a one-time token; if it can't load there is no Edit section.
 import { ext } from '../shared/api.js';
 import { createHost, createClickGuard, h, passWordmark, uiIcon, uiIntact } from './ui-common.js';
+import { canTryAgain } from '../shared/errors.js';
 import { friendlyError } from '../shared/messages.js';
 import { t } from '../shared/i18n.js';
 import { issueTexts } from '../shared/password-issues.js';
@@ -11,6 +12,7 @@ import { newFrameKey } from '../shared/frame-key.js';
 
 const EDIT_PATH = 'src/save/edit.html';
 const FRAME_READY_MS = 3000; // the frame has its values by then, or the Edit section goes away
+const RETRY_MS = 3 * 60_000; // a banner whose Save didn't go through stays this long for another try
 const FLUSH_MS = 5000;       // the frame stored its values for Save by then, or Save fails
 
 const CSS = `
@@ -329,7 +331,14 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
       setTimeout(close, 1400);
     } catch (err) {
       status.textContent = err?.code === 'cancelled' ? t('errCancelled') : t('bannerSaveFailed', friendlyError(err));
-      setTimeout(close, err?.code === 'cancelled' ? 3000 : 7000);
+      if (canTryAgain(err)) {
+        // Nothing was saved and the background still has it: Save can be clicked again.
+        saving = false;
+        enableAll();
+        timer = setTimeout(() => { onDismiss(); close(); }, RETRY_MS);
+        return;
+      }
+      setTimeout(close, 7000);
     }
   };
   saveBtn.addEventListener('click', save);
@@ -411,7 +420,7 @@ function runActionCard(ui, box, { status, closeBtn, laterBtn, onDismiss, timeout
   let guard = null;
   let done = false;
   let busy = false;
-  const timer = setTimeout(() => close(), timeoutMs);
+  let timer = setTimeout(() => close(), timeoutMs);
 
   const close = () => {
     if (done) return;
@@ -425,7 +434,8 @@ function runActionCard(ui, box, { status, closeBtn, laterBtn, onDismiss, timeout
     if (done || busy || !guard?.allows(e)) return;
     busy = true;
     clearTimeout(timer);
-    for (const b of [...actions.map(([btn]) => btn), laterBtn]) if (b) b.disabled = true;
+    const buttons = [...actions.map(([btn]) => btn), laterBtn].filter(Boolean);
+    for (const b of buttons) b.disabled = true;
     status.textContent = t('bannerSaving');
     try {
       const res = await action();
@@ -433,7 +443,13 @@ function runActionCard(ui, box, { status, closeBtn, laterBtn, onDismiss, timeout
       setTimeout(close, 1600);
     } catch (err) {
       status.textContent = err?.code === 'cancelled' ? t('errCancelled') : t('bannerSaveFailed', friendlyError(err));
-      setTimeout(close, err?.code === 'cancelled' ? 3000 : 7000);
+      if (canTryAgain(err)) {
+        busy = false;
+        for (const b of buttons) b.disabled = false;
+        timer = setTimeout(close, RETRY_MS);
+        return;
+      }
+      setTimeout(close, 7000);
     }
   };
   for (const [btn, action, doneText] of actions) btn?.addEventListener('click', run(action, doneText));

@@ -271,7 +271,16 @@ test('the vault in this browser: New item picks a type, the form saves the kind\
 
   $('ti-edit').click();
   await flush();
+  // No undo for these: it asks first, and Cancel goes back to the form.
   $('ti-delete').click();
+  await flush();
+  assert.deepEqual(deleted, []);
+  assert.match($('ti-delete-text').textContent, /^Delete Home\b.*\? You can't undo this here\.$/);
+  $('ti-delete-cancel').click();
+  assert.equal($('ti-delete-text'), null);
+  assert.equal($('ti-save').closest('.ed-actions').hidden, false);
+  $('ti-delete').click();
+  $('ti-delete-ok').click();
   await flush();
   assert.deepEqual(deleted, ['n1']);
   assert.equal($('view-item').hidden, true);

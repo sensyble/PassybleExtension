@@ -182,6 +182,9 @@
   "errTimeout": {
     "message": "Passyble が応答しませんでした。開いている Passyble のウィンドウを確認してください。"
   },
+  "errAppFrozen": {
+    "message": "Passyble が応答しなくなりました。終了して開き直してから、もう一度お試しください。"
+  },
   "errExtensionReloaded": {
     "message": "Passyble が更新されました。使用するにはこのページを再読み込みしてください。"
   },
@@ -326,6 +329,9 @@
   "popupLoading": {
     "message": "読み込み中"
   },
+  "popupConnecting": {
+    "message": "Passyble に接続しています。数秒かかることがあります。"
+  },
   "popupStatusLocked": {
     "message": "ロック中。クリックして解除"
   },
@@ -344,6 +350,9 @@
   "popupHelloOrPassword": {
     "message": "Windows Hello で確認するか、マスターパスワードを入力してください。"
   },
+  "popupHelloHidden": {
+    "message": "Windows Hello が見えませんか？このウィンドウの後ろを確認するか、マスターパスワードを入力してください。"
+  },
   "popupUnlockEmpty": {
     "message": "マスターパスワードを入力してください。"
   },
@@ -352,6 +361,9 @@
   },
   "popupWaitingWindow": {
     "message": "Passyble のウィンドウを待っています…"
+  },
+  "popupWindowOrPassword": {
+    "message": "Passyble のウィンドウでロックを解除するか、ここにマスターパスワードを入力してください。"
   },
   "popupOfflineTitle": {
     "message": "Passyble が起動していません"
@@ -2287,6 +2299,12 @@
   "popupOfflineText": {
     "message": "ここでログイン情報を入力するには、このコンピューターで Passyble アプリを起動してください。"
   },
+  "popupFrozenTitle": {
+    "message": "Passyble が応答していません"
+  },
+  "popupFrozenText": {
+    "message": "Passyble を終了して開き直してください。終了できない場合は、タスク マネージャーで終了してください（Mac では「強制終了」）。"
+  },
   "popupNoVaultText": {
     "message": "このブラウザーに保管庫を作成するか、Google Drive で同期するなら Passyble アプリを使ってください。"
   },
@@ -4012,6 +4030,15 @@
   },
   "typedDelete": {
     "message": "アイテムを削除"
+  },
+  "typedDeleteConfirm": {
+    "message": "$TITLE$ を削除しますか？ここでは元に戻せません。",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Home Wi-Fi"
+      }
+    }
   },
   "typedTitleNeeded": {
     "message": "タイトルを入力してください。"

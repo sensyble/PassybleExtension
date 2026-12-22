@@ -1,7 +1,7 @@
 // Setup guide page: a live checklist for the app, or the vault choice when there is no Passyble app.
 // Master passwords go to the background once and are cleared from the fields right away.
 import { ext, isGecko } from '../shared/api.js';
-import { friendlyError, isHostMissing, MSG } from '../shared/messages.js';
+import { friendlyError, isAppFrozen, isHostMissing, startError } from '../shared/messages.js';
 import { hydrateIcons, fillWordmark, icon } from '../shared/svg-icon.js';
 import { applyI18n, t } from '../shared/i18n.js';
 import { setupSteps, vaultStart } from './setup-steps.js';
@@ -127,7 +127,7 @@ function render() {
   $('step-count').textContent = !allDone && at >= 0 ? t('welcomeStepOf', at + 1, shown.length) : '';
   const status = $('check-status');
   if (checking) status.textContent = t('optionsChecking');
-  else if (lastError && !isHostMissing(lastError) && lastError.code !== 'agent_unavailable') status.textContent = friendlyError(lastError);
+  else if (lastError && !isHostMissing(lastError) && (lastError.code !== 'agent_unavailable' || isAppFrozen(lastError))) status.textContent = friendlyError(lastError);
   else status.textContent = '';
 }
 
@@ -143,7 +143,7 @@ async function startPass() {
     await send('popup.start');
     $('start-msg').textContent = '';
   } catch (err) {
-    $('start-msg').textContent = isHostMissing(err) || err.code !== 'agent_unavailable' ? friendlyError(err) : MSG.startFailed;
+    $('start-msg').textContent = startError(err);
   } finally {
     starting = false;
     btn.disabled = false;

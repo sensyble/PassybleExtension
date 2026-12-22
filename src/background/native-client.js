@@ -1,4 +1,4 @@
-import { ErrorCode, PassError } from '../shared/errors.js';
+import { ErrorCode, PassError, Reason } from '../shared/errors.js';
 
 export const HOST_NAME = 'com.sensyble.pass';
 
@@ -12,8 +12,9 @@ function portClosed(reason) {
 const DEFAULT_TIMEOUT_MS = 30_000;
 const METHOD_TIMEOUTS_MS = {
   unlock: 10 * 60_000,
-  'unlock.hello': 10 * 60_000,
-  'unlock.password': 10 * 60_000,
+  'unlock.hello': 3 * 60_000,
+  // Nobody is asked anything: only the key derivation, and the server after a password change elsewhere.
+  'unlock.password': 90_000,
   'passkey.create': 10 * 60_000,
   'passkey.get': 10 * 60_000,
   // Popup editor: may wait for Windows Hello.
@@ -34,21 +35,41 @@ const METHOD_TIMEOUTS_MS = {
   'server.pair': 10 * 60_000,
 };
 
+// Whether the app still answers while a request waits: `status` goes out this long after the last sign of life, and
+// again until the request is answered. The app answers it on a thread of its own, also while a prompt is open.
+const PROBE_AFTER_MS = 4000;
+/** No answer to that `status` for this long: the app is frozen. */
+const PROBE_LIMIT_MS = 6000;
+/** The first answer on a new port takes longer: the host may start the app first and waits up to 15 s for it. */
+const FIRST_ANSWER_MS = 20_000;
+
+function appFrozen() {
+  return new PassError(ErrorCode.AGENT_UNAVAILABLE, 'Passyble stopped answering', Reason.APP_FROZEN);
+}
+
 /**
  * Client for the native messaging host. A port that disconnects rejects everything pending with
  * `agent_unavailable` and `portClosed: true`: unlike the host's own `agent_unavailable` answer, the same
- * request may work on a fresh port.
+ * request may work on a fresh port. An app that stops answering altogether rejects everything pending with
+ * `agent_unavailable` and the reason `app_frozen` within seconds, however long the request itself may take.
  */
 export class NativeClient {
   constructor({ connect, lastError = () => undefined, hostName = HOST_NAME,
     setTimeout: st = globalThis.setTimeout.bind(globalThis),
-    clearTimeout: ct = globalThis.clearTimeout.bind(globalThis) }) {
+    clearTimeout: ct = globalThis.clearTimeout.bind(globalThis),
+    probe = { setTimeout: globalThis.setTimeout.bind(globalThis), clearTimeout: globalThis.clearTimeout.bind(globalThis) },
+    now = () => Date.now() }) {
     this._connect = connect;
     this._lastError = lastError;
     this._hostName = hostName;
     this._setTimeout = st;
     this._clearTimeout = ct;
+    this._probeTimers = probe;
+    this._now = now;
     this._port = null;
+    this._answered = false; // this port answered something already
+    this._heard = 0;        // messages received
+    this._watchTimer = null;
     this._nextId = 1;
     this._pending = new Map();
     this._listeners = new Map();
@@ -77,6 +98,7 @@ export class NativeClient {
       const timer = this._setTimeout(() => {
         if (!this._pending.has(id)) return;
         this._pending.delete(id);
+        this._stopWatch();
         reject(new PassError(ErrorCode.TIMEOUT, `Passyble did not answer "${method}" in time`));
       }, ms);
       this._pending.set(id, { resolve, reject, timer, method });
@@ -89,7 +111,9 @@ export class NativeClient {
         this._clearTimeout(timer);
         this._dropPort();
         entry?.reject(portClosed(err?.message || 'Port closed'));
+        return;
       }
+      this._watch();
     });
   }
 
@@ -123,15 +147,67 @@ export class NativeClient {
     port.onMessage.addListener(onMessage);
     port.onDisconnect.addListener(onDisconnect);
     this._port = port;
+    this._answered = false;
     return port;
   }
 
   _dropPort() {
     this._port = null;
+    this._stopWatch(true);
+  }
+
+  /** While something waits for an answer: asks `status` now and then, and gives up once that goes unanswered too. */
+  _watch() {
+    if (this._watchTimer !== null || !this._port || !this._pending.size) return;
+    const heard = this._heard;
+    this._watchIn(PROBE_AFTER_MS, () => {
+      this._watchTimer = null;
+      if (!this._port || !this._pending.size) return;
+      if (this._heard === heard) this._probe();
+      else this._watch();
+    });
+  }
+
+  _watchIn(ms, fn) {
+    this._watchTimer = this._probeTimers.setTimeout(fn, ms);
+    this._watchTimer?.unref?.(); // Node (tests) only
+  }
+
+  _probe() {
+    const port = this._port;
+    const heard = this._heard;
+    const limit = this._answered ? PROBE_LIMIT_MS : FIRST_ANSWER_MS;
+    const asked = this._now();
+    try {
+      port.postMessage({ id: this._allocId(), method: 'status', params: {} });
+    } catch {
+      return; // the port's own disconnect answers what waits
+    }
+    this._watchIn(limit, () => {
+      this._watchTimer = null;
+      if (this._port !== port || !this._pending.size) return;
+      if (this._heard !== heard) { this._watch(); return; }
+      // The computer slept meanwhile: the app gets its time again.
+      if (this._now() - asked > limit * 2) { this._probe(); return; }
+      const entries = [...this._pending.values()];
+      this._pending.clear();
+      for (const entry of entries) {
+        this._clearTimeout(entry.timer);
+        entry.reject(appFrozen());
+      }
+    });
+  }
+
+  _stopWatch(force = false) {
+    if (this._watchTimer === null || (!force && this._pending.size)) return;
+    this._probeTimers.clearTimeout(this._watchTimer);
+    this._watchTimer = null;
   }
 
   _onMessage(msg) {
     if (!msg || typeof msg !== 'object') return;
+    this._heard += 1;
+    this._answered = true;
     if (msg.id !== undefined && msg.id !== null) {
       const id = typeof msg.id === 'string' ? Number(msg.id) : msg.id;
       this._settle(id, msg.result, msg.error);
@@ -145,6 +221,7 @@ export class NativeClient {
     if (!entry) return;
     this._pending.delete(id);
     this._clearTimeout(entry.timer);
+    this._stopWatch();
     if (error) {
       entry.reject(new PassError(typeof error.code === 'string' ? error.code : ErrorCode.INTERNAL,
         typeof error.message === 'string' ? error.message : undefined));

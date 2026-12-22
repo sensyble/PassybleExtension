@@ -18,6 +18,8 @@ const SCHEMES = new Set(['basic', 'digest']);
 const TYPES = ['main_frame', 'sub_frame'];
 const SEEN_TTL_MS = 10 * 60_000;
 const SEEN_MAX = 500;
+/** The page waits meanwhile, with nothing to see: an app that takes longer leaves it to the browser's dialog. */
+export const LOOKUP_TIMEOUT_MS = 5000;
 const MAX_ITEMS = 50;
 const WINDOW_SIZE = { width: 380, height: 440 };
 
@@ -117,13 +119,22 @@ export function createHttpAuth({
     return null;
   }
 
-  async function find(origin) {
+  async function find(origin, { patient = false } = {}) {
+    let timer = null;
     try {
-      const res = await agent('logins.find', { url: `${origin}/` }, { automatic: true });
+      const asked = agent('logins.find', { url: `${origin}/` }, { automatic: true });
+      const late = new Promise((_, reject) => {
+        if (patient) return;
+        timer = timers.setTimeout(() => reject(new PassError(ErrorCode.TIMEOUT, 'No answer in time')), LOOKUP_TIMEOUT_MS);
+        timer?.unref?.(); // Node (tests) only
+      });
+      const res = await Promise.race([asked, late]);
       return { items: publicItems(res?.items), locked: res?.locked === true };
     } catch (err) {
       if (PassError.from(err).code === ErrorCode.LOCKED) return { items: [], locked: true };
       return null;
+    } finally {
+      if (timer !== null) timers.clearTimeout(timer);
     }
   }
 
@@ -235,7 +246,7 @@ export function createHttpAuth({
       const p = promptOf(msg);
       await agent('unlock', {});
       if (!pending.has(p.token)) throw new PassError(ErrorCode.NOT_FOUND, 'This sign-in request has ended');
-      const found = await find(p.origin);
+      const found = await find(p.origin, { patient: true });
       if (!found || found.locked) throw new PassError(ErrorCode.LOCKED, 'Vault is locked');
       p.items = found.items;
       p.locked = false;

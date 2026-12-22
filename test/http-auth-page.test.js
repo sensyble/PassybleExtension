@@ -122,3 +122,16 @@ test('a request that ended already: the window closes', async () => {
   await flush();
   assert.equal(closed, 1);
 });
+
+test('an unlock that never comes back leaves "Use browser dialog" and Escape as the way out', async () => {
+  const { $, closed } = await openPage({ ...VIEW, locked: true, items: [] });
+  reply = (msg) => (msg.type === 'httpauth.unlock' ? new Promise(() => {}) : { ok: true, result: {} });
+  $('unlock').click();
+  await flush();
+  assert.equal($('unlock').disabled, true);
+  assert.equal($('use-browser').disabled, false);
+  $('use-browser').click();
+  await flush();
+  assert.equal(messages.filter((m) => m.type === 'httpauth.browser').length, 1);
+  assert.equal(closed.count, 1);
+});

@@ -208,3 +208,97 @@ test('explicit disconnect() closes the port and rejects pending', async () => {
   assert.equal(ports[0].closed, true);
   await assert.rejects(p, (e) => e.code === 'agent_unavailable');
 });
+
+// The probe's timers by hand: `after(ms)` runs what is due within that time.
+function probeClock() {
+  let at = 0;
+  let next = 1;
+  const timers = new Map();
+  return {
+    now: () => at,
+    probe: { setTimeout: (fn, ms) => { const id = next++; timers.set(id, { fn, due: at + ms }); return id; }, clearTimeout: (id) => timers.delete(id) },
+    after(ms) {
+      const end = at + ms;
+      for (;;) {
+        const due = [...timers].filter(([, x]) => x.due <= end).sort((a, b) => a[1].due - b[1].due)[0];
+        if (!due) break;
+        at = due[1].due;
+        timers.delete(due[0]);
+        due[1].fn();
+      }
+      at = end;
+    },
+    get count() { return timers.size; },
+  };
+}
+
+function watched() {
+  const ports = [];
+  const clock = probeClock();
+  const timers = fakeTimers();
+  const client = new NativeClient({ connect: () => { const p = fakePort(); ports.push(p); return p; },
+    setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout, probe: clock.probe, now: clock.now });
+  return { client, ports, clock };
+}
+const frozen = (e) => e.code === 'agent_unavailable' && e.reason === 'app_frozen' && e.portClosed === undefined;
+
+test('an app that stops answering ends even a minutes-long wait within seconds, with its own reason', async () => {
+  const { client, ports, clock } = watched();
+  const first = client.request('status');
+  ports[0].reply({ id: 1, result: { locked: true } });
+  await first;
+  assert.equal(clock.count, 0, 'nothing waits: nothing is asked');
+  const hello = client.request('unlock.hello');
+  const other = client.request('logins.find', { url: 'https://a.test' });
+  clock.after(4000);
+  assert.deepEqual(ports[0].sent.at(-1).method, 'status', 'asked whether it still answers');
+  clock.after(5000);
+  assert.equal(client.pendingCount, 2, 'not given up yet');
+  clock.after(1000);
+  await assert.rejects(hello, frozen);
+  await assert.rejects(other, frozen);
+  assert.equal(client.pendingCount, 0);
+  assert.equal(clock.count, 0);
+  // It answers again (or was opened again on the same port): the next request works.
+  const again = client.request('status');
+  ports[0].reply({ id: ports[0].sent.at(-1).id, result: { locked: false } });
+  assert.deepEqual(await again, { locked: false });
+});
+
+test('a prompt the user has not answered yet is no freeze while the app answers status', async () => {
+  const { client, ports, clock } = watched();
+  const hello = client.request('unlock.hello');
+  for (let i = 0; i < 12; i++) {
+    clock.after(4000);
+    const asked = ports[0].sent.at(-1);
+    assert.equal(asked.method, 'status');
+    ports[0].reply({ id: asked.id, result: { locked: true } });
+    clock.after(6000);
+  }
+  assert.equal(client.pendingCount, 1, 'still waiting for the person');
+  ports[0].reply({ id: 1, result: { locked: false } });
+  assert.deepEqual(await hello, { locked: false });
+});
+
+test('an app that is only starting gets the time the host needs, and a computer that slept starts the count again', async () => {
+  const { client, ports, clock } = watched();
+  const cold = client.request('status');
+  clock.after(20_000);
+  assert.equal(client.pendingCount, 1, 'the host may still be starting the app');
+  ports[0].reply({ id: 1, result: { locked: true } });
+  assert.deepEqual(await cold, { locked: true });
+
+  const ports2 = [];
+  let at = 0;
+  const due = [];
+  const client2 = new NativeClient({ connect: () => { const p = fakePort(); ports2.push(p); return p; }, now: () => at,
+    probe: { setTimeout: (fn) => { due.push(fn); return due.length; }, clearTimeout: () => {} } });
+  const p = client2.request('status', {}, { timeoutMs: 3_600_000 });
+  due.shift()();            // the probe goes out
+  at += 3 * 3_600_000;      // the lid was closed for three hours
+  due.shift()();
+  assert.equal(client2.pendingCount, 1, 'asked again instead of called frozen');
+  assert.equal(ports2[0].sent.length, 3);
+  ports2[0].reply({ id: 1, result: {} });
+  await p;
+});

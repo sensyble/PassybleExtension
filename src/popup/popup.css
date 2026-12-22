@@ -68,6 +68,8 @@ main.scrolled::before { box-shadow: 0 1px 0 var(--border); }
 .empty-text:empty { display: none; }
 .empty .btn { margin-top: var(--sp-2); align-self: stretch; min-height: 42px; font-size: var(--fs-md); }
 .spinner { width: 20px; height: 20px; margin: 48px auto; border-radius: 50%; border: 2.5px solid var(--border-strong); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+.loading-text { max-width: 260px; margin: -28px auto 32px; text-align: center; text-wrap: balance; }
+.loading-text:empty { display: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .search { display: flex; align-items: center; gap: var(--sp-2); height: 42px; padding: 0 14px; border: 1px solid var(--border-strong);

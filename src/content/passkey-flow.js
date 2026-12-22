@@ -5,7 +5,7 @@
 // "Use another device" sends a request on to the browser's own WebAuthn.
 import { ext } from '../shared/api.js';
 import { t } from '../shared/i18n.js';
-import { friendlyError, isHostMissing } from '../shared/messages.js';
+import { friendlyError, isAppFrozen, isHostMissing, startError } from '../shared/messages.js';
 import { showPasskeyNone, showPasskeyNotice, showPasskeyPrompt, showPasskeySave } from './passkey-prompt.js';
 import { newLoginVaultChoice } from '../shared/vaults.js';
 import { showNotice as showToastNotice } from './toast.js';
@@ -275,9 +275,9 @@ export function createPasskeyFlow({ bg, bridge, onCardShown = () => {} }) {
 
   /** "Open Passyble" only when the native host is reachable. */
   function showNotRunning(req, err) {
-    const unreachable = isHostMissing(err);
+    const unreachable = isHostMissing(err) || isAppFrozen(err);
     showNotice(req, {
-      heading: t('passkeyNotRunningTitle'),
+      heading: t(isAppFrozen(err) ? 'popupFrozenTitle' : 'passkeyNotRunningTitle'),
       note: unreachable ? friendlyError(err) : '',
       noteIcon: 'power',
       action: unreachable ? null : { label: t('commonOpenPassyble'), busyText: t('passkeyOpening'), run: () => openApp(req) },
@@ -290,7 +290,7 @@ export function createPasskeyFlow({ bg, bridge, onCardShown = () => {} }) {
     try {
       await bg('passkey.start_app');
     } catch (err) {
-      return { message: isHostMissing(err) || err?.code !== 'agent_unavailable' ? friendlyError(err) : t('errStartFailed') };
+      return { message: startError(err) };
     }
     if (!stillOn(req)) return { done: true };
     await restart(req);

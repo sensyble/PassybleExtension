@@ -234,3 +234,32 @@ test('a banner shown while locked goes away when the unlock shows the card is sa
   assert.deepEqual(await h.call('card.query', { recheck: true }), { close: true });
   assert.equal(h.tabs.get(7).card, null);
 });
+
+test('a Save that could not go through (unlock declined, app closed) keeps the card for another try', async () => {
+  for (const code of ['cancelled', 'agent_unavailable', 'timeout']) {
+    let fail = true;
+    const h = harness({ decide: () => {
+      if (fail && h.saving) throw Object.assign(new Error(code), { code });
+      return { action: 'save_new', brand: 'visa', last4: '4242', vaults: [], default_vault: 'home' };
+    } });
+    await h.capture();
+    const info = await h.call('card.query');
+    h.tabs.get(7).card.decided = false; // offered while locked: Save asks again
+    h.saving = true;
+    await assert.rejects(h.call('card.commit', { token: info.token }), (e) => e.code === code);
+    fail = false;
+    const done = await h.call('card.commit', { token: info.token });
+    assert.equal(done.id, 'new-card', `${code}: the second Save works`);
+    assert.equal(h.tabs.get(7).card, null, 'and the number leaves memory');
+  }
+});
+
+test('the checkout moves on to its next page: the banner shows there again, once it is a new page', async () => {
+  const h = harness();
+  await h.capture();
+  const info = await h.call('card.query');
+  assert.equal(await h.call('card.query'), null, 'not twice on one page');
+  assert.deepEqual(await h.call('card.query', { newDocument: true }), info);
+  await h.call('card.dismiss', { token: info.token });
+  assert.equal(await h.call('card.query', { newDocument: true }), null, 'not after "Not now"');
+});
