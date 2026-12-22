@@ -1,4 +1,4 @@
-// Automatic breach checks for the vault in this browser (Quick settings' "Check saved passwords for breaches
+// Automatic breach checks for the vault in this browser (Quick settings' "Check passwords for breaches
 // automatically", off by default). While the vault is unlocked a chrome.alarms alarm wakes this
 // every 6 hours; the vault's WebAssembly says which passwords are due (never checked, changed, or checked
 // over a week ago) and keeps what was found, sealed in this browser's vault file only. Only the first 5

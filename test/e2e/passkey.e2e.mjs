@@ -537,8 +537,8 @@ test("\"Use another device\" in the save card hands create() to the browser; not
   assert.equal(reg.error?.name, 'NotAllowedError', JSON.stringify(reg));
   assert.deepEqual(await page.evaluate(() => window.__nativeCalls), [{ kind: 'create', mediation: null }], "the browser's own create()");
   assert.ok(!agent.calls.some((c) => c.method === 'passkey.create'), 'nothing saved in Passyble');
-  // Nothing of Passyble's for the site: the card says so; the browser only with "Use another device".
-  const auth = await withCard(page, 'authenticate', [rp.authenticationOptions()], 'Use another device');
+  // Nothing of Passyble's for the site: no card, the browser's own get() at once.
+  const auth = await run(page, 'authenticate', rp.authenticationOptions());
   assert.equal(auth.error?.name, 'NotAllowedError', JSON.stringify(auth));
   assert.deepEqual((await page.evaluate(() => window.__nativeCalls)).map((c) => c.kind), ['create', 'get']);
   assert.ok(!agent.calls.some((c) => c.method === 'passkey.get'));
@@ -604,7 +604,7 @@ test('fully locked (after boot), a page asking as it loads: "Sign in with a Pass
   await page.close();
 });
 
-test('Passyble not running: "Passyble isn\'t running", Open Passyble goes on in the card; Cancel is not the browser', { skip: mockOnly }, async (t) => {
+test('Passyble not running: "Passyble isn\'t running", Open Passyble starts it and asks again; no passkey there: the browser at once', { skip: mockOnly }, async (t) => {
   if (agent.kind !== 'mock') { t.skip('needs the mock agent (switched off)'); return; }
   const site = 'down';
   const page = await openPage(`${origin(site)}/`);
@@ -632,21 +632,12 @@ test('Passyble not running: "Passyble isn\'t running", Open Passyble goes on in 
       if (!now) break;
       await page.mouse.click(now.x, now.y);
     }
-    // Started: nothing in Passyble for this site, the card says so.
-    let none = null;
-    for (const end = Date.now() + 8000; !none && Date.now() < end;) {
-      none = await uiButton(page, 'pass-passkey', 'Cancel');
-      if (none && !asked()) none = null;
-      if (!none) await new Promise((r) => setTimeout(r, 100));
-    }
-    assert.ok(none, `asked Passyble again; agent calls: ${agent.calls.map((c) => c.method)}`);
-    await screenshot(page, 'no-passkey-after-start');
-    await new Promise((r) => setTimeout(r, 900));
-    const cancel = await uiButton(page, 'pass-passkey', 'Cancel');
-    await page.mouse.click(cancel.x, cancel.y);
+    for (const end = Date.now() + 8000; !asked() && Date.now() < end;) await new Promise((r) => setTimeout(r, 100));
+    assert.ok(asked(), `asked Passyble again; agent calls: ${agent.calls.map((c) => c.method)}`);
     const res = await page.evaluate(() => Promise.race([window.__pk, new Promise((r) => setTimeout(() => r({ error: { name: 'timeout' } }), 8000))]));
     assert.equal(res.error?.name, 'NotAllowedError', JSON.stringify(res));
-    assert.deepEqual(await nativeCalls(page), [], 'Cancel: not the browser either');
+    assert.deepEqual(await nativeCalls(page), [{ kind: 'get', mediation: null }], "nothing in Passyble for this site: the browser's own get()");
+    assert.equal(await uiButton(page, 'pass-passkey', 'Cancel'), null, 'the card is gone');
   } finally {
     agent.down = false;
   }

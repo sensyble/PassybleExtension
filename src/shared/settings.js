@@ -47,6 +47,14 @@ export async function setSettings(patch) {
   }
 }
 
+/**
+ * The breach checks notify about what they find: turning them on asks for that permission (call it in the click).
+ * Refused, the checks still run and mark the logins they find.
+ */
+export function askForNotifications() {
+  try { Promise.resolve(ext.permissions?.request?.({ permissions: ['notifications'] })).catch(() => {}); } catch { /* no such permission here */ }
+}
+
 export function onSettingsChanged(callback) {
   const listener = (changes, area) => {
     if (area !== 'local' && area !== 'sync') return;

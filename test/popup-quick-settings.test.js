@@ -125,3 +125,23 @@ test('the vault in this browser: automatic breach checks are off until turned on
     delete chrome.permissions;
   }
 });
+
+test('the breach checks are stored even when the browser\'s notification question closes the popup', async () => {
+  const { window, $ } = await openPopup();
+  $('menu-btn').click();
+  $('options').click();
+  await flush();
+  const asked = [];
+  chrome.permissions = { request: (what) => { asked.push(what); return new Promise(() => {}); } };
+  try {
+    const input = $('q-breachWatch');
+    input.checked = true;
+    input.dispatchEvent(new window.Event('change'));
+    await flush();
+    assert.deepEqual(asked, [{ permissions: ['notifications'] }]);
+    assert.equal(local.breachWatch, true);
+  } finally {
+    delete chrome.permissions;
+    delete local.breachWatch;
+  }
+});

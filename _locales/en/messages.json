@@ -5258,7 +5258,7 @@
     }
   },
   "settingBreachWatch": {
-    "message": "Check saved passwords for breaches automatically",
+    "message": "Check passwords for breaches automatically",
     "description": "Setting (browser vault only): check the saved login passwords against known data breaches every few hours. Off by default."
   },
   "settingBreachWatchDetails": {

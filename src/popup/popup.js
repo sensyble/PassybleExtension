@@ -8,7 +8,7 @@ import { attachTooltip } from '../ui/tooltip.js';
 import { SENSYBLE_URL } from '../shared/credit.js';
 import { friendlyError, isAppFrozen, isHostMissing, MSG, startError } from '../shared/messages.js';
 import { icon, hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
-import { getSettings, setSettings } from '../shared/settings.js';
+import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountEditor } from './editor.js';
 import { mountQuickActions } from './quick-actions.js';
 import { brandBadge, brandName, cardSummary, identitySummary, shortExpiry } from '../shared/cards.js';
@@ -2184,11 +2184,9 @@ async function openQuick() {
 }
 for (const input of quickInputs()) {
   input.addEventListener('change', async () => {
-    // Turning the breach checks on asks for the notifications they show (the click is the browser's user gesture).
-    if (input.dataset.key === 'breachWatch' && input.checked) {
-      try { await ext.permissions?.request?.({ permissions: ['notifications'] }); } catch { /* checks run; found logins are marked */ }
-    }
-    try { await setSettings({ [input.dataset.key]: input.checked }); } catch { /* the switch shows the stored value on reopen */ }
+    // Not awaited: the browser's question can close this popup, and the setting must be stored by then.
+    if (input.dataset.key === 'breachWatch' && input.checked) askForNotifications();
+    try { await setSettings({ [input.dataset.key]: input.checked }); } catch { input.checked = !input.checked; }
   });
 }
 $('quick-back').addEventListener('click', () => load());

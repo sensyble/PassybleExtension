@@ -158,15 +158,11 @@ test('typing into the e-mail field filters the logins; the menu stays; a click f
   }
 });
 
-test('locked: "Unlock with Windows Hello" in the menu unlocks, then the picked login fills', { skip }, async () => {
+test('locked: picking a login starts Windows Hello at once, then the login fills', { skip }, async () => {
   setAgent({ locked: true, hello: true });
   const page = await openSignIn();
   try {
     await clickEntry(page, 'alice@example.com');
-    await waitFor(() => entry(page, 'Unlock with Windows Hello').count(), { what: 'unlock choices' });
-    assert.deepEqual(await titles(page), ['Unlock with Windows Hello', 'Enter master password', 'Open Passyble']);
-    assert.equal(await page.inputValue('#password'), '');
-    await clickEntry(page, 'Unlock with Windows Hello');
     await waitFor(() => page.inputValue('#password'), { what: 'password filled after the unlock' });
     assert.equal(await page.inputValue('#email'), 'alice@example.com');
     assert.equal(await page.inputValue('#password'), PASSWORD);
@@ -177,28 +173,22 @@ test('locked: "Unlock with Windows Hello" in the menu unlocks, then the picked l
   }
 });
 
-test('locked: "Enter master password" opens the extension\'s form; once unlocked there, the login fills', { skip }, async () => {
+test('locked, no Windows Hello: the menu takes the master password in the extension\'s own frame, then the login fills', { skip }, async () => {
   setAgent({ locked: true, hello: false });
   const page = await openSignIn();
   try {
     await clickEntry(page, 'bob@example.com');
-    await waitFor(() => entry(page, 'Enter master password').count(), { what: 'unlock choices' });
+    const form = await waitFor(() => page.frames().find((f) => /^chrome-extension:.*\/src\/unlock\/frame\.html/.test(f.url())), { what: 'the unlock frame' });
     assert.equal(await entry(page, 'Windows Hello').count(), 0, 'no Windows Hello when the desktop app does not offer it');
-    const opened = context.waitForEvent('page', { timeout: 10_000 });
-    await clickEntry(page, 'Enter master password');
-    const form = await opened;
-    await form.waitForLoadState();
-    assert.match(form.url(), /src\/popup\/popup\.html\?unlock=1$/);
     await form.waitForSelector('#master', { state: 'visible' });
     assert.equal(await form.getAttribute('#master', 'autocomplete'), 'off');
+    await sleep(700); // a click counts once the form was visible for a moment
     await form.fill('#master', 'wrong');
-    await form.click('#unlock-submit');
-    await waitFor(() => form.locator('#unlock-msg', { hasText: 'Wrong master password' }).count(), { what: 'wrong password text' });
+    await form.click('#submit');
+    await waitFor(() => form.locator('#msg', { hasText: 'Wrong master password' }).count(), { what: 'wrong password text' });
     assert.equal(await page.inputValue('#password'), '', 'still nothing filled');
-    const closed = form.waitForEvent('close', { timeout: 10_000 });
     await form.fill('#master', 'master');
-    await form.click('#unlock-submit');
-    await closed;
+    await form.click('#submit');
     await waitFor(() => page.inputValue('#password'), { what: 'password filled after the unlock' });
     assert.equal(await page.inputValue('#email'), 'bob@example.com');
     assert.equal(await page.inputValue('#password'), 'bobs secret');

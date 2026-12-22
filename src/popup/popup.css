@@ -32,6 +32,7 @@ main.scrolled::before { box-shadow: 0 1px 0 var(--border); }
 .view.state { margin: 12px var(--gutter); padding: 28px 20px 20px; border-radius: 16px; background: var(--surface); }
 .state, .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-2); }
 .state h2, .empty-title { text-wrap: balance; margin: 6px 0 0; color: var(--text); font-size: 24px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+:root:lang(hi) :is(.state h2, .empty-title) { line-height: 1.35; } /* the vowel signs above the line */
 .state p { margin: 0; }
 .state .state-lead, .state #offline-text, .state #ask-text { max-width: 280px; color: var(--text-2); font-size: var(--fs-md); line-height: 1.45; }
 .state #ask-text:empty { display: none; }
