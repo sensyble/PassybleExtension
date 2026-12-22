@@ -124,8 +124,7 @@ function setStatus(kind) {
 
 let snackTimer = 0;
 /** Hidden, it must not take a click or the keyboard focus any more (its Undo). */
-function hideSnack() {
-  const node = $('snack');
+function hideSnack(node) {
   node.classList.remove('show');
   const action = node.querySelector('.snack-action');
   if (action) action.disabled = true;
@@ -136,14 +135,14 @@ function snack(text, { action = null, onAction = null } = {}) {
   node.replaceChildren(text);
   if (action) {
     node.append(' ', el('button', { class: 'snack-action', type: 'button', onclick: () => {
-      hideSnack();
+      hideSnack(node);
       onAction?.();
     } }, action));
   }
   node.classList.toggle('actionable', !!action);
   node.classList.add('show');
   clearTimeout(snackTimer);
-  snackTimer = setTimeout(hideSnack, action ? 8000 : Math.max(1600, text.length * 55));
+  snackTimer = setTimeout(() => hideSnack(node), action ? 8000 : Math.max(1600, text.length * 55));
 }
 
 function el(tag, attrs = {}, ...children) {
