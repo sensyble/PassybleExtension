@@ -46,6 +46,7 @@ import { createOrgApi } from './background/teams/org-api.js';
 import { createCloudFiles } from './background/teams/cloud-files.js';
 import { CLOUD_SYNC_ALARM, CLOUD_SYNC_PERIOD_MIN } from './background/teams/cloud-cadence.js';
 import { createSendClient } from './background/teams/send-client.js';
+import { defaultKnownKeysStore } from './background/teams/known-keys.js';
 import { defaultTeamsStore } from './background/teams/teams-store.js';
 import {
   APP_GONE_KEY, DEFAULT_VAULT_SETTINGS, DELETE_BACKUP_MS, HOST_MISSES_KEY, HOST_SEEN_KEY, LOCAL_REMINDER_KEY, VAULT_MODE_KEY,
@@ -3182,6 +3183,7 @@ function browserTeams() {
     files: createCloudFiles(),
     sends: createSendClient({ account }),
     store: defaultTeamsStore(),
+    keyStore: defaultKnownKeysStore(),
     seen: {
       get: async () => (await ext.storage.local.get(TEAMS_SEEN_KEY).catch(() => ({})))?.[TEAMS_SEEN_KEY] || {},
       set: (v) => ext.storage.local.set({ [TEAMS_SEEN_KEY]: v }),

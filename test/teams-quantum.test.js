@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserTeams, PQ_CHECK_MS, pqAccounts, pqView } from '../src/background/teams/browser-teams.js';
 import { memoryTeamsStore } from '../src/background/teams/teams-store.js';
+import { memoryStore } from '../src/background/teams/teams-store.js';
 import { TeamsHttpError } from '../src/background/teams/org-api.js';
 import { sharedWithMe, teamsErrorKey } from '../src/shared/vaults.js';
 
@@ -44,8 +45,8 @@ function memorySeen() {
  */
 function setup({ role = 'manage', members = [member(ME, { role: 'manage' }), member(BOB), member(ALICE_PQ)], resistant = false,
   published = ME_CLASSIC, uploadedAt = 100, needsPublish = true, askApi = true, directory = { [BOB.account]: BOB, [ALICE_PQ.account]: ALICE_PQ },
-  openError = null, pending = [], pqApi = true, keysError = null } = {}) {
-  const log = { calls: [], puts: [], keysGets: 0, maintains: [], asked: [], personKeys: [], uploads: 0, confirmed: [] };
+  openError = null, pending = [], pqApi = true, keysError = null, features = () => ({ kem_keys: true }), keyStore = memoryStore('id') } = {}) {
+  const log = { calls: [], added: [], puts: [], infos: 0, keysGets: 0, maintains: [], asked: [], personKeys: [], uploads: 0, confirmed: [] };
   const vault = { resistant, members: structuredClone(members) };
   const clock = { now: 1_000_000 };
   const info = () => ({ vault_id: VAULT, org: TEAM, account: ME.account, role, members: structuredClone(vault.members), anchored: true,
@@ -66,6 +67,7 @@ function setup({ role = 'manage', members = [member(ME, { role: 'manage' }), mem
         }
         vault.members.push(member(c.keys, { role: c.role }));
         log.calls.push(`change:${c.op}:${c.keys.account}`);
+        log.added.push(c.keys);
       }
       return ok(info());
     },
@@ -126,6 +128,7 @@ function setup({ role = 'manage', members = [member(ME, { role: 'manage' }), mem
         if (!server.keys) throw new TeamsHttpError(404, 'keys_missing', '');
         return { keys: structuredClone(server.keys), fingerprint: fp(server.keys), uploaded_at: server.uploadedAt };
       },
+      features: async () => { log.infos++; return features(); },
       putKeys: async (keys) => { log.puts.push(keys); server.keys = keys; server.uploadedAt += 1; return { fingerprint: fp(keys) }; },
       invites: async () => ({ invites: [] }),
       cloudDevice: async () => ({ server_url: 'https://cloud.example.test', user: 'demo', token: 'demo-token', shared: SHARED }),
@@ -147,6 +150,7 @@ function setup({ role = 'manage', members = [member(ME, { role: 'manage' }), mem
     sends: {},
     store: memoryTeamsStore(),
     seen: memorySeen(),
+    keyStore,
     deviceName: () => 'Browser',
     homeName: () => 'My vault',
     now: () => clock.now,
@@ -320,4 +324,101 @@ test('confirm: someone on an older Passyble is not added to a quantum-resistant 
   await again.teams.refresh({ force: true });
   assert.deepEqual(await again.teams.confirm(TEAM, BOB.account, fp(BOB)), { added: 1, skipped: 0, left_out: [] });
   assert.deepEqual(again.log.confirmed, [BOB.account]);
+});
+
+test('an older service gets the classic keys once, is asked again at each refresh, and gets the new part when updated', async () => {
+  let kem; // no `features` at all before 0.2
+  const { teams, log, server } = setup({ published: null, features: () => (kem === undefined ? {} : { kem_keys: kem }),
+    needsPublish: (json) => !JSON.parse(json ?? 'null')?.kem_pub });
+  for (kem of [undefined, false, 'yes']) {
+    const model = await teams.refresh({ force: true });
+    assert.deepEqual(log.puts, [ME_CLASSIC], 'the classic keys, without a field it would refuse, once');
+    assert.equal(model.browser.error, '', 'nothing is wrong');
+  }
+  assert.equal(log.infos, 3);
+  kem = true;
+  await teams.refresh({ force: true });
+  assert.deepEqual(log.puts, [ME_CLASSIC, ME]);
+  assert.deepEqual(server.keys, ME);
+  await teams.refresh({ force: true });
+  assert.equal(log.infos, 4, 'published: not asked any more');
+  assert.equal(log.puts.length, 2);
+});
+
+test('no usable answer about what the service takes: neither set of keys is sent', async () => {
+  for (const published of [null, ME_CLASSIC]) {
+    const { teams, log } = setup({ published, features: () => { throw new TeamsHttpError(503, 'network', ''); } });
+    await teams.refresh({ force: true });
+    assert.equal(log.infos, 1);
+    assert.deepEqual(log.puts, []);
+  }
+});
+
+test('a service that says it is older changes nothing about what is wrapped for others', async () => {
+  const { teams, log, vault } = setup({ features: () => ({}), directory: { [BOB.account]: BOB_PQ, [ALICE_PQ.account]: ALICE_PQ } });
+  await teams.refresh({ force: true });
+  assert.deepEqual(log.puts, []);
+  assert.equal(vault.resistant, true);
+});
+
+test('a hostile service holds back keys seen before: the vault still becomes quantum-resistant, also after a restart', async () => {
+  const other = keysOf(BOB.account, 'MMMM-9999');
+  // Left out: the new part, the person, or replaced by other keys than the members list has.
+  for (const answer of [BOB, undefined, other]) {
+    const keyStore = memoryStore('id');
+    const first = setup({ keyStore, directory: { [BOB.account]: BOB_PQ } }); // Alice hasn't updated: no upgrade yet
+    await first.teams.refresh({ force: true });
+    assert.equal(first.vault.resistant, false);
+    const { teams, log, vault } = setup({ keyStore, directory: { [BOB.account]: answer, [ALICE_PQ.account]: ALICE_PQ } });
+    const model = await teams.refresh({ force: true });
+    assert.equal(vault.resistant, true);
+    assert.equal(log.uploads, 1);
+    assert.equal(model.vaults[0].pq.behind, 0);
+  }
+});
+
+test('a hostile service leaves the new part out of someone to confirm: they are added with it, never without', async () => {
+  const entry = (keys) => ({ account_id: BOB.account, email: 'bob@example.com', fingerprint: fp(BOB), keys, replaced: false,
+    previous_fingerprint: null, vaults: ['reg-team'] });
+  const alone = [member(ME, { role: 'manage' }), member(ALICE_PQ)];
+  for (const resistant of [false, true]) {
+    const keyStore = memoryStore('id');
+    await setup({ keyStore, pending: [entry(BOB_PQ)], members: alone }).teams.refresh({ force: true });
+    // The session ended meanwhile, by the service's word: what was seen stays.
+    const { teams, log } = setup({ keyStore, pending: [entry(BOB)], members: alone, resistant });
+    await teams.signedOut({ keepUnsent: true });
+    await teams.signedOut();
+    await teams.refresh({ force: true });
+    assert.deepEqual(await teams.confirm(TEAM, BOB.account, fp(BOB)), { added: 1, skipped: 0, left_out: [] });
+    assert.deepEqual(log.added, [BOB_PQ]);
+  }
+});
+
+test('someone on an older Passyble is still added; new keys of a person do not get the old ones part', async () => {
+  const keyStore = memoryStore('id');
+  await setup({ keyStore, directory: { [BOB.account]: BOB_PQ } }).teams.refresh({ force: true });
+  const fresh = keysOf(BOB.account, 'BBBB-3333');
+  const { teams, log } = setup({ keyStore, directory: {}, members: [member(ME, { role: 'manage' }), member(ALICE_PQ)], pending: [{ account_id: BOB.account, email: '', keys: fresh,
+    fingerprint: fp(fresh), replaced: true, previous_fingerprint: fp(BOB), vaults: ['reg-team'] }] });
+  await teams.refresh({ force: true });
+  await teams.confirm(TEAM, BOB.account, fp(fresh));
+  assert.deepEqual(log.added, [fresh]);
+});
+
+test('what was seen cannot be read: classic keys are not taken for the best there are, complete ones still work', async () => {
+  const keyStore = { ...memoryStore('id'), all: async () => { throw new Error('broken'); } };
+  const entry = (keys) => [{ account_id: BOB.account, email: '', fingerprint: fp(BOB), keys, replaced: false, previous_fingerprint: null, vaults: ['reg-team'] }];
+  const alone = [member(ME, { role: 'manage' })];
+  const bad = setup({ keyStore, members: alone, pending: entry(BOB) });
+  await bad.teams.refresh({ force: true });
+  await assert.rejects(bad.teams.confirm(TEAM, BOB.account, fp(BOB)));
+  assert.deepEqual(bad.log.added, []);
+  assert.deepEqual(bad.log.confirmed, []);
+  const good = setup({ keyStore, members: alone, pending: entry(BOB_PQ) });
+  await good.teams.refresh({ force: true });
+  await good.teams.confirm(TEAM, BOB.account, fp(BOB));
+  assert.deepEqual(good.log.added, [BOB_PQ]);
+  const vault = setup({ keyStore, directory: { [BOB.account]: BOB_PQ, [ALICE_PQ.account]: ALICE_PQ } });
+  await vault.teams.refresh({ force: true });
+  assert.equal(vault.vault.resistant, true);
 });

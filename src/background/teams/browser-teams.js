@@ -17,7 +17,9 @@ import {
   withRights,
 } from './multi.js';
 import { consoleUrl, corePolicy, passwordMode, TeamsHttpError } from './org-api.js';
+import { createKnownKeys } from './known-keys.js';
 import { createBody, linkBaseOf, sealOptions, sendView, SEND_MAX_BYTES } from './send-client.js';
+import { memoryStore } from './teams-store.js';
 import { totpCode, totpInfo } from './totp.js';
 
 const REFRESH_MS = 5 * 60_000;
@@ -140,7 +142,7 @@ export function memoryCloudState() {
   return { get: async () => value, set: async (v) => { value = structuredClone(v); }, remove: async () => { value = null; } };
 }
 
-export function createBrowserTeams({ glue, local, account, orgApi, files, sends, store, seen, deviceName, homeName,
+export function createBrowserTeams({ glue, local, account, orgApi, files, sends, store, seen, keyStore = memoryStore('id'), deviceName, homeName,
   settings = async () => ({ auto_lock_secs: null, verify_each_fill: false }), now = () => Date.now(), log = console,
   cloudState = memoryCloudState(), cloudAlarm = async () => {}, online = () => true, random = Math.random }) {
   let orgs = [];
@@ -176,6 +178,10 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   // Quantum-resistant shared vaults (a manager): when each vault's members' keys were fetched, and those keys.
   const pqChecked = new Map();
   const pqDirs = new Map();
+
+  // For every answer of the service with someone's keys, before anything is wrapped for them.
+  const known = createKnownKeys({ store: keyStore, log,
+    check: async (keys) => safeEnvelope((await glue()).publicKeysCheck(JSON.stringify(keys))) });
 
   const teamsOn = async () => hasTeamsApi(await glue().catch(() => null));
 
@@ -470,13 +476,28 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       if (!needed) return;
     }
     try {
-      const res = await orgApi.putKeys(made.public_keys);
+      const keys = await keysToSend(made);
+      if (!keys) return;
+      const res = await orgApi.putKeys(keys);
       sharingKeys = { fingerprint: res?.fingerprint || made.fingerprint, uploaded_at: null };
       published = null;
     } catch (err) {
       // `reauth_required`: other keys are registered; replacing them needs a fresh sign-in on the website.
       lastError = err?.serviceCode || err?.code || 'internal';
     }
+  }
+
+  /**
+   * This account's keys as the service can take them, or null when it has those already. One from before 0.2 refuses
+   * the quantum-resistant part: it gets the classic keys alone, and is asked again at each refresh, as it may have
+   * been updated by then. Its answer decides only what is sent there, never what is wrapped with; without a usable
+   * answer this throws and nothing is sent.
+   */
+  async function keysToSend({ public_keys: keys, fingerprint }) {
+    if (!keys?.kem_pub || (await orgApi.features())?.kem_keys === true) return keys;
+    if (sharingKeys?.fingerprint === fingerprint) return null;
+    const { kem_pub: _kem, sig2: _sig2, ...classic } = keys;
+    return classic;
   }
 
   /** Downloads the shared vaults that changed and uploads unsent changes; the failures, `[{ code, retryAfterMs }]`. */
@@ -588,16 +609,24 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     return o?.info?.role === 'manage' && o.ref?.can_edit === true && typeof o.sv?.pqMaintain === 'function';
   }
 
-  /** The members' published keys, verified by the core against the signed members list; missing ones count as not updated. */
+  /**
+   * The members' published keys, verified by the core against the signed members list; missing ones count as not
+   * updated. What the service leaves out for the keys in that list (the quantum-resistant part, or the person) comes
+   * from what this browser has seen.
+   */
   async function directoryOf(o, accounts) {
     const org = String(o.entry?.org || o.info?.org || '');
     if (!org) return [];
     const out = [];
     for (const account of accounts) {
+      const listed = String((o.info?.members || []).find((m) => m.account === account)?.fingerprint || '');
       try {
-        const keys = (await orgApi.personKeys(org, account))?.keys;
-        if (keys && typeof keys === 'object' && keys.account === account) out.push(keys);
-      } catch { /* no keys, offline: not updated for now */ }
+        const answer = (await orgApi.personKeys(org, account).catch(() => null))?.keys;
+        const given = answer && typeof answer === 'object' && answer.account === account ? await known.strongest(answer) : null;
+        const seenKeys = await known.seenFor(account, listed).catch((err) => { if (given?.kem_pub) return null; throw err; });
+        const keys = seenKeys || given;
+        if (keys) out.push(keys);
+      } catch { /* what was seen can't be read: not updated for now */ }
     }
     return out;
   }
@@ -684,6 +713,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         }
       } catch { /* not allowed, offline: nothing to confirm from here */ }
     }
+    // Seen here first: a part left out later is put back (`confirm`).
+    for (const p of out) if (p.keys) p.keys = await known.strongest(p.keys).catch(() => p.keys);
     // Only the pins count: `changed` means other keys than the ones this user verified.
     await local.withAgent(async (agent, meta) => {
       if (meta.locked || !hasPinApi(agent)) return;
@@ -1012,8 +1043,9 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     if (!check?.valid || normalizeFingerprint(check.fingerprint) !== normalizeFingerprint(p.fingerprint) || p.keys?.account !== accountId) {
       throw new PassError('keys_mismatch', 'the keys do not match their fingerprint');
     }
+    const keys = await known.strongest(p.keys);
     await ensureOpen();
-    await local.withAgent(async (agent, meta) => { pinKeys(agent, meta, p.keys, typed); });
+    await local.withAgent(async (agent, meta) => { pinKeys(agent, meta, keys, typed); });
     // Without the list the person would be recorded as confirmed and never get into the vaults.
     const regs = (await orgApi.orgVaults(orgId))?.vaults || [];
     let added = 0;
@@ -1027,8 +1059,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       if (!o || o.info?.role !== 'manage' || !['manage', 'edit', 'view', 'fill'].includes(role)) { skipped++; continue; }
       const member = (o.info.members || []).find((m) => m.account === accountId);
       let change = null;
-      if (!member) change = { op: 'add', keys: p.keys, role };
-      else if (normalizeFingerprint(member.fingerprint) !== normalizeFingerprint(p.fingerprint)) change = { op: 'replace_keys', keys: p.keys };
+      if (!member) change = { op: 'add', keys, role };
+      else if (normalizeFingerprint(member.fingerprint) !== normalizeFingerprint(p.fingerprint)) change = { op: 'replace_keys', keys };
       if (change) {
         let res;
         try {
@@ -1075,6 +1107,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     if (!check?.valid || keys?.account !== account || normalizeFingerprint(check.fingerprint) !== normalizeFingerprint(expected)) {
       throw new PassError('keys_mismatch', 'the keys do not match the members list');
     }
+    await known.strongest(keys).catch(() => {});
     await local.withAgent(async (agent, meta) => {
       pinKeys(agent, meta, keys, typed);
       for (const x of open.values()) x.signer = signerOf(x);

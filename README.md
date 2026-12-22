@@ -694,6 +694,13 @@ vaults", EXTENSION_VAULT.md §16). Nothing changes for a user without them.
   fingerprint the person reads out is typed and compared) and links to the web console for the admin screens.
   Secure send (`send-client.js`) and the organisation routes (`org-api.js`) list the routes they assume while the
   account service doesn't have them yet.
+* **What the account service leaves out** (browser mode): before publishing this account's sharing keys the extension
+  asks `GET /v1/info` for `features.kem_keys`. A service from before 0.2 refuses the quantum-resistant part, so it gets
+  the classic keys alone and is asked again at each refresh; without a usable answer nothing is sent. The answer
+  decides only what is sent, never what is wrapped with. Other people's keys with that part are remembered (public
+  keys, by account and fingerprint, IndexedDB `passyble-known-keys`, `known-keys.js`; kept over a sign-out), and an
+  answer without it gets it back before anything is wrapped for the person. Keys this browser never saw can still be
+  left out.
 * **Quick Cloud checks** (browser mode, `cloud-cadence.js`, `browser-teams.js` `pull`): with a Passyble Cloud
   device (only a paid plan gets one) and the vault unlocked, the shared vault files are checked with conditional
   GETs (304 when nothing changed) on unlock, when the browser is back online, on popup open after 15 s, and every
