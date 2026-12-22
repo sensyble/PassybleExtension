@@ -5,6 +5,8 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createAccountKeys, memoryKeyStore } from '../src/background/account-keys.js';
+import { createKnownKeys } from '../src/background/teams/known-keys.js';
+import { memoryStore } from '../src/background/teams/teams-store.js';
 import { b64urlDecode } from '../src/shared/b64url.js';
 
 const dir = new URL('../src/wasm/', import.meta.url);
@@ -93,4 +95,32 @@ test('shared vaults: the upgrade calls browser-teams.js uses are there', (t) => 
   for (const name of ['pqStatus', 'pqMaintain', 'pqUpgradeNow', 'merge', 'save', 'info']) {
     assert.equal(typeof glue.SharedVault.prototype[name], 'function', name);
   }
+});
+
+test('keys seen before (known-keys.js) with the real core: a part left out or damaged is put back, a forged one is not kept', async (t) => {
+  if (skip) return t.skip(skip);
+  const keysFor = () => {
+    const agent = new glue.BrowserAgent(JSON.stringify({ device_id: 'node-test' }));
+    agent.create(PASSWORD);
+    const keys = json(agent.ensureKeyset(ACCOUNT)).result.public_keys;
+    agent.free();
+    return keys;
+  };
+  const classic = ({ kem_pub: _kem, sig2: _sig2, ...rest }) => rest;
+  const store = memoryStore('id');
+  const known = () => createKnownKeys({ store, check: async (keys) => json(glue.publicKeysCheck(JSON.stringify(keys))).result });
+  const bob = keysFor();
+  const other = keysFor();
+  // The service puts its own X-Wing key into Bob's keys: it doesn't count and isn't remembered.
+  const forged = { ...bob, kem_pub: other.kem_pub, sig2: other.sig2 };
+  assert.deepEqual(await known().strongest(forged), forged);
+  assert.deepEqual(await store.all(), []);
+
+  assert.deepEqual(await known().strongest(bob), bob);
+  for (const answer of [classic(bob), { ...bob, sig2: bob.sig }, forged]) assert.deepEqual(await known().strongest(answer), bob);
+  // Other keys of the same account get nothing from these, and a damaged record is worth nothing.
+  assert.deepEqual(await known().strongest(classic(other)), classic(other));
+  const [rec] = await store.all();
+  await store.put({ ...rec, keys: forged });
+  assert.deepEqual(await known().strongest(classic(bob)), classic(bob));
 });

@@ -33,6 +33,7 @@ export function apiRequest(method, token, body) {
 }
 
 export const ORG_ROUTES = Object.freeze({
+  info: ['GET', '/v1/info'],
   orgs: ['GET', '/v1/orgs'],
   keys: ['GET', '/v1/keys'],
   putKeys: ['PUT', '/v1/keys'],
@@ -77,6 +78,19 @@ export function createOrgApi({ account, fetch: fetchFn = (...a) => globalThis.fe
   }
 
   return {
+    /** What the service can do (`kem_keys`); `{}` for one from before 0.2. Throws when it gave no usable answer. */
+    async features() {
+      let info;
+      try {
+        info = await call('GET', '/v1/info');
+      } catch (err) {
+        if (err?.status === 404) return {};
+        throw err;
+      }
+      // A page of something in between isn't the service's word.
+      if (Array.isArray(info) || typeof info !== 'object' || !Object.keys(info).length) throw new TeamsHttpError(0, 'network', 'no usable answer');
+      return info.features && typeof info.features === 'object' ? info.features : {};
+    },
     orgs: () => call('GET', '/v1/orgs'),
     keys: () => call('GET', '/v1/keys'),
     putKeys: (keys) => call('PUT', '/v1/keys', keys),

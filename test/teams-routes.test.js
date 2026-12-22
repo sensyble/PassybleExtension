@@ -49,6 +49,20 @@ test('member actions use the documented routes', async () => {
   assert.ok(!JSON.stringify(ORG_ROUTES).includes('ASSUMED'));
 });
 
+test('what the service can do: its features, none for an older one, an error without a usable answer', async () => {
+  const ask = (answer) => {
+    const f = fakeFetch({ 'GET /v1/info': answer });
+    return createOrgApi({ account, fetch: f.fn }).features();
+  };
+  assert.deepEqual(await ask({ status: 200, body: { version: '0.2.0', features: { kem_keys: true } } }), { kem_keys: true });
+  assert.deepEqual(await ask({ status: 200, body: { service: 'x', version: '0.1.4' } }), {});
+  assert.deepEqual(await ask({ status: 200, body: { version: '0.2.0', features: 'all' } }), {});
+  assert.deepEqual(await ask({ status: 404 }), {});
+  for (const answer of [{ status: 503 }, { status: 429 }, { status: 401 }, { status: 200, body: null }, { status: 200, body: [] }, { status: 200, body: 'hello' }]) {
+    await assert.rejects(ask(answer), (err) => err.code !== undefined, JSON.stringify(answer));
+  }
+});
+
 test('a device waiting for approval carries the service answer', async () => {
   const approval = { id: 'ap_1', status: 'pending', expires_at: 1, email_sent_at: null };
   const f = fakeFetch({ 'POST /v1/cloud/devices': { status: 403, code: 'device_approval_required', body: { error: 'device_approval_required', approval } } });
