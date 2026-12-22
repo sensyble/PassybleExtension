@@ -41,11 +41,11 @@ export function isPlainPassword(password) {
   return typeof password === 'string' && /^[A-Za-z0-9]+$/.test(password);
 }
 
-/** A random password with at least one character of every class asked for, shuffled. */
+/** A random password with at least one character of every class asked for, shuffled. `symbolSet`: only these special characters. */
 export function generatePassword({ length = DEFAULT_LENGTH, lowercase = true, uppercase = true, digits = true, symbols = true,
-  rng = defaultRng } = {}) {
+  symbolSet = '', rng = defaultRng } = {}) {
   const wanted = { lowercase, uppercase, digits, symbols };
-  let classes = Object.keys(CHARSETS).filter((k) => wanted[k] !== false).map((k) => CHARSETS[k]);
+  let classes = Object.keys(CHARSETS).filter((k) => wanted[k] !== false).map((k) => (k === 'symbols' && symbolSet ? symbolSet : CHARSETS[k]));
   if (!classes.length) classes = [CHARSETS.lowercase, CHARSETS.uppercase, CHARSETS.digits];
   const n = Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, Math.floor(Number(length) || DEFAULT_LENGTH)));
   const all = classes.join('');

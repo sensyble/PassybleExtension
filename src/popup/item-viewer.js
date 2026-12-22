@@ -128,10 +128,13 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
 
   async function loadFiles(item, box) {
     const mine = seq;
+    const button = box.querySelector('#ti-files-show');
+    if (button) button.disabled = true; // the app may be asking: a second click would ask again
     let res;
     try {
       res = await call('popup.attachments', { id: item.id });
     } catch (err) {
+      if (button) button.disabled = false;
       if (mine === seq) report(err);
       return;
     }

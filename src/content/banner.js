@@ -13,6 +13,7 @@ import { newFrameKey } from '../shared/frame-key.js';
 const EDIT_PATH = 'src/save/edit.html';
 const FRAME_READY_MS = 3000; // the frame has its values by then, or the Edit section goes away
 const RETRY_MS = 3 * 60_000; // a banner whose Save didn't go through stays this long for another try
+const AWAKE_MS = 20_000;     // Chromium stops an idle service worker after 30 s, and with it what a banner would save
 const FLUSH_MS = 5000;       // the frame stored its values for Save by then, or Save fails
 
 const CSS = `
@@ -66,6 +67,17 @@ const CSS = `
 .status { color: var(--text-2); font-size: var(--fs-sm); margin: 10px 0 0; text-align: center; }
 .status:empty { display: none; }
 `;
+
+/**
+ * While a banner is open its login waits in the background's memory only, and with the vault in this browser there is no
+ * connection to the app that keeps the background running. Returns the function that ends it.
+ */
+function keepBackgroundAwake() {
+  const timer = setInterval(() => {
+    try { Promise.resolve(ext.runtime.sendMessage({ type: 'banner.open' })).catch(() => {}); } catch { /* the extension was reloaded */ }
+  }, AWAKE_MS);
+  return () => clearInterval(timer);
+}
 
 function isPunycodeHost(host) {
   return typeof host === 'string' && host.toLowerCase().split('.').some((label) => label.startsWith('xn--'));
@@ -151,6 +163,7 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
   let saving = false;
   let checkSeq = 0;
   let timer = setTimeout(() => { onDismiss(); close(); }, timeoutMs);
+  const letSleep = keepBackgroundAwake();
 
   let frame = null;      // { el, loaded, timer, watch, flushes: Map<tag, { resolve, reject, timer }> }
   let frameUsed = false; // the background may hold edits for Save
@@ -277,6 +290,7 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
     if (done) return;
     done = true;
     clearTimeout(timer);
+    letSleep();
     dropFrame();
     if (fields) window.removeEventListener('message', onFrameMessage);
     guard?.disconnect();
@@ -421,11 +435,13 @@ function runActionCard(ui, box, { status, closeBtn, laterBtn, onDismiss, timeout
   let done = false;
   let busy = false;
   let timer = setTimeout(() => close(), timeoutMs);
+  const letSleep = keepBackgroundAwake();
 
   const close = () => {
     if (done) return;
     done = true;
     clearTimeout(timer);
+    letSleep();
     guard?.disconnect();
     ui.remove();
   };

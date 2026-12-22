@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { parsePasswordRules, parsePattern, passwordRulesOf } from '../src/content/password-rules.js';
+import { parsePasswordRules, parsePattern, passwordLimitsOf, passwordRulesOf } from '../src/content/password-rules.js';
+import { agentCanMake, makeLocally, planFor } from '../src/content/generate-plan.js';
 
 const doc = new JSDOM('<!doctype html><body></body>').window.document;
 function input(attrs) {
@@ -75,4 +76,20 @@ test('pin fields: a pin name or id, or numeric input of 4 to 12 digits; the fiel
   assert.equal(pinFieldOf(input({ name: 'pin', maxlength: '40' })), null);
   assert.deepEqual(passwordLimitsOf(input({ name: 'pin', maxlength: '6' })).pin, { maxLength: 6 });
   assert.equal(passwordLimitsOf(input({ name: 'password' })).pin, undefined);
+});
+
+test('a site that requires one of its own special characters gets one of those, never another', () => {
+  assert.deepEqual(parsePasswordRules("minlength: 12; required: lower; required: upper; required: digit; required: [-;,.@];"),
+    { minLength: 12, symbolSet: '-;,.@' });
+  assert.deepEqual(parsePasswordRules('required: lower, [-]; required: digit'), { symbols: false }, 'met by a letter');
+  assert.deepEqual(parsePasswordRules('required: [abc]'), { symbols: false });
+  assert.deepEqual(parsePasswordRules('required: [-]; allowed: ascii-printable'), {});
+  const limits = passwordLimitsOf(input({ passwordrules: 'required: lower; required: upper; required: digit; required: [-_];', maxlength: '16' }));
+  const plan = planFor({ mode: 'password', length: 20, lowercase: true, uppercase: true, digits: true, words: 6 }, limits, true);
+  assert.equal(agentCanMake(plan), false, "the app's generate can't be told which");
+  for (let i = 0; i < 50; i++) {
+    const { password } = makeLocally(plan, limits);
+    assert.match(password, /^[A-Za-z0-9_-]{16}$/);
+    assert.match(password, /[-_]/);
+  }
 });

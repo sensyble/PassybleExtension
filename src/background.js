@@ -1173,6 +1173,11 @@ async function generatePin(msg) {
 }
 
 const contentHandlers = {
+  /** A save banner is on screen: the message itself keeps this service worker, and what the banner would save, alive. */
+  async 'banner.open'() {
+    return {};
+  },
+
   async 'logins.find'(msg, sender) {
     return agent('logins.find', { url: requireWebUrl(frameUrl(sender)) }, { automatic: !!msg.automatic });
   },
