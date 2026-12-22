@@ -38,7 +38,7 @@ export function createHost(name, css) {
   root.appendChild(style);
   hosts.add(host);
   const layer = { host, root, anchor: null, below: new Set(), raisedSeq: -1, raisedAt: 0, popover: false,
-    blocked: false, box: null, onlayer: null };
+    blocked: false, box: null, onlayer: null, onraise: null };
   layerState.set(host, layer);
   guardBackdrop(name);
   return {
@@ -187,6 +187,7 @@ function isBelow(host, el) {
 function raise(layer) {
   const { host, root } = layer;
   layer.raisedAt = Date.now();
+  layer.onraise?.();
   layer.popover = false;
   if (typeof host.showPopover === 'function') {
     const focused = root.activeElement;
@@ -377,16 +378,32 @@ export function createClickGuard(host, target = host) {
       io.observe(target);
     }
   } catch { io = null; }
+  // A re-raise restarts the visibility delay.
+  const remaining = () => MIN_VISIBLE_MS - (Date.now() - Math.max(shownAt, layer?.raisedAt || 0));
+  // Looks only (BASE_CSS): what a click can't choose yet looks inactive until it can. `allows` never reads it.
+  let waitTimer = 0;
+  const showWaiting = () => {
+    clearTimeout(waitTimer);
+    const left = remaining();
+    if (target !== host) target.toggleAttribute('data-waiting', left > 0);
+    if (left > 0) waitTimer = setTimeout(showWaiting, left);
+  };
+  if (layer && target !== host) layer.onraise = showWaiting;
+  showWaiting();
   return {
-    reset() { shownAt = Date.now(); },
+    reset() { shownAt = Date.now(); showWaiting(); },
     allows(e) {
       if (!e?.isTrusted) return false;
-      // A re-raise restarts the visibility delay.
-      if (Date.now() - Math.max(shownAt, layer?.raisedAt || 0) < MIN_VISIBLE_MS) return false;
+      if (remaining() > 0) return false;
       if (occluded && !(pageHasEffects(host) && clickedOn(host, e))) return false;
       return uiIntact(host, target);
     },
-    disconnect() { io?.disconnect(); io = null; },
+    disconnect() {
+      io?.disconnect();
+      io = null;
+      clearTimeout(waitTimer);
+      if (layer?.onraise === showWaiting) layer.onraise = null;
+    },
   };
 }
 
@@ -508,7 +525,7 @@ svg.pass-icon { display: block; flex: none; }
 /* Pill buttons: one filled primary, the rest outlined. */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; border: 1px solid var(--border-strong);
   border-radius: 999px; padding: 2px 16px; background: transparent; color: var(--text); font-weight: 600; font-size: var(--fs-body);
-  line-height: 1.25; text-align: center; overflow-wrap: anywhere; transition: background-color .12s, border-color .12s; }
+  line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
 .btn:hover { background: var(--fill-hover); }
 .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
 .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
@@ -516,6 +533,9 @@ svg.pass-icon { display: block; flex: none; }
   .btn.primary { font-weight: 650; }
 }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
+/* The first moment of a click guard (createClickGuard): these don't take a click yet, so they don't look or feel ready. */
+[data-waiting] :is(.item, .btn.primary, .btn.guarded, button.acct) { opacity: .5; cursor: default; transition: none; }
+:is(.btn, .item) { transition: opacity .12s, background-color .12s, border-color .12s; }
 .btn.primary:disabled { opacity: 1; background: var(--disabled-bg); border-color: transparent; color: var(--disabled-text); }
 /* The one tertiary link style: 600, underlined, ink. */
 .text-link, .link { display: inline-flex; align-items: center; min-height: 30px; padding: 0 4px; border: 0; border-radius: 4px; background: none;

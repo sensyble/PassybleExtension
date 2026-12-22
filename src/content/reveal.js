@@ -76,7 +76,7 @@ export function showGeneratedPassword(field, password, { ttlMs = REVEAL_TTL_MS, 
   const logo = passNote();
   const copyLabel = h('span', {}, t('toastCopy'));
   // tabindex -1 so Tab leaves the field and closes the callout.
-  const copyBtn = h('button', { class: 'btn copy', type: 'button', tabindex: '-1' }, uiIcon('copy', { size: 12 }), copyLabel);
+  const copyBtn = h('button', { class: 'btn copy guarded', type: 'button', tabindex: '-1' }, uiIcon('copy', { size: 12 }), copyLabel);
   // Otherwise a screen reader reads the password out unasked.
   pw.setAttribute('aria-hidden', 'true');
   const box = h('div', { class: 'reveal card' },

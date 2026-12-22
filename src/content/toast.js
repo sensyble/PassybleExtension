@@ -55,7 +55,7 @@ export function showOtpToast({ title, initial, refresh, onShowDesktop, copyByApp
   const ringEl = h('div', { class: 'ring' }, ring);
   const note = h('div', { class: 'note' });
   const copyLabel = h('span', {}, t('toastCopy'));
-  const copyBtn = h('button', { class: 'btn', type: 'button', title: t('toastCopyTitle') }, uiIcon('copy', { size: 14 }), copyLabel);
+  const copyBtn = h('button', { class: 'btn guarded', type: 'button', title: t('toastCopyTitle') }, uiIcon('copy', { size: 14 }), copyLabel);
   const desktopBtn = onShowDesktop
     ? h('button', { class: 'icon-btn', type: 'button', title: t('toastShowDesktopTitle'), 'aria-label': t('toastShowDesktopTitle') }, uiIcon('external'), h('span', { class: 'sr' }, t('toastShowDesktop')))
     : null;
