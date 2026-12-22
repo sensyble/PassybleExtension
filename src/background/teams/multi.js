@@ -99,8 +99,8 @@ export function vaultIdOf(groups, id) {
 /** `logins.save_check` across vaults: an update is offered only in a vault the user can edit. */
 export function mergeSaveCheck(home, shared, { refs, username, defaultVault }) {
   if (home?.action === 'none') return home;
-  if (shared.some((s) => s.same && (!username || sameName(s.username, username)))) {
-    const hit = shared.find((s) => s.same);
+  const hit = shared.find((s) => s.same && (!username || sameName(s.username, username)));
+  if (hit) {
     return { action: 'none', id: hit.id, title: hit.title, vault: hit.ref };
   }
   const homeRefOf = refs.find((r) => r.home);
