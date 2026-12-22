@@ -132,6 +132,50 @@
       }
     }
   },
+  "syncFilesWaiting_one": {
+    "message": "Las contraseñas están sincronizadas. $COUNT$ archivo adjunto está en espera. $REASON$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "The storage is full. Free up space and they upload by themselves."
+      }
+    }
+  },
+  "syncFilesWaiting_other": {
+    "message": "Las contraseñas están sincronizadas. $COUNT$ archivos adjuntos están en espera. $REASON$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "The storage is full. Free up space and they upload by themselves."
+      }
+    }
+  },
+  "syncFilesWhyServerTooOld": {
+    "message": "El servidor aún no puede guardar archivos adjuntos. Actualiza Passyble Server y se subirán solos."
+  },
+  "syncFilesWhyStorageFull": {
+    "message": "El almacenamiento está lleno. Libera espacio y se subirán solos."
+  },
+  "syncFilesWhyTooLarge": {
+    "message": "El servidor no acepta archivos tan grandes. Pide al administrador del servidor que aumente el límite de subida."
+  },
+  "syncFilesWhyOffline": {
+    "message": "No se puede acceder al almacenamiento de archivos. Se subirán en la próxima sincronización."
+  },
+  "syncFilesWhyNotHere": {
+    "message": "Este dispositivo no los tiene. Abre Passyble en el dispositivo donde se añadieron."
+  },
+  "syncFilesWhyLater": {
+    "message": "Passyble lo intentará de nuevo en la próxima sincronización."
+  },
   "syncVaultUnnamed": {
     "message": "Bóveda"
   },
@@ -1011,7 +1055,7 @@
     "message": "Dirección del servidor: iniciarás sesión en la app de Passyble"
   },
   "serverHint": {
-    "message": "Dirección del servidor o enlace pass+server://."
+    "message": "Pega la dirección de tu servidor o el enlace de invitación."
   },
   "serverSignInOpened": {
     "message": "Passyble abrió la ventana de inicio de sesión. Termina allí."
@@ -2421,6 +2465,27 @@
   "accountSignOutAppToo": {
     "message": "Cerrar sesión también en la app de Passyble de este equipo"
   },
+  "accountSignOutUnsent_one": {
+    "message": "$COUNT$ bóveda compartida tiene cambios sin sincronizar. Si cierras sesión ahora, se perderán.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "accountSignOutUnsent_other": {
+    "message": "$COUNT$ bóvedas compartidas tienen cambios sin sincronizar. Si cierras sesión ahora, se perderán.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "accountSignOutAnyway": {
+    "message": "Cerrar sesión y perder los cambios"
+  },
   "accountOtherInBrowser": {
     "message": "La app de Passyble tiene la sesión iniciada como $APP$; este navegador, como $BROWSER$.",
     "placeholders": {
@@ -2455,8 +2520,59 @@
   "popupFrozenText": {
     "message": "Cierra Passyble y ábrelo de nuevo. Si no se cierra, finalízalo en el Administrador de tareas (en Mac: Forzar salida)."
   },
+  "stuckLockedText": {
+    "message": "Aún puedes desbloquear aquí con tu contraseña maestra. Para recuperar las ventanas de la aplicación, cierra Passyble y ábrelo de nuevo."
+  },
+  "stuckOpenText": {
+    "message": "Tus inicios de sesión siguen funcionando aquí. Para recuperar las ventanas de la aplicación, cierra Passyble y ábrelo de nuevo."
+  },
   "popupNoVaultText": {
     "message": "Crea una bóveda en este navegador o usa la app de Passyble para sincronizar con Google Drive."
+  },
+  "vaultBrokenTitle": {
+    "message": "Esta bóveda no se abre"
+  },
+  "vaultBrokenText": {
+    "message": "El archivo de bóveda que este navegador guardó el $DATE$ está dañado. No se ha borrado nada.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultNewerText": {
+    "message": "Una versión más reciente de Passyble guardó esta bóveda. Actualiza la extensión de Passyble para abrirla. No se ha borrado nada."
+  },
+  "vaultBrokenOptions": {
+    "message": "Ver qué puedes hacer"
+  },
+  "vaultUsePrevious": {
+    "message": "Usar la copia del $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultUsePreviousUndated": {
+    "message": "Usar la copia anterior"
+  },
+  "vaultUsePreviousText": {
+    "message": "La copia anterior se guardó justo antes del último cambio, así que ese cambio puede faltar. El archivo que no se abre se conserva."
+  },
+  "vaultBrokenNoCopy": {
+    "message": "No hay ninguna copia anterior en este navegador. Abre un archivo de bóveda de una copia de seguridad o de otro dispositivo."
+  },
+  "vaultSaveBroken": {
+    "message": "Guardar el archivo que no se abre"
+  },
+  "vaultPreviousInUse": {
+    "message": "Ahora se usa la copia anterior. Desbloquéala desde el icono de Passyble."
+  },
+  "errVaultDamaged": {
+    "message": "El archivo de bóveda de este navegador está dañado. Haz clic en el icono de Passyble para ver qué puedes hacer."
   },
   "optionsLead": {
     "message": "Cómo Passyble rellena, guarda e inicia sesión en este navegador."
@@ -2566,6 +2682,18 @@
   },
   "optionsSaveFile": {
     "message": "Guardar archivo"
+  },
+  "optionsAsideTitle": {
+    "message": "Archivo de bóveda que no se abrió"
+  },
+  "optionsAsideText": {
+    "message": "Guardado el $DATE$. Se conserva para que no se pierda nada.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
   },
   "passkeySaveVaultNamed": {
     "message": "En $VAULT$",

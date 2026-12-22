@@ -338,3 +338,40 @@ test('the move card without a count (the vault here was locked), and for a vault
   assert.equal($('move-sk-part').hidden, false);
   assert.equal($('move-vault-part').hidden, true, 'one vault: no choice');
 });
+
+test('Delete asks for a copy first: once the copy is downloaded the open form goes on, no closing and opening it again', async () => {
+  background(LOCAL);
+  const { $ } = await openOptions();
+  $('delete-start').click();
+  assert.equal($('delete-confirm').disabled, true);
+  $('backup-download').click();
+  await settle();
+  assert.equal($('delete-form').hidden, false);
+  assert.equal($('delete-confirm').disabled, false);
+  assert.equal($('delete-msg').textContent, '');
+});
+
+test('a vault file that didn\'t open is kept: a row with its date saves it; none kept, no row', async () => {
+  background({ ...LOCAL, aside: [{ at: Date.UTC(2026, 11, 21, 12), size: 90 }] },
+    { 'vault.kept-file': () => ({ ok: true, result: { file: 'AAAA', name: 'Passyble-2026-12-22-kept.vault' } }) });
+  let page = await openOptions();
+  assert.equal(page.$('aside-row').hidden, false);
+  assert.match(page.$('aside-text').textContent, /^Saved on Dec 21, 2026/);
+  page.$('aside-save').click();
+  await settle();
+  assert.deepEqual(sent('vault.kept-file'), [{ type: 'vault.kept-file', aside: true }]);
+  assert.deepEqual(downloads, ['Passyble-2026-12-22-kept.vault']);
+  background(LOCAL);
+  page = await openOptions();
+  assert.equal(page.$('aside-row').hidden, true);
+});
+
+test('an error notice stays long enough to be read; "Saved" is short', async () => {
+  background(LOCAL, { 'vault.export': () => ({ ok: false, error: { code: 'agent_unavailable', message: 'x' } }) });
+  const { $ } = await openOptions();
+  $('backup-download').click();
+  await settle();
+  const text = $('saved').textContent;
+  assert.ok(text.length > 20);
+  assert.equal(timers.at(-1).ms, Math.max(1500, text.length * 80));
+});

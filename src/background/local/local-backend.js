@@ -11,7 +11,9 @@
 //
 // Calls run one at a time because the vault is a single WebAssembly instance and the awaits must not
 // interleave. Master passwords are never kept here.
-import { ErrorCode, PassError } from '../../shared/errors.js';
+import { coreMessageIs } from '../../shared/core-message.js';
+import { ErrorCode, PassError, Reason } from '../../shared/errors.js';
+import { isDamaged } from './vault-store.js';
 
 export const TICK_ALARM = 'pass-vault-tick';
 // Chrome runs alarms at most every 30 s; the timer covers shorter waits while the worker is up.
@@ -20,6 +22,8 @@ const MIN_ALARM_MS = 30_000;
 const SESSION_SLACK_MS = 10_000;
 const RETRY_FIRST_MS = 1000;
 const RETRY_MAX_MS = 30_000;
+// PassError::Corrupt of the core, always in English in front of its own words.
+const CORRUPT = /^vault file is corrupt: /;
 
 export class LocalBackend {
   constructor({ wasm, store, session, config, alarms = null, now = () => Date.now(),
@@ -37,6 +41,8 @@ export class LocalBackend {
     this._agent = null;
     this._vaultId = null;
     this._meta = null;
+    // The stored vault file that doesn't open: `{ id, kind: 'damaged' | 'newer', at, prevAt, hasPrev }`, else null.
+    this._broken = null;
     this._locked = true;
     this._unsaved = null;
     this._stashed = null;
@@ -173,7 +179,100 @@ export class LocalBackend {
       hasVault: agent.hasVault(), locked: this._locked, vaultId: this._vaultId,
       createdAt: this._meta?.createdAt ?? 0, backedUpAt: this._meta?.backedUpAt ?? 0,
       source: this._meta?.source ?? null, name: this._meta?.name ?? '', account: this._meta?.account ?? null,
+      broken: this._broken ? { kind: this._broken.kind, at: this._broken.at, prev_at: this._broken.prevAt, has_previous: this._broken.hasPrev } : null,
+      aside: this._meta?.aside ?? [],
     }));
+  }
+
+  /**
+   * The user's choice when the stored file doesn't open: the copy from before the last save is used again. The
+   * file that doesn't open stays in the record (`aside`). The vault is locked afterwards.
+   */
+  usePrevious() {
+    return this._serial(async (agent) => {
+      const broken = this._broken;
+      if (!broken?.hasPrev) throw new PassError(ErrorCode.INVALID_STATE, 'There is no earlier copy to use');
+      if (!(await this._store.restorePrevious(broken.id, this._now()))) throw new PassError(ErrorCode.INVALID_STATE, 'There is no earlier copy to use');
+      this._drop(agent);
+      await this._session.clear().catch(() => {});
+      this._emit('vault_changed', {});
+      return { restored: true };
+    });
+  }
+
+  /** The stored file that doesn't open, or (`aside`) the newest one kept after another copy took its place. */
+  async keptFile({ aside = false } = {}) {
+    return this._serial(async () => {
+      const rec = await this._store.load();
+      return (aside ? rec?.aside?.[0]?.file : this._broken ? rec?.file : null) || null;
+    });
+  }
+
+  /** Forgets the instance (never its stored file): the next call builds one again. */
+  _drop(agent) {
+    try { agent.lock(true); } catch { /* no vault */ }
+    try { agent.takeEffects(); agent.takeSave(); } catch { /* nothing kept */ }
+    agent.free();
+    this._agent = null;
+    this._vaultId = null;
+    this._meta = null;
+    this._broken = null;
+    this._locked = true;
+  }
+
+  /** `kind` of an error that says the vault file itself is the problem, else null. */
+  async _damageOf(error) {
+    if (error?.code !== 'internal' || !CORRUPT.test(String(error.message || ''))) return null;
+    const { glue } = await this._wasm();
+    return coreMessageIs(glue, String(error.message).replace(CORRUPT, ''), 'vault.unsupported_version', /newer version of Passyble/i) ? 'newer' : 'damaged';
+  }
+
+  /** Notes that the stored file of `record` doesn't open, in the record too (its earlier copy is then never overwritten). */
+  async _noteBroken(record, kind) {
+    const at = record.updatedAt ?? 0;
+    let hasPrev = false;
+    if (record.prev?.length) {
+      const { BrowserAgent } = await this._wasm();
+      const probe = new BrowserAgent(JSON.stringify(await this._config()));
+      hasPrev = !parse(probe.load(record.prev)).error;
+      probe.free();
+    }
+    this._broken = { id: record.id, kind, at, prevAt: record.prevAt ?? 0, hasPrev };
+    if (!isDamaged(record) || record.damaged.kind !== kind) await this._store.update(record.id, { damaged: { at, kind } }).catch(() => {});
+  }
+
+  /** `open(agent)` with a file that turns out to be damaged noted and named; one that opens is no longer damaged. */
+  async _openStored(agent, open) {
+    const out = parse(open(agent));
+    if (!out.error) {
+      if (this._broken) {
+        this._broken = null;
+        await this._store.update(this._vaultId, { damaged: null }).catch(() => {});
+      }
+      return out.result ?? {};
+    }
+    const kind = await this._damageOf(out.error);
+    if (!kind) throw toError(out.error);
+    const record = await this._store.load().catch(() => null);
+    if (record?.id === this._vaultId) await this._noteBroken(record, kind);
+    throw new PassError(ErrorCode.INTERNAL, out.error.message, kind === 'newer' ? Reason.VAULT_NEWER : Reason.VAULT_DAMAGED);
+  }
+
+  /** A new vault takes the place of one that doesn't open: an empty instance to start from. */
+  async _replaceBroken(agent) {
+    const { BrowserAgent } = await this._wasm();
+    const fresh = new BrowserAgent(JSON.stringify(await this._config()));
+    this._drop(agent);
+    this._agent = fresh;
+    return fresh;
+  }
+
+  /** The files of a vault that didn't open go along with the one that took its place. */
+  async _keepOld(broken) {
+    if (!broken) return;
+    if (broken.id !== this._vaultId) await this._store.adopt(broken.id, this._vaultId);
+    const rec = await this._store.load().catch(() => null);
+    if (rec?.id === this._vaultId) this._meta = { ...(this._meta || {}), aside: asideOf(rec) };
   }
 
   /** The master password rule for a new password. Needs no vault, so it doesn't wait for the queue. */
@@ -198,11 +297,14 @@ export class LocalBackend {
 
   create(password, fields = {}) {
     return this._serial(async (agent) => {
-      if (agent.hasVault()) throw new PassError(ErrorCode.INVALID_STATE, 'There is a vault in this browser already');
-      const res = this._result(agent.create(String(password)));
+      const broken = this._broken;
+      if (agent.hasVault() && !broken) throw new PassError(ErrorCode.INVALID_STATE, 'There is a vault in this browser already');
+      const res = this._result((broken ? await this._replaceBroken(agent) : agent).create(String(password)));
       this._vaultId = res.vault_id;
       this._meta = { createdAt: this._now(), backedUpAt: 0, ...fields };
       await this._after({ fields });
+      // Not while the new vault's own save is still waiting: then the old files stay where they are.
+      if (!this._unsaved) await this._keepOld(broken);
       return res;
     });
   }
@@ -234,7 +336,7 @@ export class LocalBackend {
   /** Opens a linked vault with a pass-wasm `AccountKey` (the caller frees it). */
   unlockWithAccountKey(accountKey) {
     return this._serial(async (agent) => {
-      const res = this._result(agent.unlockWithAccountKey(accountKey));
+      const res = await this._openStored(agent, (a) => a.unlockWithAccountKey(accountKey));
       await this._after();
       return res;
     });
@@ -250,7 +352,8 @@ export class LocalBackend {
 
   _openFile(file, open, fields) {
     return this._serial(async (agent) => {
-      if (agent.hasVault()) throw new PassError(ErrorCode.INVALID_STATE, 'There is a vault in this browser already');
+      const broken = this._broken;
+      if (agent.hasVault() && !broken) throw new PassError(ErrorCode.INVALID_STATE, 'There is a vault in this browser already');
       const { BrowserAgent } = await this._wasm();
       const fresh = new BrowserAgent(JSON.stringify(await this._config()));
       let res;
@@ -261,11 +364,12 @@ export class LocalBackend {
         fresh.free();
         throw err;
       }
-      agent.free();
+      this._drop(agent);
       this._agent = fresh;
       this._vaultId = res.vault_id;
       await this._store.save(res.vault_id, file, this._now(), fields);
       this._meta = { createdAt: this._now(), backedUpAt: 0, ...fields };
+      await this._keepOld(broken);
       await this._after();
       return { vault_id: res.vault_id };
     });
@@ -273,7 +377,7 @@ export class LocalBackend {
 
   unlock(password) {
     return this._serial(async (agent) => {
-      const res = this._result(agent.unlock(String(password)));
+      const res = await this._openStored(agent, (a) => a.unlock(String(password)));
       await this._after();
       return res;
     });
@@ -364,6 +468,7 @@ export class LocalBackend {
       this._agent = null;
       this._vaultId = null;
       this._meta = null;
+      this._broken = null;
       this._unsaved = null;
       this._stashed = null;
       this._clearRetry();
@@ -387,6 +492,7 @@ export class LocalBackend {
       this._agent = null;
       this._vaultId = null;
       this._meta = null;
+      this._broken = null;
       this._locked = true;
       this._stopTimers();
       await this._session.clear();
@@ -434,6 +540,10 @@ export class LocalBackend {
       }
       break;
     }
+    this._broken = null;
+    if (record?.file && !this._vaultId) await this._noteBroken(record, 'damaged');
+    // One from a newer Passyble may open since the extension was updated: the next unlock tells.
+    else if (record?.id === this._vaultId && !this._unsaved && isDamaged(record) && record.damaged.kind !== 'newer') await this._noteBroken(record, 'damaged');
     let restored = false;
     if (this._vaultId) {
       const kept = await this._session.load().catch(() => null);
@@ -611,8 +721,13 @@ function parse(text) {
 }
 
 function metaOf(record) {
-  const { file, prev, id, ...rest } = record || {};
-  return { createdAt: 0, backedUpAt: 0, ...rest };
+  const { file, prev, prevAt, aside, damaged, id, ...rest } = record || {};
+  return { createdAt: 0, backedUpAt: 0, ...rest, aside: asideOf(record) };
+}
+
+/** What the pages show of the files kept aside: when each was saved. */
+function asideOf(record) {
+  return (record?.aside || []).map((a) => ({ at: a.at, size: a.file?.length || 0 }));
 }
 
 function parseEffects(text) {

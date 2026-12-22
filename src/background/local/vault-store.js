@@ -1,10 +1,39 @@
 // The browser vault's file in the extension's IndexedDB: one record per vault id with the encrypted file as
-// the apps write it and `prev`, the copy before the last save. Nothing decrypted is ever stored, and content
+// the apps write it and `prev`, the copy before the last save (from `prevAt`). A file that didn't open is marked
+// `damaged: { at, kind }` (`at`: its updatedAt); when another copy takes its place it moves to `aside`. Nothing decrypted is ever stored, and content
 // scripts (which run in the page's origin) can't reach this database. A record with `source: 'drive'` comes
 // from the builds that synced Google Drive themselves and still opens.
 
 const DB_NAME = 'passyble';
 const DB_VERSION = 1;
+
+/** Whether the record's current file is one that didn't open. */
+export function isDamaged(rec) {
+  return !!rec?.file && !!rec.damaged && rec.damaged.at === (rec.updatedAt ?? 0);
+}
+
+/** Both files of a record that didn't open, as `aside` entries (newest first). */
+function filesAside(rec) {
+  const out = [];
+  if (rec?.file) out.push({ file: rec.file, at: rec.updatedAt ?? 0 });
+  if (rec?.prev) out.push({ file: rec.prev, at: rec.prevAt ?? 0 });
+  return out;
+}
+
+/** The record after a save of `file`. A damaged file and its earlier copy are never overwritten: they move to `aside`. */
+function written(old, id, file, now, fields) {
+  if (!old) return { createdAt: now, backedUpAt: 0, ...fields, id, file, prev: null, prevAt: 0, updatedAt: now };
+  const rec = { ...old, ...fields, id, prev: old.file ?? null, prevAt: old.file ? old.updatedAt ?? 0 : 0, file, updatedAt: now };
+  if (isDamaged(old)) Object.assign(rec, { prev: null, prevAt: 0, damaged: null, aside: [...filesAside(old), ...(old.aside || [])] });
+  return rec;
+}
+
+/** The record with its earlier copy in use again and the file that didn't open kept in `aside`. */
+function restored(old, now) {
+  if (!old?.prev) return null;
+  return { ...old, file: old.prev, updatedAt: old.prevAt || now, prev: null, prevAt: 0, damaged: null,
+    aside: [{ file: old.file, at: old.updatedAt ?? 0 }, ...(old.aside || [])] };
+}
 
 export function idbVaultStore(idb = globalThis.indexedDB) {
   let opened = null;
@@ -58,12 +87,24 @@ export function idbVaultStore(idb = globalThis.indexedDB) {
     },
     async write(id, file, now, fields) {
       return run(['meta', 'vaults'], 'readwrite', async ({ get, store }) => {
-        const old = await get('vaults', id);
-        const rec = old
-          ? { ...old, ...fields, id, prev: old.file ?? null, file, updatedAt: now }
-          : { createdAt: now, backedUpAt: 0, ...fields, id, file, prev: null, updatedAt: now };
-        store('vaults').put(rec);
+        store('vaults').put(written(await get('vaults', id), id, file, now, fields));
         store('meta').put({ key: 'active', id });
+      });
+    },
+    async restorePrevious(id, now) {
+      return run(['vaults'], 'readwrite', async ({ get, store }) => {
+        const rec = restored(await get('vaults', id), now);
+        if (rec) store('vaults').put(rec);
+        return !!rec;
+      });
+    },
+    async adopt(from, to) {
+      return run(['vaults'], 'readwrite', async ({ get, store }) => {
+        const old = await get('vaults', from);
+        const rec = await get('vaults', to);
+        if (!old || !rec) return;
+        store('vaults').put({ ...rec, aside: [...(rec.aside || []), ...filesAside(old), ...(old.aside || [])] });
+        store('vaults').delete(from);
       });
     },
     async patch(id, fields) {
@@ -89,10 +130,20 @@ export function memoryVaultStore() {
   return storeApi({
     async active() { return activeId && vaults.has(activeId) ? normalize(structuredClone(vaults.get(activeId))) : null; },
     async write(id, file, now, fields) {
-      const old = vaults.get(id);
-      vaults.set(id, old ? { ...old, ...fields, id, prev: old.file, file, updatedAt: now }
-        : { createdAt: now, backedUpAt: 0, ...fields, id, file, prev: null, updatedAt: now });
+      vaults.set(id, written(vaults.get(id), id, file, now, fields));
       activeId = id;
+    },
+    async restorePrevious(id, now) {
+      const rec = restored(vaults.get(id), now);
+      if (rec) vaults.set(id, rec);
+      return !!rec;
+    },
+    async adopt(from, to) {
+      const old = vaults.get(from);
+      const rec = vaults.get(to);
+      if (!old || !rec) return;
+      vaults.set(to, { ...rec, aside: [...(rec.aside || []), ...filesAside(old), ...(old.aside || [])] });
+      vaults.delete(from);
     },
     async patch(id, fields) { if (vaults.has(id)) vaults.set(id, { ...vaults.get(id), ...fields, id }); },
     async remove(id) { vaults.delete(id); if (activeId === id) activeId = null; },
@@ -109,14 +160,15 @@ export function defaultVaultStore() {
 }
 
 function plain(fields) {
-  const { file, prev, id, ...rest } = fields || {};
+  const { file, prev, prevAt, aside, id, ...rest } = fields || {};
   return rest;
 }
 
 function normalize(rec) {
   if (!rec) return null;
   const bytes = (v) => (v instanceof Uint8Array ? v : v instanceof ArrayBuffer ? new Uint8Array(v) : v ? new Uint8Array(v) : null);
-  return { ...rec, file: bytes(rec.file), prev: bytes(rec.prev) };
+  return { ...rec, file: bytes(rec.file), prev: bytes(rec.prev),
+    aside: (Array.isArray(rec.aside) ? rec.aside : []).map((a) => ({ file: bytes(a?.file), at: Number(a?.at) || 0 })).filter((a) => a.file) };
 }
 
 function storeApi(impl) {
@@ -125,5 +177,9 @@ function storeApi(impl) {
     save: (id, file, now = Date.now(), fields = {}) => impl.write(id, new Uint8Array(file), now, plain(fields)),
     update: (id, fields) => impl.patch(id, plain(fields)),
     remove: (id) => impl.remove(id),
+    /** Puts the earlier copy back in use; false when there is none. */
+    restorePrevious: (id, now = Date.now()) => impl.restorePrevious(id, now),
+    /** Moves the files of vault `from`, which didn't open, to the `aside` of vault `to`. */
+    adopt: (from, to) => impl.adopt(from, to),
   };
 }

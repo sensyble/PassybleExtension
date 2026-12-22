@@ -35,6 +35,14 @@ const METHOD_TIMEOUTS_MS = {
   'server.pair': 10 * 60_000,
 };
 
+/** Methods that may ask the person something in the app: a window of its own, or Windows Hello. */
+export function asksPerson(method) {
+  return (METHOD_TIMEOUTS_MS[method] ?? 0) >= 3 * 60_000;
+}
+
+// Ends once `status` says the app's windows hang (`ui_stuck`): nobody can answer it any more.
+const ENDS_WHEN_STUCK = new Set(['unlock', 'unlock.hello']);
+
 // Whether the app still answers while a request waits: `status` goes out this long after the last sign of life, and
 // again until the request is answered. The app answers it on a thread of its own, also while a prompt is open.
 const PROBE_AFTER_MS = 4000;
@@ -45,6 +53,10 @@ const FIRST_ANSWER_MS = 20_000;
 
 function appFrozen() {
   return new PassError(ErrorCode.AGENT_UNAVAILABLE, 'Passyble stopped answering', Reason.APP_FROZEN);
+}
+
+export function appStuck() {
+  return new PassError(ErrorCode.AGENT_UNAVAILABLE, "Passyble's windows don't answer", Reason.APP_STUCK);
 }
 
 /**
@@ -70,6 +82,7 @@ export class NativeClient {
     this._answered = false; // this port answered something already
     this._heard = 0;        // messages received
     this._watchTimer = null;
+    this._probeId = null;   // the `status` this client asked by itself
     this._nextId = 1;
     this._pending = new Map();
     this._listeners = new Map();
@@ -178,8 +191,10 @@ export class NativeClient {
     const heard = this._heard;
     const limit = this._answered ? PROBE_LIMIT_MS : FIRST_ANSWER_MS;
     const asked = this._now();
+    const id = this._allocId();
+    this._probeId = id;
     try {
-      port.postMessage({ id: this._allocId(), method: 'status', params: {} });
+      port.postMessage({ id, method: 'status', params: {} });
     } catch {
       return; // the port's own disconnect answers what waits
     }
@@ -218,7 +233,10 @@ export class NativeClient {
 
   _settle(id, result, error) {
     const entry = this._pending.get(id);
-    if (!entry) return;
+    if (!entry) {
+      if (id === this._probeId && result?.ui_stuck === true) this._endStuck();
+      return;
+    }
     this._pending.delete(id);
     this._clearTimeout(entry.timer);
     this._stopWatch();
@@ -228,6 +246,16 @@ export class NativeClient {
     } else {
       entry.resolve(result ?? {});
     }
+  }
+
+  _endStuck() {
+    for (const [id, entry] of [...this._pending]) {
+      if (!ENDS_WHEN_STUCK.has(entry.method)) continue;
+      this._pending.delete(id);
+      this._clearTimeout(entry.timer);
+      entry.reject(appStuck());
+    }
+    this._stopWatch();
   }
 
   _onDisconnect(port, p) {

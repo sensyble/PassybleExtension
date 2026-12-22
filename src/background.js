@@ -5,7 +5,7 @@
 // through and is never logged. Secret copies are made by the desktop app when it can, which keeps them
 // out of clipboard history.
 import { ext, isGecko } from './shared/api.js';
-import { NativeClient } from './background/native-client.js';
+import { appStuck, asksPerson, NativeClient } from './background/native-client.js';
 import { ErrorCode, PassError, Reason, canTryAgain } from './shared/errors.js';
 import { getSettings, onSettingsChanged } from './shared/settings.js';
 import { shouldOfferPendingOtp, latePendingOtp, PENDING_OTP_WINDOW_MS } from './shared/otp-logic.js';
@@ -30,7 +30,7 @@ import { BREACH_NOTIFICATION, breachNotice, createBreachWatch } from './backgrou
 import { TYPED_KINDS } from './shared/item-types.js';
 import { defaultVaultStore } from './background/local/vault-store.js';
 import { keySession } from './background/local/session.js';
-import { createAccount, DEV_BASE_KEY } from './background/account.js';
+import { createAccount, deviceName, DEV_BASE_KEY } from './background/account.js';
 import { createAccountKeys, defaultKeyStore, MAX_ACCOUNT_PASSWORD } from './background/account-keys.js';
 import { openSupport } from './shared/support-link.js';
 import { isSafariExtension, safariPort } from './background/native-safari.js';
@@ -125,7 +125,8 @@ let unavailableUntil = 0;
 let unavailableWhy = null; // the reason of that failure: 'app_frozen', or null for "not running"
 
 function noteUnavailable(err) {
-  if (err.code !== ErrorCode.AGENT_UNAVAILABLE) return;
+  // Only its windows hang: it still answers.
+  if (err.code !== ErrorCode.AGENT_UNAVAILABLE || err.reason === Reason.APP_STUCK) return;
   unavailableUntil = Date.now() + BACKOFF_MS;
   unavailableWhy = err.reason === Reason.APP_FROZEN ? err.reason : null;
 }
@@ -144,6 +145,26 @@ const RETRY_ON_NEW_PORT = new Set([
 
 function retryOnNewPort(method, err) {
   return RETRY_ON_NEW_PORT.has(method) && err?.portClosed === true && !isHostMissing(err);
+}
+
+let uiStuck = false; // the last `status`: the app's windows hang, so it can't ask the person anything
+
+/** The app turned a request down that asks the person something: because its windows hang? */
+async function stuckInstead(method, err) {
+  if (!asksPerson(method)) return false;
+  const refused = err.code === ErrorCode.CANCELLED || err.code === ErrorCode.TIMEOUT
+    || (err.code === ErrorCode.NOT_SUPPORTED && method === 'unlock.hello');
+  if (!refused) return false;
+  return askUiStuck();
+}
+
+async function askUiStuck() {
+  try {
+    uiStuck = (await client.request('status')).ui_stuck === true;
+  } catch {
+    uiStuck = false;
+  }
+  return uiStuck;
 }
 
 /**
@@ -166,8 +187,10 @@ async function agent(method, params = {}, { automatic = false, confirmed = false
     }
     unavailableUntil = 0;
     noteAgentOutcome(null);
+    if (method === 'status') uiStuck = result?.ui_stuck === true;
     return result;
   } catch (err) {
+    if (await stuckInstead(method, PassError.from(err))) throw appStuck();
     const e = PassError.from(err);
     noteUnavailable(e);
     noteAgentOutcome(err);
@@ -617,12 +640,12 @@ async function vaultState() {
   const supported = browserVaultSupported();
   const out = { mode, supported, host, app_installed: supported && !browserModeOffered({ supported, host }),
     app_gone: got?.[APP_GONE_KEY] === true, move: null,
-    has_vault: false, locked: true, source: null, backed_up_at: 0, settings: await getVaultSettings() };
+    has_vault: false, locked: true, source: null, backed_up_at: 0, broken: null, aside: [], settings: await getVaultSettings() };
   let info;
   if (mode === VaultMode.BROWSER) {
     info = await local.info();
     Object.assign(out, { has_vault: info.hasVault, locked: info.locked, backed_up_at: info.backedUpAt, created_at: info.createdAt,
-      source: info.hasVault ? info.source : null, name: info.name || '' });
+      source: info.hasVault ? info.source : null, name: info.name || '', broken: info.broken, aside: info.aside });
   } else {
     const rec = await vaultStore.load().catch(() => null);
     info = { hasVault: !!rec, vaultId: rec?.id || null, source: rec?.source || null };
@@ -779,6 +802,8 @@ async function unlockOptions() {
   const browser = features.includes('vault.browser') ? { browser: true } : {};
   if (!features.includes('unlock.inline')) return { inline: false, locked: !!status.locked, hello: false, hello_auto: false, hello_pending: false };
   if (!status.locked) return { inline: true, locked: false, hello: false, hello_auto: false, hello_pending: false, ...browser };
+  // Its windows hang: the master password only, without waiting for what Windows Hello can do.
+  if (status.ui_stuck === true) return { inline: true, locked: true, hello: false, hello_auto: false, hello_pending: false, stuck: true };
   const opts = await asked;
   const hello = opts?.hello === true;
   return { inline: true, locked: opts?.locked !== false, hello, hello_auto: hello && helloAutoAllowed(), hello_pending: !!helloPending, ...browser };
@@ -798,16 +823,22 @@ function helloDeclined() {
   helloDeclinedAt = Date.now();
 }
 
+async function helloCall(forItem) {
+  // The last `status` said its windows hang: asked once more, so nobody waits for a Windows Hello that never comes.
+  if (uiStuck && !(await inBrowserMode()) && await askUiStuck()) throw appStuck();
+  return unlockCall('unlock.hello', forParams(forItem));
+}
+
 function helloUnlock(forItem = null) {
   if (!helloPending) {
-    const asked = unlockCall('unlock.hello', forParams(forItem)).then((res) => {
+    const asked = helloCall(forItem).then((res) => {
       unlockedHere();
       return res;
     }, (err) => {
       const code = PassError.from(err).code;
       if (code === ErrorCode.CANCELLED || code === ErrorCode.NOT_SUPPORTED) helloDeclined();
       // Nobody answered the prompt: it is called off, so the next click gets a new one.
-      if (code === ErrorCode.TIMEOUT) unlockCall('unlock.cancel').catch(() => {});
+      if (code === ErrorCode.TIMEOUT || PassError.from(err).reason === Reason.APP_STUCK) unlockCall('unlock.cancel').catch(() => {});
       throw err;
     }).finally(() => { if (helloPending === asked) helloPending = null; });
     helloPending = asked;
@@ -2407,7 +2438,8 @@ const pageHandlers = {
     const readOnly = extensionBlocked ? 'extension' : status.update_required === true ? 'app' : null;
     const unlock = { can_unlock_inline: features.includes('unlock.inline'), unlock_hello: false, unlock_hello_auto: false,
       unlock_hello_pending: false, ask_unlock: false };
-    if (status.locked && unlock.can_unlock_inline) {
+    if (status.ui_stuck === true) unlock.ui_stuck = true;
+    else if (status.locked && unlock.can_unlock_inline) {
       try { unlock.unlock_hello = (await agent('unlock.options'))?.hello === true; } catch { /* password only */ }
       unlock.unlock_hello_auto = unlock.unlock_hello && helloAutoAllowed();
       unlock.unlock_hello_pending = !!helloPending;
@@ -3012,6 +3044,8 @@ pageHandlers['popup.state'] = async function popupState(msg, sender) {
     return offer && core && typeof core === 'object' ? { ...core, move_offer: offer } : core;
   }
   const url = await tabUrl(msg.tabId).catch(() => '');
+  const { broken } = await local.info();
+  if (broken) return { url, supported: isWebUrl(url), locked: true, no_vault: true, broken, browser: true };
   const status = await agent('status');
   if (status.vault === false) return { url, supported: isWebUrl(url), locked: true, no_vault: true, browser: true };
   const opened = !!pendingAsk && !!unlockAsk && unlockAsk.tabId === Number(msg.tabId) && Date.now() - unlockAsk.at < UNLOCK_ASK_TTL_MS;
@@ -3152,7 +3186,7 @@ function browserTeams() {
       get: async () => (await ext.storage.local.get(TEAMS_SEEN_KEY).catch(() => ({})))?.[TEAMS_SEEN_KEY] || {},
       set: (v) => ext.storage.local.set({ [TEAMS_SEEN_KEY]: v }),
     },
-    deviceName: () => 'Browser',
+    deviceName: () => deviceName(),
     homeName: () => t('bannerMyVault'),
     settings: async () => vaultConfig(),
     cloudState: ext.storage?.session ? {
@@ -3278,7 +3312,12 @@ Object.assign(pageHandlers, {
     return accountKeys.approvalCancel();
   },
 
+  /** `unsent` (and still signed in) while shared vaults have changes the server doesn't have, unless `discard_unsent`. */
   async 'account.sign-out'(msg) {
+    if (msg?.discard_unsent !== true && (await inBrowserMode())) {
+      const unsent = await browserTeams().sendUnsent().catch(() => 0);
+      if (unsent) return { ...(await account.status()), unsent };
+    }
     const out = await account.signOut({ alsoApp: msg?.also_app === true });
     await teamsInstance?.signedOut().catch(() => {});
     return out;
@@ -3316,6 +3355,23 @@ Object.assign(pageHandlers, {
     const file = await local.exportVault();
     if (!file) throw new PassError(ErrorCode.NO_VAULT, 'There is no vault in this browser yet');
     return { file: b64urlEncode(file), name: backupFileName() };
+  },
+
+  /** The user's explicit choice while the stored vault file doesn't open: its earlier copy is used, the file itself is kept. */
+  async 'vault.use-previous'(msg) {
+    requireBrowserVault();
+    if (msg.confirmed !== true) throw badParams('Not confirmed');
+    if (!(await inBrowserMode())) throw new PassError(ErrorCode.NOT_SUPPORTED, 'The vault in this browser is not in use');
+    await local.usePrevious();
+    return vaultState();
+  },
+
+  /** The stored file that doesn't open, or (`aside`) one kept after another copy took its place. Never counts as a backup. */
+  async 'vault.kept-file'(msg) {
+    requireBrowserVault();
+    const file = await local.keptFile({ aside: msg.aside === true });
+    if (!file) throw new PassError(ErrorCode.NOT_FOUND, 'There is no such file');
+    return { file: b64urlEncode(file), name: backupFileName().replace(/(\.[^.]*)$/, '-kept$1') };
   },
 
   /** Deletes the browser vault: only with a copy downloaded in the last hour, and with the master password. */

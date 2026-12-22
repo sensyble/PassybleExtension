@@ -404,7 +404,7 @@ export function showCrossBanner({ host, site = '', username = '', title = '', lo
   const who = `${username || t('commonNoUsername')} · ${t('crossSavedFor', site || title || '?')}`;
   const status = h('div', { class: 'status', role: 'status' });
   const addBtn = canAdd ? h('button', { class: like ? 'btn' : 'btn primary', type: 'button' }, t('crossAdd', host)) : null;
-  const copyBtn = canCopy ? h('button', { class: 'btn', type: 'button' }, t('crossCopy', host)) : null;
+  const copyBtn = canCopy ? h('button', { class: 'btn guarded', type: 'button' }, t('crossCopy', host)) : null;
   const laterBtn = h('button', { class: 'btn ghost', type: 'button' }, t('bannerNotNow'));
   const closeBtn = h('button', { class: 'icon-btn x', type: 'button', title: t('bannerNotNow'), 'aria-label': t('commonClose') }, uiIcon('close'));
   const lookalikeEl = like

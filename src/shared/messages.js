@@ -47,6 +47,8 @@ export const MSG = Object.freeze({
   verificationRequired: t('errVerificationRequired'),
   passkeysNeedApp: t('errPasskeysNeedApp'),
   backupFirst: t('errBackupFirst'),
+  vaultDamaged: t('errVaultDamaged'),
+  vaultNewer: t('vaultNewerText'),
   copyFailed: t('popupCopyFailed'),
   appUpdateRequired: t('errAppUpdateRequired'),
   extensionUpdateRequired: t('errExtensionUpdateRequired'),
@@ -79,9 +81,14 @@ export function isHostMissing(err) {
   return HOST_MISSING_RE.test(text) || (code === 'agent_unavailable' && /not found/i.test(text));
 }
 
-/** The app runs but stopped answering: it has to be quit first. */
+/** The app runs but stopped answering, or its windows did: it has to be quit first. */
 export function isAppFrozen(err) {
-  return err?.reason === 'app_frozen';
+  return err?.reason === 'app_frozen' || isAppStuck(err);
+}
+
+/** Only its windows hang: the vault and the master password still work from the browser. */
+export function isAppStuck(err) {
+  return err?.reason === 'app_stuck';
 }
 
 /** What to say when starting the app didn't help. */
@@ -125,7 +132,8 @@ function needsUpdate(context) {
 function reasonText(reason, context) {
   switch (reason) {
     case 'needs_update': return needsUpdate(context);
-    case 'app_frozen': return MSG.appFrozen;
+    case 'app_frozen':
+    case 'app_stuck': return MSG.appFrozen;
     case 'forms_off': return MSG.formsOff;
     case 'web_pages_only': return MSG.webPagesOnly;
     case 'pick_in_popup': return MSG.pickInPopup;
@@ -133,6 +141,8 @@ function reasonText(reason, context) {
     case 'nothing_to_undo': return MSG.nothingToUndo;
     case 'passkeys_need_app': return MSG.passkeysNeedApp;
     case 'backup_first': return MSG.backupFirst;
+    case 'vault_damaged': return MSG.vaultDamaged;
+    case 'vault_newer': return MSG.vaultNewer;
     case 'copy_failed': return MSG.copyFailed;
     case 'extension_update': return MSG.extensionUpdateRequired;
     case 'wrong_account_password': return MSG.wrongAccountPassword;

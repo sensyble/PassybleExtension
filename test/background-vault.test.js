@@ -637,6 +637,33 @@ test('the master password tip: set from the rule at a master password unlock, le
   delete local.vaultMasterPasswordTip;
 });
 
+test('the stored vault file doesn\'t open: the popup and the setup page say so; the earlier copy only on a confirmed request, the file kept', async () => {
+  const store = defaultVaultStore();
+  const good = await store.load();
+  const bad = new TextEncoder().encode(JSON.stringify({ ...JSON.parse(new TextDecoder().decode(good.file)), damaged: true }));
+  await store.save(good.id, bad);
+  for (const k of Object.keys(session)) delete session[k];
+  await import('../src/background.js?damaged');
+  const res = await send({ type: 'popup.unlock-password', password: MASTER }, page);
+  assert.equal(res.error.reason, 'vault_damaged');
+  const popup = await ok({ type: 'popup.state', tabId: 1 });
+  assert.deepEqual([popup.no_vault, popup.locked, popup.broken.kind, popup.broken.has_previous], [true, true, 'damaged', true]);
+  assert.equal((await ok({ type: 'vault.state' })).broken.kind, 'damaged');
+  assert.deepEqual((await store.load()).file, bad, 'nothing replaced by itself');
+
+  for (const type of ['vault.use-previous', 'vault.kept-file']) assert.equal(await send({ type, confirmed: true }, content), undefined, `${type}: extension pages only`);
+  assert.equal((await send({ type: 'vault.use-previous' }, page)).error.code, 'invalid_params');
+  const kept = await ok({ type: 'vault.kept-file' });
+  assert.match(kept.name, /^Passyble-\d{4}-\d{2}-\d{2}-kept\.vault$/);
+  const state = await ok({ type: 'vault.use-previous', confirmed: true });
+  assert.equal(state.broken, null);
+  assert.equal(state.locked, true);
+  assert.equal(state.aside.length, 1);
+  assert.deepEqual((await ok({ type: 'vault.kept-file', aside: true })).file, kept.file);
+  await ok({ type: 'popup.unlock-password', password: MASTER });
+  assert.equal((await ok({ type: 'popup.state', tabId: 1 })).locked, false);
+});
+
 test('switching to the app: the browser vault is locked and kept; the next requests go to the native host', async () => {
   const state = await ok({ type: 'vault.set-mode', mode: 'app' });
   assert.equal(state.mode, 'app');

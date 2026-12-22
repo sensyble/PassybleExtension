@@ -119,7 +119,7 @@ function setup({ members = [{ account: ME.account, role: 'manage', fingerprint: 
       confirmations: async () => ({ pending: structuredClone(pending) }),
       confirm: async (org, account, fingerprint) => { log.calls.push(`confirm:${account}`); log.confirmed.push({ org, account, fingerprint }); },
       putKeys: async () => ({}),
-      orgVaults: async () => ({ vaults: [{ id: 'reg-team', vault_id: VAULT, people }] }),
+      orgVaults: async () => { if (log.noVaultList) throw new Error('offline'); return { vaults: [{ id: 'reg-team', vault_id: VAULT, people }] }; },
       personKeys: async (org, account) => ({ keys: directory[account] ?? null, fingerprint: directory[account] ? fp(directory[account]) : '' }),
       secondPassword: async () => {},
     },
@@ -173,6 +173,16 @@ test('confirm: the compared keys are pinned first, then added, uploaded and reco
   assert.deepEqual(log.calls, ['pin:acc-bob', 'change:add:acc-bob', 'upload', 'confirm:acc-bob']);
   assert.equal(fp(pins.pins.get(BOB.account)), fp(BOB));
   assert.deepEqual(members.find((m) => m.account === BOB.account), { account: BOB.account, role: 'edit', fingerprint: fp(BOB) });
+});
+
+test('confirm: when the vault list can\'t be fetched, nothing is recorded, so the person still waits instead of being left out', async () => {
+  const { teams, log } = setup({ pending: [waiting(BOB)] });
+  await teams.refresh({ force: true });
+  log.noVaultList = true;
+  await assert.rejects(teams.confirm(TEAM, BOB.account, fp(BOB)), /offline/);
+  assert.deepEqual(log.confirmed, []);
+  log.noVaultList = false;
+  assert.equal((await teams.confirm(TEAM, BOB.account, fp(BOB))).added, 1);
 });
 
 test('attack: the service marks an unpinned account confirmed: nobody is added without the admin comparing', async () => {

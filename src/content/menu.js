@@ -47,6 +47,7 @@ const MENU_CSS = `
 .item + .item::before { content: ""; position: absolute; top: 0; left: 10px; right: 10px; height: 1px; background: var(--border); }
 .item:is(:hover, .active)::before, .item:is(:hover, .active) + .item::before { opacity: 0; }
 .item:hover { background: var(--fill-hover); }
+.menu[data-waiting] .item:hover:not(.active) { background: none; }
 /* The keyboard's entry: about 9% and bold; under the pointer it is only a hover (about 5%). */
 .item.active { background: var(--fill-selected); }
 .item.active .title { font-weight: 700; }

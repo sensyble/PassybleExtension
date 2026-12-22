@@ -132,7 +132,7 @@ export function showGeneratorOptions(field, { options, symbols, limits = {}, cur
       h('span', { 'aria-hidden': 'true' }, t('genAvoidEasyPins')))));
 
   const notes = h('div', { class: 'notes', id: id('notes'), 'aria-live': 'polite' });
-  const regenerate = h('button', { class: 'btn', type: 'button' }, uiIcon('retry', { size: 14 }), t('genRegenerate'));
+  const regenerate = h('button', { class: 'btn guarded', type: 'button' }, uiIcon('retry', { size: 14 }), t('genRegenerate'));
   const done = h('button', { class: 'btn primary', type: 'button' }, t('genDone'));
 
   const box = h('div', { class: 'gen-card card', role: 'dialog', 'aria-label': t('genOptionsTitle') },

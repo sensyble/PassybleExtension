@@ -19,6 +19,13 @@
 
   <main id="main">
     <div class="app-tip switch-tip" id="switch-tip" role="status" hidden></div>
+    <div class="local-reminder stuck-note" id="stuck-note" role="status" hidden>
+      <span class="local-reminder-icon" data-icon="alert" data-icon-size="18" aria-hidden="true"></span>
+      <div class="local-reminder-body">
+        <p class="local-reminder-title" data-i18n="popupFrozenTitle">Passyble isn't responding</p>
+        <p id="stuck-text"></p>
+      </div>
+    </div>
     <section class="view" id="view-loading"><div class="spinner" aria-label="Loading" data-i18n-aria-label="popupLoading"></div><p class="muted loading-text" id="loading-text" role="status"></p></section>
 
     <section class="view state" id="view-locked" hidden>
@@ -85,10 +92,10 @@
     </section>
 
     <section class="view state" id="view-novault" hidden>
-      <div class="state-icon" aria-hidden="true" data-icon="shield" data-icon-size="24"></div>
-      <h2 data-i18n="popupNoVaultTitle">No vault yet</h2>
-      <p class="state-lead" data-i18n="popupNoVaultText">Create a vault in this browser, or use the Passyble app for Google Drive sync.</p>
-      <button class="btn primary" id="novault-create" type="button"><span data-i18n="vaultCreate">Create a vault</span></button>
+      <div class="state-icon" id="novault-icon" aria-hidden="true" data-icon="shield" data-icon-size="24"></div>
+      <h2 id="novault-title" data-i18n="popupNoVaultTitle">No vault yet</h2>
+      <p class="state-lead" id="novault-text" data-i18n="popupNoVaultText">Create a vault in this browser, or use the Passyble app for Google Drive sync.</p>
+      <button class="btn primary" id="novault-create" type="button"><span id="novault-create-label" data-i18n="vaultCreate">Create a vault</span></button>
       <button class="btn" id="novault-drive" type="button"><span data-i18n="driveSyncTitle">Google Drive sync</span></button>
       <button class="btn" id="novault-signin" type="button"><span data-i18n="accountSignIn">Sign in</span></button>
     </section>

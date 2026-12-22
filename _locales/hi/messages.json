@@ -115,6 +115,50 @@
       }
     }
   },
+  "syncFilesWaiting_one": {
+    "message": "पासवर्ड सिंक हो गए हैं। अटैच की गई $COUNT$ फ़ाइल इंतज़ार में है। $REASON$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "The storage is full. Free up space and they upload by themselves."
+      }
+    }
+  },
+  "syncFilesWaiting_other": {
+    "message": "पासवर्ड सिंक हो गए हैं। अटैच की गई $COUNT$ फ़ाइलें इंतज़ार में हैं। $REASON$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "The storage is full. Free up space and they upload by themselves."
+      }
+    }
+  },
+  "syncFilesWhyServerTooOld": {
+    "message": "सर्वर अभी अटैच की गई फ़ाइलें नहीं रख सकता। Passyble Server अपडेट करें, फिर वे अपने आप अपलोड हो जाएँगी।"
+  },
+  "syncFilesWhyStorageFull": {
+    "message": "स्टोरेज भर गया है। जगह खाली करें, फिर वे अपने आप अपलोड हो जाएँगी।"
+  },
+  "syncFilesWhyTooLarge": {
+    "message": "सर्वर इतनी बड़ी फ़ाइलें स्वीकार नहीं करता। सर्वर एडमिन से अपलोड सीमा बढ़ाने को कहें।"
+  },
+  "syncFilesWhyOffline": {
+    "message": "फ़ाइलों के स्टोरेज तक नहीं पहुँचा जा सका। वे अगले सिंक पर अपलोड होंगी।"
+  },
+  "syncFilesWhyNotHere": {
+    "message": "ये इस डिवाइस पर नहीं हैं। जिस डिवाइस पर इन्हें जोड़ा गया था, उस पर Passyble खोलें।"
+  },
+  "syncFilesWhyLater": {
+    "message": "Passyble अगले सिंक पर फिर कोशिश करेगा।"
+  },
   "syncVaultUnnamed": {
     "message": "वॉल्ट"
   },
@@ -976,7 +1020,7 @@
     "message": "सर्वर का पता: आप Passyble ऐप में साइन इन करेंगे"
   },
   "serverHint": {
-    "message": "सर्वर पता या pass+server:// लिंक।"
+    "message": "अपने सर्वर का पता या आमंत्रण लिंक पेस्ट करें।"
   },
   "serverSignInOpened": {
     "message": "Passyble ने साइन इन विंडो खोल दी है। वहीं पूरा करें।"
@@ -2355,6 +2399,27 @@
   "accountSignOutAppToo": {
     "message": "इस कंप्यूटर पर Passyble ऐप से भी साइन आउट करें"
   },
+  "accountSignOutUnsent_one": {
+    "message": "$COUNT$ शेयर किए गए वॉल्ट में ऐसे बदलाव हैं जो अभी सिंक नहीं हुए। अभी साइन आउट करने पर वे खो जाएँगे।",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "accountSignOutUnsent_other": {
+    "message": "$COUNT$ शेयर किए गए वॉल्ट में ऐसे बदलाव हैं जो अभी सिंक नहीं हुए। अभी साइन आउट करने पर वे खो जाएँगे।",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "accountSignOutAnyway": {
+    "message": "साइन आउट करें और बदलाव छोड़ें"
+  },
   "accountOtherInBrowser": {
     "message": "Passyble ऐप $APP$ के रूप में साइन इन है; यह ब्राउज़र $BROWSER$ के रूप में।",
     "placeholders": {
@@ -2389,8 +2454,59 @@
   "popupFrozenText": {
     "message": "Passyble को बंद करें और फिर से खोलें। अगर यह बंद न हो, तो इसे Task Manager में बंद करें (Mac पर: Force Quit)।"
   },
+  "stuckLockedText": {
+    "message": "आप यहाँ अब भी अपने मास्टर पासवर्ड से अनलॉक कर सकते हैं। ऐप की विंडो वापस पाने के लिए Passyble को बंद करें और फिर से खोलें।"
+  },
+  "stuckOpenText": {
+    "message": "आपके लॉगिन यहाँ अब भी काम करते हैं। ऐप की विंडो वापस पाने के लिए Passyble को बंद करें और फिर से खोलें।"
+  },
   "popupNoVaultText": {
     "message": "इस ब्राउज़र में वॉल्ट बनाएं, या Google Drive सिंक के लिए Passyble ऐप इस्तेमाल करें।"
+  },
+  "vaultBrokenTitle": {
+    "message": "यह वॉल्ट नहीं खुल रहा"
+  },
+  "vaultBrokenText": {
+    "message": "इस ब्राउज़र ने $DATE$ को जो वॉल्ट फ़ाइल सेव की थी, वह खराब है। कुछ भी डिलीट नहीं हुआ है।",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultNewerText": {
+    "message": "इस वॉल्ट को Passyble के नए वर्शन ने सेव किया है। इसे खोलने के लिए Passyble एक्सटेंशन अपडेट करें। कुछ भी डिलीट नहीं हुआ है।"
+  },
+  "vaultBrokenOptions": {
+    "message": "देखें कि आप क्या कर सकते हैं"
+  },
+  "vaultUsePrevious": {
+    "message": "$DATE$ की कॉपी इस्तेमाल करें",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultUsePreviousUndated": {
+    "message": "पहले की कॉपी इस्तेमाल करें"
+  },
+  "vaultUsePreviousText": {
+    "message": "पहले की कॉपी आखिरी बदलाव से ठीक पहले सेव हुई थी, इसलिए हो सकता है कि वह बदलाव इसमें न हो। जो फ़ाइल नहीं खुल रही, वह रखी जाएगी।"
+  },
+  "vaultBrokenNoCopy": {
+    "message": "इस ब्राउज़र में पहले की कोई कॉपी नहीं है। बैकअप या किसी दूसरे डिवाइस की वॉल्ट फ़ाइल खोलें।"
+  },
+  "vaultSaveBroken": {
+    "message": "न खुलने वाली फ़ाइल सेव करें"
+  },
+  "vaultPreviousInUse": {
+    "message": "अब पहले की कॉपी इस्तेमाल हो रही है। इसे Passyble आइकॉन से अनलॉक करें।"
+  },
+  "errVaultDamaged": {
+    "message": "इस ब्राउज़र की वॉल्ट फ़ाइल खराब है। आप क्या कर सकते हैं, यह देखने के लिए Passyble आइकॉन पर क्लिक करें।"
   },
   "optionsLead": {
     "message": "Passyble इस ब्राउज़र में कैसे भरता है, सेव करता है और साइन इन करता है।"
@@ -2500,6 +2616,18 @@
   },
   "optionsSaveFile": {
     "message": "फ़ाइल सेव करें"
+  },
+  "optionsAsideTitle": {
+    "message": "वॉल्ट फ़ाइल जो नहीं खुली"
+  },
+  "optionsAsideText": {
+    "message": "$DATE$ को सेव हुई। इसे रखा गया है ताकि कुछ भी न खोए।",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
   },
   "passkeySaveVaultNamed": {
     "message": "$VAULT$ में",

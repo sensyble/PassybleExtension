@@ -1,4 +1,5 @@
-// `sync.now` answer: `{ synced, failed: [{ vault, reason }], no_sync }`, plus `browser: true` in browser mode.
+// `sync.now` answer: `{ synced, failed: [{ vault, reason }], no_sync }`, plus `browser: true` in browser mode and
+// `files_waiting: [{ vault, files, reason }]` when attached files of a synced vault couldn't go up yet.
 // An older desktop app answers "unknown method", reported as `not_supported` / `needs_update`.
 import { t, tp } from './i18n.js';
 import { friendlyError } from './messages.js';
@@ -6,12 +7,26 @@ import { friendlyError } from './messages.js';
 const MAX_NAME = 120;
 const MAX_REASON = 300;
 
+/** Why attached files wait (`FilesWaitReason` of the core) and what to do, in the browser's language. */
+const FILES_WHY = Object.freeze({
+  server_too_old: 'syncFilesWhyServerTooOld', storage_full: 'syncFilesWhyStorageFull', too_large: 'syncFilesWhyTooLarge',
+  offline: 'syncFilesWhyOffline', not_on_this_device: 'syncFilesWhyNotHere',
+});
+
+function filesWaiting(list) {
+  return (Array.isArray(list) ? list : [])
+    .map((f) => ({ vault: oneLine(f?.vault, MAX_NAME), files: Math.floor(Number(f?.files)) || 0, reason: oneLine(f?.reason, 40) }))
+    .filter((f) => f.files > 0);
+}
+
 export function syncResult(raw) {
   const n = Number(raw?.synced);
   const failed = (Array.isArray(raw?.failed) ? raw.failed : [])
     .filter((f) => f && typeof f === 'object')
     .map((f) => ({ vault: oneLine(f.vault, MAX_NAME), reason: oneLine(f.reason, MAX_REASON) }));
-  return { synced: Number.isFinite(n) && n > 0 ? Math.floor(n) : 0, failed, no_sync: raw?.no_sync === true, browser: raw?.browser === true };
+  const waiting = filesWaiting(raw?.files_waiting);
+  return { synced: Number.isFinite(n) && n > 0 ? Math.floor(n) : 0, failed, no_sync: raw?.no_sync === true, browser: raw?.browser === true,
+    ...(waiting.length ? { files_waiting: waiting } : {}) };
 }
 
 function oneLine(value, max) {
@@ -23,7 +38,7 @@ export function syncNeedsUpdate(err) {
   return err.reason === 'needs_update' || /unknown method/i.test(String(err.message || ''));
 }
 
-/** What to tell the user after a sync: `{ text, kind }` with kind done, failed, none, update or error. */
+/** What to tell the user after a sync: `{ text, kind }` with kind done, waiting (attached files), failed, none, update or error. */
 export function syncOutcome({ result = null, error = null } = {}) {
   if (error) {
     if (syncNeedsUpdate(error)) return { text: t('syncNeedsUpdate'), kind: 'update' };
@@ -40,5 +55,10 @@ export function syncOutcome({ result = null, error = null } = {}) {
     return { text, kind: 'failed' };
   }
   if (r.no_sync) return { text: r.browser ? t('syncNoneBrowser') : t('syncNoneApp'), kind: 'none' };
+  if (r.files_waiting) {
+    const count = r.files_waiting.reduce((sum, f) => sum + f.files, 0);
+    const why = t(FILES_WHY[r.files_waiting[0].reason] || 'syncFilesWhyLater');
+    return { text: tp('syncFilesWaiting', count, why), kind: 'waiting' };
+  }
   return { text: t('syncDone'), kind: 'done' };
 }

@@ -407,3 +407,47 @@ test('Windows Hello stuck in the app: after "Use master password instead" the ne
     end({ __error: { code: 'cancelled', message: 'unlock cancelled' } });
   });
 });
+
+test('ui_stuck in status: said at once, no Windows Hello asked or offered, the master password still works', async () => {
+  const state = inlineAgent();
+  const base = agent;
+  let stuck = true;
+  agent = (m, p) => {
+    if (m === 'status') return { ...base(m, p), ...(stuck ? { ui_stuck: true } : {}) };
+    if (m === 'unlock' && stuck) return { __error: { code: 'cancelled', message: 'unlock cancelled' } };
+    return base(m, p);
+  };
+  calls.length = 0;
+  const popup = await send({ type: 'popup.state', tabId: 1 }, popupSender);
+  assert.equal(popup.result.ui_stuck, true);
+  assert.equal(popup.result.can_unlock_inline, true);
+  assert.equal(popup.result.unlock_hello, false);
+  assert.ok(!methods().includes('unlock.options'), 'what Windows Hello can do is not asked');
+  const opts = await send({ type: 'unlock.options' }, contentSender);
+  assert.deepEqual(opts.result, { inline: true, locked: true, hello: false, hello_auto: false, hello_pending: false, stuck: true });
+  calls.length = 0;
+  for (const [msg, sender] of [[{ type: 'unlock.hello' }, contentSender], [{ type: 'popup.unlock-hello' }, popupSender], [{ type: 'popup.unlock' }, popupSender]]) {
+    const res = await send(msg, sender);
+    assert.equal(res.error?.reason, 'app_stuck', msg.type);
+  }
+  assert.ok(!methods().includes('unlock.hello'), 'Windows Hello is not started');
+  // Automatic calls do not back off: the app still answers.
+  assert.equal((await send({ type: 'popup.unlock-password', password: 'master' }, popupSender)).ok, true);
+  assert.equal(state.locked, false);
+
+  // It answers again: Windows Hello works as before, without a new popup in between.
+  state.locked = true;
+  stuck = false;
+  assert.equal((await send({ type: 'unlock.hello' }, contentSender)).ok, true);
+  const again = await send({ type: 'popup.state', tabId: 1 }, popupSender);
+  assert.equal('ui_stuck' in again.result, false);
+});
+
+test('a Windows Hello the person cancelled stays a cancel while the app is well', async () => {
+  inlineAgent();
+  const base = agent;
+  agent = (m, p) => (m === 'unlock.hello' ? { __error: { code: 'cancelled', message: 'cancelled' } } : base(m, p));
+  const res = await send({ type: 'popup.unlock-hello' }, popupSender);
+  assert.equal(res.error.code, 'cancelled');
+  assert.equal(res.error.reason, undefined);
+});

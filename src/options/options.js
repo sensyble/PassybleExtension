@@ -7,6 +7,7 @@ import { getNeverSave, removeNeverSave, NEVER_SAVE_KEY, NEVER_SAVE_CARDS_KEY } f
 import { applyI18n, t, tp } from '../shared/i18n.js';
 import { AUTO_LOCK_CHOICES, DELETE_BACKUP_MS, lockOnComputerLockSupported } from '../shared/vault-mode.js';
 import { downloadVaultFile } from '../shared/vault-file.js';
+import { brokenVaultText, savedAt } from '../shared/broken-vault.js';
 import { welcomeUrl } from '../shared/welcome-link.js';
 import { ACCOUNT_DATA, askDataConsent } from '../shared/data-consent.js';
 import { shortcutFromKeyEvent, shortcutsPageUrl, sortCommands } from '../shared/shortcuts.js';
@@ -145,10 +146,11 @@ async function send(type, payload = {}) {
 }
 
 let flashTimer = 0;
+/** A short notice; longer ones (an error and what to do about it) stay long enough to be read. */
 function flash(text) {
   $('saved').textContent = text;
   clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => { $('saved').textContent = ''; }, 1500);
+  flashTimer = setTimeout(() => { $('saved').textContent = ''; }, Math.max(1500, text.length * 80));
 }
 
 function showAgentStatus(kind, text) {
@@ -329,7 +331,7 @@ async function renderVault({ probe = false } = {}) {
   const installed = !browser && vault.app_installed === true;
   const gone = !browser && !installed && vault.app_gone === true;
   $('mode-text').textContent = browser
-    ? (vault.has_vault ? (vault.locked ? t('optionsModeBrowserLocked') : t('optionsModeBrowserUnlocked')) : t('optionsModeBrowserNone'))
+    ? vault.broken ? brokenVaultText(vault.broken) : (vault.has_vault ? (vault.locked ? t('optionsModeBrowserLocked') : t('optionsModeBrowserUnlocked')) : t('optionsModeBrowserNone'))
     : installed ? t('vaultAppInstalledHere') : gone ? t('optionsAppGone') : '';
   $('mode-text').hidden = !$('mode-text').textContent;
   $('mode-switch').hidden = installed;
@@ -485,6 +487,21 @@ function renderStorage() {
   $('local-only-row').hidden = !(local || drive);
   $('local-only-title').textContent = local ? t('localOnlyTitle') : drive ? t('driveNeedsAppShort') : '';
   $('local-only-text').textContent = local ? t('localOnlyBody') : drive ? t('driveRecordText') : '';
+  const kept = vault?.aside?.[0];
+  $('aside-row').hidden = !kept;
+  $('aside-text').textContent = kept && savedAt(kept.at) ? t('optionsAsideText', savedAt(kept.at)) : '';
+}
+
+async function saveAside() {
+  const btn = $('aside-save');
+  btn.disabled = true;
+  try {
+    downloadVaultFile(await send('vault.kept-file', { aside: true }), document);
+  } catch (err) {
+    flash(friendlyError(err));
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 async function saveVaultSetting(patch) {
@@ -505,6 +522,8 @@ async function downloadBackup() {
     downloadVaultFile(await send('vault.export'), document);
     flash(t('vaultCopySaved'));
     await renderVault();
+    // The deletion that asked for this copy goes on.
+    if (!$('delete-form').hidden) showDelete(true);
   } catch (err) {
     flash(friendlyError(err));
   } finally {
@@ -573,6 +592,7 @@ function setupVault() {
   $('use-app').addEventListener('click', switchMode);
   $('local-only-sync').addEventListener('click', () => { Promise.resolve(ext.tabs.create({ url: welcomeUrl('sync') })).catch(() => {}); });
   $('backup-download').addEventListener('click', downloadBackup);
+  $('aside-save').addEventListener('click', saveAside);
   $('delete-start').addEventListener('click', () => showDelete(true));
   $('delete-cancel').addEventListener('click', () => showDelete(false));
   $('delete-form').addEventListener('submit', deleteVault);
@@ -641,12 +661,20 @@ async function renderAccount() {
   if (st.app_syncing) accountRecheck = setTimeout(renderAccount, ACCOUNT_SYNC_RECHECK_MS);
 }
 
-function showSignOutForm(open) {
+let unsentVaults = 0; // shared vaults whose changes would be lost, once the sign-out said so
+
+function showSignOutForm(open, { unsent = 0 } = {}) {
+  unsentVaults = open ? unsent : 0;
   $('account-signout-form').hidden = !open;
+  $('account-signout-unsent').hidden = !unsentVaults;
+  $('account-signout-unsent').textContent = unsentVaults ? tp('accountSignOutUnsent', unsentVaults) : '';
+  $('account-signout-confirm-label').textContent = t(unsentVaults ? 'accountSignOutAnyway' : 'accountSignOut');
+  $('account-signout-confirm').classList.toggle('danger', !!unsentVaults);
+  $('account-signout-app-part').hidden = accountState?.app_peer?.same_account !== true;
   $('account-signout').hidden = open || !accountState?.signed_in;
   if (open) {
-    $('account-signout-app').checked = true;
-    $('account-signout-confirm').focus();
+    if (!unsentVaults) $('account-signout-app').checked = true;
+    $(unsentVaults ? 'account-signout-cancel' : 'account-signout-confirm').focus();
   }
 }
 
@@ -657,9 +685,10 @@ function signOutClicked() {
 
 function signOutConfirmed(e) {
   e.preventDefault();
-  const alsoApp = $('account-signout-app').checked;
+  const payload = { also_app: accountState?.app_peer?.same_account === true && $('account-signout-app').checked };
+  if (unsentVaults) payload.discard_unsent = true;
   showSignOutForm(false);
-  accountAction('account.sign-out', $('account-signout'), { also_app: alsoApp });
+  accountAction('account.sign-out', $('account-signout'), payload);
 }
 
 async function accountAction(type, btn, payload = {}) {
@@ -667,9 +696,12 @@ async function accountAction(type, btn, payload = {}) {
   const consent = type === 'account.sign-in' && signsInHere(accountState) ? askDataConsent(ACCOUNT_DATA) : null;
   btn.disabled = true;
   let inApp = false;
+  let unsent = 0;
   try {
     if (consent && !(await consent)) return;
-    inApp = (await send(type, payload))?.in_app === true;
+    const res = await send(type, payload);
+    inApp = res?.in_app === true;
+    unsent = Number(res?.unsent) || 0;
   } catch (err) {
     if (err.code !== 'cancelled') flash(type === 'account.sign-in' ? t('accountSignInFailed') : friendlyError(err));
   } finally {
@@ -677,6 +709,7 @@ async function accountAction(type, btn, payload = {}) {
   }
   await renderAccount();
   if (inApp) watchAccount();
+  if (unsent) showSignOutForm(true, { unsent });
 }
 
 function setupAccount() {

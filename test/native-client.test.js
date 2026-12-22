@@ -302,3 +302,18 @@ test('an app that is only starting gets the time the host needs, and a computer 
   ports2[0].reply({ id: 1, result: {} });
   await p;
 });
+
+test('the app answers but says its windows hang: a waiting unlock ends at once with its own reason, the rest goes on', async () => {
+  const { client, ports, clock } = watched();
+  const hello = client.request('unlock.hello');
+  const passkey = client.request('passkey.create');
+  clock.after(4000);
+  const asked = ports[0].sent.at(-1);
+  assert.equal(asked.method, 'status');
+  ports[0].reply({ id: asked.id, result: { locked: true, ui_stuck: true } });
+  await assert.rejects(hello, (e) => e.code === 'agent_unavailable' && e.reason === 'app_stuck');
+  assert.equal(client.pendingCount, 1, 'only the unlock: a passkey may be on its way already');
+  ports[0].reply({ id: 2, result: { ok: 1 } });
+  await passkey;
+  assert.equal(clock.count, 0);
+});

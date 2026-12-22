@@ -251,3 +251,25 @@ test('pageHasEffects: a dark-mode filter or a transform on <html> (IntersectionO
   assert.equal(ui.pageHasEffects(host), false);
   host.remove();
 });
+
+test('entries look inactive until a click counts, again after new entries, and the look never decides', async () => {
+  const { host, root, mount, remove } = ui.createHost('waitlook', '');
+  const box = ui.h('div', { class: 'pass-ui' });
+  root.append(box);
+  mount();
+  const guard = ui.createClickGuard(host, box);
+  const e = { isTrusted: true };
+  assert.equal(box.hasAttribute('data-waiting'), true);
+  box.removeAttribute('data-waiting');
+  assert.equal(guard.allows(e), false, 'only the look changed');
+  await tick(ui.MIN_VISIBLE_MS + 50);
+  assert.equal(box.hasAttribute('data-waiting'), false);
+  assert.equal(guard.allows(e), true);
+  guard.reset();
+  assert.equal(box.hasAttribute('data-waiting'), true);
+  assert.equal(guard.allows(e), false);
+  await tick(ui.MIN_VISIBLE_MS + 50);
+  assert.equal(box.hasAttribute('data-waiting'), false);
+  guard.disconnect();
+  remove();
+});

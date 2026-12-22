@@ -6,7 +6,8 @@ import { hydrateIcons, fillWordmark, icon } from '../shared/svg-icon.js';
 import { applyI18n, t } from '../shared/i18n.js';
 import { setupSteps, vaultStart } from './setup-steps.js';
 import { MASTER_CHECK_DEBOUNCE_MS, masterIssueTexts, masterOkText, masterRefusal } from '../shared/master-password.js';
-import { readVaultFile } from '../shared/vault-file.js';
+import { downloadVaultFile, readVaultFile } from '../shared/vault-file.js';
+import { brokenVaultText, usePreviousLabel } from '../shared/broken-vault.js';
 import { ACCOUNT_DATA, askDataConsent } from '../shared/data-consent.js';
 
 applyI18n(document);
@@ -128,6 +129,7 @@ function render() {
   const status = $('check-status');
   if (checking) status.textContent = t('optionsChecking');
   else if (lastError && !isHostMissing(lastError) && (lastError.code !== 'agent_unavailable' || isAppFrozen(lastError))) status.textContent = friendlyError(lastError);
+  else if (obs.agent?.status?.ui_stuck === true) status.textContent = t('errAppFrozen');
   else status.textContent = '';
 }
 
@@ -203,7 +205,7 @@ function pinHelp() {
   return kind === 'edge' ? t('welcomePinEdge') : t('welcomePinChrome');
 }
 
-const VAULT_PARTS = ['choice', 'create', 'open', 'drive', 'ready'];
+const VAULT_PARTS = ['choice', 'create', 'open', 'drive', 'ready', 'broken'];
 let vaultInfo = null; // vault.state: { mode, supported, host, has_vault, local_only, drive_needs_app, ... } or null (older background)
 let appGuide = true;  // the app checklist is on (polling popup.status)
 let busy = false;
@@ -234,7 +236,8 @@ function hasBrowserVault() {
 }
 
 function back() {
-  if (hasBrowserVault()) showReady();
+  if (vaultInfo?.broken) showBroken();
+  else if (hasBrowserVault()) showReady();
   else showVaultPart('choice');
 }
 
@@ -249,7 +252,8 @@ async function initVault() {
   $('choose-existing').hidden = !(vaultInfo.has_vault && vaultInfo.mode !== 'browser' && !vaultInfo.app_installed);
   $('browser-link').hidden = !!vaultInfo.app_installed;
   $('app-installed-line').hidden = !vaultInfo.app_installed;
-  if (start === 'drive') showDrive();
+  if (start === 'broken') showBroken();
+  else if (start === 'drive') showDrive();
   else if (start === 'ready') showReady();
   else if (start === 'app') showVaultPart(null, { app: true });
   else showVaultPart(start);
@@ -265,6 +269,48 @@ async function recheckApp() {
 function isWindows() {
   const nav = globalThis.navigator;
   return /win/i.test(nav?.userAgentData?.platform || nav?.platform || '') || /Windows/.test(nav?.userAgent || '');
+}
+
+/** The vault file kept here doesn't open: what happened and every way forward. Nothing is chosen for the person. */
+function showBroken() {
+  const broken = vaultInfo.broken;
+  $('broken-text').textContent = brokenVaultText(broken);
+  $('broken-how').textContent = broken.has_previous ? t('vaultUsePreviousText') : t('vaultBrokenNoCopy');
+  $('broken-previous').hidden = !broken.has_previous;
+  $('broken-previous-label').textContent = usePreviousLabel(broken);
+  $('broken-create').hidden = broken.has_previous;
+  $('broken-open').classList.toggle('primary', !broken.has_previous);
+  setFormMsg('broken-msg', '');
+  showVaultPart('broken');
+}
+
+async function usePrevious() {
+  if (busy) return;
+  busy = true;
+  $('broken-previous').disabled = true;
+  try {
+    vaultInfo = await send('vault.use-previous', { confirmed: true });
+    if (vaultInfo?.broken) { showBroken(); return; }
+    showReady();
+    $('ready-previous').hidden = false;
+  } catch (err) {
+    setFormMsg('broken-msg', friendlyError(err), 'error');
+  } finally {
+    busy = false;
+    $('broken-previous').disabled = false;
+  }
+}
+
+async function saveBroken() {
+  const btn = $('broken-save');
+  btn.disabled = true;
+  try {
+    downloadVaultFile(await send('vault.kept-file'), document);
+  } catch (err) {
+    setFormMsg('broken-msg', friendlyError(err), 'error');
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function showReady() {
@@ -565,6 +611,10 @@ $('choose-existing').addEventListener('click', useExisting);
 $('choose-app').addEventListener('click', () => showVaultPart(null, { app: true }));
 $('use-browser').addEventListener('click', (e) => { e.preventDefault(); showVaultPart('choice'); $('choose-drive').focus(); });
 for (const btn of document.querySelectorAll('[data-back]')) btn.addEventListener('click', back);
+$('broken-previous').addEventListener('click', usePrevious);
+$('broken-open').addEventListener('click', () => showVaultPart('open'));
+$('broken-create').addEventListener('click', () => showVaultPart('create'));
+$('broken-save').addEventListener('click', saveBroken);
 $('drive-check').addEventListener('click', checkApp);
 $('drive-use-app').addEventListener('click', useApp);
 $('create-sync').addEventListener('click', showDrive);

@@ -405,6 +405,7 @@ label.qrow-name { cursor: pointer; }
   border-radius: 16px; background: var(--surface); font-size: var(--fs-sm); }
 .app-tip-text { flex: 1; }
 .app-tip .btn { min-height: 30px; padding: 0 12px; }
+.stuck-note { margin: 12px var(--gutter) 0; }
 .switch-tip { margin: 12px var(--gutter) 0; padding: 8px 14px; }
 #ask-msg:empty { display: none; }
 #ask-msg.error { color: var(--danger); }

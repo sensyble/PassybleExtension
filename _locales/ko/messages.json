@@ -98,6 +98,37 @@
       }
     }
   },
+  "syncFilesWaiting_other": {
+    "message": "비밀번호는 동기화됐어요. 첨부 파일 $COUNT$개가 대기 중이에요. $REASON$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "The storage is full. Free up space and they upload by themselves."
+      }
+    }
+  },
+  "syncFilesWhyServerTooOld": {
+    "message": "서버가 아직 첨부 파일을 보관할 수 없어요. Passyble Server를 업데이트하면 자동으로 업로드돼요."
+  },
+  "syncFilesWhyStorageFull": {
+    "message": "저장 공간이 가득 찼어요. 공간을 비우면 자동으로 업로드돼요."
+  },
+  "syncFilesWhyTooLarge": {
+    "message": "서버가 이렇게 큰 파일을 받지 않아요. 서버 관리자에게 업로드 한도를 높여 달라고 요청하세요."
+  },
+  "syncFilesWhyOffline": {
+    "message": "파일 저장소에 연결할 수 없어요. 다음 동기화 때 업로드돼요."
+  },
+  "syncFilesWhyNotHere": {
+    "message": "이 기기에 파일이 없어요. 파일을 추가한 기기에서 Passyble을 여세요."
+  },
+  "syncFilesWhyLater": {
+    "message": "Passyble이 다음 동기화 때 다시 시도해요."
+  },
   "syncVaultUnnamed": {
     "message": "보관함"
   },
@@ -941,7 +972,7 @@
     "message": "서버 주소: Passyble 앱에서 로그인해요"
   },
   "serverHint": {
-    "message": "서버 주소 또는 pass+server:// 링크"
+    "message": "서버 주소나 초대 링크를 붙여넣으세요."
   },
   "serverSignInOpened": {
     "message": "Passyble에서 로그인 창을 열었어요. 그곳에서 마무리하세요."
@@ -2271,6 +2302,18 @@
   "accountSignOutAppToo": {
     "message": "이 컴퓨터의 Passyble 앱에서도 로그아웃"
   },
+  "accountSignOutUnsent_other": {
+    "message": "공유 보관함 $COUNT$개에 아직 동기화되지 않은 변경이 있어요. 지금 로그아웃하면 사라져요.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "accountSignOutAnyway": {
+    "message": "변경을 버리고 로그아웃"
+  },
   "accountOtherInBrowser": {
     "message": "Passyble 앱은 $APP$(으)로, 이 브라우저는 $BROWSER$(으)로 로그인되어 있습니다.",
     "placeholders": {
@@ -2305,8 +2348,59 @@
   "popupFrozenText": {
     "message": "Passyble을 종료한 뒤 다시 여세요. 종료되지 않으면 작업 관리자에서 끝내세요(Mac에서는 강제 종료)."
   },
+  "stuckLockedText": {
+    "message": "여기에서는 마스터 비밀번호로 계속 잠금을 해제할 수 있어요. 앱 창을 다시 사용하려면 Passyble을 종료한 뒤 다시 여세요."
+  },
+  "stuckOpenText": {
+    "message": "로그인은 여기에서 계속 사용할 수 있어요. 앱 창을 다시 사용하려면 Passyble을 종료한 뒤 다시 여세요."
+  },
   "popupNoVaultText": {
     "message": "이 브라우저에 보관함을 만들거나, Google Drive로 동기화하려면 Passyble 앱을 사용하세요."
+  },
+  "vaultBrokenTitle": {
+    "message": "이 보관함이 열리지 않아요"
+  },
+  "vaultBrokenText": {
+    "message": "이 브라우저가 $DATE$에 저장한 보관함 파일이 손상됐어요. 삭제된 것은 없어요.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultNewerText": {
+    "message": "더 새로운 버전의 Passyble이 이 보관함을 저장했어요. 열려면 Passyble 확장 프로그램을 업데이트하세요. 삭제된 것은 없어요."
+  },
+  "vaultBrokenOptions": {
+    "message": "해결 방법 보기"
+  },
+  "vaultUsePrevious": {
+    "message": "$DATE$ 사본 사용",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultUsePreviousUndated": {
+    "message": "이전 사본 사용"
+  },
+  "vaultUsePreviousText": {
+    "message": "이전 사본은 마지막 변경 직전에 저장된 것이라 그 변경은 빠져 있을 수 있어요. 열리지 않는 파일은 그대로 보관돼요."
+  },
+  "vaultBrokenNoCopy": {
+    "message": "이 브라우저에는 이전 사본이 없어요. 백업이나 다른 기기의 보관함 파일을 여세요."
+  },
+  "vaultSaveBroken": {
+    "message": "열리지 않는 파일 저장"
+  },
+  "vaultPreviousInUse": {
+    "message": "이제 이전 사본을 사용해요. Passyble 아이콘에서 잠금을 해제하세요."
+  },
+  "errVaultDamaged": {
+    "message": "이 브라우저의 보관함 파일이 손상됐어요. Passyble 아이콘을 클릭해 해결 방법을 확인하세요."
   },
   "optionsLead": {
     "message": "이 브라우저에서 Passyble이 입력하고, 저장하고, 로그인하는 방식을 정해요."
@@ -2416,6 +2510,18 @@
   },
   "optionsSaveFile": {
     "message": "파일 저장"
+  },
+  "optionsAsideTitle": {
+    "message": "열리지 않은 보관함 파일"
+  },
+  "optionsAsideText": {
+    "message": "$DATE$에 저장됨. 잃는 것이 없도록 보관 중이에요.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
   },
   "passkeySaveVaultNamed": {
     "message": "$VAULT$에 저장",

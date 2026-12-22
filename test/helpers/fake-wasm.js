@@ -304,6 +304,7 @@ export class BrowserAgent {
 
   unlock(password) {
     if (!this.vault) return err('no_vault');
+    if (this.vault.damaged) return err('internal', 'vault file is corrupt: an item'); // as the core words it
     if (this.vault.account) return err('invalid_params', 'This vault opens with your Passyble password');
     if (hex(keyOf(password)) !== this.vault.keyHex) return err('wrong_password', 'Wrong master password. Check Caps Lock and try again.');
     this._open();

@@ -132,6 +132,50 @@
       }
     }
   },
+  "syncFilesWaiting_one": {
+    "message": "Les mots de passe sont synchronisés. $COUNT$ fichier joint est en attente. $REASON$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "The storage is full. Free up space and they upload by themselves."
+      }
+    }
+  },
+  "syncFilesWaiting_other": {
+    "message": "Les mots de passe sont synchronisés. $COUNT$ fichiers joints sont en attente. $REASON$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "The storage is full. Free up space and they upload by themselves."
+      }
+    }
+  },
+  "syncFilesWhyServerTooOld": {
+    "message": "Le serveur ne peut pas encore conserver de fichiers joints. Mettez à jour Passyble Server et ils seront envoyés automatiquement."
+  },
+  "syncFilesWhyStorageFull": {
+    "message": "Le stockage est plein. Libérez de l’espace et ils seront envoyés automatiquement."
+  },
+  "syncFilesWhyTooLarge": {
+    "message": "Le serveur n’accepte pas de fichiers aussi volumineux. Demandez à l’administrateur du serveur d’augmenter la limite d’envoi."
+  },
+  "syncFilesWhyOffline": {
+    "message": "Le stockage des fichiers est injoignable. Ils seront envoyés à la prochaine synchronisation."
+  },
+  "syncFilesWhyNotHere": {
+    "message": "Ils ne sont pas sur cet appareil. Ouvrez Passyble sur l’appareil où ils ont été ajoutés."
+  },
+  "syncFilesWhyLater": {
+    "message": "Passyble réessaiera à la prochaine synchronisation."
+  },
   "syncVaultUnnamed": {
     "message": "Coffre"
   },
@@ -1011,7 +1055,7 @@
     "message": "Adresse du serveur : vous vous connecterez dans l’application Passyble"
   },
   "serverHint": {
-    "message": "Adresse du serveur ou lien pass+server://."
+    "message": "Collez l’adresse de votre serveur ou le lien d’invitation."
   },
   "serverSignInOpened": {
     "message": "Passyble a ouvert la fenêtre de connexion. Terminez-y l’opération."
@@ -2421,6 +2465,27 @@
   "accountSignOutAppToo": {
     "message": "Se déconnecter aussi de l’application Passyble sur cet ordinateur"
   },
+  "accountSignOutUnsent_one": {
+    "message": "$COUNT$ coffre partagé contient des modifications pas encore synchronisées. Si vous vous déconnectez maintenant, elles seront perdues.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "accountSignOutUnsent_other": {
+    "message": "$COUNT$ coffres partagés contiennent des modifications pas encore synchronisées. Si vous vous déconnectez maintenant, elles seront perdues.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "accountSignOutAnyway": {
+    "message": "Se déconnecter et perdre les modifications"
+  },
   "accountOtherInBrowser": {
     "message": "L’application Passyble est connectée en tant que $APP$ ; ce navigateur, en tant que $BROWSER$.",
     "placeholders": {
@@ -2455,8 +2520,59 @@
   "popupFrozenText": {
     "message": "Quittez Passyble et rouvrez-le. S’il ne se ferme pas, arrêtez-le dans le Gestionnaire des tâches (sur Mac : Forcer à quitter)."
   },
+  "stuckLockedText": {
+    "message": "Vous pouvez toujours déverrouiller ici avec votre mot de passe principal. Pour retrouver les fenêtres de l’application, quittez Passyble et rouvrez-le."
+  },
+  "stuckOpenText": {
+    "message": "Vos identifiants fonctionnent toujours ici. Pour retrouver les fenêtres de l’application, quittez Passyble et rouvrez-le."
+  },
   "popupNoVaultText": {
     "message": "Créez un coffre dans ce navigateur, ou utilisez l’application Passyble pour la synchronisation Google Drive."
+  },
+  "vaultBrokenTitle": {
+    "message": "Ce coffre ne s’ouvre pas"
+  },
+  "vaultBrokenText": {
+    "message": "Le fichier de coffre enregistré par ce navigateur le $DATE$ est endommagé. Rien n’a été supprimé.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultNewerText": {
+    "message": "Une version plus récente de Passyble a enregistré ce coffre. Mettez à jour l’extension Passyble pour l’ouvrir. Rien n’a été supprimé."
+  },
+  "vaultBrokenOptions": {
+    "message": "Voir les solutions"
+  },
+  "vaultUsePrevious": {
+    "message": "Utiliser la copie du $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultUsePreviousUndated": {
+    "message": "Utiliser la copie précédente"
+  },
+  "vaultUsePreviousText": {
+    "message": "La copie précédente a été enregistrée juste avant la dernière modification, qui peut donc manquer. Le fichier qui ne s’ouvre pas est conservé."
+  },
+  "vaultBrokenNoCopy": {
+    "message": "Il n’y a pas de copie précédente dans ce navigateur. Ouvrez un fichier de coffre provenant d’une sauvegarde ou d’un autre appareil."
+  },
+  "vaultSaveBroken": {
+    "message": "Enregistrer le fichier qui ne s’ouvre pas"
+  },
+  "vaultPreviousInUse": {
+    "message": "La copie précédente est maintenant utilisée. Déverrouillez-la depuis l’icône Passyble."
+  },
+  "errVaultDamaged": {
+    "message": "Le fichier de coffre de ce navigateur est endommagé. Cliquez sur l’icône Passyble pour voir les solutions."
   },
   "optionsLead": {
     "message": "Comment Passyble remplit, enregistre et vous connecte dans ce navigateur."
@@ -2566,6 +2682,18 @@
   },
   "optionsSaveFile": {
     "message": "Enregistrer le fichier"
+  },
+  "optionsAsideTitle": {
+    "message": "Fichier de coffre qui ne s’est pas ouvert"
+  },
+  "optionsAsideText": {
+    "message": "Enregistré le $DATE$. Conservé pour que rien ne soit perdu.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
   },
   "passkeySaveVaultNamed": {
     "message": "Dans $VAULT$",
