@@ -2348,6 +2348,12 @@
   "popupFrozenText": {
     "message": "Passyble を終了して開き直してください。終了できない場合は、タスク マネージャーで終了してください（Mac では「強制終了」）。"
   },
+  "stuckLockedText": {
+    "message": "ここではマスターパスワードで引き続きロックを解除できます。アプリのウィンドウを元に戻すには、Passyble を終了して開き直してください。"
+  },
+  "stuckOpenText": {
+    "message": "ログイン情報はここで引き続き使えます。アプリのウィンドウを元に戻すには、Passyble を終了して開き直してください。"
+  },
   "popupNoVaultText": {
     "message": "このブラウザーに保管庫を作成するか、Google Drive で同期するなら Passyble アプリを使ってください。"
   },

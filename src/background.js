@@ -5,7 +5,7 @@
 // through and is never logged. Secret copies are made by the desktop app when it can, which keeps them
 // out of clipboard history.
 import { ext, isGecko } from './shared/api.js';
-import { NativeClient } from './background/native-client.js';
+import { appStuck, asksPerson, NativeClient } from './background/native-client.js';
 import { ErrorCode, PassError, Reason, canTryAgain } from './shared/errors.js';
 import { getSettings, onSettingsChanged } from './shared/settings.js';
 import { shouldOfferPendingOtp, latePendingOtp, PENDING_OTP_WINDOW_MS } from './shared/otp-logic.js';
@@ -125,7 +125,8 @@ let unavailableUntil = 0;
 let unavailableWhy = null; // the reason of that failure: 'app_frozen', or null for "not running"
 
 function noteUnavailable(err) {
-  if (err.code !== ErrorCode.AGENT_UNAVAILABLE) return;
+  // Only its windows hang: it still answers.
+  if (err.code !== ErrorCode.AGENT_UNAVAILABLE || err.reason === Reason.APP_STUCK) return;
   unavailableUntil = Date.now() + BACKOFF_MS;
   unavailableWhy = err.reason === Reason.APP_FROZEN ? err.reason : null;
 }
@@ -144,6 +145,26 @@ const RETRY_ON_NEW_PORT = new Set([
 
 function retryOnNewPort(method, err) {
   return RETRY_ON_NEW_PORT.has(method) && err?.portClosed === true && !isHostMissing(err);
+}
+
+let uiStuck = false; // the last `status`: the app's windows hang, so it can't ask the person anything
+
+/** The app turned a request down that asks the person something: because its windows hang? */
+async function stuckInstead(method, err) {
+  if (!asksPerson(method)) return false;
+  const refused = err.code === ErrorCode.CANCELLED || err.code === ErrorCode.TIMEOUT
+    || (err.code === ErrorCode.NOT_SUPPORTED && method === 'unlock.hello');
+  if (!refused) return false;
+  return askUiStuck();
+}
+
+async function askUiStuck() {
+  try {
+    uiStuck = (await client.request('status')).ui_stuck === true;
+  } catch {
+    uiStuck = false;
+  }
+  return uiStuck;
 }
 
 /**
@@ -166,8 +187,10 @@ async function agent(method, params = {}, { automatic = false, confirmed = false
     }
     unavailableUntil = 0;
     noteAgentOutcome(null);
+    if (method === 'status') uiStuck = result?.ui_stuck === true;
     return result;
   } catch (err) {
+    if (await stuckInstead(method, PassError.from(err))) throw appStuck();
     const e = PassError.from(err);
     noteUnavailable(e);
     noteAgentOutcome(err);
@@ -779,6 +802,8 @@ async function unlockOptions() {
   const browser = features.includes('vault.browser') ? { browser: true } : {};
   if (!features.includes('unlock.inline')) return { inline: false, locked: !!status.locked, hello: false, hello_auto: false, hello_pending: false };
   if (!status.locked) return { inline: true, locked: false, hello: false, hello_auto: false, hello_pending: false, ...browser };
+  // Its windows hang: the master password only, without waiting for what Windows Hello can do.
+  if (status.ui_stuck === true) return { inline: true, locked: true, hello: false, hello_auto: false, hello_pending: false, stuck: true };
   const opts = await asked;
   const hello = opts?.hello === true;
   return { inline: true, locked: opts?.locked !== false, hello, hello_auto: hello && helloAutoAllowed(), hello_pending: !!helloPending, ...browser };
@@ -798,16 +823,22 @@ function helloDeclined() {
   helloDeclinedAt = Date.now();
 }
 
+async function helloCall(forItem) {
+  // The last `status` said its windows hang: asked once more, so nobody waits for a Windows Hello that never comes.
+  if (uiStuck && !(await inBrowserMode()) && await askUiStuck()) throw appStuck();
+  return unlockCall('unlock.hello', forParams(forItem));
+}
+
 function helloUnlock(forItem = null) {
   if (!helloPending) {
-    const asked = unlockCall('unlock.hello', forParams(forItem)).then((res) => {
+    const asked = helloCall(forItem).then((res) => {
       unlockedHere();
       return res;
     }, (err) => {
       const code = PassError.from(err).code;
       if (code === ErrorCode.CANCELLED || code === ErrorCode.NOT_SUPPORTED) helloDeclined();
       // Nobody answered the prompt: it is called off, so the next click gets a new one.
-      if (code === ErrorCode.TIMEOUT) unlockCall('unlock.cancel').catch(() => {});
+      if (code === ErrorCode.TIMEOUT || PassError.from(err).reason === Reason.APP_STUCK) unlockCall('unlock.cancel').catch(() => {});
       throw err;
     }).finally(() => { if (helloPending === asked) helloPending = null; });
     helloPending = asked;
@@ -2407,7 +2438,8 @@ const pageHandlers = {
     const readOnly = extensionBlocked ? 'extension' : status.update_required === true ? 'app' : null;
     const unlock = { can_unlock_inline: features.includes('unlock.inline'), unlock_hello: false, unlock_hello_auto: false,
       unlock_hello_pending: false, ask_unlock: false };
-    if (status.locked && unlock.can_unlock_inline) {
+    if (status.ui_stuck === true) unlock.ui_stuck = true;
+    else if (status.locked && unlock.can_unlock_inline) {
       try { unlock.unlock_hello = (await agent('unlock.options'))?.hello === true; } catch { /* password only */ }
       unlock.unlock_hello_auto = unlock.unlock_hello && helloAutoAllowed();
       unlock.unlock_hello_pending = !!helloPending;

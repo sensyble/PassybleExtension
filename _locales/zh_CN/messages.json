@@ -2348,6 +2348,12 @@
   "popupFrozenText": {
     "message": "请退出 Passyble 并重新打开。如果无法退出，请在任务管理器中结束它（Mac 上使用“强制退出”）。"
   },
+  "stuckLockedText": {
+    "message": "你仍可在此用主密码解锁。要恢复应用窗口，请退出 Passyble 并重新打开。"
+  },
+  "stuckOpenText": {
+    "message": "你的登录信息在此仍可使用。要恢复应用窗口，请退出 Passyble 并重新打开。"
+  },
   "popupNoVaultText": {
     "message": "在此浏览器中创建密码库，或使用 Passyble 应用进行 Google Drive 同步。"
   },

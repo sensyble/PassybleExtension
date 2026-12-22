@@ -498,3 +498,43 @@ test('Windows Hello nobody answers: after a while the form says where to look', 
     globalThis.setTimeout = real;
   }
 });
+
+test('ui_stuck: "Passyble isn\'t responding" at once above the password form, no Windows Hello, no "Open Passyble"', async () => {
+  app({ state: { ...LOCKED, ui_stuck: true }, hello: true, auto: true });
+  const { $, window } = await openPopup();
+  assert.equal($('view-locked').hidden, false);
+  assert.equal($('stuck-note').hidden, false);
+  assert.match($('stuck-note').textContent, /Passyble isn't responding/);
+  assert.match($('stuck-text').textContent, /unlock here with your master password.*quit Passyble and open it again/);
+  assert.equal(sent('popup.unlock-hello').length, 0, 'does not start on its own');
+  assert.equal($('unlock-hello').hidden, true);
+  assert.equal($('unlock-app').hidden, true);
+  await submit($, window, 'master');
+  assert.equal($('view-list').hidden, false, 'the master password works');
+});
+
+test('ui_stuck while unlocked: the logins stay, with the note; without it there is none', async () => {
+  reply = (msg) => ({ ok: true, result: msg.type === 'popup.state' ? { ...UNLOCKED, ui_stuck: true } : null });
+  const { $ } = await openPopup();
+  assert.equal($('view-list').hidden, false);
+  assert.equal($('stuck-note').hidden, false);
+  assert.match($('stuck-text').textContent, /Your logins still work here/);
+  reply = (msg) => ({ ok: true, result: msg.type === 'popup.state' ? UNLOCKED : null });
+  assert.equal((await openPopup()).$('stuck-note').hidden, true);
+});
+
+test('the windows hang while Windows Hello or "Open Passyble" is asked: the form stays with the note, Cancel too', async () => {
+  for (const [type, button] of [['popup.unlock-hello', 'unlock-hello'], ['popup.unlock', 'unlock-app']]) {
+    app({ hello: true });
+    const base = reply;
+    reply = (msg) => (msg.type === type ? { ok: false, error: { code: 'agent_unavailable', message: 'x', reason: 'app_stuck' } } : base(msg));
+    const { $ } = await openPopup();
+    $(button).click();
+    await flush();
+    await flush();
+    assert.equal($('view-locked').hidden, false, type);
+    assert.equal($('stuck-note').hidden, false);
+    assert.equal($(button).hidden, true, 'not offered again');
+    assert.equal($('master').disabled, false);
+  }
+});

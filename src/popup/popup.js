@@ -6,7 +6,7 @@ import { mountServerPair } from '../ui/server-pair.js';
 import { openMenu, closeMenu } from '../ui/popover.js';
 import { attachTooltip } from '../ui/tooltip.js';
 import { SENSYBLE_URL } from '../shared/credit.js';
-import { friendlyError, isAppFrozen, isHostMissing, MSG, startError } from '../shared/messages.js';
+import { friendlyError, isAppFrozen, isAppStuck, isHostMissing, MSG, startError } from '../shared/messages.js';
 import { icon, hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
 import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountEditor } from './editor.js';
@@ -93,6 +93,7 @@ function show(view) {
   $('menu-btn').hidden = view === 'edit';
   if (lastStatus !== null) setStatus(lastStatus);
   renderSyncButton(view);
+  renderStuck(view);
   if (view !== 'edit' && editor?.isOpen) editor.clear();
   // A quick action's view stays while the unlock form asks for it (its Cancel comes back to it).
   if (view !== 'qa' && view !== 'locked' && quick?.isOpen) quick.clear();
@@ -102,6 +103,14 @@ function show(view) {
   if (view !== 'item' && itemViewer?.isOpen) itemViewer.clear();
   // An unverified copy's review is read again each time it opens (its version must be the one shown).
   if (view !== 'review' && quarantineReview?.isOpen) quarantineReview.clear();
+}
+
+/** The app's windows hang, but it answers: said above what still works. */
+function renderStuck(view) {
+  const locked = view === 'locked';
+  const on = !!state?.ui_stuck && (locked || view === 'list');
+  if (on) $('stuck-text').textContent = t(locked || state.locked ? 'stuckLockedText' : 'stuckOpenText');
+  $('stuck-note').hidden = !on;
 }
 
 function setStatus(kind) {
@@ -1751,9 +1760,11 @@ function showLocked({ cancellable = false, auto = false } = {}) {
   $('unlock').hidden = inline;
   const browser = !!state?.browser;
   const linked = browser && !!state?.account_unlock;
-  $('unlock-alt').hidden = (!inline || browser) && !cancellable && !linked;
-  $('unlock-app').hidden = !inline || browser;
-  $('unlock-hello').hidden = !(inline && state?.unlock_hello);
+  // Neither its window nor Windows Hello comes while the app's windows hang.
+  const noApp = !inline || browser || !!state?.ui_stuck;
+  $('unlock-alt').hidden = noApp && !cancellable && !linked;
+  $('unlock-app').hidden = noApp;
+  $('unlock-hello').hidden = !(inline && state?.unlock_hello && !state.ui_stuck);
   $('unlock-cancel').hidden = !cancellable;
   // The quick actions on the unlock card; not while it stands in for an action or the in-page menu's unlock.
   placeQuickRow(cancellable || state?.ask_unlock ? null : 'locked');
@@ -1763,7 +1774,7 @@ function showLocked({ cancellable = false, auto = false } = {}) {
   $('master').value = '';
   $('unlock-secret-key').value = '';
   (inline ? $('master') : $('unlock')).focus();
-  if (auto && inline && state?.unlock_hello && (state.unlock_hello_auto || state.unlock_hello_pending)) startHello();
+  if (auto && inline && state?.unlock_hello && !state.ui_stuck && (state.unlock_hello_auto || state.unlock_hello_pending)) startHello();
 }
 
 // Resolves once the vault is unlocked (Cancel rejects with `cancelled`). `then`: what the background finishes by itself
@@ -1860,6 +1871,11 @@ function unlockFailed(err) {
   setUnlockBusy(false);
   // The vault file itself doesn't open: the password can't help, the ways forward can.
   if (err?.reason === 'vault_damaged' || err?.reason === 'vault_newer') { load(); return; }
+  if (isAppStuck(err) && state?.can_unlock_inline) {
+    state = { ...state, ui_stuck: true };
+    showLocked({ cancellable: !$('unlock-cancel').hidden });
+    return;
+  }
   if (err?.code === 'agent_unavailable') {
     showOffline(offlineKind(err));
     return;

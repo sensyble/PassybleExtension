@@ -23,7 +23,7 @@ import { isPlainPassword, wordsOf } from '../shared/generator.js';
 import { prefersNoSymbols, generatorOptions } from '../shared/generate-prefs.js';
 import { passwordRulesOf, passwordLimitsOf } from './password-rules.js';
 import { planFor, agentCanMake, makeLocally, strengthOf } from './generate-plan.js';
-import { friendlyError, isHostMissing } from '../shared/messages.js';
+import { friendlyError, isAppStuck, isHostMissing } from '../shared/messages.js';
 import { matchLogins } from './suggest.js';
 import { t } from '../shared/i18n.js';
 import { canReveal, vaultLabel, vaultTable } from '../shared/vaults.js';
@@ -1050,10 +1050,10 @@ function showUnlockChoices(field, opts, { prompt = '', message = '', focusFrame 
   if (opts.hello) entries.push({ kind: 'unlock-hello', title: t('menuUnlockHello'), icon: 'hello', separatorBefore: !!frame });
   if (!frame) entries.push({ kind: 'unlock-password', title: t('menuUnlockPassword'), icon: 'lock' });
   // Browser-only vault: there is no app to open.
-  if (!opts.browser) entries.push({ kind: 'unlock-app', title: t('commonOpenPassyble'), subtitle: t('commonUnlockInApp'), icon: 'external', separatorBefore: true });
+  if (!opts.browser && !opts.stuck) entries.push({ kind: 'unlock-app', title: t('commonOpenPassyble'), subtitle: t('commonUnlockInApp'), icon: 'external', separatorBefore: true });
   menuModel = { ...(menuModel || {}), field, view: 'unlock', opts, prompt };
-  ensureMenu().update({ status: 'message', heading: t('menuHeadingLocked'), entries, preselect: true, frame,
-    message: message || prompt || t('menuUnlockToSee') });
+  ensureMenu().update({ status: 'message', heading: t(opts.stuck ? 'popupFrozenTitle' : 'menuHeadingLocked'), entries, preselect: true, frame,
+    message: message || (opts.stuck ? t('stuckLockedText') : prompt || t('menuUnlockToSee')) });
 }
 
 async function startHello(field, opts, prompt = '') {
@@ -1069,7 +1069,8 @@ async function startHello(field, opts, prompt = '') {
     // The user moved on to the password (or another Hello) meanwhile.
     if (run !== helloRun || m.field !== field) return;
     const again = (message, extra = {}) => showUnlockChoices(field, { ...opts, ...extra }, { prompt, message, focusFrame: true });
-    if (err.code === 'agent_unavailable') m.update({ status: 'unavailable', message: errorMessage(err) });
+    if (isAppStuck(err)) again('', { hello: false, stuck: true });
+    else if (err.code === 'agent_unavailable') m.update({ status: 'unavailable', message: errorMessage(err) });
     else if (err.code === 'cancelled') again(t('menuHelloCancelledPassword'));
     // Hello turned off, or the master password is due.
     else if (err.code === 'not_supported') again(friendlyError(err, { context: 'unlock' }), { hello: false });

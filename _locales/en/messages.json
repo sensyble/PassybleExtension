@@ -3097,6 +3097,14 @@
     "message": "Quit Passyble and open it again. If it won't quit, end it in Task Manager (on a Mac: Force Quit).",
     "description": "Popup, under \"Passyble isn't responding\": the way forward. Task Manager and Force Quit are the names Windows and macOS use."
   },
+  "stuckLockedText": {
+    "message": "You can still unlock here with your master password. To get the app's windows back, quit Passyble and open it again.",
+    "description": "Popup, in-page menu and passkey card, under \"Passyble isn't responding\", while the vault is locked: the app's windows hang, but unlocking with the master password in the browser still works."
+  },
+  "stuckOpenText": {
+    "message": "Your logins still work here. To get the app's windows back, quit Passyble and open it again.",
+    "description": "Popup, under \"Passyble isn't responding\", while the vault is unlocked: the app's windows hang, but the logins still work in the browser."
+  },
   "popupNoVaultText": {
     "message": "Create a vault in this browser, or use the Passyble app for Google Drive sync.",
     "description": "Popup, browser mode with no vault yet: what the user can do."

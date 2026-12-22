@@ -2454,6 +2454,12 @@
   "popupFrozenText": {
     "message": "Passyble को बंद करें और फिर से खोलें। अगर यह बंद न हो, तो इसे Task Manager में बंद करें (Mac पर: Force Quit)।"
   },
+  "stuckLockedText": {
+    "message": "आप यहाँ अब भी अपने मास्टर पासवर्ड से अनलॉक कर सकते हैं। ऐप की विंडो वापस पाने के लिए Passyble को बंद करें और फिर से खोलें।"
+  },
+  "stuckOpenText": {
+    "message": "आपके लॉगिन यहाँ अब भी काम करते हैं। ऐप की विंडो वापस पाने के लिए Passyble को बंद करें और फिर से खोलें।"
+  },
   "popupNoVaultText": {
     "message": "इस ब्राउज़र में वॉल्ट बनाएं, या Google Drive सिंक के लिए Passyble ऐप इस्तेमाल करें।"
   },

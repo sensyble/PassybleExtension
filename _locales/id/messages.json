@@ -2348,6 +2348,12 @@
   "popupFrozenText": {
     "message": "Tutup Passyble lalu buka lagi. Jika tidak mau tertutup, akhiri di Task Manager (di Mac: Paksa Keluar)."
   },
+  "stuckLockedText": {
+    "message": "Anda masih bisa membuka kunci di sini dengan kata sandi utama. Agar jendela aplikasi berfungsi lagi, tutup Passyble lalu buka lagi."
+  },
+  "stuckOpenText": {
+    "message": "Info masuk Anda masih berfungsi di sini. Agar jendela aplikasi berfungsi lagi, tutup Passyble lalu buka lagi."
+  },
   "popupNoVaultText": {
     "message": "Buat brankas di browser ini, atau gunakan aplikasi Passyble untuk sinkronisasi Google Drive."
   },

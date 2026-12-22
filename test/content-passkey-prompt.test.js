@@ -404,6 +404,25 @@ test('locked with the list kept: "Unlock and sign in" unlocks for that login (Wi
   assert.equal(locked, false);
 });
 
+test('the app says its windows hang: the card offers the master password at once, without Windows Hello', async () => {
+  const real = responses['unlock.options'];
+  responses['unlock.options'] = () => ({ ok: true, result: { inline: true, locked, hello: false, stuck: true } });
+  locked = true;
+  bridge.completed.length = 0;
+  await pageAsks();
+  const hellos = count('unlock.hello');
+  await settle();
+  await click(button('Unlock and sign in'));
+  await tick(40);
+  assert.equal(count('unlock.hello'), hellos);
+  assert.match(cardText(), /unlock here with your master password.*quit Passyble and open it again/);
+  await click(button('Cancel'));
+  responses['unlock.options'] = real;
+  locked = false;
+  bridge.request(null);
+  await tick(10);
+});
+
 test('"Not now": the request stays pending, and the card stays away for the site on this page', async () => {
   bridge.completed.length = 0;
   await pageAsks();

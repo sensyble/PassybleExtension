@@ -2520,6 +2520,12 @@
   "popupFrozenText": {
     "message": "Quittez Passyble et rouvrez-le. S’il ne se ferme pas, arrêtez-le dans le Gestionnaire des tâches (sur Mac : Forcer à quitter)."
   },
+  "stuckLockedText": {
+    "message": "Vous pouvez toujours déverrouiller ici avec votre mot de passe principal. Pour retrouver les fenêtres de l’application, quittez Passyble et rouvrez-le."
+  },
+  "stuckOpenText": {
+    "message": "Vos identifiants fonctionnent toujours ici. Pour retrouver les fenêtres de l’application, quittez Passyble et rouvrez-le."
+  },
   "popupNoVaultText": {
     "message": "Créez un coffre dans ce navigateur, ou utilisez l’application Passyble pour la synchronisation Google Drive."
   },

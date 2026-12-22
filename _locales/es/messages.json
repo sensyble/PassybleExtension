@@ -2520,6 +2520,12 @@
   "popupFrozenText": {
     "message": "Cierra Passyble y ábrelo de nuevo. Si no se cierra, finalízalo en el Administrador de tareas (en Mac: Forzar salida)."
   },
+  "stuckLockedText": {
+    "message": "Aún puedes desbloquear aquí con tu contraseña maestra. Para recuperar las ventanas de la aplicación, cierra Passyble y ábrelo de nuevo."
+  },
+  "stuckOpenText": {
+    "message": "Tus inicios de sesión siguen funcionando aquí. Para recuperar las ventanas de la aplicación, cierra Passyble y ábrelo de nuevo."
+  },
   "popupNoVaultText": {
     "message": "Crea una bóveda en este navegador o usa la app de Passyble para sincronizar con Google Drive."
   },

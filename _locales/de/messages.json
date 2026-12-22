@@ -2454,6 +2454,12 @@
   "popupFrozenText": {
     "message": "Beende Passyble und öffne es wieder. Lässt es sich nicht beenden, schließe es im Task-Manager (auf dem Mac: „Sofort beenden“)."
   },
+  "stuckLockedText": {
+    "message": "Du kannst hier weiterhin mit deinem Master-Passwort entsperren. Damit die Fenster der App wieder funktionieren, beende Passyble und öffne es wieder."
+  },
+  "stuckOpenText": {
+    "message": "Deine Logins funktionieren hier weiterhin. Damit die Fenster der App wieder funktionieren, beende Passyble und öffne es wieder."
+  },
   "popupNoVaultText": {
     "message": "Erstelle einen Tresor in diesem Browser oder nutze die Passyble-App, um mit Google Drive zu synchronisieren."
   },

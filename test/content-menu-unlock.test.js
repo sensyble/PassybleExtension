@@ -449,6 +449,33 @@ test('the vault in this browser (`browser`): the master password only, no "Open 
   options = { inline: true, locked: true, hello: true };
 });
 
+test('the app says its windows hang: said at once with the master password; no Windows Hello, no "Open Passyble"', async () => {
+  locked = true;
+  options = { inline: true, locked: true, hello: false, stuck: true };
+  let hellos = count('unlock.hello');
+  const email = await openFor('hang');
+  await pick('GitHub work');
+  assert.deepEqual(titles(), ['Enter master password']);
+  assert.match(rootOf('pass-menu').textContent, /Passyble isn't responding/);
+  assert.match(rootOf('pass-menu').textContent, /unlock here with your master password.*quit Passyble and open it again/);
+  assert.equal(count('unlock.hello'), hellos);
+  closeMenu(email);
+
+  // They hang only once Windows Hello was asked.
+  options = { inline: true, locked: true, hello: true };
+  const real = responses['unlock.hello'];
+  responses['unlock.hello'] = () => ({ ok: false, error: { code: 'agent_unavailable', message: 'x', reason: 'app_stuck' } });
+  hellos = count('unlock.hello');
+  const other = await openFor('hang2');
+  await pick('GitHub work');
+  await tick(20);
+  assert.equal(count('unlock.hello'), hellos + 1);
+  assert.deepEqual(titles(), ['Enter master password']);
+  assert.match(rootOf('pass-menu').textContent, /Passyble isn't responding/);
+  responses['unlock.hello'] = real;
+  closeMenu(other);
+});
+
 test('locked: "Open Passyble" whose window never comes: the master password stays one click away', async () => {
   locked = true;
   options = { inline: true, locked: true, hello: false };

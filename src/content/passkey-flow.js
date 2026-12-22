@@ -5,7 +5,7 @@
 // "Use another device" sends a request on to the browser's own WebAuthn.
 import { ext } from '../shared/api.js';
 import { t } from '../shared/i18n.js';
-import { friendlyError, isAppFrozen, isHostMissing, startError } from '../shared/messages.js';
+import { friendlyError, isAppFrozen, isAppStuck, isHostMissing, startError } from '../shared/messages.js';
 import { showPasskeyNone, showPasskeyNotice, showPasskeyPrompt, showPasskeySave } from './passkey-prompt.js';
 import { newLoginVaultChoice } from '../shared/vaults.js';
 import { showNotice as showToastNotice } from './toast.js';
@@ -156,7 +156,7 @@ export function createPasskeyFlow({ bg, bridge, onCardShown = () => {} }) {
         if (opts.hello) choices.push({ label: t('menuUnlockHello'), link: true, onClick: () => startHello() });
         if (!frame) choices.push({ label: t('menuUnlockPassword'), onClick: () => inWindow() });
         choices.push({ label: t('commonCancel'), onClick: back });
-        card.showUnlock({ message: text || (frame ? '' : t('commonUnlockInApp')), frame: frame?.el || null, choices, onCancel: back });
+        card.showUnlock({ message: text || (opts.stuck ? t('stuckLockedText') : frame ? '' : t('commonUnlockInApp')), frame: frame?.el || null, choices, onCancel: back });
       }
 
       async function startHello() {
@@ -174,7 +174,8 @@ export function createPasskeyFlow({ bg, bridge, onCardShown = () => {} }) {
           await bg('unlock.hello');
         } catch (err) {
           if (finished || run !== helloRun) return; // the user moved on meanwhile
-          if (err.code === 'cancelled') showPassword({ message: t('menuHelloCancelledPassword') });
+          if (isAppStuck(err)) { opts = { ...opts, hello: false, stuck: true }; showPassword(); }
+          else if (err.code === 'cancelled') showPassword({ message: t('menuHelloCancelledPassword') });
           // Hello turned off, or the master password is due.
           else if (err.code === 'not_supported') { opts = { ...opts, hello: false }; showPassword({ message: friendlyError(err, { context: 'unlock' }) }); }
           else showPassword({ message: message(err) });

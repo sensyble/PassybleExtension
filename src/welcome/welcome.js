@@ -129,6 +129,7 @@ function render() {
   const status = $('check-status');
   if (checking) status.textContent = t('optionsChecking');
   else if (lastError && !isHostMissing(lastError) && (lastError.code !== 'agent_unavailable' || isAppFrozen(lastError))) status.textContent = friendlyError(lastError);
+  else if (obs.agent?.status?.ui_stuck === true) status.textContent = t('errAppFrozen');
   else status.textContent = '';
 }
 

@@ -41,6 +41,8 @@ export const Reason = Object.freeze({
   UNEXPECTED: 'unexpected',
   // The app runs but stopped answering (native-client.js): starting it again can't help, quitting it does.
   APP_FROZEN: 'app_frozen',
+  // It answers, but its windows hang (`ui_stuck` in `status`): nothing that needs one or Windows Hello works.
+  APP_STUCK: 'app_stuck',
   PASSKEYS_NEED_APP: 'passkeys_need_app',
   BACKUP_FIRST: 'backup_first',
   // The browser vault's stored file doesn't open (local-backend.js): damaged, or from a newer Passyble.
