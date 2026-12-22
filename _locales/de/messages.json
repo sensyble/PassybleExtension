@@ -115,6 +115,50 @@
       }
     }
   },
+  "syncFilesWaiting_one": {
+    "message": "Passwörter sind synchronisiert. $COUNT$ angehängte Datei wartet noch. $REASON$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "The storage is full. Free up space and they upload by themselves."
+      }
+    }
+  },
+  "syncFilesWaiting_other": {
+    "message": "Passwörter sind synchronisiert. $COUNT$ angehängte Dateien warten noch. $REASON$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "The storage is full. Free up space and they upload by themselves."
+      }
+    }
+  },
+  "syncFilesWhyServerTooOld": {
+    "message": "Der Server kann noch keine angehängten Dateien speichern. Aktualisiere Passyble Server, dann werden sie von selbst hochgeladen."
+  },
+  "syncFilesWhyStorageFull": {
+    "message": "Der Speicher ist voll. Schaffe Platz, dann werden sie von selbst hochgeladen."
+  },
+  "syncFilesWhyTooLarge": {
+    "message": "Der Server nimmt keine so großen Dateien an. Bitte den Server-Admin, das Upload-Limit zu erhöhen."
+  },
+  "syncFilesWhyOffline": {
+    "message": "Der Speicher für Dateien ist nicht erreichbar. Sie werden bei der nächsten Synchronisierung hochgeladen."
+  },
+  "syncFilesWhyNotHere": {
+    "message": "Sie sind nicht auf diesem Gerät. Öffne Passyble auf dem Gerät, auf dem sie hinzugefügt wurden."
+  },
+  "syncFilesWhyLater": {
+    "message": "Passyble versucht es bei der nächsten Synchronisierung erneut."
+  },
   "syncVaultUnnamed": {
     "message": "Tresor"
   },
@@ -976,7 +1020,7 @@
     "message": "Serveradresse: Du meldest dich in der Passyble-App an"
   },
   "serverHint": {
-    "message": "Serveradresse oder pass+server://-Link."
+    "message": "Füge deine Serveradresse oder deinen Einladungslink ein."
   },
   "serverSignInOpened": {
     "message": "Passyble hat das Anmeldefenster geöffnet. Schließe die Anmeldung dort ab."
@@ -2355,6 +2399,27 @@
   "accountSignOutAppToo": {
     "message": "Auch von der Passyble-App auf diesem Computer abmelden"
   },
+  "accountSignOutUnsent_one": {
+    "message": "$COUNT$ geteilter Tresor hat Änderungen, die noch nicht synchronisiert sind. Wenn du dich jetzt abmeldest, gehen sie verloren.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "accountSignOutUnsent_other": {
+    "message": "$COUNT$ geteilte Tresore haben Änderungen, die noch nicht synchronisiert sind. Wenn du dich jetzt abmeldest, gehen sie verloren.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "accountSignOutAnyway": {
+    "message": "Abmelden und Änderungen verwerfen"
+  },
   "accountOtherInBrowser": {
     "message": "Die Passyble-App ist als $APP$ angemeldet, dieser Browser als $BROWSER$.",
     "placeholders": {
@@ -2391,6 +2456,51 @@
   },
   "popupNoVaultText": {
     "message": "Erstelle einen Tresor in diesem Browser oder nutze die Passyble-App, um mit Google Drive zu synchronisieren."
+  },
+  "vaultBrokenTitle": {
+    "message": "Dieser Tresor lässt sich nicht öffnen"
+  },
+  "vaultBrokenText": {
+    "message": "Die Tresordatei, die dieser Browser am $DATE$ gespeichert hat, ist beschädigt. Es wurde nichts gelöscht.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultNewerText": {
+    "message": "Eine neuere Version von Passyble hat diesen Tresor gespeichert. Aktualisiere die Passyble-Erweiterung, um ihn zu öffnen. Es wurde nichts gelöscht."
+  },
+  "vaultBrokenOptions": {
+    "message": "Möglichkeiten ansehen"
+  },
+  "vaultUsePrevious": {
+    "message": "Kopie vom $DATE$ verwenden",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultUsePreviousUndated": {
+    "message": "Frühere Kopie verwenden"
+  },
+  "vaultUsePreviousText": {
+    "message": "Die frühere Kopie wurde kurz vor der letzten Änderung gespeichert, diese Änderung kann also fehlen. Die Datei, die sich nicht öffnen lässt, bleibt erhalten."
+  },
+  "vaultBrokenNoCopy": {
+    "message": "In diesem Browser gibt es keine frühere Kopie. Öffne eine Tresordatei aus einer Sicherung oder von einem anderen Gerät."
+  },
+  "vaultSaveBroken": {
+    "message": "Nicht lesbare Datei speichern"
+  },
+  "vaultPreviousInUse": {
+    "message": "Die frühere Kopie wird jetzt verwendet. Entsperre sie über das Passyble-Symbol."
+  },
+  "errVaultDamaged": {
+    "message": "Die Tresordatei in diesem Browser ist beschädigt. Klicke auf das Passyble-Symbol, um deine Möglichkeiten zu sehen."
   },
   "optionsLead": {
     "message": "Wie Passyble in diesem Browser ausfüllt, speichert und dich anmeldet."
@@ -2500,6 +2610,18 @@
   },
   "optionsSaveFile": {
     "message": "Datei speichern"
+  },
+  "optionsAsideTitle": {
+    "message": "Tresordatei, die sich nicht öffnen ließ"
+  },
+  "optionsAsideText": {
+    "message": "Gespeichert am $DATE$. Aufbewahrt, damit nichts verloren geht.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
   },
   "passkeySaveVaultNamed": {
     "message": "In $VAULT$",

@@ -108,6 +108,19 @@
         </div>
       </form>
 
+      <div class="card pad vault-form" id="vault-broken" hidden>
+        <h3 data-i18n="vaultBrokenTitle">This vault doesn't open</h3>
+        <p id="broken-text"></p>
+        <p class="muted small" id="broken-how"></p>
+        <p class="muted small form-msg" id="broken-msg" role="status" aria-live="polite"></p>
+        <div class="step-actions">
+          <button class="btn primary" id="broken-previous" type="button"><span id="broken-previous-label"></span></button>
+          <button class="btn" id="broken-open" type="button"><span data-i18n="welcomeChoiceOpen">Open a vault file</span></button>
+          <button class="btn" id="broken-create" type="button"><span data-i18n="vaultCreate">Create a vault</span></button>
+          <button class="btn" id="broken-save" type="button"><span data-i18n="vaultSaveBroken">Save the file that doesn't open</span></button>
+        </div>
+      </div>
+
       <div class="card pad vault-form" id="vault-drive" hidden>
         <h3 data-i18n="driveNeedsAppTitle">Google Drive sync needs the Passyble app on this computer</h3>
         <p class="muted small" data-i18n="driveNeedsAppText">The Passyble app signs in to Google and keeps your vaults in sync. Install it, turn on Google Drive in the app, and Passyble in this browser fills from the app's vaults.</p>
@@ -125,6 +138,7 @@
         <span class="all-set-icon" data-icon="check" data-icon-size="22" aria-hidden="true"></span>
         <div>
           <h3 data-i18n="welcomeVaultReadyTitle">Your vault is ready</h3>
+          <p class="muted small" id="ready-previous" role="status" data-i18n="vaultPreviousInUse" hidden>The earlier copy is in use now. Unlock it from the Passyble icon.</p>
           <div class="warn-box local-notice" id="ready-notice" hidden>
             <p class="notice-title" id="ready-notice-title"></p>
             <p id="ready-notice-text"></p>
@@ -134,7 +148,8 @@
       </div>
     </section>
 
-    <section class="group" id="setup" aria-labelledby="h-setup">
+    <!-- Shown once the background said how this browser keeps its vault (initVault). -->
+    <section class="group" id="setup" aria-labelledby="h-setup" hidden>
       <h2 id="h-setup" class="sr-only" data-i18n="welcomeSetupHeading">Get started</h2>
       <div class="all-set" id="all-set" hidden>
         <h3 data-i18n="welcomeAllSetTitle">You're all set</h3>

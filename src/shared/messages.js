@@ -47,6 +47,8 @@ export const MSG = Object.freeze({
   verificationRequired: t('errVerificationRequired'),
   passkeysNeedApp: t('errPasskeysNeedApp'),
   backupFirst: t('errBackupFirst'),
+  vaultDamaged: t('errVaultDamaged'),
+  vaultNewer: t('vaultNewerText'),
   copyFailed: t('popupCopyFailed'),
   appUpdateRequired: t('errAppUpdateRequired'),
   extensionUpdateRequired: t('errExtensionUpdateRequired'),
@@ -133,6 +135,8 @@ function reasonText(reason, context) {
     case 'nothing_to_undo': return MSG.nothingToUndo;
     case 'passkeys_need_app': return MSG.passkeysNeedApp;
     case 'backup_first': return MSG.backupFirst;
+    case 'vault_damaged': return MSG.vaultDamaged;
+    case 'vault_newer': return MSG.vaultNewer;
     case 'copy_failed': return MSG.copyFailed;
     case 'extension_update': return MSG.extensionUpdateRequired;
     case 'wrong_account_password': return MSG.wrongAccountPassword;

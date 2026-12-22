@@ -85,10 +85,10 @@
     </section>
 
     <section class="view state" id="view-novault" hidden>
-      <div class="state-icon" aria-hidden="true" data-icon="shield" data-icon-size="24"></div>
-      <h2 data-i18n="popupNoVaultTitle">No vault yet</h2>
-      <p class="state-lead" data-i18n="popupNoVaultText">Create a vault in this browser, or use the Passyble app for Google Drive sync.</p>
-      <button class="btn primary" id="novault-create" type="button"><span data-i18n="vaultCreate">Create a vault</span></button>
+      <div class="state-icon" id="novault-icon" aria-hidden="true" data-icon="shield" data-icon-size="24"></div>
+      <h2 id="novault-title" data-i18n="popupNoVaultTitle">No vault yet</h2>
+      <p class="state-lead" id="novault-text" data-i18n="popupNoVaultText">Create a vault in this browser, or use the Passyble app for Google Drive sync.</p>
+      <button class="btn primary" id="novault-create" type="button"><span id="novault-create-label" data-i18n="vaultCreate">Create a vault</span></button>
       <button class="btn" id="novault-drive" type="button"><span data-i18n="driveSyncTitle">Google Drive sync</span></button>
       <button class="btn" id="novault-signin" type="button"><span data-i18n="accountSignIn">Sign in</span></button>
     </section>

@@ -85,6 +85,11 @@
           <span class="row-text"><span class="name" data-i18n="optionsDownloadCopy">Download a copy</span><span class="caption" data-i18n="optionsDownloadCopyText">The encrypted vault file (.vault). It opens only with your master password.</span></span>
           <button class="btn" id="backup-download" type="button"><span data-i18n="optionsSaveFile">Save file</span></button>
         </div>
+        <div class="row" id="aside-row" hidden>
+          <span class="row-icon" data-icon="alert" data-icon-size="20"></span>
+          <span class="row-text"><span class="name" data-i18n="optionsAsideTitle">Vault file that didn't open</span><span class="caption" id="aside-text"></span></span>
+          <button class="btn" id="aside-save" type="button"><span data-i18n="optionsSaveFile">Save file</span></button>
+        </div>
         <div class="row" id="delete-row">
           <span class="row-icon" data-icon="trash" data-icon-size="20"></span>
           <span class="row-text"><span class="name" data-i18n="optionsDeleteVault">Delete vault</span></span>
@@ -235,9 +240,10 @@
           <button class="btn" id="account-signout" type="button" hidden><span data-i18n="accountSignOut">Sign out</span></button>
         </div>
         <form class="delete-form" id="account-signout-form" hidden novalidate>
-          <label class="check"><input type="checkbox" id="account-signout-app" checked> <span data-i18n="accountSignOutAppToo">Also sign out of the Passyble app on this computer</span></label>
+          <p class="warn-box" id="account-signout-unsent" role="alert" hidden></p>
+          <label class="check" id="account-signout-app-part"><input type="checkbox" id="account-signout-app" checked> <span data-i18n="accountSignOutAppToo">Also sign out of the Passyble app on this computer</span></label>
           <span class="status-actions">
-            <button class="btn" id="account-signout-confirm" type="submit"><span data-i18n="accountSignOut">Sign out</span></button>
+            <button class="btn" id="account-signout-confirm" type="submit"><span id="account-signout-confirm-label" data-i18n="accountSignOut">Sign out</span></button>
             <button class="btn" id="account-signout-cancel" type="button"><span data-i18n="commonCancel">Cancel</span></button>
           </span>
         </form>

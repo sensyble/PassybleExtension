@@ -15,6 +15,7 @@ import { brandBadge, brandName, cardSummary, identitySummary, shortExpiry } from
 import { applyI18n, t, tp } from '../shared/i18n.js';
 import { restoreBrowserAutofill, turnOffOnFirstPopup } from '../shared/browser-autofill.js';
 import { openWelcome } from '../shared/welcome-link.js';
+import { brokenVaultText } from '../shared/broken-vault.js';
 import { browserVaultSupported } from '../shared/vault-mode.js';
 import { ACCOUNT_DATA, askDataConsent } from '../shared/data-consent.js';
 import { filterVaults, itemRights, moveTargets, passwordPolicy, pinnedFirst, pinsOf, sharedWithMe, teamsSection, vaultLabel, vaultTable } from '../shared/vaults.js';
@@ -1584,7 +1585,7 @@ $('edit-back').addEventListener('click', () => editor.close());
 $('search-vault').addEventListener('click', startVaultSearch);
 $('setup-guide').addEventListener('click', () => { openWelcome().catch(() => {}).finally(closePopup); });
 $('browser-vault').addEventListener('click', () => { openWelcome('browser').catch(() => {}).finally(closePopup); });
-$('novault-create').addEventListener('click', () => { openWelcome('create').catch(() => {}).finally(closePopup); });
+$('novault-create').addEventListener('click', () => { openWelcome(state?.broken ? 'browser' : 'create').catch(() => {}).finally(closePopup); });
 $('novault-drive').addEventListener('click', () => { openWelcome('sync').catch(() => {}).finally(closePopup); });
 $('novault-signin').addEventListener('click', () => { openWelcome('browser').catch(() => {}).finally(closePopup); });
 $('drive-app-chip').addEventListener('click', () => { openWelcome('sync').catch(() => {}).finally(closePopup); });
@@ -1610,6 +1611,14 @@ function openOptions(section) {
 
 function showNoVault() {
   setStatus('');
+  const broken = state?.broken || null;
+  $('novault-icon').setAttribute('data-icon', broken ? 'shieldAlert' : 'shield');
+  hydrateIcons($('novault-icon').parentElement);
+  $('novault-title').textContent = t(broken ? 'vaultBrokenTitle' : 'popupNoVaultTitle');
+  $('novault-text').textContent = broken ? brokenVaultText(broken) : t('popupNoVaultText');
+  $('novault-create-label').textContent = t(broken ? 'vaultBrokenOptions' : 'vaultCreate');
+  $('novault-drive').hidden = !!broken;
+  $('novault-signin').hidden = !!broken;
   show('novault');
   $('novault-create').focus();
 }
@@ -1850,6 +1859,8 @@ function cancelUnlock() {
 
 function unlockFailed(err) {
   setUnlockBusy(false);
+  // The vault file itself doesn't open: the password can't help, the ways forward can.
+  if (err?.reason === 'vault_damaged' || err?.reason === 'vault_newer') { load(); return; }
   if (err?.code === 'agent_unavailable') {
     showOffline(offlineKind(err));
     return;

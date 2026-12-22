@@ -184,3 +184,93 @@ test('moving into the Passyble app: the file and its vault key, checked on a sec
   assert.equal(JSON.parse(check.unlockWithKey(out.key, 0)).result?.locked, false);
   check.free();
 });
+
+/** The stored vault file with one character of an item's encrypted text changed. */
+function damaged(file) {
+  const vault = JSON.parse(new TextDecoder().decode(file));
+  const item = vault.items[0];
+  const key = Object.keys(item).find((k) => typeof item[k] === 'string' && item[k].length > 40);
+  item[key] = item[key].slice(0, 20) + (item[key][20] === 'A' ? 'B' : 'A') + item[key].slice(21);
+  return new TextEncoder().encode(JSON.stringify(vault));
+}
+
+/** A locked vault of two logins in `store` whose current file is `spoil`ed; its earlier copy has the first login. */
+async function spoiled(spoil) {
+  let clock = 1_000_000;
+  const store = memoryVaultStore();
+  const { backend } = make({ store });
+  backend._now = () => (clock += 1000);
+  const { vault_id: id } = await backend.create(MASTER);
+  await backend.request('logins.save', { url: URL_, username: 'octo', password: 'hunter2-Long-enough' });
+  await backend.request('logins.save', { url: 'https://example.com/', username: 'ada', password: 'hunter2-Long-enough' });
+  await backend.lock(true);
+  const rec = await store.load();
+  const at = clock + 1000;
+  const bad = spoil(rec.prev);
+  await store.save(id, rec.prev, clock);
+  await store.save(id, bad, at);
+  return { store, id, bad, at };
+}
+
+for (const [name, spoil, kindAtStart] of [
+  ['damaged inside (seen at unlock)', damaged, false],
+  ['cut short (seen at start)', (f) => f.slice(0, f.length >> 1), true],
+]) {
+  test(`a stored vault file that is ${name}: said, nothing replaced by itself; the earlier copy on request, the file kept aside`, { skip }, async () => {
+    const { store, id, bad, at } = await spoiled(spoil);
+    const { backend } = make({ store });
+    assert.equal(!!(await backend.info()).broken, kindAtStart);
+    if (!kindAtStart) await assert.rejects(backend.unlock(MASTER), (e) => e.reason === 'vault_damaged');
+    const { broken } = await backend.info();
+    assert.deepEqual([broken.kind, broken.at, broken.has_previous], ['damaged', at, true]);
+    assert.ok(broken.prev_at > 0 && broken.prev_at < at);
+    assert.deepEqual(await backend.keptFile(), bad);
+    assert.deepEqual((await store.load()).file, bad, 'untouched');
+
+    // A restarted worker still knows.
+    const again = make({ store }).backend;
+    assert.equal((await again.info()).broken.kind, 'damaged');
+    await again.usePrevious();
+    const info = await again.info();
+    assert.equal(info.broken, null);
+    assert.equal(info.locked, true, 'the earlier copy still needs the master password');
+    assert.deepEqual(info.aside, [{ at, size: bad.length }]);
+    await again.unlock(MASTER);
+    assert.equal((await again.request('logins.find', { url: URL_ })).matches?.length ?? 1, 1);
+    await again.request('logins.save', { url: 'https://example.org/', username: 'eve', password: 'hunter2-Long-enough' });
+    const rec = await store.load();
+    assert.equal(rec.id, id);
+    assert.deepEqual(rec.aside[0].file, bad, 'still kept after later saves');
+    assert.deepEqual(await again.keptFile({ aside: true }), bad);
+  });
+}
+
+test('a stored vault file that doesn\'t open: opening a backup or a new vault takes its place and keeps both old files', { skip }, async () => {
+  const { store, bad } = await spoiled(damaged);
+  const { backend } = make({ store });
+  await assert.rejects(backend.unlock(MASTER), (e) => e.reason === 'vault_damaged');
+  const created = await backend.create(MASTER);
+  const rec = await store.load();
+  assert.equal(rec.id, created.vault_id);
+  assert.deepEqual(rec.aside[0].file, bad);
+  assert.equal(rec.aside.length, 2, 'the earlier copy too');
+  assert.equal((await backend.info()).broken, null);
+});
+
+test('a stored vault from a newer Passyble says so; a wrong master password is still only that', { skip }, async () => {
+  const newer = (file) => {
+    const v = JSON.parse(new TextDecoder().decode(file));
+    for (const k of Object.keys(v)) if (/version|format/.test(k) && typeof v[k] === 'number') v[k] = 99;
+    return new TextEncoder().encode(JSON.stringify(v));
+  };
+  const { store } = await spoiled(newer);
+  const { backend } = make({ store });
+  await assert.rejects(backend.unlock(MASTER), (e) => e.reason === 'vault_newer');
+  assert.equal((await backend.info()).broken.kind, 'newer');
+
+  const good = make();
+  await good.backend.create(MASTER);
+  await good.backend.lock(true);
+  await assert.rejects(good.backend.unlock('nope-nope-nope'), (e) => e.code === 'wrong_password');
+  assert.equal((await good.backend.info()).broken, null);
+});

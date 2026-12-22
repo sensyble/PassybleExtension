@@ -25,6 +25,7 @@ export function setupSteps(obs = {}) {
 /** Which part the setup guide starts with: 'app', 'choice', 'create', 'open', 'drive' or 'ready'. An installed Passyble app always wins. */
 export function vaultStart(info, hash = '') {
   if (!info?.supported || info.app_installed === true) return 'app';
+  if (info.mode === 'browser' && info.broken) return 'broken';
   if (['sync', 'drive', 'move'].includes(hash)) return 'drive';
   if (info.mode === 'browser' && info.has_vault) return 'ready';
   const asked = ['browser', 'create', 'open'].includes(hash);

@@ -140,3 +140,16 @@ test('browser teams syncNow: all reached', async () => {
   const { teams: t } = teams({ download: async () => ({ unchanged: true }) });
   assert.deepEqual(await t.syncNow(), { synced: 2, failed: [], none: false });
 });
+
+test('attached files that wait: kept from the answer when there are any, and said calmly with why and what to do', () => {
+  assert.equal('files_waiting' in syncResult({ synced: 1, files_waiting: [] }), false);
+  assert.equal('files_waiting' in syncResult({ synced: 1, files_waiting: [{ vault: 'Home', files: 0 }, null] }), false);
+  const result = { synced: 2, failed: [], files_waiting: [{ vault: 'Home', files: 2, bytes: 900, reason: 'storage_full', message: 'x' }, { vault: 'Work', files: 1, reason: 'offline' }] };
+  assert.deepEqual(syncResult(result).files_waiting, [{ vault: 'Home', files: 2, reason: 'storage_full' }, { vault: 'Work', files: 1, reason: 'offline' }]);
+  assert.deepEqual(syncOutcome({ result }),
+    { text: 'Passwords are synced. 3 attached files are waiting. The storage is full. Free up space and they upload by themselves.', kind: 'waiting' });
+  assert.equal(syncOutcome({ result: { synced: 1, files_waiting: [{ files: 1, reason: 'something_new' }] } }).text,
+    'Passwords are synced. 1 attached file is waiting. Passyble tries again at the next sync.', 'an unknown reason has words too');
+  assert.equal(syncOutcome({ result: { failed: [{ vault: 'Work', reason: REASON }], files_waiting: [{ files: 1, reason: 'offline' }] } }).kind, 'failed',
+    'a vault that did not sync comes first');
+});

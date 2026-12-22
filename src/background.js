@@ -30,7 +30,7 @@ import { BREACH_NOTIFICATION, breachNotice, createBreachWatch } from './backgrou
 import { TYPED_KINDS } from './shared/item-types.js';
 import { defaultVaultStore } from './background/local/vault-store.js';
 import { keySession } from './background/local/session.js';
-import { createAccount, DEV_BASE_KEY } from './background/account.js';
+import { createAccount, deviceName, DEV_BASE_KEY } from './background/account.js';
 import { createAccountKeys, defaultKeyStore, MAX_ACCOUNT_PASSWORD } from './background/account-keys.js';
 import { openSupport } from './shared/support-link.js';
 import { isSafariExtension, safariPort } from './background/native-safari.js';
@@ -617,12 +617,12 @@ async function vaultState() {
   const supported = browserVaultSupported();
   const out = { mode, supported, host, app_installed: supported && !browserModeOffered({ supported, host }),
     app_gone: got?.[APP_GONE_KEY] === true, move: null,
-    has_vault: false, locked: true, source: null, backed_up_at: 0, settings: await getVaultSettings() };
+    has_vault: false, locked: true, source: null, backed_up_at: 0, broken: null, aside: [], settings: await getVaultSettings() };
   let info;
   if (mode === VaultMode.BROWSER) {
     info = await local.info();
     Object.assign(out, { has_vault: info.hasVault, locked: info.locked, backed_up_at: info.backedUpAt, created_at: info.createdAt,
-      source: info.hasVault ? info.source : null, name: info.name || '' });
+      source: info.hasVault ? info.source : null, name: info.name || '', broken: info.broken, aside: info.aside });
   } else {
     const rec = await vaultStore.load().catch(() => null);
     info = { hasVault: !!rec, vaultId: rec?.id || null, source: rec?.source || null };
@@ -3012,6 +3012,8 @@ pageHandlers['popup.state'] = async function popupState(msg, sender) {
     return offer && core && typeof core === 'object' ? { ...core, move_offer: offer } : core;
   }
   const url = await tabUrl(msg.tabId).catch(() => '');
+  const { broken } = await local.info();
+  if (broken) return { url, supported: isWebUrl(url), locked: true, no_vault: true, broken, browser: true };
   const status = await agent('status');
   if (status.vault === false) return { url, supported: isWebUrl(url), locked: true, no_vault: true, browser: true };
   const opened = !!pendingAsk && !!unlockAsk && unlockAsk.tabId === Number(msg.tabId) && Date.now() - unlockAsk.at < UNLOCK_ASK_TTL_MS;
@@ -3152,7 +3154,7 @@ function browserTeams() {
       get: async () => (await ext.storage.local.get(TEAMS_SEEN_KEY).catch(() => ({})))?.[TEAMS_SEEN_KEY] || {},
       set: (v) => ext.storage.local.set({ [TEAMS_SEEN_KEY]: v }),
     },
-    deviceName: () => 'Browser',
+    deviceName: () => deviceName(),
     homeName: () => t('bannerMyVault'),
     settings: async () => vaultConfig(),
     cloudState: ext.storage?.session ? {
@@ -3278,7 +3280,12 @@ Object.assign(pageHandlers, {
     return accountKeys.approvalCancel();
   },
 
+  /** `unsent` (and still signed in) while shared vaults have changes the server doesn't have, unless `discard_unsent`. */
   async 'account.sign-out'(msg) {
+    if (msg?.discard_unsent !== true && (await inBrowserMode())) {
+      const unsent = await browserTeams().sendUnsent().catch(() => 0);
+      if (unsent) return { ...(await account.status()), unsent };
+    }
     const out = await account.signOut({ alsoApp: msg?.also_app === true });
     await teamsInstance?.signedOut().catch(() => {});
     return out;
@@ -3316,6 +3323,23 @@ Object.assign(pageHandlers, {
     const file = await local.exportVault();
     if (!file) throw new PassError(ErrorCode.NO_VAULT, 'There is no vault in this browser yet');
     return { file: b64urlEncode(file), name: backupFileName() };
+  },
+
+  /** The user's explicit choice while the stored vault file doesn't open: its earlier copy is used, the file itself is kept. */
+  async 'vault.use-previous'(msg) {
+    requireBrowserVault();
+    if (msg.confirmed !== true) throw badParams('Not confirmed');
+    if (!(await inBrowserMode())) throw new PassError(ErrorCode.NOT_SUPPORTED, 'The vault in this browser is not in use');
+    await local.usePrevious();
+    return vaultState();
+  },
+
+  /** The stored file that doesn't open, or (`aside`) one kept after another copy took its place. Never counts as a backup. */
+  async 'vault.kept-file'(msg) {
+    requireBrowserVault();
+    const file = await local.keptFile({ aside: msg.aside === true });
+    if (!file) throw new PassError(ErrorCode.NOT_FOUND, 'There is no such file');
+    return { file: b64urlEncode(file), name: backupFileName().replace(/(\.[^.]*)$/, '-kept$1') };
   },
 
   /** Deletes the browser vault: only with a copy downloaded in the last hour, and with the master password. */

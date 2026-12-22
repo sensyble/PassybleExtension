@@ -86,6 +86,37 @@ test('no vault yet: Create a vault, Google Drive sync and Sign in, each in the s
   assert.equal(created[2].url, `${WELCOME}#browser`);
 });
 
+test('the browser vault\'s file doesn\'t open: said with its date, one way on, in the setup guide; an unlock that finds it out shows the same', async () => {
+  const broken = { kind: 'damaged', at: Date.UTC(2026, 11, 21, 12), prev_at: 1, has_previous: true };
+  const state = { url: '', supported: false, locked: true, no_vault: true, browser: true, broken };
+  reply = (msg) => (msg.type === 'popup.state' ? { ok: true, result: state } : { ok: true, result: null });
+  let page = await openPopup();
+  const check = () => {
+    assert.equal(page.$('view-novault').hidden, false);
+    assert.equal(page.$('novault-title').textContent, "This vault doesn't open");
+    assert.match(page.$('novault-text').textContent, /Dec 21, 2026.*damaged\. Nothing was deleted\./);
+    assert.deepEqual([...page.$('view-novault').querySelectorAll('button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()), ['See what you can do']);
+  };
+  check();
+  created.length = 0;
+  page.$('novault-create').click();
+  await settle();
+  assert.deepEqual(created, [{ url: `${WELCOME}#browser` }]);
+
+  let found = false;
+  reply = (msg) => {
+    if (msg.type === 'popup.state') return { ok: true, result: found ? state : { ...UNLOCKED, locked: true, items: [] } };
+    if (msg.type === 'popup.unlock-password') { found = true; return { ok: false, error: { code: 'internal', reason: 'vault_damaged', message: 'x' } }; }
+    return { ok: true, result: null };
+  };
+  page = await openPopup();
+  assert.equal(page.$('view-locked').hidden, false);
+  page.$('master').value = 'master pw 1';
+  page.$('master').closest('form').dispatchEvent(new page.window.Event('submit', { cancelable: true, bubbles: true }));
+  await settle();
+  check();
+});
+
 test('locked: the master password form, no Windows Hello and no "Open Passyble"; no reminder on the unlock screen', async () => {
   reply = (msg) => {
     if (msg.type === 'popup.state') return { ok: true, result: { ...LOCAL, locked: true, items: undefined, unlock_hello: false } };

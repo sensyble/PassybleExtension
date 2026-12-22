@@ -98,6 +98,37 @@
       }
     }
   },
+  "syncFilesWaiting_other": {
+    "message": "Kata sandi sudah disinkronkan. $COUNT$ file terlampir masih menunggu. $REASON$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "The storage is full. Free up space and they upload by themselves."
+      }
+    }
+  },
+  "syncFilesWhyServerTooOld": {
+    "message": "Server belum bisa menyimpan file terlampir. Perbarui Passyble Server, lalu file akan terunggah sendiri."
+  },
+  "syncFilesWhyStorageFull": {
+    "message": "Penyimpanan penuh. Kosongkan ruang, lalu file akan terunggah sendiri."
+  },
+  "syncFilesWhyTooLarge": {
+    "message": "Server tidak menerima file sebesar ini. Minta admin server menaikkan batas unggahan."
+  },
+  "syncFilesWhyOffline": {
+    "message": "Penyimpanan file tidak dapat dijangkau. File akan terunggah pada sinkronisasi berikutnya."
+  },
+  "syncFilesWhyNotHere": {
+    "message": "File tidak ada di perangkat ini. Buka Passyble di perangkat tempat file ditambahkan."
+  },
+  "syncFilesWhyLater": {
+    "message": "Passyble akan mencoba lagi pada sinkronisasi berikutnya."
+  },
   "syncVaultUnnamed": {
     "message": "Brankas"
   },
@@ -941,7 +972,7 @@
     "message": "Alamat server: Anda akan masuk di aplikasi Passyble"
   },
   "serverHint": {
-    "message": "Alamat server atau tautan pass+server://."
+    "message": "Tempel alamat server atau tautan undangan Anda."
   },
   "serverSignInOpened": {
     "message": "Passyble membuka jendela masuk. Selesaikan di sana."
@@ -2271,6 +2302,18 @@
   "accountSignOutAppToo": {
     "message": "Keluar juga dari aplikasi Passyble di komputer ini"
   },
+  "accountSignOutUnsent_other": {
+    "message": "$COUNT$ brankas bersama memiliki perubahan yang belum disinkronkan. Jika Anda keluar sekarang, perubahan itu hilang.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "accountSignOutAnyway": {
+    "message": "Keluar dan buang perubahan"
+  },
   "accountOtherInBrowser": {
     "message": "Aplikasi Passyble masuk sebagai $APP$; browser ini sebagai $BROWSER$.",
     "placeholders": {
@@ -2307,6 +2350,51 @@
   },
   "popupNoVaultText": {
     "message": "Buat brankas di browser ini, atau gunakan aplikasi Passyble untuk sinkronisasi Google Drive."
+  },
+  "vaultBrokenTitle": {
+    "message": "Brankas ini tidak bisa dibuka"
+  },
+  "vaultBrokenText": {
+    "message": "File brankas yang disimpan browser ini pada $DATE$ rusak. Tidak ada yang dihapus.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultNewerText": {
+    "message": "Versi Passyble yang lebih baru menyimpan brankas ini. Perbarui ekstensi Passyble untuk membukanya. Tidak ada yang dihapus."
+  },
+  "vaultBrokenOptions": {
+    "message": "Lihat yang bisa dilakukan"
+  },
+  "vaultUsePrevious": {
+    "message": "Gunakan salinan dari $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultUsePreviousUndated": {
+    "message": "Gunakan salinan sebelumnya"
+  },
+  "vaultUsePreviousText": {
+    "message": "Salinan sebelumnya disimpan tepat sebelum perubahan terakhir, jadi perubahan itu mungkin tidak ada. File yang tidak bisa dibuka tetap disimpan."
+  },
+  "vaultBrokenNoCopy": {
+    "message": "Tidak ada salinan sebelumnya di browser ini. Buka file brankas dari cadangan atau dari perangkat lain."
+  },
+  "vaultSaveBroken": {
+    "message": "Simpan file yang tidak bisa dibuka"
+  },
+  "vaultPreviousInUse": {
+    "message": "Salinan sebelumnya sekarang digunakan. Buka kuncinya dari ikon Passyble."
+  },
+  "errVaultDamaged": {
+    "message": "File brankas di browser ini rusak. Klik ikon Passyble untuk melihat yang bisa dilakukan."
   },
   "optionsLead": {
     "message": "Cara Passyble mengisi, menyimpan, dan masuk di browser ini."
@@ -2416,6 +2504,18 @@
   },
   "optionsSaveFile": {
     "message": "Simpan file"
+  },
+  "optionsAsideTitle": {
+    "message": "File brankas yang tidak bisa dibuka"
+  },
+  "optionsAsideText": {
+    "message": "Disimpan pada $DATE$. Dipertahankan agar tidak ada yang hilang.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
   },
   "passkeySaveVaultNamed": {
     "message": "Di $VAULT$",

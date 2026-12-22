@@ -282,6 +282,28 @@ test('Options, the app signed in to the same account: Sign out asks, "also the P
   }
 });
 
+test('Options: Sign out with changes the server doesn\'t have yet: still signed in, what would be lost, and a named way on', async () => {
+  peerBackground({ sameAccount: false });
+  const base = reply;
+  reply = (msg) => (msg.type === 'account.sign-out' && !msg.discard_unsent ? { ok: true, result: { signed_in: true, email: 'ada@example.com', app_mode: false, unsent: 2 } } : base(msg));
+  const { $ } = await openPage('options');
+  $('account-signout').click();
+  await settle();
+  assert.equal($('account-signout-form').hidden, false);
+  assert.equal($('account-signout-unsent').textContent, "2 shared vaults have changes that aren't synced yet. If you sign out now, they are lost.");
+  assert.equal($('account-signout-confirm').textContent.trim(), 'Sign out and lose changes');
+  assert.equal($('account-signout-app-part').hidden, true, 'no app of the same account');
+  $('account-signout-cancel').click();
+  await settle();
+  assert.equal(sent('account.sign-out').length, 1);
+  $('account-signout').click();
+  await settle();
+  $('account-signout-confirm').click();
+  await settle();
+  assert.equal(sent('account.sign-out').at(-1).discard_unsent, true);
+  assert.equal($('account-signin').hidden, false);
+});
+
 test('Options: Cancel keeps both signed in; another account in the app (or none) signs out at once, no box', async () => {
   peerBackground();
   let page = await openPage('options');

@@ -420,3 +420,50 @@ test('the app gone (several checks): the choice again, with the vault kept here 
   assert.equal($('choose-existing').hidden, false);
   assert.equal($('app-installed-line').hidden, true);
 });
+
+const BROKEN = { ...STATE, mode: 'browser', has_vault: true, broken: { kind: 'damaged', at: Date.UTC(2026, 11, 21, 12), prev_at: Date.UTC(2026, 11, 20, 12), has_previous: true }, aside: [] };
+const shownButtons = (el) => [...el.querySelectorAll('button')].filter((b) => !b.hidden).map((b) => b.textContent.trim());
+
+test('the stored vault doesn\'t open: what happened, the earlier copy with its date as a choice, nothing done by itself', async () => {
+  background(BROKEN);
+  const base = reply;
+  let kept = 0;
+  reply = (msg) => {
+    if (msg.type === 'vault.use-previous') return { ok: true, result: { ...BROKEN, broken: null, aside: [{ at: 1, size: 9 }] } };
+    if (msg.type === 'vault.kept-file') { kept++; return { ok: false, error: { code: 'not_found', message: 'x' } }; }
+    return base(msg);
+  };
+  const { $, click } = await openWelcome();
+  assert.equal($('vault-broken').hidden, false);
+  assert.match($('broken-text').textContent, /saved on Dec 21, 2026.* is damaged\. Nothing was deleted\./);
+  const [first, ...rest] = shownButtons($('vault-broken'));
+  assert.match(first, /^Use the copy from Dec 20, 2026/);
+  assert.deepEqual(rest, ['Open a vault file', "Save the file that doesn't open"]);
+  assert.match($('broken-how').textContent, /that change may be missing\. The file that doesn't open is kept\./);
+  assert.equal(sent('vault.use-previous').length, 0, 'never automatically');
+  await click('broken-save');
+  assert.equal(kept, 1);
+  assert.notEqual($('broken-msg').textContent, '');
+
+  await click('broken-previous');
+  assert.equal(sent('vault.use-previous')[0].confirmed, true);
+  assert.equal($('vault-ready').hidden, false);
+  assert.equal($('ready-previous').hidden, false);
+});
+
+test('the stored vault doesn\'t open and there is no earlier copy, or a newer Passyble wrote it', async () => {
+  background({ ...BROKEN, broken: { ...BROKEN.broken, has_previous: false } });
+  const none = await openWelcome();
+  assert.deepEqual(shownButtons(none.$('vault-broken')), ['Open a vault file', 'Create a vault', "Save the file that doesn't open"]);
+  assert.ok(none.$('broken-open').classList.contains('primary'));
+  await none.click('broken-open');
+  assert.equal(none.$('vault-open').hidden, false);
+  none.document.querySelector('#vault-open [data-back]').click();
+  await settle();
+  assert.equal(none.$('vault-broken').hidden, false, 'Back returns to the choices');
+
+  background({ ...BROKEN, broken: { ...BROKEN.broken, kind: 'newer', prev_at: 0 } });
+  const newer = await openWelcome();
+  assert.match(newer.$('broken-text').textContent, /Update the Passyble extension/);
+  assert.equal(shownButtons(newer.$('vault-broken'))[0], 'Use the earlier copy', 'no date known: none shown');
+});

@@ -43,6 +43,9 @@ export const Reason = Object.freeze({
   APP_FROZEN: 'app_frozen',
   PASSKEYS_NEED_APP: 'passkeys_need_app',
   BACKUP_FIRST: 'backup_first',
+  // The browser vault's stored file doesn't open (local-backend.js): damaged, or from a newer Passyble.
+  VAULT_DAMAGED: 'vault_damaged',
+  VAULT_NEWER: 'vault_newer',
   COPY_FAILED: 'copy_failed',
   EXTENSION_UPDATE: 'extension_update',
   WRONG_ACCOUNT_PASSWORD: 'wrong_account_password',

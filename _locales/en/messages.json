@@ -139,6 +139,58 @@
       }
     }
   },
+  "syncFilesWaiting_one": {
+    "message": "Passwords are synced. $COUNT$ attached file is waiting. $REASON$",
+    "description": "Notice after Sync now: every password is synced, but attached files wait for upload; then why and what to do (one of the syncFilesWhy texts). Calm: nothing is lost.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "The storage is full. Free up space and they upload by themselves."
+      }
+    }
+  },
+  "syncFilesWaiting_other": {
+    "message": "Passwords are synced. $COUNT$ attached files are waiting. $REASON$",
+    "description": "Notice after Sync now: every password is synced, but attached files wait for upload; then why and what to do (one of the syncFilesWhy texts). Calm: nothing is lost.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "The storage is full. Free up space and they upload by themselves."
+      }
+    }
+  },
+  "syncFilesWhyServerTooOld": {
+    "message": "The server can't keep attached files yet. Update Passyble Server and they upload by themselves.",
+    "description": "Why attached files wait for upload and what to do, after \"Passwords are synced. 3 attached files are waiting.\""
+  },
+  "syncFilesWhyStorageFull": {
+    "message": "The storage is full. Free up space and they upload by themselves.",
+    "description": "Why attached files wait for upload and what to do, after \"Passwords are synced. 3 attached files are waiting.\""
+  },
+  "syncFilesWhyTooLarge": {
+    "message": "The server doesn't accept files this large. Ask the server admin to raise the upload limit.",
+    "description": "Why attached files wait for upload and what to do, after \"Passwords are synced. 3 attached files are waiting.\""
+  },
+  "syncFilesWhyOffline": {
+    "message": "The storage for files can't be reached. They upload at the next sync.",
+    "description": "Why attached files wait for upload and what to do, after \"Passwords are synced. 3 attached files are waiting.\""
+  },
+  "syncFilesWhyNotHere": {
+    "message": "This device doesn't have them. Open Passyble on the device they were added on.",
+    "description": "Why attached files wait for upload and what to do, after \"Passwords are synced. 3 attached files are waiting.\""
+  },
+  "syncFilesWhyLater": {
+    "message": "Passyble tries again at the next sync.",
+    "description": "Why attached files wait for upload and what to do, after \"Passwords are synced. 3 attached files are waiting.\""
+  },
   "syncVaultUnnamed": {
     "message": "Vault",
     "description": "Stands in for a vault's name in a sync notice when it has none (keep it short)."
@@ -2979,6 +3031,30 @@
     "message": "Also sign out of the Passyble app on this computer",
     "description": "Checkbox in the confirmation after \"Sign out\" (Settings), ticked by default: the Passyble desktop app on this computer, signed in to the same account, signs out too. Unticked: only the browser extension signs out."
   },
+  "accountSignOutUnsent_one": {
+    "message": "$COUNT$ shared vault has changes that aren't synced yet. If you sign out now, they are lost.",
+    "description": "Warning before signing out: shared vaults have changes that never reached the server.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "accountSignOutUnsent_other": {
+    "message": "$COUNT$ shared vaults have changes that aren't synced yet. If you sign out now, they are lost.",
+    "description": "Warning before signing out: shared vaults have changes that never reached the server.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "accountSignOutAnyway": {
+    "message": "Sign out and lose changes",
+    "description": "Button that signs out although unsynced changes are lost."
+  },
   "accountOtherInBrowser": {
     "message": "The Passyble app is signed in as $APP$; this browser as $BROWSER$.",
     "description": "Settings, under the account row: the Passyble desktop app on this computer is signed in to one Passyble account and this browser extension still holds a sign-in of its own to another (made while the app could not be reached). APP and BROWSER are e-mail addresses.",
@@ -3024,6 +3100,62 @@
   "popupNoVaultText": {
     "message": "Create a vault in this browser, or use the Passyble app for Google Drive sync.",
     "description": "Popup, browser mode with no vault yet: what the user can do."
+  },
+  "vaultBrokenTitle": {
+    "message": "This vault doesn't open",
+    "description": "Heading (popup and setup page): the vault file stored in this browser can't be opened."
+  },
+  "vaultBrokenText": {
+    "message": "The vault file this browser saved on $DATE$ is damaged. Nothing was deleted.",
+    "description": "Under \"This vault doesn't open\": when the damaged file was saved, and that nothing is gone.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultNewerText": {
+    "message": "A newer version of Passyble saved this vault. Update the Passyble extension to open it. Nothing was deleted.",
+    "description": "Under \"This vault doesn't open\": a newer version of Passyble wrote the file."
+  },
+  "vaultBrokenOptions": {
+    "message": "See what you can do",
+    "description": "Button in the popup under \"This vault doesn't open\": opens the setup page with the ways forward."
+  },
+  "vaultUsePrevious": {
+    "message": "Use the copy from $DATE$",
+    "description": "Button: open the earlier copy of the vault, saved at that date and time, instead of the damaged file.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
+  },
+  "vaultUsePreviousUndated": {
+    "message": "Use the earlier copy",
+    "description": "Button: open the earlier copy of the vault instead of the damaged file; when it was saved is not known."
+  },
+  "vaultUsePreviousText": {
+    "message": "The earlier copy was saved just before the last change, so that change may be missing. The file that doesn't open is kept.",
+    "description": "What using the earlier copy of the vault means."
+  },
+  "vaultBrokenNoCopy": {
+    "message": "There is no earlier copy in this browser. Open a vault file from a backup or from another device.",
+    "description": "No earlier copy of the damaged vault is in this browser."
+  },
+  "vaultSaveBroken": {
+    "message": "Save the file that doesn't open",
+    "description": "Button: download the vault file that doesn't open, to keep it or show it to support."
+  },
+  "vaultPreviousInUse": {
+    "message": "The earlier copy is in use now. Unlock it from the Passyble icon.",
+    "description": "On the setup page after the earlier copy was chosen."
+  },
+  "errVaultDamaged": {
+    "message": "The vault file in this browser is damaged. Click the Passyble icon to see what you can do.",
+    "description": "Error: unlocking found that the vault file stored in this browser is damaged."
   },
   "optionsLead": {
     "message": "How Passyble fills, saves and signs in on this browser.",
@@ -3166,6 +3298,20 @@
   "optionsSaveFile": {
     "message": "Save file",
     "description": "Settings: the button of the \"Download a copy\" row (saves the encrypted vault file)."
+  },
+  "optionsAsideTitle": {
+    "message": "Vault file that didn't open",
+    "description": "Settings row: a vault file kept aside because it didn't open; its button saves it."
+  },
+  "optionsAsideText": {
+    "message": "Saved on $DATE$. Kept so that nothing is lost.",
+    "description": "Under \"Vault file that didn't open\": when it was saved.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 21, 2026, 4:12 PM"
+      }
+    }
   },
   "passkeySaveVaultNamed": {
     "message": "In $VAULT$",
