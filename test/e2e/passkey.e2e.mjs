@@ -102,6 +102,14 @@ const FAKE_NATIVE = `(() => {
   window.__nativeCalls = calls;
   const fake = (kind) => function fakeNative(options) {
     calls.push({ kind, mediation: (options && options.mediation) || null });
+    const { mediation, signal } = options || {};
+    // Chromium keeps a conditional request pending until the page aborts it.
+    if (kind === 'get' && mediation === 'conditional') {
+      return new Promise((resolve, reject) => {
+        const stop = () => reject(signal.reason || new DOMException('Aborted', 'AbortError'));
+        if (signal && signal.aborted) stop(); else if (signal) signal.addEventListener('abort', stop, { once: true });
+      });
+    }
     return Promise.reject(new DOMException('The browser was asked (e2e stand-in)', 'NotAllowedError'));
   };
   CredentialsContainer.prototype.create = fake('create');
