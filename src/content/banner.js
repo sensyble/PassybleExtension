@@ -4,6 +4,7 @@
 // The banner only passes that frame a one-time token; if it can't load there is no Edit section.
 import { ext } from '../shared/api.js';
 import { createHost, createClickGuard, h, passWordmark, uiIcon, uiIntact } from './ui-common.js';
+import { canTryAgain } from '../shared/errors.js';
 import { friendlyError } from '../shared/messages.js';
 import { t } from '../shared/i18n.js';
 import { issueTexts } from '../shared/password-issues.js';
@@ -11,6 +12,8 @@ import { newFrameKey } from '../shared/frame-key.js';
 
 const EDIT_PATH = 'src/save/edit.html';
 const FRAME_READY_MS = 3000; // the frame has its values by then, or the Edit section goes away
+const RETRY_MS = 3 * 60_000; // a banner whose Save didn't go through stays this long for another try
+const AWAKE_MS = 20_000;     // Chromium stops an idle service worker after 30 s, and with it what a banner would save
 const FLUSH_MS = 5000;       // the frame stored its values for Save by then, or Save fails
 
 const CSS = `
@@ -64,6 +67,17 @@ const CSS = `
 .status { color: var(--text-2); font-size: var(--fs-sm); margin: 10px 0 0; text-align: center; }
 .status:empty { display: none; }
 `;
+
+/**
+ * While a banner is open its login waits in the background's memory only, and with the vault in this browser there is no
+ * connection to the app that keeps the background running. Returns the function that ends it.
+ */
+function keepBackgroundAwake() {
+  const timer = setInterval(() => {
+    try { Promise.resolve(ext.runtime.sendMessage({ type: 'banner.open' })).catch(() => {}); } catch { /* the extension was reloaded */ }
+  }, AWAKE_MS);
+  return () => clearInterval(timer);
+}
 
 function isPunycodeHost(host) {
   return typeof host === 'string' && host.toLowerCase().split('.').some((label) => label.startsWith('xn--'));
@@ -149,6 +163,7 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
   let saving = false;
   let checkSeq = 0;
   let timer = setTimeout(() => { onDismiss(); close(); }, timeoutMs);
+  const letSleep = keepBackgroundAwake();
 
   let frame = null;      // { el, loaded, timer, watch, flushes: Map<tag, { resolve, reject, timer }> }
   let frameUsed = false; // the background may hold edits for Save
@@ -275,6 +290,7 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
     if (done) return;
     done = true;
     clearTimeout(timer);
+    letSleep();
     dropFrame();
     if (fields) window.removeEventListener('message', onFrameMessage);
     guard?.disconnect();
@@ -329,7 +345,14 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
       setTimeout(close, 1400);
     } catch (err) {
       status.textContent = err?.code === 'cancelled' ? t('errCancelled') : t('bannerSaveFailed', friendlyError(err));
-      setTimeout(close, err?.code === 'cancelled' ? 3000 : 7000);
+      if (canTryAgain(err)) {
+        // Nothing was saved and the background still has it: Save can be clicked again.
+        saving = false;
+        enableAll();
+        timer = setTimeout(() => { onDismiss(); close(); }, RETRY_MS);
+        return;
+      }
+      setTimeout(close, 7000);
     }
   };
   saveBtn.addEventListener('click', save);
@@ -411,12 +434,14 @@ function runActionCard(ui, box, { status, closeBtn, laterBtn, onDismiss, timeout
   let guard = null;
   let done = false;
   let busy = false;
-  const timer = setTimeout(() => close(), timeoutMs);
+  let timer = setTimeout(() => close(), timeoutMs);
+  const letSleep = keepBackgroundAwake();
 
   const close = () => {
     if (done) return;
     done = true;
     clearTimeout(timer);
+    letSleep();
     guard?.disconnect();
     ui.remove();
   };
@@ -425,7 +450,8 @@ function runActionCard(ui, box, { status, closeBtn, laterBtn, onDismiss, timeout
     if (done || busy || !guard?.allows(e)) return;
     busy = true;
     clearTimeout(timer);
-    for (const b of [...actions.map(([btn]) => btn), laterBtn]) if (b) b.disabled = true;
+    const buttons = [...actions.map(([btn]) => btn), laterBtn].filter(Boolean);
+    for (const b of buttons) b.disabled = true;
     status.textContent = t('bannerSaving');
     try {
       const res = await action();
@@ -433,7 +459,13 @@ function runActionCard(ui, box, { status, closeBtn, laterBtn, onDismiss, timeout
       setTimeout(close, 1600);
     } catch (err) {
       status.textContent = err?.code === 'cancelled' ? t('errCancelled') : t('bannerSaveFailed', friendlyError(err));
-      setTimeout(close, err?.code === 'cancelled' ? 3000 : 7000);
+      if (canTryAgain(err)) {
+        busy = false;
+        for (const b of buttons) b.disabled = false;
+        timer = setTimeout(close, RETRY_MS);
+        return;
+      }
+      setTimeout(close, 7000);
     }
   };
   for (const [btn, action, doneText] of actions) btn?.addEventListener('click', run(action, doneText));

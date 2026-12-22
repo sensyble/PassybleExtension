@@ -333,6 +333,62 @@ test('save flow: capture, query (never the password to the content script), comm
   assert.equal(replay.ok, false, 'password dropped after commit');
 });
 
+test('Save that could not go through keeps the typed login: the next click saves it; dismissing drops it', async () => {
+  for (const code of ['cancelled', 'agent_unavailable', 'timeout', 'internal']) {
+    let fail = true;
+    agent = (m) => {
+      if (m === 'logins.save_check') return { action: 'save_new' };
+      if (m === 'logins.save') { if (fail) return { __error: { code, message: 'x' } }; return { id: 'new' }; }
+      return {};
+    };
+    const top = contentSender('https://github.com/');
+    await send({ type: 'save.capture', username: 'octo', password: 'typed-once', kind: 'signup' }, contentSender('https://github.com/join'));
+    const q = await send({ type: 'save.query' }, top);
+    const first = await send({ type: 'save.commit', token: q.result.token }, top);
+    assert.equal(first.error.code, code);
+    fail = false;
+    const second = await send({ type: 'save.commit', token: q.result.token }, top);
+    assert.equal(second.ok, true, code);
+    assert.equal(lastCall('logins.save').password, 'typed-once');
+    assert.equal((await send({ type: 'save.commit', token: q.result.token }, top)).ok, false, 'dropped once saved');
+  }
+  // Refused for good: nothing to try again, nothing kept.
+  agent = (m) => { if (m === 'logins.save') return { __error: { code: 'read_only', message: 'x' } }; return m === 'logins.save_check' ? { action: 'save_new' } : {}; };
+  const top = contentSender('https://github.com/');
+  await send({ type: 'save.capture', username: 'octo', password: 'typed-once', kind: 'signup' }, contentSender('https://github.com/join'));
+  const q = await send({ type: 'save.query' }, top);
+  assert.equal((await send({ type: 'save.commit', token: q.result.token }, top)).error.code, 'read_only');
+  assert.equal((await send({ type: 'save.commit', token: q.result.token }, top)).error.reason, 'nothing_to_save');
+});
+
+test('the banner follows the sign-in to the next page (a redirect took it away), but not after Not now or onto a login form', async () => {
+  agent = (m) => (m === 'logins.save_check' ? { action: 'save_new' } : {});
+  const capture = () => send({ type: 'save.capture', username: 'octo', password: 'typed-pw', kind: 'login' }, contentSender('https://github.com/session'));
+  const next = (extra = {}) => send({ type: 'save.query', sameDocument: false, newDocument: true, ...extra }, contentSender('https://github.com/'));
+  await capture();
+  const first = (await next()).result;
+  assert.equal(first.mode, 'save');
+  assert.equal((await send({ type: 'save.query', sameDocument: true }, contentSender('https://github.com/'))).result, null, 'not twice on one page');
+  assert.equal((await next({ loginFormVisible: true })).result, null, 'the sign-in failed');
+  assert.deepEqual((await next()).result, first, 'same banner, same token');
+  await send({ type: 'save.dismiss' }, contentSender('https://github.com/'));
+  assert.equal((await next()).result, null);
+});
+
+test('save.query: an app that does not answer still gets the banner; Save asks it again', async () => {
+  let silent = true;
+  agent = (m) => {
+    if (silent) return { __error: { code: 'timeout', message: 'x' } };
+    return m === 'logins.save_check' ? { action: 'save_new' } : { id: 'new' };
+  };
+  await send({ type: 'save.capture', username: 'octo', password: 'typed-pw', kind: 'login' }, contentSender('https://github.com/session'));
+  const q = await send({ type: 'save.query' }, contentSender('https://github.com/'));
+  assert.equal(q.result?.mode, 'save');
+  silent = false;
+  assert.equal((await send({ type: 'save.commit', token: q.result.token }, contentSender('https://github.com/'))).ok, true);
+  assert.equal(lastCall('logins.save').password, 'typed-pw');
+});
+
 test('save.query is ignored from sub-frames', async () => {
   await send({ type: 'save.capture', username: 'a', password: 'b' }, contentSender('https://github.com/'));
   const q = await send({ type: 'save.query' }, contentSender('https://github.com/', { frameId: 2 }));

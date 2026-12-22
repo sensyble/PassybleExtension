@@ -41,6 +41,11 @@ export function planFor(options, limits = {}, symbols = true, { pin = false } = 
     plan.symbols = false;
     notes.push({ key: 'genNoteNoSymbols' });
   }
+  // The site takes only these special characters and wants one: made here, the app's `generate` can't be told.
+  if (limits.symbolSet && plan.symbols) {
+    plan.symbolSet = limits.symbolSet;
+    if (plan.mode === 'passphrase' && !limits.symbolSet.includes('-')) plan.mode = 'password';
+  }
   if (plan.mode === 'passphrase' && limits.maxLength && limits.maxLength < PASSPHRASE_MIN_CHARS) {
     plan.mode = 'password';
     notes.push({ key: 'genNotePassphraseTooLong' });
@@ -63,7 +68,7 @@ export function planFor(options, limits = {}, symbols = true, { pin = false } = 
 
 /** True when the desktop app's `generate` (length and symbols only) makes what `plan` asks for. */
 export function agentCanMake(plan) {
-  return plan.mode === 'pin' || (plan.mode === 'password' && plan.lowercase && plan.uppercase && plan.digits);
+  return plan.mode === 'pin' || (plan.mode === 'password' && plan.lowercase && plan.uppercase && plan.digits && !plan.symbolSet);
 }
 
 function fits(value, limits) {
@@ -89,7 +94,8 @@ export function makeLocally(plan, limits = {}, { words = null, rng } = {}) {
   }
   const length = plan.mode === 'password' ? plan.length : fitLength(plan.length, limits);
   const password = generatePassword({
-    length, lowercase: plan.lowercase, uppercase: plan.uppercase, digits: plan.digits, symbols: plan.symbols, ...random,
+    length, lowercase: plan.lowercase, uppercase: plan.uppercase, digits: plan.digits, symbols: plan.symbols,
+    symbolSet: plan.symbolSet, ...random,
   });
   return { password, mode: 'password', notes };
 }

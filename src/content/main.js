@@ -1173,13 +1173,22 @@ function onFrameMessage(e) {
   }
 }
 
+/** Unlocked, but the pick no longer counts (too long ago, the focus moved on): a menu still asking to unlock shows the logins now. */
+async function leaveUnlockMenu() {
+  if (!menu?.isOpen || menuModel?.view !== 'unlock' || menu.field !== menuModel.field) return false;
+  const { field } = menuModel;
+  if (field.isConnected) await openMenu(field, { force: true, auto: menuAutoField === field, passive: true });
+  else menu.close();
+  return false;
+}
+
 // Runs the waiting pick once; whichever comes first calls it: the unlock's answer, the frame, or `lock_state`.
 async function completePendingUnlock() {
   const p = pendingUnlock;
   pendingUnlock = null;
-  if (!p || Date.now() - p.at > PENDING_UNLOCK_TTL_MS || !p.field.isConnected) return false;
+  if (!p || Date.now() - p.at > PENDING_UNLOCK_TTL_MS || !p.field.isConnected) return leaveUnlockMenu();
   if (menu?.hasFocus()) p.field.focus({ preventScroll: true });
-  if (p.needsFocus && deepActiveElement() !== p.field) return false;
+  if (p.needsFocus && deepActiveElement() !== p.field) return leaveUnlockMenu();
   if (menu?.isOpen && menu.field === p.field) menu.close();
   try {
     await p.run({ unlocked: true });
@@ -1194,6 +1203,7 @@ async function onUnlockSelect(entry, field) {
   const opts = menuModel?.opts || { inline: true, locked: true, hello: false };
   const prompt = menuModel?.prompt || '';
   const again = (message, extra = {}) => { if (m.field === field) showUnlockChoices(field, { ...opts, ...extra }, { prompt, message }); };
+  let run = 0;
   try {
     switch (entry.kind) {
       case 'unlock-hello':
@@ -1208,13 +1218,17 @@ async function onUnlockSelect(entry, field) {
         again(t('commonUnlockInApp'));
         return;
       case 'unlock-app':
-        m.update({ status: 'message', heading: t('menuHeadingLocked'), message: t('menuUnlockingInApp'), entries: [] });
+        run = ++helloRun;
+        // Were the app's window not to come up, the master password here is the way on.
+        m.update({ status: 'message', heading: t('menuHeadingLocked'), message: t('menuUnlockingInApp'), preselect: false,
+          entries: [{ kind: 'unlock-use-password', title: t('menuUsePassword'), icon: 'lock' }] });
         await bg('unlock');
         break;
       default:
         return;
     }
   } catch (err) {
+    if (run && (run !== helloRun || m.field !== field)) return; // on with the password here, or the menu is elsewhere
     if (err.code === 'agent_unavailable') { m.update({ status: 'unavailable', message: errorMessage(err) }); return; }
     if (err.code === 'cancelled') { again(entry.kind === 'unlock-hello' ? t('menuHelloCancelled') : t('errCancelled')); return; }
     if (err.code === 'not_supported') { again(friendlyError(err, { context: 'unlock' }), { hello: false }); return; }
@@ -2160,7 +2174,11 @@ async function checkSaveBanner(sameDocument) {
   // A login form still shown after load usually means a failed sign-in (sign-ups are still offered).
   const loginFormVisible = !sameDocument && scan.groups.some((g) => !g.quiet && g.currentPassword && !g.newPasswords.length && isVisible(g.currentPassword));
   let info;
-  try { info = await bg('save.query', loginFormVisible ? { sameDocument, loginFormVisible } : { sameDocument }); } catch { return; }
+  try {
+    info = await bg('save.query', { sameDocument, ...(loginFormVisible ? { loginFormVisible } : {}), ...(sameDocument ? {} : { newDocument: true }) });
+  } catch {
+    return;
+  }
   if (info?.cross) openCrossBanner(info.cross);
   else if (info?.changed) openChangedBanner(info.changed);
   else if (info?.autosaved) showAutoSaved(info);
@@ -2285,10 +2303,10 @@ function captureCard(el) {
   bg('card.capture', card).catch(() => {});
 }
 
-async function checkCardBanner(recheck = false) {
+async function checkCardBanner(recheck = false, newDocument = false) {
   if (!isTop || settings.cardSave === false) return;
   let info;
-  try { info = await bg('card.query', recheck ? { recheck: true } : {}); } catch { return; }
+  try { info = await bg('card.query', recheck ? { recheck: true } : newDocument ? { newDocument: true } : {}); } catch { return; }
   if (info?.close === true) { cardBanner?.close(); cardBanner = null; return; }
   if (typeof info?.token !== 'string' || !info.token || !/^\d{4}$/.test(String(info.last4 ?? ''))) return;
   openCardBanner(info);
@@ -2468,6 +2486,6 @@ export async function start() {
   if (active?.tagName === 'INPUT' && isSignInInfo(scan.fields.get(active))) stepFocusSeen = true;
   if (active && scan.fields.has(active)) onFieldFocus(active, { initial: true });
   if (isTop) checkSaveBanner(false);
-  if (isTop) checkCardBanner();
+  if (isTop) checkCardBanner(false, true);
   refreshPasskeyOffer().catch(() => {});
 }

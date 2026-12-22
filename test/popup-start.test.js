@@ -329,3 +329,17 @@ test('the ⋯ menu item "Setup guide and tips" opens the welcome page at its how
   assert.deepEqual(created, [{ url: 'chrome-extension://pass-ext/src/welcome/welcome.html' }]);
   assert.equal(window.document.querySelector('.popover'), null, 'the menu closed');
 });
+
+test('an error while loading is no dead end: Try again loads once more', async () => {
+  let fail = true;
+  reply = (msg) => (msg.type === 'popup.state'
+    ? (fail ? { ok: false, error: { code: 'timeout', message: 'x' } } : { ok: true, result: { url: 'https://github.com/', supported: true, locked: true } })
+    : { ok: true, result: null });
+  const { $ } = await openPopup();
+  assert.equal($('empty-retry').hidden, false);
+  fail = false;
+  $('empty-retry').click();
+  await flush();
+  await flush();
+  assert.equal($('view-locked').hidden, false);
+});

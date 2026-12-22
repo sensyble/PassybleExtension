@@ -6,7 +6,7 @@
 // out of clipboard history.
 import { ext, isGecko } from './shared/api.js';
 import { NativeClient } from './background/native-client.js';
-import { ErrorCode, PassError, Reason } from './shared/errors.js';
+import { ErrorCode, PassError, Reason, canTryAgain } from './shared/errors.js';
 import { getSettings, onSettingsChanged } from './shared/settings.js';
 import { shouldOfferPendingOtp, latePendingOtp, PENDING_OTP_WINDOW_MS } from './shared/otp-logic.js';
 import { createClipboardClearer, defaultClearNow, writeClipboard } from './background/clipboard-clear.js';
@@ -122,6 +122,17 @@ function waitUpdateReady(ms) {
 }
 
 let unavailableUntil = 0;
+let unavailableWhy = null; // the reason of that failure: 'app_frozen', or null for "not running"
+
+function noteUnavailable(err) {
+  if (err.code !== ErrorCode.AGENT_UNAVAILABLE) return;
+  unavailableUntil = Date.now() + BACKOFF_MS;
+  unavailableWhy = err.reason === Reason.APP_FROZEN ? err.reason : null;
+}
+
+function stillUnavailable() {
+  return new PassError(ErrorCode.AGENT_UNAVAILABLE, 'Passyble desktop app is not running', unavailableWhy ?? undefined);
+}
 
 // Read-only methods lost with a native port that just closed are sent once more on a fresh port;
 // anything else could have reached the agent already.
@@ -143,7 +154,7 @@ async function agent(method, params = {}, { automatic = false, confirmed = false
   if (!allowedWhileReadOnly(method, params) && await versionCheck.blocked()) throw extensionUpdateError();
   if (await inBrowserMode()) return localAgent(method, params, { automatic, confirmed });
   if (automatic && Date.now() < unavailableUntil) {
-    throw new PassError(ErrorCode.AGENT_UNAVAILABLE, 'Passyble desktop app is not running');
+    throw stillUnavailable();
   }
   try {
     let result;
@@ -158,7 +169,7 @@ async function agent(method, params = {}, { automatic = false, confirmed = false
     return result;
   } catch (err) {
     const e = PassError.from(err);
-    if (e.code === ErrorCode.AGENT_UNAVAILABLE) unavailableUntil = Date.now() + BACKOFF_MS;
+    noteUnavailable(e);
     noteAgentOutcome(err);
     throw e;
   }
@@ -789,14 +800,17 @@ function helloDeclined() {
 
 function helloUnlock(forItem = null) {
   if (!helloPending) {
-    helloPending = unlockCall('unlock.hello', forParams(forItem)).then((res) => {
+    const asked = unlockCall('unlock.hello', forParams(forItem)).then((res) => {
       unlockedHere();
       return res;
     }, (err) => {
       const code = PassError.from(err).code;
       if (code === ErrorCode.CANCELLED || code === ErrorCode.NOT_SUPPORTED) helloDeclined();
+      // Nobody answered the prompt: it is called off, so the next click gets a new one.
+      if (code === ErrorCode.TIMEOUT) unlockCall('unlock.cancel').catch(() => {});
       throw err;
-    }).finally(() => { helloPending = null; });
+    }).finally(() => { if (helloPending === asked) helloPending = null; });
+    helloPending = asked;
   }
   return helloPending;
 }
@@ -804,6 +818,8 @@ function helloUnlock(forItem = null) {
 /** "Use master password instead": calls off the pending `unlock.hello`; older apps lack `unlock.cancel`. */
 async function helloCancel() {
   helloDeclined();
+  // Not joined any more: were the app stuck in that request, the next click would wait with it and show nothing.
+  helloPending = null;
   try {
     return await unlockCall('unlock.cancel');
   } catch (err) {
@@ -1157,6 +1173,11 @@ async function generatePin(msg) {
 }
 
 const contentHandlers = {
+  /** A save banner is on screen: the message itself keeps this service worker, and what the banner would save, alive. */
+  async 'banner.open'() {
+    return {};
+  },
+
   async 'logins.find'(msg, sender) {
     return agent('logins.find', { url: requireWebUrl(frameUrl(sender)) }, { automatic: !!msg.automatic });
   },
@@ -1384,13 +1405,17 @@ const contentHandlers = {
     const s = tabState(sender.tab.id);
     if (msg.recheck === true) return recheckSave(s, sender);
     const save = s.save;
-    if (!save || save.shown || Date.now() - save.at > SAVE_TTL_MS) return null;
+    if (!save || Date.now() - save.at > SAVE_TTL_MS) return null;
+    // Sites often pass through a page or two after a sign-in: the next page shows the banner that went away with the last.
+    const again = save.shown && !save.held && msg.newDocument === true ? save.offered : null;
+    if (save.shown && !again) return null;
     // A sign-in form still on screen after a plain login usually means the password was wrong. After a
     // sign-up or password change, sites often redirect to their login page: offer the banner there.
     if (msg.loginFormVisible && save.kind === 'login') return null;
     if (!(await getSettings()).saveBanner) { s.save = null; return null; }
     const sameOrigin = safeOrigin(frameUrl(sender)) === safeOrigin(save.url);
     if (msg.sameDocument && !sameOrigin) return null;
+    if (again) return again;
     save.shown = true;
     const offer = liveCrossOffer(s);
     const filled = takeFilled(s, save, offer);
@@ -1411,15 +1436,21 @@ const contentHandlers = {
     try {
       decided = await saveDecision(save);
     } catch (err) {
-      if (PassError.from(err).code !== ErrorCode.LOCKED) { s.save = null; return null; }
+      const e = PassError.from(err);
+      const silent = e.code === ErrorCode.TIMEOUT || e.reason === Reason.APP_FROZEN;
+      // The app is there but silent, or it isn't running and the password exists nowhere else: offered, Save decides then.
+      if (e.code !== ErrorCode.LOCKED && !silent && !(save.generated && canTryAgain(e))) { s.save = null; return null; }
       // Locked: the agent can't compare passwords. If the list says it may be saved already, wait for the
       // unlock (recheckSave); otherwise offer Save, which unlocks and decides then.
-      if (await mayBeSaved(save)) { save.shown = false; save.held = true; return null; }
+      if (e.code === ErrorCode.LOCKED && await mayBeSaved(save)) { save.shown = false; save.held = true; return null; }
       decided = null;
     }
     if (changes && changedPlan({ decided, filledId: filled.itemId, changes }) === 'card') {
       const card = await changedCard(save, filled, changes, decided, filled.cross ? offer : null);
-      if (card) return { changed: card };
+      if (card) {
+        save.offered = { changed: card };
+        return save.offered;
+      }
     }
     if (decided?.action === 'none') {
       // Already saved (another login has this password): a draft of it is a duplicate.
@@ -1449,32 +1480,7 @@ const contentHandlers = {
       throw new PassError(ErrorCode.NOT_FOUND, 'Nothing to save', Reason.NOTHING_TO_SAVE);
     }
     const edited = sentValues(msg) ? editedValues(msg, save) : save.edits || { changed: false };
-    s.save = null; // drop the password from memory whatever happens next
-    const target = { ...save, ...edited };
-    const params = { url: save.url, username: target.username, password: target.password };
-    if (save.canonical) params.canonical_url = save.canonical;
-    const vault = chosenVault(save.vaultChoice, msg.vault);
-    let action = save.action;
-    if (!save.decided || edited.changed) {
-      const decided = await withUnlock(() => saveDecision(target));
-      action = decided.action;
-      if (decided.action === 'none') {
-        if (save.ignoreId) dropDraft(s, save.url, save.ignoreId);
-        return { id: decided.id ?? null, unchanged: true, action };
-      }
-      if ((decided.action === 'update_password' || decided.action === 'update_username') && decided.id) params.id = decided.id;
-      if (decided.action === 'update_username') params.update = 'username';
-    } else if (save.id) {
-      params.id = save.id;
-      if (save.action === 'update_username') params.update = 'username';
-    }
-    if (vault && !params.id) params.vault = vault;
-    const res = await withUnlock(() => agent('logins.save', params));
-    // A change saves to its login, so its draft copy goes, unless the draft is that login now.
-    if (save.ignoreId && res?.id != null && String(res.id) === save.ignoreId) keepDraft(s, save.url, save.ignoreId);
-    else if (save.ignoreId) dropDraft(s, save.url, save.ignoreId);
-    refreshActiveBadges();
-    return { ...res, action };
+    return committing(s, save, () => commitSave(s, save, edited, msg.vault));
   },
 
   /** Undo on an auto-saved submit's notice: a new login goes to the trash, an updated one is restored (`logins.restore`). */
@@ -1649,12 +1655,7 @@ const contentHandlers = {
 
   async 'cross.add'(msg, sender) {
     const offer = crossOfferFor(sender, msg);
-    const token = offer.agentToken;
-    if (!token) throw new PassError(ErrorCode.NOT_SUPPORTED, 'unknown method', Reason.NEEDS_UPDATE);
-    offer.agentToken = ''; // one try: the agent uses it up either way
-    const res = await callNew(() => withUnlock(() => agent('logins.add_url', { id: offer.id, url: offer.url, token })));
-    offer.answered = 'added';
-    forgetCrossSecrets(offer);
+    const res = await addPage(offer, offer.id);
     refreshActiveBadges();
     return { added: res?.added !== false, title: typeof res?.title === 'string' ? res.title : offer.title };
   },
@@ -1685,21 +1686,17 @@ const contentHandlers = {
    */
   async 'changed.update'(msg, sender) {
     const { s, save, changed } = changedFor(sender, msg);
-    s.save = null;
     if (!changed.canUpdate) throw new PassError(ErrorCode.READ_ONLY, "This login is in a vault you can't change");
     const fields = {};
     if (changed.username) fields.username = changed.username;
     if (changed.password) fields.password = save.password;
-    const offer = changed.offer;
-    if (offer) {
-      const token = offer.agentToken;
-      offer.agentToken = ''; // one try: the agent uses it up either way
-      offer.answered = 'added';
-      forgetCrossSecrets(offer);
-      if (!token) throw new PassError(ErrorCode.NOT_SUPPORTED, 'unknown method', Reason.NEEDS_UPDATE);
-      await callNew(() => withUnlock(() => agent('logins.add_url', { id: changed.id, url: offer.url, token })));
-    }
-    const res = await editCall('logins.update', { url: save.url, id: changed.id, fields }, { forItem: changed.id });
+    const res = await committing(s, save, async () => {
+      if (changed.offer && !changed.added) {
+        await addPage(changed.offer, changed.id);
+        changed.added = true;
+      }
+      return editCall('logins.update', { url: save.url, id: changed.id, fields }, { forItem: changed.id });
+    });
     refreshActiveBadges();
     return { updated: true, title: typeof res?.title === 'string' ? res.title : changed.title };
   },
@@ -1707,15 +1704,14 @@ const contentHandlers = {
   /** "Save as new login" on that card; never with the password of a fill-only login nobody changed. */
   async 'changed.save'(msg, sender) {
     const { s, save, changed } = changedFor(sender, msg);
-    s.save = null;
     if (!changed.canCopy) throw new PassError(ErrorCode.FILL_ONLY, 'This login can be filled but not shown or copied');
+    const params = { url: save.url, username: save.username, password: save.password };
+    if (save.canonical) params.canonical_url = save.canonical;
+    const res = await committing(s, save, () => withUnlock(() => agent('logins.save', params)));
     if (changed.offer) {
       changed.offer.answered = 'copied';
       forgetCrossSecrets(changed.offer);
     }
-    const params = { url: save.url, username: save.username, password: save.password };
-    if (save.canonical) params.canonical_url = save.canonical;
-    const res = await withUnlock(() => agent('logins.save', params));
     refreshActiveBadges();
     return { id: res?.id ?? null, unchanged: res?.unchanged === true };
   },
@@ -1851,6 +1847,48 @@ const contentHandlers = {
  * What the save banner offers for a captured submit. The agent compares with the saved logins
  * (`logins.save_check`), so stored passwords never come to the browser; older apps fall back to `logins.find`.
  */
+/**
+ * Runs a save of the captured login. The password leaves memory first, and comes back only when nothing was saved for
+ * a reason that can pass (`canTryAgain`), so a declined unlock or a closed app doesn't lose what was typed.
+ */
+async function committing(s, save, run) {
+  s.save = null;
+  try {
+    return await run();
+  } catch (err) {
+    if (canTryAgain(PassError.from(err)) && !s.save && Date.now() - save.at <= 5 * SAVE_TTL_MS) s.save = save;
+    throw err;
+  }
+}
+
+async function commitSave(s, save, edited, chosen) {
+  const target = { ...save, ...edited };
+  const params = { url: save.url, username: target.username, password: target.password };
+  if (save.canonical) params.canonical_url = save.canonical;
+  const vault = chosenVault(save.vaultChoice, chosen);
+  let action = save.action;
+  if (!save.decided || edited.changed) {
+    const decided = await withUnlock(() => saveDecision(target));
+    action = decided.action;
+    if (decided.action === 'none') {
+      if (save.ignoreId) dropDraft(s, save.url, save.ignoreId);
+      return { id: decided.id ?? null, unchanged: true, action };
+    }
+    if ((decided.action === 'update_password' || decided.action === 'update_username') && decided.id) params.id = decided.id;
+    if (decided.action === 'update_username') params.update = 'username';
+  } else if (save.id) {
+    params.id = save.id;
+    if (save.action === 'update_username') params.update = 'username';
+  }
+  if (vault && !params.id) params.vault = vault;
+  const res = await withUnlock(() => agent('logins.save', params));
+  // A change saves to its login, so its draft copy goes, unless the draft is that login now.
+  if (save.ignoreId && res?.id != null && String(res.id) === save.ignoreId) keepDraft(s, save.url, save.ignoreId);
+  else if (save.ignoreId) dropDraft(s, save.url, save.ignoreId);
+  refreshActiveBadges();
+  return { ...res, action };
+}
+
 async function saveDecision(save) {
   const params = { url: save.url, username: save.username, password: save.password, kind: save.kind };
   if (save.filledItemId) params.filled_id = save.filledItemId;
@@ -1894,6 +1932,7 @@ async function bannerInfo(save, decided) {
   if (mode !== 'save' && updated && updated.home !== true && typeof updated.name === 'string') out.vault_name = updated.name.slice(0, 120);
   out.check = await passwordCheck({ password: save.password, username: save.username, url: save.url, id: save.id });
   save.check = out.check;
+  save.offered = out;
   return out;
 }
 
@@ -2040,6 +2079,23 @@ function crossOfferFor(sender, msg) {
     throw new PassError(ErrorCode.NOT_FOUND, 'Nothing to save', Reason.NOTHING_TO_SAVE);
   }
   return offer;
+}
+
+/** Adds the page to the cross-filled login by the agent's token, which it takes once; kept when it never got there. */
+async function addPage(offer, id) {
+  const token = offer.agentToken;
+  if (!token) throw new PassError(ErrorCode.NOT_SUPPORTED, 'unknown method', Reason.NEEDS_UPDATE);
+  offer.agentToken = '';
+  let res;
+  try {
+    res = await callNew(() => withUnlock(() => agent('logins.add_url', { id, url: offer.url, token })));
+  } catch (err) {
+    if (canTryAgain(PassError.from(err)) && !offer.answered) offer.agentToken = token;
+    throw err;
+  }
+  offer.answered = 'added';
+  forgetCrossSecrets(offer);
+  return res;
 }
 
 function forgetCrossSecrets(offer) {
@@ -3029,13 +3085,13 @@ const appPeer = {
   async call(method, params = {}) {
     const got = await ext.storage.local.get(HOST_SEEN_KEY).catch(() => ({}));
     if (got?.[HOST_SEEN_KEY] === 'missing' || Date.now() < unavailableUntil) {
-      throw new PassError(ErrorCode.AGENT_UNAVAILABLE, 'Passyble desktop app is not running');
+      throw stillUnavailable();
     }
     try {
       return await client.request(method, params, { timeoutMs: PEER_TIMEOUT_MS });
     } catch (err) {
       const e = PassError.from(err);
-      if (e.code === ErrorCode.AGENT_UNAVAILABLE) unavailableUntil = Date.now() + BACKOFF_MS;
+      noteUnavailable(e);
       throw e;
     }
   },
@@ -3967,7 +4023,8 @@ async function updateBadge(tabId, url) {
     set(n, title, !!found.pending_otp);
   } catch (err) {
     const code = PassError.from(err).code;
-    set(0, code === ErrorCode.LOCKED ? t('badgeLocked') : code === ErrorCode.AGENT_UNAVAILABLE ? t('badgeNotRunning') : t('actionTitle'));
+    set(0, code === ErrorCode.LOCKED ? t('badgeLocked') : code === ErrorCode.AGENT_UNAVAILABLE ? t(PassError.from(err).reason === Reason.APP_FROZEN ? 'popupFrozenTitle' : 'badgeNotRunning')
+      : t('actionTitle'));
   }
 }
 

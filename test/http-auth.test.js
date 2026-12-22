@@ -378,3 +378,15 @@ test('ping keeps the request known while the page is open', async () => {
   h.advance(HTTP_AUTH_TIMEOUT_MS);
   await assert.rejects(h.page('httpauth.ping', { token: 'tok1' }), { code: 'not_found' });
 });
+
+test('a frozen or slow app does not hold the page: after 5 s the browser asks itself', async () => {
+  const h = harness({ found: () => new Promise(() => {}) });
+  const answer = h.fire(challenge());
+  await h.tick();
+  h.advance(4900);
+  await h.tick();
+  assert.equal(await Promise.race([answer, h.tick().then(() => 'waiting')]), 'waiting');
+  h.advance(200);
+  assert.deepEqual(await answer, {});
+  assert.equal(h.windows.length, 0);
+});

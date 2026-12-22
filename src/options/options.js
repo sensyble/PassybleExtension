@@ -1,7 +1,7 @@
 import { ext, isGecko } from '../shared/api.js';
-import { getSettings, setSettings } from '../shared/settings.js';
+import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountServerPair } from '../ui/server-pair.js';
-import { friendlyError, isHostMissing, MSG } from '../shared/messages.js';
+import { friendlyError, isHostMissing, startError } from '../shared/messages.js';
 import { hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
 import { getNeverSave, removeNeverSave, NEVER_SAVE_KEY, NEVER_SAVE_CARDS_KEY } from '../shared/never-save.js';
 import { applyI18n, t, tp } from '../shared/i18n.js';
@@ -62,6 +62,7 @@ async function init() {
   for (const input of document.querySelectorAll('input[data-key]')) {
     input.checked = !!settings[input.dataset.key];
     input.addEventListener('change', async () => {
+      if (input.dataset.key === 'breachWatch' && input.checked) askForNotifications();
       await setSettings({ [input.dataset.key]: input.checked });
       flash(t('optionsSaved'));
     });
@@ -181,7 +182,7 @@ async function startPass() {
   try {
     showConnected(await send('popup.start'));
   } catch (err) {
-    showAgentStatus('bad', isHostMissing(err) || err.code !== 'agent_unavailable' ? friendlyError(err) : MSG.startFailed);
+    showAgentStatus('bad', startError(err));
     $('start').hidden = isHostMissing(err);
   } finally {
     btn.disabled = false;

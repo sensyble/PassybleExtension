@@ -435,3 +435,66 @@ test('soft-locked fill with Windows Hello on its own: one click on the login, th
   assert.equal(sent('popup.fill').length, 0, 'not filled twice');
   assert.equal(closed, 1);
 });
+
+test('Passyble runs but stopped answering: its own view with the way forward and Try again, no Start button', async () => {
+  app({ hello: true });
+  const base = reply;
+  const FROZEN = { ok: false, error: { code: 'agent_unavailable', message: 'Passyble stopped answering', reason: 'app_frozen' } };
+  for (const type of ['popup.unlock-password', 'popup.unlock-hello', 'popup.unlock', 'popup.state']) {
+    let frozen = true;
+    reply = (msg) => (frozen && msg.type === type ? FROZEN : base(msg));
+    const { $, window } = await openPopup();
+    if (type === 'popup.unlock-password') await submit($, window, 'master');
+    if (type === 'popup.unlock-hello') $('unlock-hello').click();
+    if (type === 'popup.unlock') $('unlock-app').click();
+    await flush();
+    assert.equal($('view-offline').hidden, false, type);
+    assert.equal($('offline-title').textContent, "Passyble isn't responding");
+    assert.match($('offline-text').textContent, /Quit Passyble and open it again/);
+    assert.equal($('start').hidden, true, 'starting it again cannot help');
+    assert.equal($('retry').hidden, false);
+    frozen = false;
+    $('retry').click();
+    await flush();
+    await flush();
+    assert.equal($('view-offline').hidden, true, 'Try again goes on');
+  }
+});
+
+test('"Open Passyble" whose window never comes: the password field still works, and its late answer changes nothing', async () => {
+  app();
+  const base = reply;
+  let answer;
+  reply = (msg) => (msg.type === 'popup.unlock' ? new Promise((resolve) => { answer = resolve; }) : base(msg));
+  const { $, window } = await openPopup();
+  $('unlock-app').click();
+  await flush();
+  assert.equal($('unlock-msg').textContent, 'Unlock in the Passyble window, or type your master password here.');
+  assert.equal($('master').disabled, false);
+  assert.equal($('unlock-submit').disabled, false);
+  await submit($, window, 'master');
+  assert.equal($('view-list').hidden, false);
+  answer({ ok: false, error: { code: 'cancelled', message: 'unlock cancelled' } });
+  await flush();
+  assert.equal($('view-list').hidden, false);
+});
+
+test('Windows Hello nobody answers: after a while the form says where to look', async () => {
+  app({ hello: true });
+  const base = reply;
+  reply = (msg) => (msg.type === 'popup.unlock-hello' ? new Promise(() => {}) : base(msg));
+  const { $ } = await openPopup();
+  const real = globalThis.setTimeout;
+  const later = [];
+  globalThis.setTimeout = (fn, ms, ...a) => (ms >= 5000 ? (later.push(fn), 0) : real(fn, ms, ...a));
+  try {
+    $('unlock-hello').click();
+    await flush();
+    assert.equal($('unlock-msg').textContent, 'Confirm with Windows Hello, or type your master password.');
+    later.forEach((fn) => fn());
+    assert.match($('unlock-msg').textContent, /^Can't see Windows Hello\?/);
+    assert.equal($('master').disabled, false);
+  } finally {
+    globalThis.setTimeout = real;
+  }
+});

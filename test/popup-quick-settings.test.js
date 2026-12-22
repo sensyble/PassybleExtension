@@ -125,3 +125,32 @@ test('the vault in this browser: automatic breach checks are off until turned on
     delete chrome.permissions;
   }
 });
+
+test('the breach checks are stored even when the browser\'s notification question closes the popup', async () => {
+  const { window, $ } = await openPopup();
+  $('menu-btn').click();
+  $('options').click();
+  await flush();
+  const asked = [];
+  chrome.permissions = { request: (what) => { asked.push(what); return new Promise(() => {}); } };
+  try {
+    const input = $('q-breachWatch');
+    input.checked = true;
+    input.dispatchEvent(new window.Event('change'));
+    await flush();
+    assert.deepEqual(asked, [{ permissions: ['notifications'] }]);
+    assert.equal(local.breachWatch, true);
+  } finally {
+    delete chrome.permissions;
+    delete local.breachWatch;
+  }
+});
+
+test('a message with Undo takes no clicks once it is hidden (it lies over the buttons at the bottom)', () => {
+  const css = readFileSync(new URL('../src/popup/popup.css', import.meta.url), 'utf8');
+  const dom = new JSDOM(`<style>${css}</style><div id="snack" class="snack actionable"></div>`);
+  const snack = dom.window.document.getElementById('snack');
+  assert.equal(dom.window.getComputedStyle(snack).pointerEvents, 'none');
+  snack.classList.add('show');
+  assert.equal(dom.window.getComputedStyle(snack).pointerEvents, 'auto');
+});

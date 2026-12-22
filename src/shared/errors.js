@@ -39,6 +39,8 @@ export const Reason = Object.freeze({
   NOTHING_TO_UNDO: 'nothing_to_undo',
   BAD_REQUEST: 'bad_request',
   UNEXPECTED: 'unexpected',
+  // The app runs but stopped answering (native-client.js): starting it again can't help, quitting it does.
+  APP_FROZEN: 'app_frozen',
   PASSKEYS_NEED_APP: 'passkeys_need_app',
   BACKUP_FIRST: 'backup_first',
   COPY_FAILED: 'copy_failed',
@@ -58,6 +60,14 @@ export const Reason = Object.freeze({
   APPROVAL_MISMATCH: 'approval_mismatch',
   APPROVER_OUTDATED: 'approver_outdated',
 });
+
+const TRY_AGAIN = new Set([ErrorCode.CANCELLED, ErrorCode.LOCKED, ErrorCode.TIMEOUT, ErrorCode.AGENT_UNAVAILABLE,
+  ErrorCode.RATE_LIMITED, ErrorCode.WRONG_PASSWORD, ErrorCode.INTERNAL]);
+
+/** A save that didn't happen for a reason that can pass (unlock declined, app closed or silent): what was typed is kept for another try. */
+export function canTryAgain(err) {
+  return TRY_AGAIN.has(err?.code);
+}
 
 export class PassError extends Error {
   /** `message` is English detail for logs and tests, never shown; `reason` picks the user-facing text. */

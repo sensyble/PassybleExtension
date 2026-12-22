@@ -11,6 +11,7 @@ const AGENT_ENGLISH_RE = /^(?:unknown (?:service|kind|method)\b|no alias request
 export const MSG = Object.freeze({
   agentUnavailable: t('errAgentUnavailable'),
   timeout: t('errTimeout'),
+  appFrozen: t('errAppFrozen'),
   extensionReloaded: t('errExtensionReloaded'),
   hostMissing: t('errHostMissing'),
   locked: t('errLocked'),
@@ -78,6 +79,16 @@ export function isHostMissing(err) {
   return HOST_MISSING_RE.test(text) || (code === 'agent_unavailable' && /not found/i.test(text));
 }
 
+/** The app runs but stopped answering: it has to be quit first. */
+export function isAppFrozen(err) {
+  return err?.reason === 'app_frozen';
+}
+
+/** What to say when starting the app didn't help. */
+export function startError(err) {
+  return isHostMissing(err) || isAppFrozen(err) || err?.code !== 'agent_unavailable' ? friendlyError(err) : MSG.startFailed;
+}
+
 function messageOf(err) {
   if (typeof err === 'string') return err;
   return typeof err?.message === 'string' ? err.message : '';
@@ -114,6 +125,7 @@ function needsUpdate(context) {
 function reasonText(reason, context) {
   switch (reason) {
     case 'needs_update': return needsUpdate(context);
+    case 'app_frozen': return MSG.appFrozen;
     case 'forms_off': return MSG.formsOff;
     case 'web_pages_only': return MSG.webPagesOnly;
     case 'pick_in_popup': return MSG.pickInPopup;

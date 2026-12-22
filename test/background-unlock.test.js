@@ -390,3 +390,20 @@ test('an unlock for a login picked while locked says which one (`for`), however 
   await send({ type: 'popup.unlock-hello', for: 'x'.repeat(200) }, popupSender);
   assert.deepEqual(lastParams('unlock.hello', from), {});
 });
+
+test('Windows Hello stuck in the app: after "Use master password instead" the next click asks again instead of waiting with the stuck one', async () => {
+  await later(120_000, async () => {
+    const state = inlineAgent();
+    const plain = agent;
+    let end;
+    agent = (m, p) => (m === 'unlock.hello' ? new Promise((resolve) => { end = resolve; }) : m === 'unlock.cancel' ? { cancelled: true } : plain(m, p));
+    send({ type: 'popup.unlock-hello' }, popupSender);
+    await tick();
+    await send({ type: 'popup.unlock-cancel' }, popupSender);
+    agent = plain;
+    const again = await send({ type: 'popup.unlock-hello' }, popupSender);
+    assert.deepEqual(again.result, { locked: false });
+    assert.equal(state.locked, false);
+    end({ __error: { code: 'cancelled', message: 'unlock cancelled' } });
+  });
+});

@@ -32,6 +32,7 @@ main.scrolled::before { box-shadow: 0 1px 0 var(--border); }
 .view.state { margin: 12px var(--gutter); padding: 28px 20px 20px; border-radius: 16px; background: var(--surface); }
 .state, .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-2); }
 .state h2, .empty-title { text-wrap: balance; margin: 6px 0 0; color: var(--text); font-size: 24px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+:root:lang(hi) :is(.state h2, .empty-title) { line-height: 1.35; } /* the vowel signs above the line */
 .state p { margin: 0; }
 .state .state-lead, .state #offline-text, .state #ask-text { max-width: 280px; color: var(--text-2); font-size: var(--fs-md); line-height: 1.45; }
 .state #ask-text:empty { display: none; }
@@ -68,6 +69,8 @@ main.scrolled::before { box-shadow: 0 1px 0 var(--border); }
 .empty-text:empty { display: none; }
 .empty .btn { margin-top: var(--sp-2); align-self: stretch; min-height: 42px; font-size: var(--fs-md); }
 .spinner { width: 20px; height: 20px; margin: 48px auto; border-radius: 50%; border: 2.5px solid var(--border-strong); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+.loading-text { max-width: 260px; margin: -28px auto 32px; text-align: center; text-wrap: balance; }
+.loading-text:empty { display: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .search { display: flex; align-items: center; gap: var(--sp-2); height: 42px; padding: 0 14px; border: 1px solid var(--border-strong);
@@ -208,7 +211,7 @@ label.qrow-name { cursor: pointer; }
   padding: 10px 16px; border-radius: 999px; background: var(--text); color: var(--bg);
   font-size: var(--fs-sm); font-weight: 600; transition: opacity .16s, transform .16s; box-shadow: var(--shadow); z-index: 60; }
 .snack.show { opacity: 1; transform: translate(-50%, 0); }
-.snack.actionable { pointer-events: auto; }
+.snack.show.actionable { pointer-events: auto; }
 .snack-action { border: 0; background: none; padding: 0; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 /* On the inverted snackbar the ring takes the snackbar's text colour (the usual ring would match its fill). */
 .snack-action:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }

@@ -128,10 +128,13 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
 
   async function loadFiles(item, box) {
     const mine = seq;
+    const button = box.querySelector('#ti-files-show');
+    if (button) button.disabled = true; // the app may be asking: a second click would ask again
     let res;
     try {
       res = await call('popup.attachments', { id: item.id });
     } catch (err) {
+      if (button) button.disabled = false;
       if (mine === seq) report(err);
       return;
     }
@@ -362,6 +365,8 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         const show = control.type === 'password';
         control.type = show ? 'text' : 'password';
         eye.replaceChildren(icon(show ? 'eyeOff' : 'eye', { size: 16 }));
+        eye.title = t(show ? 'commonHidePassword' : 'commonShowPassword');
+        eye.setAttribute('aria-label', eye.title);
       });
       parts.push(el('div', { class: 'ed-box' }, control, eye));
     } else parts.push(el('div', { class: 'ed-box' }, control));
@@ -389,7 +394,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         el('div', { class: 'ed-field' }, el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('editorTitle')), el('div', { class: 'ed-box' }, title)),
         ...fields, passphrase,
         el('div', { class: 'ed-field' }, el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('editorNotes')), notes),
-        item?.id ? el('button', { class: 'btn ghost danger ti-delete', type: 'button', id: 'ti-delete', onclick: () => remove() }, icon('trash'), t('typedDelete')) : null,
+        item?.id ? el('button', { class: 'btn ghost danger ti-delete', type: 'button', id: 'ti-delete', onclick: () => askRemove() }, icon('trash'), t('typedDelete')) : null,
         msg)),
       el('div', { class: 'ed-actions' },
         el('button', { class: 'btn', type: 'button', id: 'ti-cancel', onclick: () => (item?.id ? open({ id: item.id }) : close()) }, t('commonCancel')),
@@ -437,6 +442,20 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
       snack(t('editorSaved'));
       onChanged();
       open({ id: res?.id || item?.id });
+    }
+
+    // No undo for these here, so it asks first.
+    function askRemove() {
+      const footer = form.querySelector('.ed-actions');
+      const back = () => { box.remove(); footer.hidden = false; form.querySelector('#ti-delete')?.focus(); };
+      const yes = el('button', { class: 'btn danger', type: 'button', id: 'ti-delete-ok', onclick: () => { yes.disabled = true; remove().finally(() => { yes.disabled = false; }); } },
+        t('typedDelete'));
+      const box = el('div', { class: 'ed-confirm', role: 'alertdialog', 'aria-labelledby': 'ti-delete-text' },
+        el('p', { id: 'ti-delete-text' }, t('typedDeleteConfirm', item.title || kindLabel(kind))),
+        el('div', { class: 'ed-actions' }, el('button', { class: 'btn', type: 'button', id: 'ti-delete-cancel', onclick: back }, t('commonCancel')), yes));
+      footer.hidden = true;
+      footer.after(box);
+      box.querySelector('#ti-delete-cancel').focus();
     }
 
     async function remove() {

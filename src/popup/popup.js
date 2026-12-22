@@ -6,9 +6,9 @@ import { mountServerPair } from '../ui/server-pair.js';
 import { openMenu, closeMenu } from '../ui/popover.js';
 import { attachTooltip } from '../ui/tooltip.js';
 import { SENSYBLE_URL } from '../shared/credit.js';
-import { friendlyError, isHostMissing, MSG } from '../shared/messages.js';
+import { friendlyError, isAppFrozen, isHostMissing, MSG, startError } from '../shared/messages.js';
 import { icon, hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
-import { getSettings, setSettings } from '../shared/settings.js';
+import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountEditor } from './editor.js';
 import { mountQuickActions } from './quick-actions.js';
 import { brandBadge, brandName, cardSummary, identitySummary, shortExpiry } from '../shared/cards.js';
@@ -122,19 +122,27 @@ function setStatus(kind) {
 }
 
 let snackTimer = 0;
+/** Hidden, it must not take a click or the keyboard focus any more (its Undo). */
+function hideSnack() {
+  const node = $('snack');
+  node.classList.remove('show');
+  const action = node.querySelector('.snack-action');
+  if (action) action.disabled = true;
+}
+
 function snack(text, { action = null, onAction = null } = {}) {
   const node = $('snack');
   node.replaceChildren(text);
   if (action) {
     node.append(' ', el('button', { class: 'snack-action', type: 'button', onclick: () => {
-      node.classList.remove('show');
+      hideSnack();
       onAction?.();
     } }, action));
   }
   node.classList.toggle('actionable', !!action);
   node.classList.add('show');
   clearTimeout(snackTimer);
-  snackTimer = setTimeout(() => node.classList.remove('show'), action ? 8000 : Math.max(1600, text.length * 55));
+  snackTimer = setTimeout(hideSnack, action ? 8000 : Math.max(1600, text.length * 55));
 }
 
 function el(tag, attrs = {}, ...children) {
@@ -669,7 +677,7 @@ function renderSimilar() {
   if (items.length) showIcons(list, { ids: items.map((i) => i.id) });
 }
 
-function setEmpty(text, { iconName = 'key', addLogin = false, searchVault = false, caption = '' } = {}) {
+function setEmpty(text, { iconName = 'key', addLogin = false, searchVault = false, retry = false, caption = '' } = {}) {
   const box = $('empty-state');
   box.hidden = !text;
   $('empty').textContent = text || '';
@@ -677,6 +685,7 @@ function setEmpty(text, { iconName = 'key', addLogin = false, searchVault = fals
   const iconEl = $('empty-icon');
   if (iconEl.getAttribute('data-icon') !== iconName) { iconEl.setAttribute('data-icon', iconName); hydrateIcons(box); }
   $('search-vault').hidden = !searchVault;
+  $('empty-retry').hidden = !retry;
   const add = $('add-login');
   add.className = addLogin && text ? 'btn primary add-login' : 'btn ghost add-login';
   if (addLogin && text) box.append(add);
@@ -741,7 +750,16 @@ function renderResults() {
   msg.textContent = items.length ? '' : t('popupNoOtherMatches');
   if (typeFilter.noLogins) $('results').hidden = true; // cards, addresses or notes only: their lists below show
   setActive(-1);
+  settleSearchMessage();
   if (items.length && state?.can_icons) showIcons(list, { ids: items.map((i) => i.id) });
+}
+
+/** "No other logins match" only when the search found nothing else either (a card, a note, a typed item). */
+function settleSearchMessage() {
+  const msg = $('results-msg');
+  if (!searchFound || !msg.textContent || msg.hidden || typeFilter.noLogins) return;
+  const elsewhere = ['forms', 'notes', 'typed'].some((id) => !$(id).hidden && $(`${id}-list`).children.length > 0);
+  $('results').hidden = elsewhere;
 }
 
 /** A login of another site: its secrets stay in the desktop app (copy, fill after a confirmation there). */
@@ -1088,6 +1106,7 @@ function breachTag(item) {
 }
 
 function settleFavoritesEmpty() {
+  settleSearchMessage();
   if (vaultOnly || !typeFilter.browses || typeFilter.noLogins) return;
   if ($('search').value.trim() && state?.can_search) return;
   const shown = (id) => [...$(id).children].some((li) => !li.hidden);
@@ -1168,9 +1187,20 @@ async function lookupSite(site) {
   }
 }
 
+// The desktop app may have to start first: the spinner says what it waits for after a moment.
+const SLOW_MS = 1500;
+let slowTimer = 0;
+
+function showLoading() {
+  show('loading');
+  $('loading-text').textContent = '';
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(() => { if (currentView === 'loading') $('loading-text').textContent = t('popupConnecting'); }, SLOW_MS);
+}
+
 async function load() {
   totps.clear();
-  show('loading');
+  showLoading();
   if (unlockOnly) { await loadUnlockOnly(); return; }
   if (askOnly) { await loadAskOnly(); return; }
   [tab] = await ext.tabs.query({ active: true, currentWindow: true });
@@ -1182,7 +1212,7 @@ async function load() {
     state = await send('popup.state', { tabId: tab.id });
   } catch (err) {
     if (err.code === 'agent_unavailable') {
-      showOffline(isHostMissing(err) ? 'host' : 'stopped');
+      showOffline(offlineKind(err));
       return;
     }
     if (err.code === 'locked') {
@@ -1223,7 +1253,10 @@ async function load() {
     show('list');
     $('list').replaceChildren();
     $('search').closest('.search-row').hidden = true;
-    if (failure) setEmpty(friendlyError(failure), { iconName: 'alert' });
+    if (failure) {
+      setEmpty(friendlyError(failure), { iconName: 'alert', retry: true });
+      $('empty-retry').focus();
+    }
     else {
       setEmpty(t('popupNothingHere'), { iconName: 'globe', searchVault: true, caption: t('popupNothingHereText') });
       $('search-vault').focus();
@@ -1592,23 +1625,38 @@ function renderVaultExtras() {
   if (offer) $('move-tip-text').textContent = Number.isInteger(offer.count) && offer.count > 0 ? tp('moveOffer', offer.count) : t('moveOfferAny');
 }
 
-/** `stopped`: Passyble isn't running. `host`: the browser has no native messaging host registration (Start can't help). */
+function offlineKind(err) {
+  if (isHostMissing(err)) return 'host';
+  return isAppFrozen(err) ? 'frozen' : 'stopped';
+}
+
+const OFFLINE = {
+  stopped: { title: 'popupOfflineTitle', text: 'popupOfflineText', icon: 'monitor' },
+  host: { title: 'popupHostTitle', text: 'popupHostText', icon: 'alert' },
+  frozen: { title: 'popupFrozenTitle', text: 'popupFrozenText', icon: 'alert' },
+};
+
+/**
+ * `stopped`: Passyble isn't running. `host`: the browser has no native messaging host registration, and `frozen`:
+ * the app runs but stopped answering (Start can't help with either).
+ */
 function showOffline(kind) {
   $('browser-vault').hidden = !(kind === 'host' && browserVaultSupported());
   vaultSwitch.hide();
   setStatus('offline');
   show('offline');
-  const host = kind === 'host';
+  const about = OFFLINE[kind];
+  const canStart = kind === 'stopped';
   const iconEl = $('offline-icon');
-  iconEl.setAttribute('data-icon', host ? 'alert' : 'monitor');
+  iconEl.setAttribute('data-icon', about.icon);
   hydrateIcons(iconEl.parentElement);
-  $('offline-title').textContent = host ? t('popupHostTitle') : t('popupOfflineTitle');
-  $('offline-text').textContent = host ? t('popupHostText') : t('popupOfflineText');
+  $('offline-title').textContent = t(about.title);
+  $('offline-text').textContent = t(about.text);
   $('offline-text').hidden = false;
-  $('start').hidden = host;
-  $('retry').hidden = !host;
+  $('start').hidden = !canStart;
+  $('retry').hidden = canStart;
   $('start-msg').textContent = '';
-  (host ? $('retry') : $('start')).focus();
+  (canStart ? $('start') : $('retry')).focus();
 }
 
 /** The background reopens the native host, which starts the desktop app (~15 s max). */
@@ -1623,8 +1671,8 @@ async function startPass() {
     $('start-msg').textContent = '';
     await load();
   } catch (err) {
-    if (isHostMissing(err)) showOffline('host');
-    else $('start-msg').textContent = err.code === 'agent_unavailable' ? MSG.startFailed : friendlyError(err);
+    if (isHostMissing(err) || isAppFrozen(err)) showOffline(offlineKind(err));
+    else $('start-msg').textContent = startError(err);
   } finally {
     btn.disabled = false;
     label.textContent = t('popupStart');
@@ -1634,8 +1682,10 @@ async function startPass() {
 const UNLOCK_CANCELLED = 'cancelled';
 let unlockWait = null; // { resolve, reject, then, prev } while the form stands in for an action
 let unlockBusy = false;
-let helloRun = 0;      // the popup's Windows Hello request that counts (typing the password calls it off)
+let helloRun = 0;      // the popup's request to Windows Hello or the app's window that counts (typing the password calls it off)
 let helloUp = false;   // that request is pending: the master password field stays usable meanwhile
+let helloTimer = 0;    // says where to look when nobody answered Windows Hello for a while
+const HELLO_HINT_MS = 8000;
 
 function report(err) {
   if (err?.code !== UNLOCK_CANCELLED) snack(friendlyError(err));
@@ -1751,7 +1801,7 @@ function unlockForFlag() {
 
 function unlockDone(result = {}) {
   helloRun++;
-  helloUp = false;
+  outsideDone();
   setUnlockBusy(false);
   $('master').value = '';
   const forPage = !!state?.ask_unlock || !!(askState?.ask.kind === 'unlock' && askState.opened);
@@ -1801,7 +1851,7 @@ function cancelUnlock() {
 function unlockFailed(err) {
   setUnlockBusy(false);
   if (err?.code === 'agent_unavailable') {
-    showOffline(isHostMissing(err) ? 'host' : 'stopped');
+    showOffline(offlineKind(err));
     return;
   }
   setUnlockMsg(friendlyError(err, { context: 'unlock' }), err?.code !== 'cancelled');
@@ -1844,10 +1894,10 @@ $('unlock-form').addEventListener('submit', async (e) => {
 /** The desktop app shows Windows Hello over the browser, which may close the popup: the background finishes a pending fill then. */
 async function startHello() {
   if (unlockBusy || helloUp) return;
-  const run = ++helloRun;
-  helloUp = true;
-  $('unlock-hello').disabled = true;
-  setUnlockMsg(t('popupHelloOrPassword'));
+  const run = outsideStarts(t('popupHelloOrPassword'));
+  helloTimer = setTimeout(() => {
+    if (run === helloRun && helloUp && currentView === 'locked') setUnlockMsg(t('popupHelloHidden'));
+  }, HELLO_HINT_MS);
   try {
     const then = unlockWait?.then;
     const res = await send('popup.unlock-hello', { ...(then ? { then } : {}), ...unlockForFlag() });
@@ -1855,8 +1905,7 @@ async function startHello() {
     unlockDone({ via: 'hello', filled: !!res?.filled, ...(res?.copy ? { copy: res.copy } : {}) });
   } catch (err) {
     if (run !== helloRun) return;
-    helloUp = false;
-    $('unlock-hello').disabled = false;
+    outsideDone();
     // Said no to it (or it can't now): it doesn't start by itself again in this popup.
     if (state && (err?.code === 'cancelled' || err?.code === 'not_supported')) state = { ...state, unlock_hello_auto: false, unlock_hello_pending: false };
     if (currentView !== 'locked') return;
@@ -1867,10 +1916,23 @@ async function startHello() {
   }
 }
 
+/** The unlock goes on outside this form (Windows Hello, the app's own window); the password field keeps working. */
+function outsideStarts(text) {
+  helloUp = true;
+  $('unlock-hello').disabled = $('unlock-app').disabled = true;
+  setUnlockMsg(text);
+  return ++helloRun;
+}
+
+function outsideDone() {
+  clearTimeout(helloTimer);
+  helloUp = false;
+  $('unlock-hello').disabled = $('unlock-app').disabled = false;
+}
+
 function dropHello() {
   helloRun++;
-  helloUp = false;
-  $('unlock-hello').disabled = false;
+  outsideDone();
   if (state) state = { ...state, unlock_hello_auto: false, unlock_hello_pending: false };
   setUnlockMsg('');
   send('popup.unlock-cancel').catch(() => {});
@@ -1883,29 +1945,35 @@ $('master').addEventListener('input', () => {
 });
 
 $('unlock-app').addEventListener('click', async () => {
-  if (unlockBusy) return;
-  setUnlockBusy(true, t('popupWaitingWindow'));
+  if (unlockBusy || helloUp) return;
+  const run = outsideStarts(t('popupWindowOrPassword'));
   try {
     // The desktop app's window takes the focus, which may close the popup: the background finishes
     // the fill or copy the form stands in for (`then`), as after Windows Hello.
     const then = unlockWait?.then;
     const res = await send('popup.unlock', then ? { then } : {});
+    if (run !== helloRun) return;
     unlockDone({ via: 'app', filled: !!res?.filled, ...(res?.copy ? { copy: res.copy } : {}) });
   } catch (err) {
-    unlockFailed(err);
+    if (run !== helloRun) return;
+    outsideDone();
+    if (currentView === 'locked') unlockFailed(err);
   }
 });
 
 $('unlock-cancel').addEventListener('click', cancelUnlock);
 
 $('unlock').addEventListener('click', async () => {
+  $('unlock').disabled = true;
   setUnlockMsg(t('popupWaitingWindow'));
   try {
     await send('popup.unlock');
     setUnlockMsg('');
     unlockDone({ via: 'app' });
   } catch (err) {
-    setUnlockMsg(friendlyError(err));
+    unlockFailed(err);
+  } finally {
+    $('unlock').disabled = false;
   }
 });
 
@@ -1969,7 +2037,7 @@ $('lock-btn').addEventListener('click', async () => {
     await send('popup.lock');
   } catch (err) {
     btn.disabled = false;
-    if (err.code === 'agent_unavailable') { showOffline(isHostMissing(err) ? 'host' : 'stopped'); return; }
+    if (err.code === 'agent_unavailable') { showOffline(offlineKind(err)); return; }
     snack(friendlyError(err));
     return;
   }
@@ -2095,7 +2163,7 @@ async function loadUnlockOnly() {
   try {
     opts = await send('popup.unlock-options');
   } catch (err) {
-    if (err.code === 'agent_unavailable') { showOffline(isHostMissing(err) ? 'host' : 'stopped'); return; }
+    if (err.code === 'agent_unavailable') { showOffline(offlineKind(err)); return; }
     opts = { inline: false, locked: true, hello: false };
   }
   if (!opts.locked) { closePopup(); return; }
@@ -2104,6 +2172,7 @@ async function loadUnlockOnly() {
 }
 $('start').addEventListener('click', startPass);
 $('retry').addEventListener('click', load);
+$('empty-retry').addEventListener('click', load);
 
 const serverPair = mountServerPair($('server-pair'), { send });
 function openServer() {
@@ -2123,11 +2192,9 @@ async function openQuick() {
 }
 for (const input of quickInputs()) {
   input.addEventListener('change', async () => {
-    // Turning the breach checks on asks for the notifications they show (the click is the browser's user gesture).
-    if (input.dataset.key === 'breachWatch' && input.checked) {
-      try { await ext.permissions?.request?.({ permissions: ['notifications'] }); } catch { /* checks run; found logins are marked */ }
-    }
-    try { await setSettings({ [input.dataset.key]: input.checked }); } catch { /* the switch shows the stored value on reopen */ }
+    // Not awaited: the browser's question can close this popup, and the setting must be stored by then.
+    if (input.dataset.key === 'breachWatch' && input.checked) askForNotifications();
+    try { await setSettings({ [input.dataset.key]: input.checked }); } catch { input.checked = !input.checked; }
   });
 }
 $('quick-back').addEventListener('click', () => load());
@@ -2194,7 +2261,9 @@ ext.runtime.onMessage.addListener((msg) => {
     return;
   }
   if (unlockOnly) return;
-  if (currentView !== 'server' && currentView !== 'quick' && ((currentView !== 'edit' && currentView !== 'qa' && currentView !== 'note') || msg.locked)) load();
+  // Unlocked elsewhere while something is being typed here: reading the list again would drop it.
+  const typing = currentView === 'edit' || currentView === 'qa' || currentView === 'note' || (currentView === 'item' && itemViewer.mode === 'edit');
+  if (currentView !== 'server' && currentView !== 'quick' && (!typing || msg.locked)) load();
 });
 
 load();

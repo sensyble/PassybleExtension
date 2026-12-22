@@ -101,7 +101,7 @@ test('first run without the Passyble app: the setup guide asks, and a vault is c
   await welcome.click('#choose-create');
   await welcome.fill('#create-pw', MASTER);
   await welcome.fill('#create-pw2', MASTER);
-  assert.equal(await welcome.textContent('#create-strength'), 'Strong');
+  await waitFor(async () => (await welcome.textContent('#create-strength')).startsWith('Strong'), { what: 'the strength' });
   assert.match(await welcome.textContent('#create-local'), /Only on this device./);
   await shot(welcome, 'create-vault');
   await welcome.click('#create-submit');

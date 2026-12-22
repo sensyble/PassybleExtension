@@ -57,6 +57,7 @@ after(async () => {
   if (dir) rmSync(dir, { recursive: true, force: true });
 });
 
+const MORE_WIDTH = 11; // the options chevron beside the generate button (menu.js)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function waitFor(fn, { timeout = 8000, what = 'condition' } = {}) {
@@ -89,8 +90,8 @@ test('generate button: fills password + confirmation, saves at once, submit upda
     await sleep(700); // a click counts once the button was visible for a moment
     const box = await page.locator('#password').boundingBox();
     const size = Math.min(18, Math.max(12, box.height - 8));
-    // [generate][gap 4][Passyble icon] at the field's right end, 8 px in.
-    await page.mouse.click(box.x + box.width - 8 - (size * 2 + 4) + size / 2, box.y + box.height / 2);
+    // [generate][options][gap 4][Passyble icon] at the field's right end, 8 px in.
+    await page.mouse.click(box.x + box.width - 8 - (size * 2 + MORE_WIDTH + 4) + size / 2, box.y + box.height / 2);
     await waitFor(() => callsOf('logins.create').length, { what: 'logins.create' });
     assert.equal(await page.inputValue('#password'), GENERATED);
     assert.equal(await page.inputValue('#confirm'), GENERATED);
@@ -136,8 +137,7 @@ test('a generated password shows once with Copy: the desktop app copies, an olde
     await page.click('#password');
     await waitFor(() => page.evaluate(() => !!document.querySelector('pass-menu')), { what: 'the generator menu' });
     await sleep(700);
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter'); // the menu that opened by itself has its first entry selected
     await waitFor(async () => (await page.inputValue('#confirm')) === GENERATED, { what: 'the fill' });
     await waitFor(() => page.evaluate(() => !!document.querySelector('pass-reveal')), { what: 'the callout' });
     assert.equal(await page.evaluate(() => document.activeElement.id), 'confirm');
@@ -170,7 +170,6 @@ test('a generated password shows once with Copy: the desktop app copies, an olde
     await older.click('#password');
     await waitFor(() => older.evaluate(() => !!document.querySelector('pass-menu')), { what: 'the generator menu' });
     await sleep(700);
-    await older.keyboard.press('ArrowDown');
     await older.keyboard.press('Enter');
     await waitFor(() => older.evaluate(() => !!document.querySelector('pass-reveal')), { what: 'the callout' });
     await sleep(700);

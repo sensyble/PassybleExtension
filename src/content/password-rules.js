@@ -14,27 +14,53 @@ function int(v) {
   return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
-/** `passwordrules`: { symbols?: false, minLength?, maxLength? } */
+/** `text` cut at each `sep` outside a [custom class], which may hold any character (`[-;,]`). */
+function splitOutside(text, sep) {
+  const out = [''];
+  let inside = false;
+  for (const ch of text) {
+    if (ch === '[') inside = true;
+    else if (ch === ']') inside = false;
+    if (ch === sep && !inside) out.push('');
+    else out[out.length - 1] += ch;
+  }
+  return out;
+}
+
+/** The special characters of a custom class like `[-().&@]`, "" for a class of letters and digits. */
+function classSymbols(token) {
+  const m = /^\[(.*)\]$/s.exec(token.trim());
+  return m ? [...new Set(m[1])].filter((c) => /[!-/:-@[-`{-~]/.test(c)).join('') : '';
+}
+
+/** `passwordrules`: { symbols?: false, symbolSet?, minLength?, maxLength? }; `symbolSet`: one of these is a must. */
 export function parsePasswordRules(text) {
   const out = {};
   if (typeof text !== 'string' || !text.trim()) return out;
   let classes = false;
   let open = false;
-  for (const part of text.split(';')) {
+  let must = '';
+  for (const part of splitOutside(text, ';')) {
     const at = part.indexOf(':');
     if (at < 0) continue;
     const name = part.slice(0, at).trim().toLowerCase();
     const value = part.slice(at + 1).trim();
     if (name === 'required' || name === 'allowed') {
       classes = true;
-      for (const token of value.split(',')) if (OPEN_CLASSES.has(token.trim().toLowerCase())) open = true;
+      const tokens = splitOutside(value, ',');
+      for (const token of tokens) if (OPEN_CLASSES.has(token.trim().toLowerCase())) open = true;
+      // "required: lower, [-]" is met by either; only a class of its own must be there.
+      if (name === 'required' && tokens.length === 1) must ||= classSymbols(tokens[0]);
     } else if (name === 'minlength') {
       out.minLength = int(value);
     } else if (name === 'maxlength') {
       out.maxLength = int(value);
     }
   }
-  if (classes && !open) out.symbols = false;
+  if (classes && !open) {
+    if (must) out.symbolSet = must;
+    else out.symbols = false;
+  }
   return out;
 }
 
@@ -79,7 +105,7 @@ export function pinFieldOf(el) {
   return out;
 }
 
-/** { symbols?: false, minLength?, maxLength?, pin? }. maxLength only when 8 or more, minLength capped at 128 like the generator. */
+/** { symbols?: false, symbolSet?, minLength?, maxLength?, pin? }. maxLength only when 8 or more, minLength capped at 128 like the generator. */
 export function passwordLimitsOf(el) {
   if (!el?.getAttribute) return {};
   const rules = parsePasswordRules(el.getAttribute('passwordrules'));
@@ -87,7 +113,8 @@ export function passwordLimitsOf(el) {
   const maxes = [rules.maxLength, pattern.maxLength, int(el.getAttribute('maxlength'))].filter((n) => n >= 8);
   const mins = [rules.minLength, pattern.minLength, int(el.getAttribute('minlength'))].filter(Boolean);
   const out = {};
-  if (rules.symbols === false || pattern.symbols === false) out.symbols = false;
+  if (rules.symbolSet) out.symbolSet = rules.symbolSet;
+  else if (rules.symbols === false || pattern.symbols === false) out.symbols = false;
   if (mins.length) out.minLength = Math.min(128, Math.max(...mins));
   if (maxes.length) out.maxLength = Math.min(...maxes);
   const pin = pinFieldOf(el);

@@ -448,3 +448,44 @@ test('the vault in this browser (`browser`): the master password only, no "Open 
   closeMenu(email);
   options = { inline: true, locked: true, hello: true };
 });
+
+test('locked: "Open Passyble" whose window never comes: the master password stays one click away', async () => {
+  locked = true;
+  options = { inline: true, locked: true, hello: false };
+  const real = responses.unlock;
+  let answer;
+  responses.unlock = () => new Promise((resolve) => { answer = resolve; });
+  const email = await openFor('stuck');
+  await pick('GitHub');
+  await pick('Open Passyble');
+  assert.deepEqual(titles(), ['Use master password instead']);
+  await pick('Use master password instead');
+  assert.ok(titles().includes('Open Passyble'), 'the choices again');
+  const shown = titles();
+  answer({ ok: false, error: { code: 'agent_unavailable', message: 'gone' } });
+  await tick(20);
+  assert.deepEqual(titles(), shown, 'the late answer changes nothing');
+  responses.unlock = real;
+  closeMenu(email);
+});
+
+test('Windows Hello answered after the pick ran out (2 min): the menu shows the logins, not the finished prompt', async () => {
+  locked = true;
+  options = { inline: true, locked: true, hello: true };
+  const hello = holdHello();
+  const email = await openFor('late');
+  const realNow = Date.now;
+  try {
+    await pick('GitHub');
+    assert.deepEqual(titles(), ['Use master password instead']);
+    Date.now = () => realNow() + 3 * 60_000;
+    locked = false;
+    hello.unlock?.();
+    await tick(40);
+  } finally {
+    Date.now = realNow;
+  }
+  assert.ok(titles().includes('GitHub'), String(titles()));
+  assert.equal(email.value, '', 'nothing filled that late');
+  closeMenu(email);
+});

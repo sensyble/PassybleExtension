@@ -19,7 +19,7 @@
 
   <main id="main">
     <div class="app-tip switch-tip" id="switch-tip" role="status" hidden></div>
-    <section class="view" id="view-loading"><div class="spinner" aria-label="Loading" data-i18n-aria-label="popupLoading"></div></section>
+    <section class="view" id="view-loading"><div class="spinner" aria-label="Loading" data-i18n-aria-label="popupLoading"></div><p class="muted loading-text" id="loading-text" role="status"></p></section>
 
     <section class="view state" id="view-locked" hidden>
       <div class="state-icon" aria-hidden="true" data-icon="lock" data-icon-size="24"></div>
@@ -150,7 +150,7 @@
         <!-- The vault in this browser only: the Passyble app checks its own vault. -->
         <div class="qrow" id="q-breachWatch-row" hidden>
           <span class="qrow-icon" data-icon="shield" data-icon-size="20"></span>
-          <span class="qrow-text"><label class="qrow-name" for="q-breachWatch" data-i18n="settingBreachWatch">Check saved passwords for breaches automatically</label><span class="qrow-cap" data-i18n="settingBreachWatchDetails">Only the first 5 characters of each password's hash leave this browser.</span></span>
+          <span class="qrow-text"><label class="qrow-name" for="q-breachWatch" data-i18n="settingBreachWatch">Check passwords for breaches automatically</label><span class="qrow-cap" data-i18n="settingBreachWatchDetails">Only the first 5 characters of each password's hash leave this browser.</span></span>
           <label class="switch"><input type="checkbox" id="q-breachWatch" data-key="breachWatch"><i></i></label>
         </div>
       </div>
@@ -207,6 +207,7 @@
         <p class="empty-title" id="empty"></p>
         <p class="empty-text" id="empty-text"></p>
         <button class="btn primary" id="search-vault" type="button" hidden><span data-i18n="popupSearchVault">Search vault</span></button>
+        <button class="btn primary" id="empty-retry" type="button" hidden><span data-i18n="popupRetry">Try again</span></button>
       </div>
       <!-- Similar sites, never a lookalike: each is another site's, so "Fill on this page" asks in the desktop app first. -->
       <div id="similar" hidden>
