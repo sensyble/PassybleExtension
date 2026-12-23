@@ -2360,6 +2360,12 @@
   "optionsLockOnIdle": {
     "message": "कंप्यूटर लॉक होने पर लॉक करें"
   },
+  "clipboardClearing": {
+    "message": "कॉपी किए गए पासवर्ड"
+  },
+  "clipboardClearingDetails": {
+    "message": "क्लिपबोर्ड 45 सेकंड बाद खाली हो जाता है, भले ही इस बीच आपने कुछ और कॉपी किया हो।"
+  },
   "optionsVerifyEachFill": {
     "message": "हर बार भरने की पुष्टि करें"
   },
@@ -3544,7 +3550,7 @@
     "message": "कार्ड सेव करने का सुझाव दें"
   },
   "settingCardSaveDetails": {
-    "message": "नए कार्ड से भुगतान करने के बाद उसे सेव करने को पूछता है।"
+    "message": "नए कार्ड से भुगतान करने के बाद उसे सेव करने को पूछता है। पेमेंट कंपनी के अपने फ़ील्ड में लिखे कार्ड इसे नहीं दिखते।"
   },
   "optionsNeverSaveCards": {
     "message": "कार्ड"

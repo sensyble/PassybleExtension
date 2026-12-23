@@ -2426,6 +2426,12 @@
   "optionsLockOnIdle": {
     "message": "Verrouiller avec l’ordinateur"
   },
+  "clipboardClearing": {
+    "message": "Mots de passe copiés"
+  },
+  "clipboardClearingDetails": {
+    "message": "Le presse-papiers est vidé après 45 secondes, même si vous avez copié autre chose entre-temps."
+  },
   "optionsVerifyEachFill": {
     "message": "Confirmer chaque remplissage"
   },
@@ -3610,7 +3616,7 @@
     "message": "Proposer d’enregistrer les cartes"
   },
   "settingCardSaveDetails": {
-    "message": "Propose d’enregistrer une nouvelle carte après un paiement."
+    "message": "Propose d’enregistrer une nouvelle carte après un paiement. Ne voit pas les cartes saisies dans les champs d’un prestataire de paiement."
   },
   "optionsNeverSaveCards": {
     "message": "Cartes"

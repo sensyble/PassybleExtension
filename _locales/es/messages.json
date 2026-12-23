@@ -2426,6 +2426,12 @@
   "optionsLockOnIdle": {
     "message": "Bloquear al bloquear el equipo"
   },
+  "clipboardClearing": {
+    "message": "Contraseñas copiadas"
+  },
+  "clipboardClearingDetails": {
+    "message": "El portapapeles se vacía a los 45 segundos, aunque hayas copiado otra cosa mientras tanto."
+  },
   "optionsVerifyEachFill": {
     "message": "Confirmar cada autocompletado"
   },
@@ -3610,7 +3616,7 @@
     "message": "Ofrecer guardar tarjetas"
   },
   "settingCardSaveDetails": {
-    "message": "Pregunta si guardar una tarjeta nueva después de pagar con ella."
+    "message": "Pregunta si guardar una tarjeta nueva después de pagar con ella. No ve las tarjetas escritas en los campos de un proveedor de pagos."
   },
   "optionsNeverSaveCards": {
     "message": "Tarjetas"

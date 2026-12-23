@@ -2263,6 +2263,12 @@
   "optionsLockOnIdle": {
     "message": "Kunci saat komputer terkunci"
   },
+  "clipboardClearing": {
+    "message": "Kata sandi yang disalin"
+  },
+  "clipboardClearingDetails": {
+    "message": "Papan klip dikosongkan setelah 45 detik, meskipun Anda sudah menyalin hal lain."
+  },
   "optionsVerifyEachFill": {
     "message": "Konfirmasi setiap pengisian"
   },
@@ -3353,7 +3359,7 @@
     "message": "Tawarkan untuk menyimpan kartu"
   },
   "settingCardSaveDetails": {
-    "message": "Menawarkan untuk menyimpan kartu baru setelah Anda membayar dengannya."
+    "message": "Menawarkan untuk menyimpan kartu baru setelah Anda membayar dengannya. Tidak dapat melihat kartu yang diketik di kolom milik penyedia pembayaran."
   },
   "optionsNeverSaveCards": {
     "message": "Kartu"

@@ -2263,6 +2263,12 @@
   "optionsLockOnIdle": {
     "message": "컴퓨터가 잠길 때 잠그기"
   },
+  "clipboardClearing": {
+    "message": "복사한 비밀번호"
+  },
+  "clipboardClearingDetails": {
+    "message": "45초 후에 클립보드를 비워요. 그사이 다른 것을 복사했어도 지워져요."
+  },
   "optionsVerifyEachFill": {
     "message": "입력할 때마다 확인"
   },
@@ -3353,7 +3359,7 @@
     "message": "카드 저장 제안"
   },
   "settingCardSaveDetails": {
-    "message": "새 카드로 결제하면 카드를 저장할지 물어봐요."
+    "message": "새 카드로 결제하면 카드를 저장할지 물어봐요. 결제 업체의 입력란에 입력한 카드는 볼 수 없어요."
   },
   "optionsNeverSaveCards": {
     "message": "카드"

@@ -2263,6 +2263,12 @@
   "optionsLockOnIdle": {
     "message": "コンピューターのロック時にロック"
   },
+  "clipboardClearing": {
+    "message": "コピーしたパスワード"
+  },
+  "clipboardClearingDetails": {
+    "message": "クリップボードは 45 秒後に消去されます。その間に別のものをコピーしていても消えます。"
+  },
   "optionsVerifyEachFill": {
     "message": "入力のたびに確認"
   },
@@ -3353,7 +3359,7 @@
     "message": "カードの保存を提案"
   },
   "settingCardSaveDetails": {
-    "message": "新しいカードで支払った後、カードの保存を確認します。"
+    "message": "新しいカードで支払った後、カードの保存を確認します。決済サービスの入力欄に入力したカードは検出できません。"
   },
   "optionsNeverSaveCards": {
     "message": "カード"

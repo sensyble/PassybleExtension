@@ -2981,6 +2981,14 @@
     "message": "Lock when the computer locks",
     "description": "Options row label (short): lock the vault when the computer is locked."
   },
+  "clipboardClearing": {
+    "message": "Copied passwords",
+    "description": "Settings of the vault in this browser, a row without a switch: what happens to copied passwords"
+  },
+  "clipboardClearingDetails": {
+    "message": "Cleared from the clipboard after 45 seconds, along with anything you copied since.",
+    "description": "Under \"Copied passwords\": Passyble empties the clipboard 45 seconds after a copy. It can't see what is in it, so text copied elsewhere in the meantime is cleared too"
+  },
   "optionsVerifyEachFill": {
     "message": "Confirm each fill",
     "description": "Options row label (short): ask for the master password before each fill."
@@ -4616,8 +4624,8 @@
     "description": "Setting name: ask to save a payment card after paying with a new one."
   },
   "settingCardSaveDetails": {
-    "message": "Asks to save a new card after you pay with it.",
-    "description": "Caption of the \"Offer to save cards\" setting."
+    "message": "Asks to save a new card after you pay with it. Can't see cards typed into a payment provider's own fields.",
+    "description": "Caption of the \"Offer to save cards\" setting. Card fields that belong to a payment company (a frame of another site inside the shop's page) can't be seen by Passyble, so it never asks there."
   },
   "optionsNeverSaveCards": {
     "message": "Cards",

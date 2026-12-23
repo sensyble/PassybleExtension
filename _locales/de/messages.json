@@ -2360,6 +2360,12 @@
   "optionsLockOnIdle": {
     "message": "Sperren, wenn der Computer sperrt"
   },
+  "clipboardClearing": {
+    "message": "Kopierte Passwörter"
+  },
+  "clipboardClearingDetails": {
+    "message": "Nach 45 Sekunden wird die Zwischenablage geleert, auch wenn du inzwischen etwas anderes kopiert hast."
+  },
   "optionsVerifyEachFill": {
     "message": "Jedes Ausfüllen bestätigen"
   },
@@ -3544,7 +3550,7 @@
     "message": "Speichern von Karten anbieten"
   },
   "settingCardSaveDetails": {
-    "message": "Bietet nach dem Bezahlen mit einer neuen Karte an, sie zu speichern."
+    "message": "Bietet nach dem Bezahlen mit einer neuen Karte an, sie zu speichern. Karten in den Feldern eines Zahlungsanbieters sieht Passyble nicht."
   },
   "optionsNeverSaveCards": {
     "message": "Karten"
