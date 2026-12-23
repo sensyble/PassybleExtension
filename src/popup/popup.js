@@ -967,9 +967,24 @@ async function reviewInApp(item) {
   }
 }
 
-async function showItem(item) {
+/** "Open in Passyble" for an item that belongs to no page (a card, address, note...): [] where the app can't. */
+function openInAppItems(item) {
+  return state?.can_show_items && !state.browser
+    ? [{ icon: 'external', label: t('commonOpenInPassyble'), onSelect: () => showItem(item, { any: true }) }] : [];
+}
+
+async function newItemInApp() {
   try {
-    await send('popup.show-item', { tabId: tab.id, id: item.id });
+    await send('popup.new-item');
+    snack(t('commonOpenedInPassyble'));
+  } catch (err) {
+    snack(friendlyError(err, { context: 'edit' }));
+  }
+}
+
+async function showItem(item, extra = {}) {
+  try {
+    await send('popup.show-item', { tabId: tab.id, id: item.id, ...extra });
     snack(t('commonOpenedInPassyble'));
   } catch (err) {
     snack(friendlyError(err, { context: 'edit' }));
@@ -1051,6 +1066,7 @@ function cardRow(card) {
     iconButton('creditCard', t('popupCopyCardNumber'), () => copyCard(card, 'number')),
     exp ? iconButton('timer', t('popupCopyExpiry'), () => copy(exp, 'expiry')) : null,
     iconButton('shield', t('popupCopySecurityCode'), () => copyCard(card, 'security_code')),
+    openInAppItems(card).length ? moreButton(label, () => openInAppItems(card)) : null,
   ].filter(Boolean);
   return row({
     item: { id: card.id, title: label, vault_id: card.vault_id }, sub: cardSummary(card), actions,
@@ -1065,6 +1081,7 @@ function identityRow(identity) {
   const menuItems = () => [
     { icon: 'phone', label: t('popupCopyPhone'), onSelect: () => copyIdentity(identity, 'phone') },
     { icon: 'mapPin', label: t('popupCopyAddress'), onSelect: () => copyIdentity(identity, 'address') },
+    ...openInAppItems(identity),
   ];
   const actions = [
     iconButton('user', t('popupCopyName'), () => copyIdentity(identity, 'full_name')),
@@ -1157,7 +1174,8 @@ function noteRow(note) {
   const label = note.title || t('popupUntitled');
   return row({
     item: { id: note.id, title: label, vault_id: note.vault_id }, sub: t('popupSecureNote'), tag: vaultTag(note),
-    actions: [iconButton('copy', t('popupCopyNote'), () => noteViewer.copy(note), { ariaLabel: t('popupCopyNoteOf', label) })],
+    actions: [iconButton('copy', t('popupCopyNote'), () => noteViewer.copy(note), { ariaLabel: t('popupCopyNoteOf', label) }),
+      openInAppItems(note).length ? moreButton(label, () => openInAppItems(note)) : null].filter(Boolean),
     main: { title: t('popupShowNote'), ariaLabel: t('popupShowNoteOf', label), onclick: () => noteViewer.open(note) },
     avatar: el('span', { class: 'avatar' }, icon('note')),
     attrs: { 'data-kind': 'note', 'data-id': note.id },
@@ -1222,7 +1240,7 @@ function typedRow(entry) {
   const label = entry.title || t('popupUntitled');
   return row({
     item: { id: entry.id, title: label, vault_id: entry.vault_id }, sub: typedSubtitle(entry), tag: vaultTag(entry),
-    actions: [],
+    actions: openInAppItems(entry).length ? [moreButton(label, () => openInAppItems(entry))] : [],
     main: { title: kindLabel(entry.kind), ariaLabel: `${kindLabel(entry.kind)}: ${label}`, onclick: () => itemViewer.open(entry) },
     avatar: el('span', { class: 'avatar' }, icon(kindIcon(entry.kind))),
     attrs: { 'data-kind': entry.kind, 'data-id': entry.id },
@@ -1760,6 +1778,8 @@ function quickMenuItems() {
     // The vault in this browser makes the typed kinds here; the Passyble app makes them in its own window.
     state?.browser && state?.can_typed_edit && state?.can_typed
       ? { id: 'menu-new-item', icon: 'plus', label: t('typedNewItem'), onSelect: () => itemViewer.openPicker() } : null,
+    !state?.browser && state?.can_new_item
+      ? { id: 'menu-new-in-app', icon: 'external', label: t('typedNewInApp'), onSelect: newItemInApp } : null,
     { id: 'menu-generate', icon: 'dice', label: t('qaGenerateTitle'), onSelect: run('generate') },
     'sep',
   ];

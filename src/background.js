@@ -2554,6 +2554,8 @@ const pageHandlers = {
       can_cards: listsForms(features, url, 'cards'), can_identities: listsForms(features, url, 'identities'),
       ...(isSecureFormUrl(url) ? {} : { forms_copy_only: true }),
       can_favorites: features.includes('items.favorite'), can_note_list: features.includes('notes.list'),
+      // The app opens any item, or its form for a new one, from here (never in browser mode: there is no app).
+      ...(features.includes('app.show_item.any') ? { can_show_items: true } : {}), ...(features.includes('app.new_item') ? { can_new_item: true } : {}),
       can_typed: features.includes('items.typed'), can_attachments: features.includes('attachments'),
       can_generate_username: features.includes('generate.username'), can_generate_email: features.includes('generate.email'), ...unlock, ...quickAction };
   },
@@ -3073,8 +3075,14 @@ const pageHandlers = {
   },
 
   async 'popup.show-item'(msg) {
-    const url = requireWebUrl(await tabUrl(msg.tabId));
+    // A card, note, address or other item belongs to no page.
+    const url = msg.any === true ? '' : requireWebUrl(await tabUrl(msg.tabId));
     return editCall('app.show_item', { url, id: itemId(msg.id) }, promptFor(msg));
+  },
+
+  /** "New item in Passyble": the app opens its form for a new item in its own window. */
+  async 'popup.new-item'(msg) {
+    return editCall('app.new_item', {}, promptFor(msg));
   },
 
   /**

@@ -3953,6 +3953,9 @@
   "typedNewItem": {
     "message": "Item baru"
   },
+  "typedNewInApp": {
+    "message": "Item baru di Passyble"
+  },
   "typedTitleHintSshKey": {
     "message": "Opsional: komentar jika dikosongkan"
   },

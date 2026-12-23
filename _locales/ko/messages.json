@@ -3953,6 +3953,9 @@
   "typedNewItem": {
     "message": "새 항목"
   },
+  "typedNewInApp": {
+    "message": "Passyble에서 새 항목"
+  },
   "typedTitleHintSshKey": {
     "message": "선택 사항: 비워 두면 주석이 사용돼요"
   },

@@ -4210,6 +4210,9 @@
   "typedNewItem": {
     "message": "Elemento nuevo"
   },
+  "typedNewInApp": {
+    "message": "Elemento nuevo en Passyble"
+  },
   "typedTitleHintSshKey": {
     "message": "Opcional: si se deja vacío, el comentario"
   },

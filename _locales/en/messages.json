@@ -5161,6 +5161,10 @@
     "message": "New item",
     "description": "Popup menu entry and heading: add an item of one of the types (SSH key, bank account...)."
   },
+  "typedNewInApp": {
+    "message": "New item in Passyble",
+    "description": "Popup, More menu, with the desktop app: opens the app's form for a new item (a card, an address, a bank account...)"
+  },
   "typedTitleHintSshKey": {
     "message": "Optional: the comment if left empty",
     "description": "Placeholder of the Title field for an SSH key."

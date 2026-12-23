@@ -4144,6 +4144,9 @@
   "typedNewItem": {
     "message": "नया आइटम"
   },
+  "typedNewInApp": {
+    "message": "Passyble में नया आइटम"
+  },
   "typedTitleHintSshKey": {
     "message": "वैकल्पिक: खाली छोड़ने पर टिप्पणी"
   },

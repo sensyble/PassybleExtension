@@ -4144,6 +4144,9 @@
   "typedNewItem": {
     "message": "Neuer Eintrag"
   },
+  "typedNewInApp": {
+    "message": "Neuer Eintrag in Passyble"
+  },
   "typedTitleHintSshKey": {
     "message": "Optional: der Kommentar, wenn leer"
   },

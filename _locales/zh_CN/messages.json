@@ -3953,6 +3953,9 @@
   "typedNewItem": {
     "message": "新建项目"
   },
+  "typedNewInApp": {
+    "message": "在 Passyble 中新建项目"
+  },
   "typedTitleHintSshKey": {
     "message": "可选：留空则使用备注"
   },

@@ -3953,6 +3953,9 @@
   "typedNewItem": {
     "message": "新しいアイテム"
   },
+  "typedNewInApp": {
+    "message": "Passyble で新しいアイテム"
+  },
   "typedTitleHintSshKey": {
     "message": "任意: 空欄の場合はコメントになります"
   },

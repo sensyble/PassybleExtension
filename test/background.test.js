@@ -2154,3 +2154,17 @@ test('popular sites: popup.state says sites.suggest; popup.site-suggest and popu
   agent = (m) => (m === 'status' ? { locked: false, version: '1', features: ['edit'] } : { items: [], pending_otp: null });
   assert.equal((await send({ type: 'popup.state', tabId: 1 }, popupSender)).result.can_sites, false);
 });
+
+test('popup.show-item with `any` names no page; popup.new-item asks the app for its form; both only as the app announces them', async () => {
+  agent = (m) => (m === 'status' ? { locked: false, version: '1', features: ['app.show_item.any', 'app.new_item'] } : { items: [], shown: true });
+  const state = (await send({ type: 'popup.state', tabId: 1 }, popupSender)).result;
+  assert.deepEqual([state.can_show_items, state.can_new_item], [true, true]);
+  await send({ type: 'popup.show-item', tabId: 1, id: 'card1', any: true }, popupSender);
+  assert.deepEqual(lastCall('app.show_item'), { url: '', id: 'card1' });
+  assert.equal((await send({ type: 'popup.new-item' }, popupSender)).ok, true);
+  assert.deepEqual(lastCall('app.new_item'), {});
+  assert.equal(await send({ type: 'popup.new-item' }, contentSender('https://shop.example/')), undefined, 'never for a page');
+  agent = (m) => (m === 'status' ? { locked: false, version: '1', features: [] } : { items: [] });
+  const older = (await send({ type: 'popup.state', tabId: 1 }, popupSender)).result;
+  assert.deepEqual([older.can_show_items, older.can_new_item], [undefined, undefined]);
+});
