@@ -119,6 +119,7 @@ test('Add login: title and website from the tab; saved without an id', async () 
   assert.equal($('view-edit').hidden, false);
   assert.equal($('edit-heading').textContent, 'Add login');
   assert.equal($('ed-title').value, 'github.com');
+  assert.equal($('ed-username').ownerDocument.activeElement, $('ed-username'));
   assert.equal(sent('popup.edit-get').length, 0);
   assert.equal($('ed-more'), null, 'nothing to delete or open yet');
   $('ed-username').value = 'octo';

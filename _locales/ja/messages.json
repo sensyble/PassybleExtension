@@ -270,6 +270,9 @@
   "errFormsOff": {
     "message": "設定で「カードと住所を提案」をオンにしてください"
   },
+  "errWebsiteNeeded": {
+    "message": "このログイン情報のウェブサイトを入力してください"
+  },
   "errWebPagesOnly": {
     "message": "Passyble は通常のウェブページでのみ使用できます"
   },
@@ -1218,13 +1221,13 @@
   "privateWindows": {
     "message": "プライベートウィンドウ"
   },
-  "privateWindowsOn": {
+  "privateWindowsOnText": {
     "message": "Passyble はプライベートウィンドウでも使えます。"
   },
-  "privateWindowsOff": {
+  "privateWindowsOffText": {
     "message": "プライベートウィンドウでは、拡張機能のページで許可するまで Passyble は使えません。"
   },
-  "privateWindowsOffFirefox": {
+  "privateWindowsOffFirefoxText": {
     "message": "プライベートウィンドウでは Passyble はオフです。about:addons → Passyble →「プライベートウィンドウでの実行」で許可できます。"
   },
   "privateWindowsOpen": {
@@ -1868,6 +1871,9 @@
   },
   "toastDraftChangeDetail": {
     "message": "変更を送信するまで、別のログイン情報として保持されます"
+  },
+  "toastHeldLocked": {
+    "message": "Passyble はロックされています。ロックを解除するとパスワードが保存されます。"
   },
   "toastDraftRemoved": {
     "message": "Passyble から削除しました"

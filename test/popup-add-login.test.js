@@ -6,6 +6,7 @@ import { JSDOM } from 'jsdom';
 
 let reply = () => ({ ok: true, result: null });
 let instance = 0;
+let tabAddress = 'https://github.com/login';
 
 const ITEMS = [{ id: 'gh', title: 'GitHub', username: 'octo' }, { id: 'gw', title: 'GitHub work', username: 'mona' }];
 const STATE = { url: 'https://github.com/login', supported: true, locked: false, pending_otp: null, items: ITEMS, can_edit: true,
@@ -13,8 +14,10 @@ const STATE = { url: 'https://github.com/login', supported: true, locked: false,
 
 const flush = async (n = 4) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
 
-async function openPopup(state = STATE, filter = '') {
+async function openPopup(state = STATE, filter = '', answer = () => undefined) {
   reply = (msg) => {
+    const own = answer(msg);
+    if (own) return own;
     if (msg.type === 'popup.state') return { ok: true, result: state };
     if (msg.type === 'popup.search') return { ok: true, result: { items: [] } };
     if (msg.type === 'popup.forms') return { ok: true, result: { cards: [], identities: [] } };
@@ -42,7 +45,7 @@ const before_ = (a, b) => !!(a.compareDocumentPosition(b) & a.ownerDocument.defa
 before(() => {
   globalThis.chrome = {
     runtime: { id: 'pass-ext', sendMessage: async (msg) => reply(msg), onMessage: { addListener: () => {} }, openOptionsPage: () => {} },
-    tabs: { query: async () => [{ id: 1, url: 'https://github.com/login' }] },
+    tabs: { query: async () => [{ id: 1, url: tabAddress }] },
     storage: { local: { get: async () => ({}), set: async () => {} }, sync: { get: async () => ({}), set: async () => {} } },
   };
   const realSetInterval = globalThis.setInterval;
@@ -101,4 +104,33 @@ test('a page that is no website: shown only when the background can add there', 
   assert.equal($('search').closest('.search-row').hidden, true);
   $('search-vault').click();
   assert.ok(atTop($));
+});
+
+test('Add login on a new tab: no made-up name or website, the website typed goes along, a missing one is asked for', async () => {
+  tabAddress = 'chrome://newtab/';
+  const saves = [];
+  const { $, window } = await openPopup({ url: tabAddress, supported: false, no_site: true, can_add: true, locked: false, can_search: true, items: [] }, '', (msg) => {
+    if (msg.type !== 'popup.edit-save') return undefined;
+    saves.push(msg);
+    return msg.fields.urls.length ? { ok: true, result: { id: 'n' } }
+      : { ok: false, error: { code: 'invalid_params', message: 'x', reason: 'website_needed' } };
+  });
+  const { document } = window;
+  $('add-login').click();
+  await flush();
+  const website = document.querySelector('.ed-url-row input');
+  assert.equal($('ed-title').value, '');
+  assert.equal(website.value, '');
+  assert.equal(document.activeElement, $('ed-title'));
+  $('ed-title').value = 'Shop';
+  document.querySelector('form.ed').dispatchEvent(new window.Event('submit', { cancelable: true }));
+  await flush();
+  assert.match(document.body.textContent, /Enter the website this login is for/);
+  assert.equal(document.activeElement, website);
+  website.value = 'shop.example';
+  document.querySelector('form.ed').dispatchEvent(new window.Event('submit', { cancelable: true }));
+  await flush();
+  assert.deepEqual(saves.at(-1).fields.urls, ['shop.example']);
+  assert.ok(atTop($), 'saved: the start view again');
+  tabAddress = 'https://github.com/login';
 });

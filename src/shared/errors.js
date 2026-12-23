@@ -34,6 +34,7 @@ export const Reason = Object.freeze({
   NEEDS_UPDATE: 'needs_update',
   FORMS_OFF: 'forms_off',
   WEB_PAGES_ONLY: 'web_pages_only',
+  WEBSITE_NEEDED: 'website_needed',
   PICK_IN_POPUP: 'pick_in_popup',
   NOTHING_TO_SAVE: 'nothing_to_save',
   NOTHING_TO_UNDO: 'nothing_to_undo',

@@ -74,6 +74,8 @@ export class MockAgent {
     this.inlineUnlock = false;
     this.masterPassword = 'master';
     this.hello = false;
+    // Opt-in (capture.e2e.mjs): `logins.save_check` compares as the agent does, instead of saying "none".
+    this.checksSaves = false;
   }
 
   reset() {
@@ -191,8 +193,31 @@ export class MockAgent {
       case 'unlock':
         this.locked = false;
         return { locked: false };
-      case 'logins.save_check':
-        return { action: 'none' };
+      case 'logins.save_check': {
+        if (!this.checksSaves) return { action: 'none' };
+        needUnlocked();
+        const items = this.find(p.url).filter((it) => it.id !== p.ignore_id);
+        const user = String(p.username || '').trim().toLowerCase();
+        const answer = (action, it) => ({ action, ...(it ? { id: it.id, title: it.title } : {}) });
+        const target = p.kind === 'change' ? items.find((it) => it.id === p.filled_id) || (items.length === 1 ? items[0] : null) : null;
+        const same = user || !target ? items.find((it) => it.password === p.password && (!user || it.username.toLowerCase() === user)) : null;
+        if (same) return answer('none', same);
+        const named = user && items.find((it) => it.username.toLowerCase() === user);
+        if (named) return answer('update_password', named);
+        if (target) return answer(target.password === p.password ? 'none' : 'update_password', target);
+        return answer('save_new');
+      }
+      case 'logins.save': {
+        needUnlocked();
+        const old = p.id ? this.itemFor(p.url, p.id) : null;
+        if (old) {
+          Object.assign(old, { earlier: old.password, password: p.password, username: p.username || old.username });
+          return { id: old.id };
+        }
+        const item = { id: `new-${this.items.length + 1}-${this.calls.length}`, title: hostOf(p.url), username: p.username || '', password: p.password, urls: [new URL(p.url).origin] };
+        this.items.push(item);
+        return { id: item.id };
+      }
       // Editing (drafts of generated passwords): the login belongs to the page's origin.
       case 'logins.create': {
         needUnlocked();

@@ -855,6 +855,46 @@ test('popup.edit-save: update with an id, create without; only known fields, che
   assert.equal(calls.length, before, 'refused before reaching the agent');
 });
 
+test('a tab that is no website: a login can be added there, for the website typed', async () => {
+  tabsById.set(46, { id: 46, url: 'chrome://newtab/', active: false });
+  let status = { locked: false, features: ['edit', 'vaults', 'items.move', 'sites.suggest', 'url_rules'] };
+  agent = (m) => (m === 'status' ? status : m === 'logins.create' ? { id: 'new' } : {});
+  const state = async () => (await send({ type: 'popup.state', tabId: 46 }, popupSender)).result;
+  const page = { url: 'chrome://newtab/', supported: false, no_site: true };
+  const has = async (want, why) => { const got = await state(); assert.deepEqual(Object.fromEntries(Object.keys(want).map((k) => [k, got?.[k]])), want, why); };
+  await has({ ...page, can_add: true, locked: false, can_vaults: true, can_pins: false, can_move: true, can_url_rules: true, can_sites: true,
+    can_generate_username: false });
+  for (const [other, want] of [[{ locked: true, features: ['edit'] }, { locked: true, can_add: undefined }],
+    [{ locked: true, soft_locked: true, features: ['edit'] }, { soft_locked: true, can_add: true }], [{ locked: false, features: [] }, { can_add: undefined }],
+    [{ locked: false, update_required: true, features: ['edit'] }, { read_only: 'app', can_add: undefined }]]) {
+    status = other;
+    await has({ ...page, ...want }, JSON.stringify(other));
+  }
+
+  const save = (fields, more = {}, sender = popupSender) => send({ type: 'popup.edit-save', tabId: 46, fields, ...more }, sender);
+  const typed = { title: 'Shop', username: 'octo', password: 'pw', urls: ['', 'shop.example', 'https://b.example/x'] };
+  assert.equal((await save(typed, { vault: 'team' })).ok, true);
+  assert.deepEqual(lastCall('logins.create'), { url: 'https://shop.example', vault: 'team', fields: typed });
+  await save({ username: 'octo', urls: ['localhost:3000'] });
+  assert.equal(lastCall('logins.create').url, 'https://localhost:3000');
+
+  const before = calls.length;
+  for (const urls of [undefined, [], [' '], ['chrome://settings'], ['javascript://x'], ['not a site']]) {
+    const res = await save({ title: 'Shop', username: 'octo', ...(urls ? { urls } : {}) });
+    assert.equal(res.error?.reason, 'website_needed', JSON.stringify(urls));
+  }
+  assert.equal((await save(typed, { id: 'gh' })).error.reason, 'web_pages_only', 'a saved login is bound to its page');
+  assert.equal((await send({ type: 'popup.totp-check', tabId: 46, totp: 'JBSWY3DP' }, popupSender)).error.reason, 'website_needed');
+  assert.equal(await save(typed, {}, contentSender('https://shop.example/')), undefined, 'popup only');
+  assert.equal(calls.length, before, 'refused before reaching the agent');
+  await send({ type: 'popup.totp-check', tabId: 46, totp: 'JBSWY3DP', website: 'shop.example' }, popupSender);
+  assert.deepEqual(lastCall('totp.set'), { url: 'https://shop.example', totp: 'JBSWY3DP' });
+  // On a website the tab's address counts, whatever is typed.
+  await send({ type: 'popup.totp-check', tabId: 1, totp: 'JBSWY3DP', website: 'shop.example' }, popupSender);
+  assert.equal(lastCall('totp.set').url, 'https://github.com/login');
+  tabsById.delete(46);
+});
+
 test('editor calls on a locked vault unlock first, then retry', async () => {
   let locked = true;
   agent = (m) => {
@@ -1433,8 +1473,10 @@ test('draft.undo deletes the draft (restorable), only from its site; locked unlo
     if (m === 'logins.delete') return { undo_secs: 60 };
     return {};
   };
+  locked = false;
   const saved = await send({ type: 'draft.save', username: '', password: 'Gen-8', kind: 'signup' }, sender('https://shop.example/signup'));
-  assert.equal(saved.result.id, 'd8', 'unlocked, then saved');
+  assert.equal(saved.result.id, 'd8');
+  locked = true;
   const elsewhere = await send({ type: 'draft.undo', id: 'd8' }, sender('https://evil.test/'));
   assert.equal(elsewhere.ok, false);
   const undone = await send({ type: 'draft.undo', id: 'd8' }, sender('https://shop.example/signup'));
@@ -1531,9 +1573,9 @@ test('save.edit-get: only the edit page in a frame of that tab, with the banner\
   assert.equal(cross.ok, true);
   assert.equal(cross.result.password, undefined);
   assert.ok(!JSON.stringify(cross).includes('secret-pw'));
-  // Nothing comes back once the captured password's time is over (5 minutes).
+  // Nothing comes back once the captured password's time is over (a sign-up: 11 minutes).
   const realNow = Date.now;
-  Date.now = () => realNow() + 6 * 60_000;
+  Date.now = () => realNow() + 11 * 60_000 + 1000;
   try {
     assert.equal((await send({ type: 'save.edit-get', token: other.token }, editFrame(42, 'https://www.example.com/welcome'))).error.code, 'not_found');
   } finally {

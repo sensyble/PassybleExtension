@@ -317,6 +317,9 @@
   "errFormsOff": {
     "message": "Activa «Ofrecer tarjetas y direcciones» en Configuración"
   },
+  "errWebsiteNeeded": {
+    "message": "Escribe el sitio web de este inicio de sesión"
+  },
   "errWebPagesOnly": {
     "message": "Passyble solo funciona en páginas web normales"
   },
@@ -1301,13 +1304,13 @@
   "privateWindows": {
     "message": "Ventanas privadas"
   },
-  "privateWindowsOn": {
+  "privateWindowsOnText": {
     "message": "Passyble también funciona en las ventanas privadas."
   },
-  "privateWindowsOff": {
+  "privateWindowsOffText": {
     "message": "Passyble está desactivado en las ventanas privadas hasta que lo permitas en la página de la extensión."
   },
-  "privateWindowsOffFirefox": {
+  "privateWindowsOffFirefoxText": {
     "message": "Passyble está desactivado en las ventanas privadas. Permítelo en about:addons → Passyble → Ejecutar en ventanas privadas."
   },
   "privateWindowsOpen": {
@@ -2013,6 +2016,9 @@
   },
   "toastDraftChangeDetail": {
     "message": "Se conserva como un inicio de sesión aparte hasta que envíes el cambio"
+  },
+  "toastHeldLocked": {
+    "message": "Passyble está bloqueado. La contraseña se guardará cuando lo desbloquees."
   },
   "toastDraftRemoved": {
     "message": "Quitado de Passyble"

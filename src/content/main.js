@@ -8,6 +8,7 @@ import {
 import { fillInput, fillLoginGroup, fillOtpEntry, fillNewPasswords, wasFilledByPass } from './fill.js';
 import { fillCardGroup, fillIdentityGroup } from './autofill.js';
 import { captureCardFrom, PAY_TEXT_RE } from './card-capture.js';
+import { createCapture, fieldKey, SUBMIT_TEXT_RE } from './capture.js';
 import { brandBadge, cardSummary, identitySummary, isSecureFormUrl } from '../shared/cards.js';
 import { InlineMenu } from './menu.js';
 import { showOtpToast, showNotice, showActionToast } from './toast.js';
@@ -33,7 +34,6 @@ import { extensionBlocked, onExtensionBlockedChange } from '../shared/app-versio
 const isTop = window === window.top;
 const BADGE_2FA = () => ({ text: t('commonBadge2fa'), otp: true });
 const BADGE_PASSKEY = () => t('commonPasskey');
-const SUBMIT_TEXT_RE = /(log ?in|sign ?in|log ?on|continue|next|submit|sign ?up|register|create|save|change|update|confirm|verify|weiter|anmelden|einloggen|speichern|connexion|se connecter|suivant|continuer|entrar|siguiente|iniciar|accedi|avanti|inloggen|volgende|zaloguj|dalej|войти|далее|ログイン|次へ|登录|下一步|로그인|다음)/i;
 
 let settings = { ...DEFAULT_SETTINGS };
 let scan = { groups: [], fields: new Map() };
@@ -176,9 +176,17 @@ function pageText() {
   return pageTextCache.text;
 }
 
+// "Show password" makes a password field a text field; a framework may also make another field of the same element.
+const passwordKeys = new WeakMap();
+function wasPassword(el) {
+  const key = passwordKeys.get(el);
+  return !!key && (el.getAttribute('type') || 'text').toLowerCase() === 'text' && fieldKey(el) === key;
+}
+
 function rescanNow() {
   textGen++;
-  scan = detectFields(document, { isVisible, pageText });
+  scan = detectFields(document, { isVisible, pageText, wasPassword });
+  for (const g of scan.groups) for (const { el } of g.passwords) passwordKeys.set(el, fieldKey(el));
   forms = formsWanted() ? detectFormFields(document, { isVisible }) : NO_FORMS;
   if (menu?.iconField && !fieldInfo(menu.iconField) && !formInfo(menu.iconField)) menu.hideIcon();
   // Sub-frames (often ads) ask the agent only once they contain a login / OTP field.
@@ -197,6 +205,7 @@ function scheduleScan() {
     lastScan = Date.now();
     checkSpaNavigation();
     rescanNow();
+    if (capture.waiting) capture.check({ fresh: true });
     recheckFocusedField();
   }, wait);
 }
@@ -226,7 +235,9 @@ function checkSpaNavigation() {
   otpSkipped = false;
   otpAskReported = false;
   loadOtpContext(isTop);
-  if (isTop) checkSaveBanner(true);
+  // A login on its way in this frame is asked about once its form is gone, not for a new address alone.
+  if (capture.waiting) capture.check();
+  else if (isTop) checkSaveBanner(true);
   if (isTop) checkCardBanner();
 }
 
@@ -503,6 +514,8 @@ function recordGesture(e) {
   lastGesture = { at: Date.now(), kind, target: e.composedPath ? e.composedPath()[0] : e.target };
   lastInteractionAt = lastGesture.at;
   if (kind !== 'pointer') return;
+  leaveRefused();
+  if (e.type === 'pointerdown' && e.button === 0) capture.press(lastGesture.target, { early: true });
   // A press on a new-password field that already has focus (autofocus) counts as focusing it.
   const field = eventField(e);
   if (field && field === deepActiveElement()) {
@@ -1312,6 +1325,7 @@ async function onMenuSelect(entry, field) {
         const symbols = entry.symbols !== false;
         const made = entry.preview?.password ? entry.preview : await preparePassword(field, { symbols });
         fillGenerated(made.password, group, field, { symbols, made });
+        if (made.mode !== 'pin') await saveDraft(made.password, group);
         return;
       }
       case 'generate-options': {
@@ -1497,7 +1511,8 @@ function fillGenerated(password, group, field, { onlyField = false, symbols, opt
   const fields = intoGroup ? [...group.newPasswords] : (field ? [field] : []);
   if (intoGroup) fillNewPasswords(group, password);
   else if (field) fillInput(field, password);
-  for (const el of fields) autoOffered.add(el);
+  for (const el of fields) { autoOffered.add(el); passwordKeys.set(el, fieldKey(el)); }
+  if (fields.length) capture.input(fields[0]);
   generated = { password, fields, at: Date.now(), mode: made?.mode || 'password', words: made?.words, symbols };
   // The background keeps a hash of it for this tab and origin: the submit is saved without asking.
   if (fields.length) {
@@ -1549,8 +1564,8 @@ async function generateAndSave(field) {
   if (made.mode !== 'pin') await saveDraft(password, group);
 }
 
-// Every change fills a new password and is remembered as the options. Opened from the button, the
-// result is saved as a draft; from the menu only when a draft exists.
+// Every change fills a new password and is remembered as the options. The one in the field when the card closes is
+// saved as a draft, however it closes.
 async function openGeneratorOptions(field, { keyboard = false, preview = null } = {}) {
   rescanNow();
   if (genOptions && !genOptions.closed) {
@@ -1580,8 +1595,6 @@ async function openGeneratorOptions(field, { keyboard = false, preview = null } 
     ? planned(field, kept, options, symbols)
     : fill(preview?.password ? preview : await preparePassword(field, { symbols, options }), null);
   if (pending.closed || genOptions !== pending) return;
-  const fromButton = !keyboard;
-  const startPassword = field.value;
   const card = showGeneratorOptions(field, {
     options,
     pin,
@@ -1593,11 +1606,10 @@ async function openGeneratorOptions(field, { keyboard = false, preview = null } 
     onClose: ({ reason, password }) => {
       if (genOptions?.card === card) genOptions = null;
       menu?.setOptionsOpen(false);
-      if (reason === 'gone' || reason === 'typed' || reason === 'reopened' || reason === 'regenerated') return;
-      // Saved like the button's own: one filled or changed here (a draft saved before gets the change).
-      const changed = password !== startPassword;
-      const save = changed ? fromButton || !!draft : fromButton && !keptHere;
-      if (password && field.value === password && save && !(lastMode === 'pin')) saveDraft(password, group).catch(() => {});
+      if (reason === 'typed' || reason === 'reopened' || reason === 'regenerated') return;
+      const left = reason === 'gone' && !field.isConnected;
+      if (password && (left || field.value === password) && lastMode !== 'pin' && !savedAlready(password)) saveDraft(password, group).catch(() => {});
+      if (reason === 'gone') return;
       if (reason === 'outside') return;
       try { field.focus({ preventScroll: true }); } catch { /* gone */ }
       if (deepActiveElement() === field) revealGenerated(field, password);
@@ -1613,7 +1625,8 @@ function planned(field, kept, options, symbols) {
   return { ...result, symbols: kept.symbols ?? plan.symbols, notes: plan.notes, ...strengthOf(result) };
 }
 
-// Saved right away so a sign-up that fails half-way never loses it; the form's submit updates it.
+// Saved right away, so a sign-up that fails half-way or is never sent doesn't lose it; the next steps and the submit
+// complete it. While Passyble is locked the background keeps it and saves it at the unlock (`draft.saved`).
 async function saveDraft(password, group) {
   const username = group?.username?.value?.trim() || '';
   const kind = group?.currentPassword ? 'change' : 'signup';
@@ -1626,11 +1639,24 @@ async function saveDraft(password, group) {
     showNotice(err.code === 'not_supported' || err.code === 'agent_unavailable' ? later : t('toastFilledNotSaved', withStop(errorMessage(err))));
     return null;
   }
-  draft = { id: res.id };
+  if (generated?.password === password) generated.saved = true;
+  if (res.held) {
+    draft = { id: null };
+    showHeldToast();
+  } else {
+    draft = { id: res.id };
+    showDraftToast({ created: res.created, change: kind === 'change' });
+  }
+  return res;
+}
+
+const savedAlready = (password) => !!generated?.saved && generated.password === password;
+
+function showDraftToast({ created, change }) {
   draftToast?.close();
   draftToast = showActionToast({
-    text: res.created ? t('toastDraftSaved') : t('toastDraftUpdated'),
-    detail: kind === 'change' ? t('toastDraftChangeDetail') : null,
+    text: created ? t('toastDraftSaved') : t('toastDraftUpdated'),
+    detail: change ? t('toastDraftChangeDetail') : null,
     action: t('commonUndo'),
     onAction: async (toastUi) => {
       try {
@@ -1643,7 +1669,56 @@ async function saveDraft(password, group) {
     },
     onClose: () => { draftToast = null; },
   });
-  return res;
+}
+
+function showHeldToast() {
+  draftToast?.close();
+  draftToast = showActionToast({
+    text: t('toastHeldLocked'),
+    wrap: true,
+    action: t('popupUnlock'),
+    onAction: async (toastUi) => {
+      try {
+        await bg('draft.unlock');
+        toastUi.close();
+      } catch (err) {
+        toastUi.done(errorMessage(err));
+      }
+    },
+    onClose: () => { draftToast = null; },
+  });
+}
+
+/** The password kept while locked is saved now: the same notice as for one saved at once. */
+function heldSaved(msg) {
+  if (typeof msg.id !== 'string') return false;
+  draft = { id: msg.id };
+  showDraftToast({ created: true, change: msg.change === true });
+  return true;
+}
+
+/** Another password goes into the field instead: the login saved for the generated one is nobody's. */
+function dropUnusedDraft(group) {
+  const gen = activeGenerated();
+  if (!draft || !gen || !group?.newPasswords.some((el) => gen.fields.includes(el))) return;
+  if (group.newPasswords.some((el) => el.value === gen.password)) return;
+  bg('draft.undo', draft.id ? { id: draft.id } : {}).catch(() => {});
+  draft = null;
+  generated = null;
+  draftToast?.close();
+}
+
+/** A password generated in the popup or by the shortcut, copied and now pasted into a new-password field. */
+async function onPastedPassword(field) {
+  const password = field.value;
+  if (password.length < 8) return;
+  const res = await bg('generate.pasted', { password }).catch(() => null);
+  if (!res?.generated || field.value !== password) return;
+  const group = groupOf(field);
+  if (!group?.newPasswords.includes(field) || savedAlready(password)) return;
+  const fields = group.newPasswords.filter((el) => el.value === password);
+  generated = { password, fields, at: Date.now(), mode: 'password' };
+  await saveDraft(password, group);
 }
 
 function onContextMenu(e) {
@@ -1764,6 +1839,7 @@ async function fillLogin(id, group, field, { picked = false } = {}) {
     if (field && usernameScore(field) > 0) result.username = fillInput(field, creds.username);
   }
   bg('fill.done', { id, otp: !!result.otp }).catch(() => {});
+  if (result.password) dropUnusedDraft(group);
   if (result.otp) { otpHandled = true; otpFilled = true; } else if (creds.totp?.code) expectOtpStep(id, group, !!creds.skips_2fa);
   return result;
 }
@@ -2039,6 +2115,10 @@ function onRuntimeMessage(msg, sender, sendResponse) {
     'cmd.generate-username-here': () => commandGenerateUsernameHere(msg.kind === 'alias' ? 'alias' : 'username'),
     'cmd.fill-cross': () => commandFillCross(String(msg.id)),
     'save.recheck': () => recheckSaveBanner(),
+    // A login typed in a frame of this page was used.
+    'save.used': () => checkSaveBanner(true),
+    'save.look': () => bg('save.looked', signInForms()),
+    'draft.saved': () => heldSaved(msg),
     'cross.offer': () => checkCrossBanner(),
     // A card was submitted in this tab, or the vault was just unlocked for one (background/card-save.js).
     'card.offer': () => checkCardBanner(msg.recheck === true),
@@ -2075,41 +2155,75 @@ function groupNear(el) {
   return withPw.length === 1 ? withPw[0] : null;
 }
 
-let lastCapture = { at: 0, sig: '' };
-let goneTimer = 0;
-// Same-document (fetch/XHR) sign-ins: the banner shows once the form is gone; slow back ends take seconds.
-const GONE_CHECKS_MS = [800, 1700, 3000, 5000, 8000, 12000];
-
-function captureGroup(group) {
-  if (!settings.saveBanner || !group) return;
+/** What the user is about to send from `group`, or null when there is nothing to save. */
+function readCapture(group) {
   const pwEl = group.newPasswords[0] || group.currentPassword || group.passwords[0]?.el;
-  const username = group.username?.value?.trim() || '';
-  if (!pwEl) {
-    if (username && !group.otp) bg('save.capture', { username }).catch(() => {});
-    return;
-  }
+  if (!pwEl) return null;
   const gen = activeGenerated();
   const genHere = !!gen && gen.fields.some((el) => el === pwEl || group.newPasswords.includes(el));
   // A post or page password is not a login, unless Passyble generated it.
-  if (group.quiet && !genHere) return;
+  if (group.quiet && !genHere) return null;
   let password = pwEl.value;
   // Some sign-up scripts clear or re-render the field before submitting: use the generated password.
   if (!password && genHere) password = gen.password;
-  if (!password) return;
+  if (!password) return null;
   const usedGenerated = genHere && password === gen.password;
-  if (!group.newPasswords.length && !usedGenerated && wasFilledByPass(pwEl)) return; // unchanged Passyble fill
+  if (!group.newPasswords.length && !usedGenerated && wasFilledByPass(pwEl)) return null; // unchanged Passyble fill
   let kind = group.newPasswords.length ? (group.currentPassword ? 'change' : 'signup') : 'login';
   if (usedGenerated && kind === 'login') kind = 'signup';
-  const sig = `${username}\u0000${password.length}\u0000${kind}`;
-  if (sig === lastCapture.sig && Date.now() - lastCapture.at < 1500) return; // click + submit duplicates
-  lastCapture = { at: Date.now(), sig };
-  if (usedGenerated) generated = null; // the background has it now
-  const capture = { username, password, kind };
+  const username = group.username?.value?.trim() || '';
+  const shown = username ? '' : shownUsername(group, pwEl);
   const canonical = canonicalUrl();
-  if (canonical) capture.canonical = canonical;
-  bg('save.capture', capture).catch(() => {});
-  if (isTop) watchFormGone(pwEl);
+  return { field: pwEl, username, password, kind, form: formKey(group),
+    ...(shown ? { shown_username: shown } : {}), ...(canonical ? { canonical } : {}) };
 }
+
+/** The account a password step names in a hidden or read-only field, for a login whose first step wasn't seen. */
+function shownUsername(group, pwEl) {
+  const box = group.form || group.container || pwEl.form;
+  for (const el of box?.querySelectorAll?.('input[autocomplete~=username], input[type=email], input[name*=email i], input[name*=user i], input[name*=login i]') || []) {
+    const value = (el.value || '').trim();
+    if (value && value.length <= 256 && !isPasswordField(el) && (/@/.test(value) || /\busername\b/i.test(el.getAttribute('autocomplete') || ''))) return value;
+  }
+  return '';
+}
+
+/** Tells one sign-in form of a site from another. */
+function formKey(group) {
+  return `${fieldKey(group.currentPassword || group.passwords[0]?.el)}|${fieldKey(group.username)}`;
+}
+
+/** The sign-in forms on screen: whether the one just sent is back is the background's to say. */
+function signInForms() {
+  const forms = scan.groups.filter((g) => !g.quiet && g.currentPassword && !g.newPasswords.length && isVisible(g.currentPassword));
+  if (!forms.length) return {};
+  return { loginFormVisible: true, loginPath: looksLikeLoginPath(location.href),
+    forms: forms.slice(0, 5).map((g) => ({ form: formKey(g), username: (g.username?.value || '').trim().slice(0, 512) })) };
+}
+
+const capture = createCapture({
+  doc: document,
+  isVisible,
+  groups: () => scan.groups,
+  groupOf,
+  rescan: rescanNow,
+  read: readCapture,
+  send: async (login) => (await bg('save.capture', login))?.id,
+  drop: (id) => { bg('save.drop', { id }).catch(() => {}); },
+  identify: (group) => {
+    const username = group.username?.value?.trim() || '';
+    if (username && !group.otp) bg('save.capture', { username }).catch(() => {});
+  },
+  used: (id) => {
+    generated = null; // the background has it now
+    if (isTop) checkSaveBanner(true);
+    else bg('save.ready', { id }).catch(() => {});
+  },
+  enabled: () => settings.saveBanner,
+  isOwn: isOwnNode,
+  isPassword: (el) => el?.localName === 'input' && ((el.getAttribute('type') || '').toLowerCase() === 'password' || wasPassword(el)),
+  lastAction: () => lastInteractionAt,
+});
 
 /** Canonical URL, top frame of an https page only; the agent decides whether that host may share the login. */
 function canonicalUrl() {
@@ -2122,16 +2236,13 @@ function canonicalUrl() {
   return '';
 }
 
-function watchFormGone(pwEl) {
-  clearTimeout(goneTimer);
-  const since = Date.now();
-  let i = 0;
-  const check = () => {
-    goneTimer = 0;
-    if (!pwEl.isConnected || !isVisible(pwEl)) { checkSaveBanner(true); return; }
-    if (++i < GONE_CHECKS_MS.length) goneTimer = setTimeout(check, Math.max(0, GONE_CHECKS_MS[i] - (Date.now() - since)));
-  };
-  goneTimer = setTimeout(check, GONE_CHECKS_MS[0]);
+// The page after a sign-in still showed that sign-in's form. What the user does there says it was wrong; a page that
+// goes on by itself was only passing through.
+let refusedShown = false;
+function leaveRefused() {
+  if (!refusedShown) return;
+  refusedShown = false;
+  bg('save.refused').catch(() => {});
 }
 
 function onSubmit(e) {
@@ -2140,13 +2251,14 @@ function onSubmit(e) {
   newStep();
   const form = e.composedPath()[0];
   rescanNow();
-  captureGroup(scan.groups.find((g) => g.form === form) || groupNear(form));
+  capture.act(scan.groups.find((g) => g.form === form) || groupNear(form), 'strong');
   captureCard(form);
 }
 
 function onClick(e) {
   if (!e.isTrusted || e.button !== 0) return;
   const el = e.composedPath()[0];
+  const dealtWith = !isOwnNode(e.target) && capture.press(el);
   const btn = el?.closest?.('button, input[type=submit], input[type=image], input[type=button], [role=button], a');
   if (!btn) return;
   const type = (btn.getAttribute('type') || '').toLowerCase();
@@ -2158,13 +2270,15 @@ function onClick(e) {
   lastSubmitAt = Date.now();
   // "Next" on an identifier-first sign-in: the password step's own focus is that step's initial one.
   if (!isOwnNode(e.target)) newStep();
+  if (dealtWith || isOwnNode(e.target)) return;
   rescanNow();
-  captureGroup(groupNear(btn));
+  capture.act(groupNear(btn), 'strong');
 }
 
 function onKeyDown(e) {
   if (!e.isTrusted) return;
   lastInteractionAt = Date.now();
+  leaveRefused();
   if (e.key === 'Tab') recordGesture(e);
   const field = eventField(e);
   if (menu?.isOpen && field === menu.field) {
@@ -2191,7 +2305,7 @@ function onKeyDown(e) {
   if (e.key === 'Enter') {
     lastSubmitAt = Date.now();
     newStep();
-    captureGroup(info.group);
+    capture.act(info.group, 'strong');
   } else if (e.key === 'ArrowDown' && settings.inlineMenu && !menu?.isOpen && (e.altKey || !field.value)) {
     e.preventDefault();
     openMenu(field, { user: 'key' });
@@ -2200,14 +2314,15 @@ function onKeyDown(e) {
 
 async function checkSaveBanner(sameDocument) {
   if (!isTop || !settings.saveBanner) return;
-  // A login form still shown after load usually means a failed sign-in (sign-ups are still offered).
-  const loginFormVisible = !sameDocument && scan.groups.some((g) => !g.quiet && g.currentPassword && !g.newPasswords.length && isVisible(g.currentPassword));
+  // The sign-in form still shown after load usually means a failed sign-in (sign-ups are still offered).
+  const forms = sameDocument ? {} : signInForms();
   let info;
   try {
-    info = await bg('save.query', { sameDocument, ...(loginFormVisible ? { loginFormVisible } : {}), ...(sameDocument ? {} : { newDocument: true }) });
+    info = await bg('save.query', { sameDocument, ...forms, ...(sameDocument ? {} : { newDocument: true }) });
   } catch {
     return;
   }
+  if (!info && forms.loginFormVisible) refusedShown = true;
   if (info?.cross) openCrossBanner(info.cross);
   else if (info?.changed) openChangedBanner(info.changed);
   else if (info?.autosaved) showAutoSaved(info);
@@ -2310,7 +2425,7 @@ function openSaveBanner(info) {
       onSave: (vault) => bg('save.commit', { token: info.token, ...(typeof vault === 'string' && vault ? { vault } : {}) }),
       // The password check of what Save would save now (edits included), through the background (codes only).
       onCheck: () => bg('save.check', { token: info.token }),
-      onDismiss: () => { bg('save.dismiss').catch(() => {}); },
+      onDismiss: (why) => { bg('save.dismiss', why === 'timeout' ? {} : { answered: true }).catch(() => {}); },
       // The background stores the site of the form's frame from the browser's sender info.
       onNever: () => bg('save.never', { token: info.token }),
     });
@@ -2407,7 +2522,7 @@ function teardown() {
   passkeyFlow?.stop();
   clearTimeout(otpTimer);
   clearTimeout(scanTimer);
-  clearTimeout(goneTimer);
+  capture.stop();
   clearTimeout(recheckTimer);
   clearSuggestWait();
   undetectedFocus = null;
@@ -2474,6 +2589,10 @@ export async function start() {
   listen(document, 'input', (e) => {
     if (!e.isTrusted) return;
     const field = eventField(e);
+    if (field) {
+      capture.input(field);
+      if (e.inputType === 'insertFromPaste' && isPasswordField(field)) onPastedPassword(field);
+    }
     if (field && refilterMenu(field)) return;
     if (menuAutoField && field === menuAutoField) closeAutoMenu();
   }, true);
@@ -2482,7 +2601,10 @@ export async function start() {
   listen(document, 'click', onFieldClick, true);
   listen(document, 'contextmenu', onContextMenu, true);
   listen(window, 'mousedown', onRightPress, { capture: true, passive: true });
-  listen(window, 'pagehide', () => { menu?.close(); });
+  listen(window, 'pagehide', () => {
+    menu?.close();
+    if (capture.leaving() && !isTop) bg('save.left').catch(() => {});
+  });
   listen(window, 'message', onFrameMessage);
 
   const offConditional = globalThis.__passBridge?.onConditionalChange((pending) => {

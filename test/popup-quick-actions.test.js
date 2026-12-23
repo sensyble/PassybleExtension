@@ -373,7 +373,7 @@ test('Generate: the desktop app\'s password, New password, Copy by the desktop a
   await flush();
   assert.deepEqual(clipboard, [made]);
   assert.equal(sent('popup.generate-copy').length, 0);
-  assert.deepEqual(sent('clipboard.copied'), [{ type: 'clipboard.copied', value: made }]);
+  assert.deepEqual(sent('clipboard.copied'), [{ type: 'clipboard.copied', value: made, generated: true }]);
   assert.equal(here.$('snack').textContent, 'Password copied, clears in 45 s');
   assert.ok(!JSON.stringify(storageWrites).includes(made), 'never in extension storage');
 });

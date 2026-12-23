@@ -379,6 +379,10 @@
     "message": "Turn on “Offer cards and addresses” in Settings",
     "description": "Error: cards and addresses are turned off in the extension's settings. Use the same wording as settingFormFill."
   },
+  "errWebsiteNeeded": {
+    "message": "Enter the website this login is for",
+    "description": "Popup editor on a tab that is no website: a new login was saved, or a 2FA secret added, without a website."
+  },
   "errWebPagesOnly": {
     "message": "Passyble works on normal web pages only",
     "description": "The page is not an ordinary website (a browser page, a local file, ...), so Passyble cannot work there."
@@ -1619,15 +1623,15 @@
     "message": "Private windows",
     "description": "Settings, name of a row: private browsing windows (Incognito in Chrome, InPrivate in Edge)"
   },
-  "privateWindowsOn": {
+  "privateWindowsOnText": {
     "message": "Passyble works in private windows too.",
     "description": "Settings, under \"Private windows\": the user allowed Passyble there"
   },
-  "privateWindowsOff": {
+  "privateWindowsOffText": {
     "message": "Passyble is off in private windows until you allow it on its extension page.",
     "description": "Settings and setup guide: Passyble is off in private windows (Incognito, InPrivate) until the user allows it on the browser's page of this extension; a button beside it opens that page"
   },
-  "privateWindowsOffFirefox": {
+  "privateWindowsOffFirefoxText": {
     "message": "Passyble is off in private windows. Allow it in about:addons → Passyble → Run in Private Windows.",
     "description": "Settings and setup guide in Firefox, which has no link to the page: Passyble is off in private windows until the user allows it. \"Run in Private Windows\" is Firefox's own setting name"
   },
@@ -2484,6 +2488,10 @@
   "toastDraftChangeDetail": {
     "message": "Kept as a separate login until you submit the change",
     "description": "Tooltip of the notice on a change-password form."
+  },
+  "toastHeldLocked": {
+    "message": "Passyble is locked. The password is saved when you unlock it.",
+    "description": "In-page notice after a password was generated while Passyble is locked. Its button is Unlock."
   },
   "toastDraftRemoved": {
     "message": "Removed from Passyble",

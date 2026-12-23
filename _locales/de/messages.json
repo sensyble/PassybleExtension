@@ -300,6 +300,9 @@
   "errFormsOff": {
     "message": "Schalte „Karten und Adressen anbieten“ in den Einstellungen ein"
   },
+  "errWebsiteNeeded": {
+    "message": "Gib die Website ein, zu der dieses Login gehört"
+  },
   "errWebPagesOnly": {
     "message": "Passyble funktioniert nur auf normalen Webseiten"
   },
@@ -1266,13 +1269,13 @@
   "privateWindows": {
     "message": "Private Fenster"
   },
-  "privateWindowsOn": {
+  "privateWindowsOnText": {
     "message": "Passyble funktioniert auch in privaten Fenstern."
   },
-  "privateWindowsOff": {
+  "privateWindowsOffText": {
     "message": "In privaten Fenstern ist Passyble aus, bis du es auf der Erweiterungsseite erlaubst."
   },
-  "privateWindowsOffFirefox": {
+  "privateWindowsOffFirefoxText": {
     "message": "In privaten Fenstern ist Passyble aus. Erlaube es unter about:addons → Passyble → In privaten Fenstern ausführen."
   },
   "privateWindowsOpen": {
@@ -1956,6 +1959,9 @@
   },
   "toastDraftChangeDetail": {
     "message": "Bleibt ein separates Login, bis du die Änderung absendest"
+  },
+  "toastHeldLocked": {
+    "message": "Passyble ist gesperrt. Das Passwort wird beim Entsperren gespeichert."
   },
   "toastDraftRemoved": {
     "message": "Aus Passyble entfernt"

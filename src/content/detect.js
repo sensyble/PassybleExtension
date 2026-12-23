@@ -980,6 +980,22 @@ function formAttrs(form) {
   return form ? ['id', 'name', 'class', 'action'].map((a) => form.getAttribute(a) || '').join(' ') : '';
 }
 
+const STEP_LEVELS = 4;
+const STEP_TEXT = 800;
+
+/** A password alone on its step: whether the heading and the button around it are a sign-up's. */
+function signupStepAround(g) {
+  let box = g.container;
+  for (let i = 0; i < STEP_LEVELS && box?.parentElement; i++) {
+    box = box.parentElement;
+    const text = ownTextOf(box);
+    if (text.length > STEP_TEXT || box.localName === 'html') return false;
+    const intent = formIntent({ text, submitText: submitTextOf(box) });
+    if (intent) return intent === 'signup';
+  }
+  return false;
+}
+
 // Sites often mark a sign-in's only password as new-password. A form with just a username and that
 // password, or the password alone, is treated as a sign-in unless something says otherwise.
 function loneNewPasswordIsLogin(pw, rest, g, otpEls, visible) {
@@ -992,7 +1008,7 @@ function loneNewPasswordIsLogin(pw, rest, g, otpEls, visible) {
   const around = boxControls(g.form || g.container, visible);
   if (around.rich || around.other) return false;
   const others = rest.filter((el) => el !== pw && !otpEls.has(el));
-  if (!others.length) return !NEW_PASSWORD_RE.test(hints) && !NEW_PASSWORD_PHRASE_RE.test(own);
+  if (!others.length) return !NEW_PASSWORD_RE.test(hints) && !NEW_PASSWORD_PHRASE_RE.test(own) && (!!g.form || !signupStepAround(g));
   if (others.length > 1) return false;
   const user = others[0];
   if (!(user.compareDocumentPosition(pw) & 4)) return false; // DOCUMENT_POSITION_FOLLOWING
@@ -1008,7 +1024,8 @@ function groupContextText(container) {
  * Detects login-related fields under `root`, one group per form (or per root for form-less inputs).
  * @param {Document|ShadowRoot|Element} root
  * @param {{ isVisible?: (el: Element) => boolean, pageText?: () => string,
- *            rectOf?: (el: Element) => ({ left: number, top: number, width: number, height: number } | null) }} [opts]
+ *            rectOf?: (el: Element) => ({ left: number, top: number, width: number, height: number } | null),
+ *            wasPassword?: (el: Element) => boolean }} [opts] wasPassword: a text field that was a password field before
  * @returns {{ groups: Group[], fields: Map<Element, {kind: string, group: Group}> }}
  * Group = { form, container, username, currentPassword, newPasswords, passwords, otp, text,
  *           intent: 'signup' | 'login' | null, quiet: boolean }
@@ -1018,7 +1035,7 @@ export function detectFields(root, opts = {}) {
   return withHintCache(() => detectLoginFields(root, opts));
 }
 
-function detectLoginFields(root, { isVisible: visible = isVisible, pageText: readPageText = null, rectOf = boxRect } = {}) {
+function detectLoginFields(root, { isVisible: visible = isVisible, pageText: readPageText = null, rectOf = boxRect, wasPassword = () => false } = {}) {
   let pageTextCache = null;
   const pageText = () => {
     if (pageTextCache === null) {
@@ -1026,6 +1043,8 @@ function detectLoginFields(root, { isVisible: visible = isVisible, pageText: rea
     }
     return pageTextCache;
   };
+  // "Show password" makes it a text field.
+  const isPassword = (el) => inputType(el) === 'password' || wasPassword(el);
   const inputs = collectInputs(root).filter(isFillableInput);
   const all = inputs.filter((el) => visible(el));
   const shown = new Set(all);
@@ -1098,7 +1117,7 @@ function detectLoginFields(root, { isVisible: visible = isVisible, pageText: rea
     for (const el of rest) {
       const score = otpScore(el, () => ctxFor(el));
       if (score >= 50) otpCandidates.push({ el, score });
-      else if (inputType(el) === 'password') pwEls.push(el);
+      else if (isPassword(el)) pwEls.push(el);
     }
     if (!g.otp && otpCandidates.length) {
       otpCandidates.sort((a, b) => b.score - a.score);
@@ -1130,7 +1149,7 @@ function detectLoginFields(root, { isVisible: visible = isVisible, pageText: rea
     let lastText = null;
     for (const el of rest) {
       if (firstPw && el === firstPw) break;
-      if (otpEls.has(el) || inputType(el) === 'password') continue;
+      if (otpEls.has(el) || isPassword(el)) continue;
       lastText = el;
       const s = usernameScore(el);
       if (s > 0 && (!best || s >= best.score)) best = { el, score: s };

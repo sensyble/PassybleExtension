@@ -270,6 +270,9 @@
   "errFormsOff": {
     "message": "Aktifkan “Tawarkan kartu dan alamat” di Pengaturan"
   },
+  "errWebsiteNeeded": {
+    "message": "Masukkan situs web untuk info masuk ini"
+  },
   "errWebPagesOnly": {
     "message": "Passyble hanya berfungsi di halaman web biasa"
   },
@@ -1218,13 +1221,13 @@
   "privateWindows": {
     "message": "Jendela pribadi"
   },
-  "privateWindowsOn": {
+  "privateWindowsOnText": {
     "message": "Passyble juga berfungsi di jendela pribadi."
   },
-  "privateWindowsOff": {
+  "privateWindowsOffText": {
     "message": "Passyble nonaktif di jendela pribadi sampai Anda mengizinkannya di halaman ekstensi."
   },
-  "privateWindowsOffFirefox": {
+  "privateWindowsOffFirefoxText": {
     "message": "Passyble nonaktif di jendela pribadi. Izinkan di about:addons → Passyble → Jalankan di Jendela Pribadi."
   },
   "privateWindowsOpen": {
@@ -1868,6 +1871,9 @@
   },
   "toastDraftChangeDetail": {
     "message": "Disimpan sebagai info masuk terpisah sampai Anda mengirim perubahan"
+  },
+  "toastHeldLocked": {
+    "message": "Passyble terkunci. Kata sandi disimpan saat Anda membuka kuncinya."
   },
   "toastDraftRemoved": {
     "message": "Dihapus dari Passyble"

@@ -38,6 +38,7 @@ export const MSG = Object.freeze({
   aliasNotSupported: t('errAliasNotSupported'),
   formsOff: t('errFormsOff'),
   webPagesOnly: t('errWebPagesOnly'),
+  websiteNeeded: t('errWebsiteNeeded'),
   pickInPopup: t('errPickInPopup'),
   nothingToSave: t('errNothingToSave'),
   nothingToUndo: t('errNothingToUndo'),
@@ -160,6 +161,7 @@ function reasonText(reason, context) {
     case 'app_stuck': return MSG.appFrozen;
     case 'forms_off': return MSG.formsOff;
     case 'web_pages_only': return MSG.webPagesOnly;
+    case 'website_needed': return MSG.websiteNeeded;
     case 'pick_in_popup': return MSG.pickInPopup;
     case 'nothing_to_save': return MSG.nothingToSave;
     case 'nothing_to_undo': return MSG.nothingToUndo;

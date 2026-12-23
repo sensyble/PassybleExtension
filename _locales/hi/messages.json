@@ -300,6 +300,9 @@
   "errFormsOff": {
     "message": "सेटिंग में “कार्ड और पते सुझाएं” चालू करें"
   },
+  "errWebsiteNeeded": {
+    "message": "वह वेबसाइट लिखें जिसका यह लॉगिन है"
+  },
   "errWebPagesOnly": {
     "message": "Passyble सिर्फ़ सामान्य वेब पेजों पर काम करता है"
   },
@@ -1266,13 +1269,13 @@
   "privateWindows": {
     "message": "प्राइवेट विंडो"
   },
-  "privateWindowsOn": {
+  "privateWindowsOnText": {
     "message": "Passyble प्राइवेट विंडो में भी काम करता है।"
   },
-  "privateWindowsOff": {
+  "privateWindowsOffText": {
     "message": "प्राइवेट विंडो में Passyble तब तक बंद रहता है जब तक आप एक्सटेंशन पेज पर इसकी अनुमति न दें।"
   },
-  "privateWindowsOffFirefox": {
+  "privateWindowsOffFirefoxText": {
     "message": "प्राइवेट विंडो में Passyble बंद है। about:addons → Passyble → “Run in Private Windows” में इसकी अनुमति दें।"
   },
   "privateWindowsOpen": {
@@ -1956,6 +1959,9 @@
   },
   "toastDraftChangeDetail": {
     "message": "बदलाव सबमिट करने तक अलग लॉगिन के रूप में रखा गया"
+  },
+  "toastHeldLocked": {
+    "message": "Passyble लॉक है। अनलॉक करने पर पासवर्ड सेव हो जाएगा।"
   },
   "toastDraftRemoved": {
     "message": "Passyble से हटा दिया गया"

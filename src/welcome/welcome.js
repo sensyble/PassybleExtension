@@ -615,7 +615,7 @@ async function renderPrivateWindows() {
   const allowed = await privateWindowsAllowed();
   const canOpen = !!extensionPageUrl();
   $('private-line').hidden = allowed !== false;
-  $('private-text').textContent = t(canOpen ? 'privateWindowsOff' : 'privateWindowsOffFirefox');
+  $('private-text').textContent = t(canOpen ? 'privateWindowsOffText' : 'privateWindowsOffFirefoxText');
   $('private-open').hidden = !canOpen;
 }
 $('private-open').addEventListener('click', (e) => { e.preventDefault(); openExtensionPage(); });

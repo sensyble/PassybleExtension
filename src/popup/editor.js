@@ -76,7 +76,10 @@ function originOf(url) {
   try { return new URL(url).origin; } catch { return ''; }
 }
 
+const isWeb = (url) => /^https?:\/\//i.test(url);
+
 export function mountEditor(root, { send, request = send, tab, state, snack, onClose, keeper, setHeading = () => {}, tools = null, vaults = () => [] }) {
+  let firstField = null;
   let current = null; // { id|null, totp: {kind, info, value}, vault, targets } while open
   let timer = 0;
   let checkTimer = 0;
@@ -96,6 +99,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
 
   function clear() {
     if (current) keeper.pause();
+    firstField = null;
     clearInterval(timer);
     timer = 0;
     clearTimeout(checkTimer);
@@ -221,12 +225,25 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
       removed ? el('span', { class: 'ed-note' }, t('editorTotpRemoved')) : null));
   }
 
+  /** On a tab that is no website (`can_add`): the first website typed says what the login is for. */
+  function typedSite() {
+    if (!state()?.can_add) return {};
+    const website = [...(inputs.urls?.querySelectorAll('.ed-url-row input') || [])].map((i) => i.value.trim()).find(Boolean);
+    return website ? { website } : {};
+  }
+
+  /** An error of the editor; a missing website is asked for in its field. */
+  function editError(err) {
+    snack(friendlyError(err, { context: 'edit' }));
+    if (err?.reason === 'website_needed') inputs.urls?.querySelector('.ed-url-row input')?.focus();
+  }
+
   async function refreshCode() {
     const totp = current?.totp;
     if (!totp) return;
     try {
       if (totp.kind === 'new') {
-        totp.info = { ...totp.info, ...(await send('popup.totp-check', { tabId: tab().id, totp: totp.value })) };
+        totp.info = { ...totp.info, ...(await send('popup.totp-check', { tabId: tab().id, totp: totp.value, ...typedSite() })) };
       } else if (totp.kind === 'saved' && current.id) {
         const res = await send('popup.totp', { tabId: tab().id, id: current.id });
         totp.info = { ...totp.info, code: res.code, remaining_secs: res.remaining_secs };
@@ -245,12 +262,13 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
       const value = secret.value.trim();
       if (!value) { secret.focus(); return; }
       try {
-        const info = await send('popup.totp-check', { tabId: tab().id, totp: value });
+        const info = await send('popup.totp-check', { tabId: tab().id, totp: value, ...typedSite() });
         secret.value = '';
         current.totp = { kind: 'new', value, info };
         renderTotp();
       } catch (err) {
-        snack(err.code === 'invalid_params' ? t('editorTotpInvalid') : friendlyError(err, { context: 'edit' }));
+        if (err.code === 'invalid_params' && !err.reason) snack(t('editorTotpInvalid'));
+        else editError(err);
       }
     };
     secret.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addSecret(); } });
@@ -681,7 +699,8 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     globalThis.requestAnimationFrame?.(edge);
     renderTotp();
     if (password.value) scheduleCheck(true);
-    (isNew ? username : password).focus();
+    // Without the tab's website the name comes first: it suggests popular sites.
+    firstField = isNew ? (data.urls?.length ? username : title) : password;
   }
 
   function siteRows() {
@@ -722,7 +741,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     try {
       await send('popup.edit-save', { tabId: tab().id, id: opened.id || undefined, fields: collect(), ...(isNew && target ? { vault: target.id } : {}) });
     } catch (err) {
-      snack(friendlyError(err, { context: 'edit' }));
+      editError(err);
       button.disabled = false;
       return;
     }
@@ -816,7 +835,8 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     async open(item) {
       clear();
       if (!item) {
-        const url = tab().url || '';
+        // A tab that is no website (new tab, settings) gives neither a name nor a website.
+        const url = isWeb(tab().url || '') ? tab().url : '';
         // `sites`: popular sites suggest the Name and websites; `titleAuto`: the Name is still the one given here.
         // A new login goes to the home vault unless the picker (shown with several editable vaults) says otherwise.
         // The page's login is named by its whole host (accounts.google.com), like one saved from the page; a website
@@ -858,6 +878,8 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
       keeper.restored();
       return true;
     },
+    /** Once its view shows: a hidden field takes no focus. */
+    focus() { firstField?.focus(); },
     close: leave,
     clear,
   };

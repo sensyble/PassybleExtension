@@ -270,6 +270,9 @@
   "errFormsOff": {
     "message": "请在设置中开启“提供银行卡和地址”"
   },
+  "errWebsiteNeeded": {
+    "message": "请输入此登录信息所属的网站"
+  },
   "errWebPagesOnly": {
     "message": "Passyble 只能在普通网页上使用"
   },
@@ -1218,13 +1221,13 @@
   "privateWindows": {
     "message": "隐私窗口"
   },
-  "privateWindowsOn": {
+  "privateWindowsOnText": {
     "message": "Passyble 在隐私窗口中也能使用。"
   },
-  "privateWindowsOff": {
+  "privateWindowsOffText": {
     "message": "在扩展程序页面允许之前，Passyble 在隐私窗口中不可用。"
   },
-  "privateWindowsOffFirefox": {
+  "privateWindowsOffFirefoxText": {
     "message": "Passyble 在隐私窗口中不可用。请在 about:addons → Passyble → “在隐私窗口中运行”中允许。"
   },
   "privateWindowsOpen": {
@@ -1868,6 +1871,9 @@
   },
   "toastDraftChangeDetail": {
     "message": "在你提交更改之前，会保留为单独的登录信息"
+  },
+  "toastHeldLocked": {
+    "message": "Passyble 已锁定。解锁后会保存密码。"
   },
   "toastDraftRemoved": {
     "message": "已从 Passyble 中移除"

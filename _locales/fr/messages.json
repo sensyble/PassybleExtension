@@ -317,6 +317,9 @@
   "errFormsOff": {
     "message": "Activez « Proposer les cartes et les adresses » dans les paramètres"
   },
+  "errWebsiteNeeded": {
+    "message": "Saisissez le site web de cet identifiant"
+  },
   "errWebPagesOnly": {
     "message": "Passyble fonctionne uniquement sur les pages web normales"
   },
@@ -1301,13 +1304,13 @@
   "privateWindows": {
     "message": "Fenêtres privées"
   },
-  "privateWindowsOn": {
+  "privateWindowsOnText": {
     "message": "Passyble fonctionne aussi dans les fenêtres privées."
   },
-  "privateWindowsOff": {
+  "privateWindowsOffText": {
     "message": "Passyble est désactivé dans les fenêtres privées tant que vous ne l’autorisez pas sur la page de l’extension."
   },
-  "privateWindowsOffFirefox": {
+  "privateWindowsOffFirefoxText": {
     "message": "Passyble est désactivé dans les fenêtres privées. Autorisez-le dans about:addons → Passyble → Exécution en fenêtre privée."
   },
   "privateWindowsOpen": {
@@ -2013,6 +2016,9 @@
   },
   "toastDraftChangeDetail": {
     "message": "Conservé comme identifiant distinct jusqu’à ce que vous validiez le changement"
+  },
+  "toastHeldLocked": {
+    "message": "Passyble est verrouillé. Le mot de passe sera enregistré au déverrouillage."
   },
   "toastDraftRemoved": {
     "message": "Supprimé de Passyble"

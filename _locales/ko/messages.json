@@ -270,6 +270,9 @@
   "errFormsOff": {
     "message": "설정에서 “카드 및 주소 제안”을 켜세요"
   },
+  "errWebsiteNeeded": {
+    "message": "이 로그인 정보의 웹사이트를 입력하세요"
+  },
   "errWebPagesOnly": {
     "message": "Passyble은 일반 웹페이지에서만 작동해요"
   },
@@ -1218,13 +1221,13 @@
   "privateWindows": {
     "message": "비공개 창"
   },
-  "privateWindowsOn": {
+  "privateWindowsOnText": {
     "message": "Passyble은 비공개 창에서도 작동해요."
   },
-  "privateWindowsOff": {
+  "privateWindowsOffText": {
     "message": "확장 프로그램 페이지에서 허용하기 전까지 비공개 창에서는 Passyble이 꺼져 있어요."
   },
-  "privateWindowsOffFirefox": {
+  "privateWindowsOffFirefoxText": {
     "message": "비공개 창에서는 Passyble이 꺼져 있어요. about:addons → Passyble → 사생활 보호 창에서 실행에서 허용하세요."
   },
   "privateWindowsOpen": {
@@ -1868,6 +1871,9 @@
   },
   "toastDraftChangeDetail": {
     "message": "변경 내용을 제출할 때까지 별도의 로그인 정보로 보관돼요"
+  },
+  "toastHeldLocked": {
+    "message": "Passyble이 잠겨 있어요. 잠금을 해제하면 비밀번호가 저장돼요."
   },
   "toastDraftRemoved": {
     "message": "Passyble에서 삭제했어요"
