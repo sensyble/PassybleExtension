@@ -704,13 +704,21 @@ vaults", EXTENSION_VAULT.md §16). Nothing changes for a user without them.
   left out.
 * **Members lists the core changes by itself** (browser mode, `browser-teams.js`; Core's docs/ARCHITECTURE.md 15.5):
   opening a shared vault only marks a change that is due, such as a new key after a manager left. After each sync the
-  extension calls `pqMaintain` for every vault this account manages, stores the file (`dirty` in `passyble-teams`),
-  uploads it with `If-Match`, and only then shows what happened. The home vault is saved after the shared file, also
-  each time a 412 answer made it merge, so stopping the service worker between two steps leaves no list that only the
-  home vault knows (`test/teams-members-order.test.js` stops it after every step). A vault this browser can't upload to
-  (its plan isn't live, a Team password rule) gets no such change. The popup lists it under **Changes to** the vault, with
-  **Dismiss**: changes applied again or not applied, a new key, members who lost access, members whose new key isn't
-  confirmed, and a key that couldn't be replaced. The notices are kept in `storage.session` until then.
+  extension calls `pqMaintain` for every vault this account manages, stores `save()` (`dirty` in `passyble-teams`),
+  uploads `uploadCopy().file` with `If-Match`, says `uploaded(mark)`, stores again, and only then shows what happened.
+  `save()` never leaves the browser. A 412 answer is merged and stored before the next try, and the home vault is saved
+  last each time, so it never names a list that is nowhere else (`test/teams-members-order.test.js` stops the service
+  worker after every step). `setUploadAllowed(false)` keeps the core from changing the members of a vault the server
+  takes no uploads of (its plan isn't live, a role that only reads, a Team password rule); such a refusal (`no_upload`)
+  is always shown. While `waiting_for` is set, changes are stored here and nothing is uploaded.
+  The popup lists what happened under **Changes to** the vault, with **Dismiss**: changes applied again or not applied, a
+  new key, a refused members list with who signed it and who was only in it, members who lost access or whose key isn't
+  confirmed or can't be used, and a key that couldn't be replaced. The notices are kept in `storage.session` until then.
+* **An older copy of a shared vault** (browser mode, `src/popup/old-copy.js`): the core refuses a file older than the one
+  this account's devices know. The refused file is never stored over the browser's own. **Check** shows what is known
+  about the copy and everybody in it; **Open read-only** opens it in memory until the vault locks or a newer file comes,
+  and it is never offered on a page. A manager can make a new key from it after deciding about every member; the
+  extension's own stored file is used before the download, whose items somebody who left could have changed.
 * **Quick Cloud checks** (browser mode, `cloud-cadence.js`, `browser-teams.js` `pull`): with a Passyble Cloud
   device (only a paid plan gets one) and the vault unlocked, the shared vault files are checked with conditional
   GETs (304 when nothing changed) on unlock, when the browser is back online, on popup open after 15 s, and every

@@ -2,7 +2,9 @@
 // (background/teams/browser-teams.js; Core docs/ARCHITECTURE.md 15.5): make it, store the file, upload it, say it, and
 // save the home vault last. The home vault remembers the newest list it saw and refuses older files, so a list that is
 // nowhere else would lock this person out. The service worker is stopped after every single step of each story, then a
-// new one starts. The stand-in core follows the real one's rules about lists; demo data only.
+// new one starts. The stand-in core follows the real one's rules about lists: a due change is made by a save, a merge or
+// pqMaintain and never while the vault can't be uploaded, and the home vault remembers only lists the server had
+// (downloaded, merged, or named by `uploaded`). Demo data only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserTeams, pqAccounts } from '../src/background/teams/browser-teams.js';
@@ -24,7 +26,7 @@ const forever = new Promise(() => {});
  * One server and any number of browsers. A file is `{ epoch, by, left, items }`: the members list's number and maker,
  * and whether somebody who left still has the key (a manager's device then has to make a new list).
  */
-function world({ left = true, resistant = true, unsigned = [], lost = [] } = {}) {
+function world({ left = true, resistant = true, unsigned = [], unusable = [], lost = [] } = {}) {
   const w = { server: { file: pack({ epoch: 5, by: 'mallory', left, items: ['old'] }), rev: 1 }, uploads: [], planLive: true, mode: null };
   w.newer = (a, b) => a.epoch > b.epoch || (a.epoch === b.epoch && a.by > b.by);
 
@@ -44,41 +46,90 @@ function world({ left = true, resistant = true, unsigned = [], lost = [] } = {})
 
     b.worker = () => {
       let trust = b.home.list; // the home vault in memory
-      const openShared = (file) => {
-        const v = unpack(file);
-        if (w.newer(trust, v)) throw new Error(b.refusal);
-        trust = { epoch: v.epoch, by: v.by };
-        let stored = trust;
+      const listOf = (v) => ({ epoch: v.epoch, by: v.by });
+      const openVault = (file, old = false) => {
+        const { local, ...v } = unpack(file);
+        // The newest list the server had; this browser's own file says so when that isn't the file's.
+        let published = local?.published || listOf(v);
+        if (old !== w.newer(trust, v)) throw new Error(old ? 'not needed' : b.refusal);
+        if (!old && w.newer(published, trust)) trust = published;
+        let uploads = true;
+        let sent = null;
         let notice = null;
         const change = () => {
-          if (!v.left) return false;
+          if (!v.left || !uploads || old || b.waiting) return false;
           if (b.keyFails) { notice = { ...notice, key_change_failed: true }; return false; }
           Object.assign(v, { epoch: v.epoch + 1, by: name, left: false });
           notice = { ...notice, rotated_after_leave: true, ...(lost.length ? { lost_access: lost } : {}) };
           return true;
         };
+        const publish = (list) => {
+          const news = w.newer(list, published);
+          if (news) published = list;
+          if (w.newer(list, trust)) trust = list;
+          return news;
+        };
         const take = () => { const n = notice; notice = null; return n; };
+        const info = () => ({ vault_id: 'v-team', org: 'org-demo', account: 'acc-demo', role: 'manage', anchored: true, quantum_resistant: resistant,
+          epoch: v.epoch, key_epoch: v.epoch, signed_by: v.by, key_change_due: v.left, old_copy: old, waiting_for: b.waiting || null,
+          members: [{ account: 'acc-demo', role: 'manage' }, ...unsigned.map((account) => ({ account, role: 'edit', unsigned_key: true })),
+            ...unusable.map((account) => ({ account, role: 'edit', waiting: true, unusable_key: true }))] });
+        const readOnly = () => { if (old) throw new Error('share.old_copy'); };
         return {
-          info: () => ok({ vault_id: 'v-team', org: 'org-demo', account: 'acc-demo', role: 'manage', anchored: true, quantum_resistant: resistant,
-            key_epoch: v.epoch, members: [{ account: 'acc-demo', role: 'manage' }, ...unsigned.map((account) => ({ account, role: 'edit', unsigned_key: true }))] }),
-          summaries: () => ok({ vault_id: 'v-team', role: 'manage', can_edit: true, can_reveal: true, summaries: [] }),
+          info: () => ok(info()),
+          summaries: () => ok({ vault_id: 'v-team', role: 'manage', can_edit: !old, can_reveal: true,
+            summaries: [...v.items].map((id) => ({ id, title: id, kind: 'login', username: '' })) }),
+          item: (id) => JSON.stringify({ id, title: id, username: 'demo', password: 'demo-pass', urls: [] }),
           takeNotice: () => ok(take()),
+          setUploadAllowed: (on) => { uploads = on; },
           pqMaintain: (json) => { b.maintains.push(JSON.parse(json)); return ok({ changed: change() }); },
-          save: () => { change(); stored = { epoch: v.epoch, by: v.by }; return pack(v); },
+          save: () => { readOnly(); change(); return pack({ ...v, local: { published } }); },
+          uploadCopy: () => {
+            readOnly();
+            if (b.waiting) throw new Error('share.newer_list_elsewhere');
+            // As the real one: whatever was said about uploads.
+            const was = uploads;
+            uploads = true;
+            change();
+            uploads = was;
+            sent = { mark: `m${v.epoch}-${v.items.size}`, list: listOf(v) };
+            return { file: pack(v), mark: sent.mark, free: () => {} };
+          },
+          uploaded: (mark) => ok({ dirty: sent?.mark === mark && publish(sent.list) }),
           merge: (f) => {
-            const theirs = unpack(f);
+            readOnly();
+            const { local: _, ...theirs } = unpack(f);
+            if (b.waiting === 'newer_list') throw new Error(b.refusal);
             const before = JSON.stringify([...v.items].sort());
             for (const i of theirs.items) v.items.add(i);
             if (w.newer(theirs, v)) Object.assign(v, { epoch: theirs.epoch, by: theirs.by, left: theirs.left });
-            // A merge makes a change that is due at once, and the home vault learns the lists that count as stored.
-            for (const l of [stored, theirs]) if (w.newer(l, trust)) trust = { epoch: l.epoch, by: l.by };
+            publish(listOf(theirs));
             const made = change();
+            if (b.refusedList) { notice = { ...notice, refused: [b.refusedList] }; b.refusedList = null; }
             return ok({ dirty: made || before !== JSON.stringify([...v.items].sort()), notice: take() });
           },
-          upsert: (text) => { const m = /"(new-\d)"/.exec(text); if (m) v.items.add(m[1]); return ok({ id: 'i1' }); },
+          upsert: (text) => { readOnly(); const m = /"(new-\d)"/.exec(text); if (m) v.items.add(m[1]); return ok({ id: 'i1' }); },
+          confirmOldCopy: (confirm, items, remove, directory) => {
+            b.confirmed = { confirm, items, remove: JSON.parse(remove), directory: JSON.parse(directory) };
+            if (confirm !== `c${v.epoch}-${trust.epoch}`) throw new Error('share.old_copy_changed');
+            if (!uploads) throw new Error('share.no_upload');
+            old = false;
+            published = trust;
+            Object.assign(v, { epoch: trust.epoch + 1, by: name, left: false });
+            return ok(info());
+          },
         };
       };
-      const agent = { ensureKeyset: () => ok({ fingerprint: 'fp-demo', public_keys: {} }), openShared,
+      const openShared = (file) => openVault(file);
+      const oldCopyPreview = (file) => {
+        const v = unpack(file);
+        if (!w.newer(trust, v)) throw new Error('share.old_copy_not_needed');
+        return ok({ signed_by: v.by, signer_fingerprint: 'FP-BOB', signer_status: { status: 'pinned' }, accepted_before: true, lists_behind: trust.epoch - v.epoch,
+          key_replaced_since: true, written_at: 1, role: 'manage', can_confirm: 'yes', pins: [{ account: 'acc-bob', status: 'pinned' }], changes: [],
+          members: [{ account: 'acc-demo', role: 'manage' }, { account: 'acc-bob', role: 'edit' }, { account: 'acc-eve', role: 'edit' }],
+          confirm: `c${v.epoch}-${trust.epoch}`, ...b.preview });
+      };
+      const agent = { ensureKeyset: () => ok({ fingerprint: 'fp-demo', public_keys: {} }), openShared, ...(b.noOldCopies ? {} : { oldCopyPreview, openOldCopy: (file) => openVault(file, true) }),
         homeSummaries: () => ok({ vault_id: 'home', can_edit: true, can_reveal: true, summaries: [] }) };
       let turn = Promise.resolve();
       const saveHome = async () => {
@@ -110,6 +161,7 @@ function world({ left = true, resistant = true, unsigned = [], lost = [] } = {})
           invites: async () => ({ invites: [] }),
           cloudDevice: async () => ({ server_url: 'https://cloud.example.test', user: 'demo', token: 'demo-token', shared: [{ ...SHARED }] }),
           confirmations: async () => ({ pending: [] }), putKeys: async () => ({}), features: async () => ({ kem_keys: true }), secondPassword: async () => {},
+          members: async () => ({ members: [{ account_id: 'acc-bob', email: 'bob@example.com' }, { account_id: 'acc-victor', email: 'victor@example.com' }] }),
           personKeys: async (org, account) => ({ keys: { account, enc_pub: `fp-${account}`, kem_pub: 'kem', sig2: 's' } }),
         },
         files: {
@@ -184,7 +236,9 @@ async function settled(w, items, when) {
   for (const i of items) assert.ok(server.items.has(i), `${when}: ${i} is on the server`);
   const [rec] = await w.me.store.all();
   assert.equal(rec.dirty, false, when);
-  assert.deepEqual(rec.file, w.server.file, when);
+  const { local, ...stored } = unpack(rec.file);
+  assert.deepEqual(stored, server, when);
+  if (local) assert.equal(local.published.epoch, server.epoch, `${when}: the stored file knows that the server has its list`);
   // Another device of this person, with a copy of the home vault as this browser has it now.
   const other = w.browser('phone');
   other.home = { list: w.me.home.list };
@@ -277,6 +331,7 @@ test('this browser can\'t store the file: the home vault keeps the old list, not
   const w = mine();
   await w.me.worker().refresh({ force: true });
   const file = pack({ epoch: 9, by: 'bob', left: true, items: ['old'] });
+  w.me.home = { list: { epoch: 9, by: 'bob' } };
   w.server = { file, rev: 20 };
   await w.me.store.put({ path: SHARED.vault_path, vault_id: 'v-team', account: 'acc-demo', file, etag: 'e20', dirty: false, entry: SHARED });
   await w.me.cloud.remove();
@@ -351,6 +406,23 @@ test('a vault this browser can\'t upload to (a plan that isn\'t live, a Team rul
   assert.equal(unpack((await x.me.store.all())[0].file).left, true);
 });
 
+test('a plan that isn\'t live, with nothing here to send: no new key until the server says that it takes uploads again', async () => {
+  const w = mine();
+  w.planLive = false;
+  await w.me.store.put({ path: SHARED.vault_path, vault_id: 'v-team', account: 'acc-demo', file: w.server.file, etag: 'e1', dirty: false, entry: SHARED });
+  await w.me.cloud.set({ account: 'acc-demo', plan: { 'v-team': 'subscription_inactive' } });
+  for (const t of [w.me.worker(), w.me.worker()]) {
+    await t.refresh({ force: true });
+    const v = await vaultOf(t);
+    assert.deepEqual([v.error?.code, v.can_edit, v.key_change_due], ['subscription_inactive', false, true]);
+  }
+  assert.equal(unpack((await w.me.store.all())[0].file).left, true);
+  assert.deepEqual(w.uploads, []);
+  w.planLive = true;
+  await settled(w, ['old'], 'live again');
+  assert.deepEqual(w.uploads, ['browser'], 'the question itself stored nothing');
+});
+
 test('an account that is no longer suspended: its vault can be changed again, also after a restart', async () => {
   const w = mine({ left: false });
   const teams = w.me.worker();
@@ -401,6 +473,157 @@ test('members who lost access, keys not confirmed and a key that couldn\'t be re
 test('pqAccounts: a member whose new key isn\'t confirmed is looked up in a quantum-resistant vault', () => {
   assert.deepEqual(pqAccounts({ account: 'a', quantum_resistant: true, members: [{ account: 'a' }, { account: 'b', unsigned_key: true }, { account: 'c' }] }), ['b']);
 });
+
+// The core's texts are its keys here.
+const byKey = async (fn) => {
+  GLUE.coreMessageIs = (msg, key) => msg === key;
+  try { await fn(); } finally { delete GLUE.coreMessageIs; }
+};
+
+test('nothing the home vault remembers names a list before the server has it, also while the upload can\'t happen', async () => {
+  const w = mine();
+  const teams = w.me.worker();
+  w.me.beforeUpload = async () => { assert.deepEqual(w.me.home.list, { epoch: 5, by: 'mallory' }); w.asked = true; };
+  await teams.refresh({ force: true });
+  assert.equal(w.asked, true);
+  assert.deepEqual(w.me.home.list, { epoch: 6, by: 'browser' }, 'remembered at once when it arrived');
+});
+
+test('a newer members list seen by another device: items are saved and stay here, nothing is uploaded, and it is not an error', async () => {
+  const w = mine();
+  const teams = w.me.worker();
+  await teams.refresh({ force: true });
+  w.uploads.length = 0;
+  w.me.waiting = 'newer_list';
+  w.server = { file: pack({ epoch: 6, by: 'bob', left: true, items: ['old', 'theirs'] }), rev: 30 };
+  await teams.refresh({ force: true });
+  await add(teams, 'new-1');
+  const again = w.me.worker();
+  for (const t of [teams, again]) {
+    await t.refresh({ force: true });
+    const v = await vaultOf(t);
+    assert.deepEqual([v.waiting_for, v.error, v.can_edit, v.open], ['newer_list', null, true, true]);
+  }
+  assert.deepEqual(w.uploads, []);
+  const [rec] = await w.me.store.all();
+  assert.equal(rec.dirty, true);
+  assert.equal(rec.upload, undefined);
+  assert.ok(unpack(rec.file).items.has('new-1'));
+  assert.equal(unpack(rec.file).items.has('theirs'), false);
+  assert.deepEqual((await again.syncNow()).failed, [{ vault: 'Demo Team', code: 'newer_list' }], 'Sync now never calls it done');
+  // The list arrived.
+  w.me.waiting = null;
+  w.server = { file: pack({ epoch: 9, by: 'bob', left: false, items: ['old', 'theirs'] }), rev: 31 };
+  await settled(w, ['old', 'theirs', 'new-1'], 'over');
+});
+
+test('a members list the core refused: who signed it and who was only in it is said by name, at once, and the members can\'t be changed', async () => {
+  const w = mine({ left: false });
+  const teams = w.me.worker();
+  await teams.refresh({ force: true });
+  w.me.waiting = 'manager';
+  w.me.refusedList = { signed_by: 'acc-victor', at_the_same_time: false, kept_ours: true, replaced: false, members_only_there: ['acc-bob'], managers_only_there: [] };
+  w.server = { file: pack({ epoch: 5, by: 'mallory', left: false, items: ['old', 'theirs'] }), rev: 40 };
+  await teams.refresh({ force: true });
+  const n = (await teams.model()).browser.notices.find((x) => x.kind === 'refused');
+  assert.deepEqual([n.signed_by, n.members_only_there, n.kept_ours, n.who], ['victor@example.com', ['bob@example.com'], true, undefined]);
+  assert.deepEqual(w.uploads, []);
+  assert.equal((await vaultOf(teams)).waiting_for, 'manager');
+});
+
+test('a listed key that can\'t be used has its own notice, not the one that asks for an update', async () => {
+  const w = mine({ unusable: ['acc-bob'], lost: ['acc-bob'] });
+  const teams = w.me.worker();
+  await teams.refresh({ force: true });
+  const { notices } = await (async () => (await teams.model()).browser)();
+  assert.deepEqual(notices.find((n) => n.kind === 'unusable_key').people, ['acc-bob']);
+  assert.equal(notices.some((n) => n.kind === 'lost_access'), false);
+});
+
+/** The server only has an older copy than this browser remembers. */
+function lockedOut(opts) {
+  const w = mine({ left: true, ...opts });
+  w.me.home = { list: { epoch: 50, by: 'nobody' } };
+  w.me.refusal = 'share.members_rollback';
+  return w;
+}
+
+test('an older copy: refused, shown with everyone in it, and open to read only after the look; nothing is stored over the file here', () => byKey(async () => {
+  const w = lockedOut();
+  const mineFile = pack({ epoch: 7, by: 'bob', left: true, items: ['old', 'mine'] });
+  await w.me.store.put({ path: SHARED.vault_path, vault_id: 'v-team', account: 'acc-demo', file: mineFile, etag: 'e0', dirty: false, own: true, entry: SHARED });
+  const teams = w.me.worker();
+  await teams.refresh({ force: true });
+  const v = await vaultOf(teams);
+  assert.deepEqual([v.error.code, v.old_copy, v.open], ['rollback', 'offered', false]);
+  assert.deepEqual((await w.me.store.all())[0].file, mineFile);
+  const copy = await teams.oldCopy('v-team');
+  assert.deepEqual(copy.members.map((m) => [m.name, m.you]), [['acc-demo', true], ['bob@example.com', false], ['acc-eve', false]]);
+  assert.equal(copy.confirm, 'c7-50', 'the file of this browser, not the download');
+  assert.equal(copy.items_may_be_changed, false);
+  await assert.rejects(teams.openOldCopy('v-team', 'c1-1'), { code: 'old_copy_changed' });
+  await teams.openOldCopy('v-team', copy.confirm);
+  const now = await vaultOf(teams);
+  assert.deepEqual([now.open, now.can_edit, now.old_copy, now.error], [true, false, 'open', null]);
+  await assert.rejects(add(teams, 'new-1'), { code: 'read_only' });
+  await assert.rejects(teams.handle('logins.fill', { id: 'old', url: 'https://example.com' }, async () => ({})), { code: 'old_copy' });
+  assert.deepEqual((await teams.syncNow()).failed, [{ vault: 'Demo Team', code: 'rollback' }]);
+  assert.equal((await vaultOf(teams)).old_copy, 'open', 'a sync leaves it open');
+  assert.deepEqual([w.me.home.list.epoch, w.uploads.length], [50, 0]);
+  assert.deepEqual((await w.me.store.all())[0].file, mineFile);
+  // The newer file came back: it opens as usual.
+  w.server = { file: pack({ epoch: 51, by: 'bob', left: false, items: ['old', 'theirs'] }), rev: 60 };
+  await teams.refresh({ force: true });
+  const healed = await vaultOf(teams);
+  assert.deepEqual([healed.old_copy, healed.error, healed.can_edit], ['', null, true]);
+}));
+
+test('a new key from a downloaded older copy: only after the user knew about the items, without who they left out, and not for everybody', () => byKey(async () => {
+  const w = lockedOut();
+  const teams = w.me.worker();
+  await teams.refresh({ force: true });
+  const copy = await teams.oldCopy('v-team');
+  assert.equal(copy.items_may_be_changed, true);
+  const say = { confirm: copy.confirm, remove: ['acc-eve'] };
+  await assert.rejects(teams.confirmOldCopy('v-team', say), { code: 'old_copy_items' });
+  w.me.preview = { accepted_before: false };
+  await assert.rejects(teams.confirmOldCopy('v-team', { ...say, itemsMayBeChanged: true }), { code: 'fingerprint_mismatch' });
+  w.me.preview = { can_confirm: 'no' };
+  assert.equal((await teams.oldCopy('v-team')).can_confirm, 'no');
+  await assert.rejects(teams.confirmOldCopy('v-team', { ...say, itemsMayBeChanged: true, compared: true }), { code: 'read_only_member' });
+  assert.equal(w.me.confirmed, undefined);
+  w.me.preview = {};
+  assert.deepEqual(await teams.confirmOldCopy('v-team', { ...say, itemsMayBeChanged: true }), { uploaded: true, code: '' });
+  assert.deepEqual([w.me.confirmed.remove, w.me.confirmed.directory.map((k) => k.account)], [['acc-eve'], ['acc-bob']]);
+  assert.equal(unpack(w.server.file).epoch, 51);
+  await settled(w, ['old'], 'confirmed');
+}));
+
+test('a new key from an older copy, stopped after any step: the vault works in the end, and until then the home vault stays as it was', () => byKey(async () => {
+  for (let n = 1; ; n++) {
+    const w = lockedOut();
+    const stopped = await until(w.me, n, async () => {
+      const teams = w.me.worker();
+      await teams.refresh({ force: true });
+      const { confirm } = await teams.oldCopy('v-team');
+      await teams.confirmOldCopy('v-team', { confirm, itemsMayBeChanged: true });
+    });
+    const [rec] = await w.me.store.all();
+    if (rec) await settled(w, ['old'], `step ${n}`);
+    else assert.equal(w.me.home.list.epoch, 50, `step ${n}`);
+    if (!stopped) { assert.ok(n > 2, `${n} steps`); break; }
+  }
+}));
+
+test('a plan that isn\'t live: no new key from an older copy, said as nobody added or removed', () => byKey(async () => {
+  const w = lockedOut();
+  w.planLive = false;
+  const teams = w.me.worker();
+  await teams.refresh({ force: true });
+  const { confirm } = await teams.oldCopy('v-team');
+  await assert.rejects(teams.confirmOldCopy('v-team', { confirm, itemsMayBeChanged: true }), { code: 'no_upload' });
+  assert.deepEqual([w.me.confirmed, w.uploads.length], [undefined, 0]);
+}));
 
 test('a vault an earlier version locked out: refused as an older copy, in any language of the core', async () => {
   const w = mine();

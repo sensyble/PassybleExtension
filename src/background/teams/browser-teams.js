@@ -30,8 +30,12 @@ export const PIN_SCOPE = 'personal';
 const PIN_STATUSES = Object.freeze(['pinned', 'not_pinned', 'changed']);
 /** How often a manager's browser asks the account service for one shared vault's members' keys. */
 export const PQ_CHECK_MS = 15 * 60_000;
+/** What `askPlan` sends: the server never stores it. */
+const PLAN_PROBE = new TextEncoder().encode('{"format":"pass-vault"}');
 /** The kinds of what the core did to a members list by itself (`MembersNotice`), as the notices carry them. */
-const MEMBERS_KINDS = Object.freeze(['reapplied', 'dropped', 'rotated', 'lost_access', 'key_failed']);
+const MEMBERS_KINDS = Object.freeze(['reapplied', 'dropped', 'rotated', 'lost_access', 'key_failed', 'refused']);
+/** Notices that are said each time, not once per vault. */
+const EACH_TIME = Object.freeze(['reapplied', 'refused']);
 // The English texts of share.waiting_update and share.needs_update: only for a WebAssembly without coreMessageIs.
 const WAITING_UPDATE = /quantum-resistant shared vault again/i;
 const NEEDS_UPDATE = /uses an older Passyble/i;
@@ -105,7 +109,21 @@ const OPEN_ERRORS = Object.freeze({
   'share.members_rollback': 'rollback', 'share.removed': 'not_a_member', 'share.not_a_member': 'not_a_member',
   'share.keys_mismatch': 'keys_mismatch', 'share.no_keyset': 'no_keyset', 'share.members_invalid': 'untrusted',
   'share.members_unverified': 'untrusted', 'share.genesis_changed': 'untrusted', 'share.handover_not_confirmed': 'untrusted',
+  'share.members_refused': 'members_refused',
 });
+
+// The core's refusals of a member change, each with a text of its own: they never pass for a success or a lost connection.
+const MEMBER_ERRORS = Object.freeze({
+  'share.no_upload': 'no_upload', 'share.newer_list_elsewhere': 'newer_list_elsewhere', 'share.old_copy_changed': 'old_copy_changed',
+  'share.old_copy_not_needed': 'old_copy_not_needed', 'share.old_copy_items': 'old_copy_items', 'share.old_copy': 'old_copy',
+  'share.not_manager': 'read_only_member',
+});
+
+/** `err` with the code of MEMBER_ERRORS when it is one of those. */
+function memberError(err, g) {
+  const key = Object.keys(MEMBER_ERRORS).find((k) => coreMessageIs(g, err?.message, k));
+  return key ? new PassError(MEMBER_ERRORS[key], String(err.message)) : err;
+}
 
 /** The `teams_errors` code of an openShared failure. The WebAssembly gives only the core's message. */
 function openErrorCode(err, g) {
@@ -120,7 +138,10 @@ function openErrorCode(err, g) {
   return 'internal';
 }
 
-function membersNotices(vaultId, name, notice, keyEpoch = 0) {
+const accountsOf = (list) => (Array.isArray(list) ? list.map(String) : []);
+
+/** `left`: the account that signed the list and isn't in it any more, or ''. */
+function membersNotices(vaultId, name, notice, { keyEpoch = 0, left = '', unusable = [] } = {}) {
   if (!notice || typeof notice !== 'object') return [];
   const out = [];
   for (const kind of ['reapplied', 'dropped']) {
@@ -129,12 +150,31 @@ function membersNotices(vaultId, name, notice, keyEpoch = 0) {
   }
   if (notice.rotated_after_leave) out.push({ id: `rotated:${vaultId}:${Date.now()}`, kind: 'rotated', vault: vaultId, name });
   if (Array.isArray(notice.lost_access) && notice.lost_access.length) {
-    const accounts = notice.lost_access.map(String);
-    out.push({ id: `lost_access:${vaultId}:${Date.now()}`, kind: 'lost_access', vault: vaultId, name, accounts, count: accounts.length });
+    // Someone whose listed key can't be used has a notice of their own (`unusableNotice`): updating doesn't help them.
+    const accounts = notice.lost_access.map(String).filter((a) => !unusable.includes(a));
+    if (accounts.length) out.push({ id: `lost_access:${vaultId}:${Date.now()}`, kind: 'lost_access', vault: vaultId, name, accounts, count: accounts.length });
   }
   // One per key: it is tried again at every check, and stays dismissed while it is the same key.
-  if (notice.key_change_failed) out.push({ id: `key_failed:${vaultId}:${keyEpoch}`, kind: 'key_failed', vault: vaultId, name });
+  if (notice.key_change_failed) out.push({ id: `key_failed:${vaultId}:${keyEpoch}`, kind: 'key_failed', vault: vaultId, name, left });
+  for (const [i, x] of (Array.isArray(notice.refused) ? notice.refused : []).entries()) {
+    out.push({ id: `refused:${vaultId}:${Date.now()}:${i}`, kind: 'refused', vault: vaultId, name, signed_by: String(x?.signed_by || ''),
+      same_time: x?.at_the_same_time === true, kept_ours: x?.kept_ours === true, replaced: x?.replaced === true,
+      members_only_there: accountsOf(x?.members_only_there), managers_only_there: accountsOf(x?.managers_only_there) });
+  }
   return out;
+}
+
+/** The accounts a notice names. */
+function namedIn(n) {
+  return [n.left, n.signed_by, ...(n.members_only_there || []), ...(n.managers_only_there || []), ...(n.kind === 'unusable_key' ? n.accounts : [])]
+    .filter(Boolean);
+}
+
+/** For a manager: members whose listed key can't be used. They sign in again, then a manager confirms their new keys. */
+function unusableNotice(vaultId, name, info) {
+  if (info?.role !== 'manage' || !Array.isArray(info.members)) return [];
+  const accounts = info.members.filter((m) => m?.unusable_key === true && m.account !== info.account).map((m) => String(m.account)).sort();
+  return accounts.length ? [{ id: `unusable_key:${vaultId}:${accounts.join(',')}`, kind: 'unusable_key', vault: vaultId, name, accounts }] : [];
 }
 
 /** For a manager: members whose new key isn't confirmed in the signed list yet. Said until that changes or it is dismissed. */
@@ -209,6 +249,13 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   // Quantum-resistant shared vaults (a manager): when each vault's members' keys were fetched, and those keys.
   const pqChecked = new Map();
   const pqDirs = new Map();
+  // Copies on the server that didn't open here, by path: never stored over the file this browser has. `file` only for
+  // one that is older than what this browser had, which the user may look at (`oldCopy`).
+  const refused = new Map();
+  let oldCopies = false;
+  // E-mail addresses by account id, for the notices, and when each organisation was asked for them.
+  const names = new Map();
+  const namesAt = new Map();
 
   // For every answer of the service with someone's keys, before anything is wrapped for them.
   const known = createKnownKeys({ store: keyStore, log,
@@ -217,8 +264,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   const teamsOn = async () => hasTeamsApi(await glue().catch(() => null));
 
   function closeAll() {
-    for (const o of open.values()) { try { o.sv.free?.(); } catch { /* freed */ } }
-    open.clear();
+    for (const o of [...open.values()]) closeOne(o);
     forgetLists();
   }
 
@@ -276,6 +322,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       if (meta.generation === generation && open.size) return true;
       closeAll();
       generation = meta.generation;
+      oldCopies = typeof agent.oldCopyPreview === 'function';
       for (const rec of recs) {
         // Kept only for its unsent changes: the organisation's sign-in rules hold the vault for now.
         if (rec.held === true || heldEntries.some((e) => e.vault_path === rec.path)) continue;
@@ -295,26 +342,34 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
    * Opens a shared vault's file. The core only marks a change that is due to the members list; `maintainPq` or the
    * next change of the vault makes it. `rec`: the stored record `file` comes from, whose unsent copy still has to go up.
    *
-   * `saved`: the newest copy that isn't on the server yet, already in `store`. `notes`: what the core did to the
-   * members list, said once the copy that has it is on the server.
+   * `saved`: the newest copy that isn't on the server yet: `file` for `store` (`stored`: it is there), `upload` for the
+   * server with the core's `mark` for it, or null while the server takes none. `notes`: what the core did to the members
+   * list, said once the copy that has it is on the server. `refusedEtag`: the server's copy the core didn't take.
    */
   function openOne(agent, file, accountId, entry, path, etag, rec = null) {
-    const sv = agent.openShared(file, accountId);
+    return use(agent.openShared(file, accountId), { file, accountId, entry, path, etag, rec });
+  }
+
+  function use(sv, { file, accountId, entry, path, etag, rec = null }) {
     const o = { sv, entry, path, etag, account: accountId, saved: null, notes: [], sending: Promise.resolve(), retryAfterMs: 0,
-      summaries: null, info: null, ref: null };
-    readVault(o);
+      refusedEtag: null, freed: false, summaries: null, info: null, ref: null };
+    try { readVault(o); } catch (err) { o.sv.free?.(); throw err; }
     if (rec?.dirty) {
-      o.saved = { file };
+      o.saved = { file, upload: rec.upload instanceof Uint8Array ? rec.upload : null, mark: '', stored: true };
       if (Array.isArray(rec.notes)) o.notes = rec.notes;
     }
+    const before = open.get(o.info?.vault_id || entry.vault_id);
+    if (before) closeOne(before);
     open.set(o.info?.vault_id || entry.vault_id, o);
-    errors.delete(entry.vault_id);
+    // Whether the server takes uploads is not known from a file that opens (`askPlan`).
+    if (!planBlocked(entry.vault_id)) errors.delete(entry.vault_id);
     return o;
   }
 
   function closeOne(o) {
+    o.freed = true;
     try { o.sv.free?.(); } catch { /* freed */ }
-    open.delete(o.ref.id);
+    for (const [id, x] of open) if (x === o) open.delete(id);
   }
 
   function safeEnvelope(text) {
@@ -324,7 +379,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   function readVault(o) {
     o.info = envelope(o.sv.info());
     o.summaries = envelope(o.sv.summaries());
-    o.ref = refOf(o);
+    placeRef(o);
     o.signer = signerOf(o);
   }
 
@@ -336,10 +391,29 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     return { ...status, account: String(o.info?.signed_by || ''), fingerprint: String(o.info?.signer_fingerprint || '') };
   }
 
-  function refOf(o) {
-    const writable = !['view', 'fill'].includes(o.entry?.role) && !planBlocked(o.entry?.vault_id)
-      && !waitsForSecondPassword(o.entry?.org);
-    return sharedRef(o.summaries, o.entry, { writable });
+  /** Whether the server takes this vault from here: not with a role that only reads, a plan that isn't live or a Team rule. */
+  function uploadable(entry) {
+    return !['view', 'fill'].includes(entry?.role) && !planBlocked(entry?.vault_id) && !waitsForSecondPassword(entry?.org);
+  }
+
+  /** Sets what may be done with `o` here, and tells the core: it changes no members list that can't be uploaded. */
+  function placeRef(o) {
+    const allowed = uploadable(o.entry);
+    o.ref = sharedRef(o.summaries, o.entry, { writable: allowed && !isOld(o) });
+    if (!o.freed) o.sv.setUploadAllowed?.(allowed);
+  }
+
+  /** An older copy of the vault, open to read only (`openOldCopy`). */
+  function isOld(o) {
+    return o?.info?.old_copy === true;
+  }
+
+  /**
+   * Why nothing of this vault leaves the browser for now, or '': `newer_list` (another device has seen a newer members
+   * list) or `manager` (the server has a list the core refused). Items are still changed, and stored here.
+   */
+  function waitsFor(o) {
+    return ['newer_list', 'manager'].includes(o?.info?.waiting_for) ? o.info.waiting_for : '';
   }
 
   function waitsForSecondPassword(org) {
@@ -383,9 +457,10 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     return (hits || []).some((h) => h.summary?.id === id);
   }
 
-  function recordOf(o, file, dirty) {
-    return { path: o.path, vault_id: o.ref.id, account: o.account, file, etag: o.etag, dirty, saved_at: now(), entry: o.entry,
-      ...(dirty && o.notes.length ? { notes: o.notes } : {}) };
+  /** `own`: this browser made the file or opened it as the current one; the user may go on from it (`confirmOldCopy`). */
+  function recordOf(o, saved, dirty) {
+    return { path: o.path, vault_id: o.ref.id, account: o.account, file: saved.file, etag: o.etag, dirty, own: true, saved_at: now(), entry: o.entry,
+      ...(dirty && saved.upload ? { upload: saved.upload } : {}), ...(dirty && o.notes.length ? { notes: o.notes } : {}) };
   }
 
   /** Whether `o` is still the open vault: after a lock or a sign-out it is freed, and nothing may be written from it. */
@@ -394,7 +469,25 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   }
 
   function note(o, notice) {
-    o.notes.push(...membersNotices(o.ref.id, o.ref.name, notice, Number(o.info?.key_epoch) || 0));
+    const members = Array.isArray(o.info?.members) ? o.info.members : [];
+    const signer = String(o.info?.signed_by || '');
+    o.notes.push(...membersNotices(o.ref.id, o.ref.name, notice, { keyEpoch: Number(o.info?.key_epoch) || 0,
+      left: members.some((m) => m.account === signer) ? '' : signer, unusable: members.filter((m) => m.unusable_key === true).map((m) => m.account) }));
+  }
+
+  /** The file for the server, or null while the server takes none (making one would make a change that is due). */
+  function uploadCopy(o, file) {
+    if (!uploadable(o.entry) || waitsFor(o)) return { upload: null, mark: '' };
+    if (typeof o.sv.uploadCopy !== 'function') return { upload: file, mark: '' };
+    try {
+      const copy = o.sv.uploadCopy();
+      const out = { upload: copy.file, mark: copy.mark };
+      copy.free?.();
+      return out;
+    } catch (err) {
+      log.debug?.('[Passyble] no upload of a shared vault', err?.message || err);
+      return { upload: null, mark: '' };
+    }
   }
 
   /**
@@ -403,12 +496,26 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
    */
   async function keep(o) {
     const file = o.sv.save();
+    const saved = { file, ...uploadCopy(o, file), stored: false };
     // Making the file makes a change that was due.
     const notice = safeEnvelope(o.sv.takeNotice());
     if (notice) { note(o, notice); readVault(o); }
-    o.saved = { file };
+    o.saved = saved;
     unsent.add(o.path);
-    await store.put(recordOf(o, file, true));
+    await store.put(recordOf(o, saved, true));
+    saved.stored = true;
+  }
+
+  /** Inside withAgent: stores the vault with nothing to send. True when saving made a members list, which has to go up. */
+  async function keepSent(o) {
+    const list = o.info?.epoch;
+    const file = o.sv.save();
+    const notice = safeEnvelope(o.sv.takeNotice());
+    if (notice) note(o, notice);
+    readVault(o);
+    if (o.info?.epoch !== list) { await keep(o); return true; }
+    await store.put(recordOf(o, { file }, false));
+    return false;
   }
 
   /** Stores and uploads a changed shared vault (If-Match; a newer remote copy is merged first). */
@@ -428,79 +535,109 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   }
 
   async function sendNow(o) {
-    const refused = (err) => {
+    const failed = (err) => {
       errors.set(o.ref.id, err?.code || 'network');
       o.retryAfterMs = Number(err?.retryAfterMs) || 0;
-      o.ref = refOf(o);
+      placeRef(o);
       return false;
     };
     for (let i = 0; i < UPLOAD_TRIES; i++) {
-      const { saved } = o;
       // The upload before this one took the change along.
-      if (!saved) return true;
-      if (!device) return false;
+      if (!o.saved) return true;
+      if (!device || waitsFor(o)) return false;
+      // Not stored (a full disk), or stored while the server took no uploads: first made and stored again.
+      if (!o.saved.stored || !o.saved.upload) {
+        if (!uploadable(o.entry)) return false;
+        const kept = await local.withAgent(async () => { if (isOpen(o)) await keep(o); return isOpen(o); });
+        if (!kept || !o.saved?.upload) return false;
+      }
+      const { saved } = o;
       let res;
       try {
-        res = await files.upload(device, o.path, saved.file, o.etag);
+        res = await files.upload(device, o.path, saved.upload, o.etag);
       } catch (err) {
-        return refused(err);
+        return failed(err);
       }
       if (!res.conflict) {
         await arrived(o, saved, res.etag);
         return true;
       }
+      // The server looks at the plan before it compares versions: it is live.
+      if (planBlocked(o.ref.id)) { errors.delete(o.ref.id); placeRef(o); }
       let dl;
       try {
         dl = await files.download(device, o.path, null);
       } catch (err) {
         // The newer copy could not be fetched: the change stays dirty here and goes up at the next check.
-        return refused(err);
+        return failed(err);
       }
       // An earlier upload whose answer never came.
-      if (sameBytes(dl.file, saved.file)) {
+      if (sameBytes(dl.file, saved.upload)) {
         await arrived(o, saved, dl.etag);
         return true;
       }
-      const merged = await local.withAgent(async () => {
-        if (!isOpen(o)) return false;
-        await takeIn(o, dl, true);
-        return true;
-      });
-      if (!merged) return false;
+      const g = await glue();
+      if (!(await local.withAgent(async () => (isOpen(o) ? takeIn(o, dl, true, g) : false)))) return false;
     }
-    return refused(null);
+    return failed(null);
   }
 
   /**
    * Inside withAgent: merges the server's copy. What has to go up afterwards is stored at once, each time: the home
    * vault remembers the merged members list when withAgent ends. True when there is something to send.
    */
-  async function takeIn(o, dl, waiting) {
-    const merged = envelope(o.sv.merge(dl.file));
+  async function takeIn(o, dl, waiting, g) {
+    let merged;
+    try {
+      merged = envelope(o.sv.merge(dl.file));
+    } catch (err) {
+      // Not taken: this browser's own copy stays as it is, and the same one isn't downloaded again.
+      o.refusedEtag = dl.etag || null;
+      readVault(o);
+      if (waitsFor(o)) errors.delete(o.ref.id);
+      else errors.set(o.ref.id, openErrorCode(err, g));
+      return false;
+    }
     note(o, merged?.notice);
     o.etag = dl.etag || null;
+    o.refusedEtag = null;
     readVault(o);
     let made = false;
     try { made = maintainNow(o); } catch (err) { log.debug?.('[Passyble] members list', err?.code || err); }
-    if (!waiting && !o.saved && !made && !(merged?.dirty && o.ref.can_edit)) return false;
-    await keep(o);
-    return true;
+    if (waiting || o.saved || made || (merged?.dirty && (o.ref.can_edit || waitsFor(o)))) {
+      await keep(o);
+      return !waitsFor(o);
+    }
+    return keepSent(o);
   }
 
-  /** `saved` is on the server. */
+  /** `saved` is on the server: only now may the home vault remember its members list. */
   async function arrived(o, saved, etag) {
     o.etag = etag || null;
     errors.delete(o.ref.id);
     syncedAt.set(o.ref.id, now());
-    o.ref = refOf(o);
+    placeRef(o);
     // Closed meanwhile: its record stays unsent, and the next check finds the same file on the server.
     if (!isOpen(o) || o.saved !== saved) return;
     await tell(o);
-    // A later change of this vault stored its own copy meanwhile: that one stays, still to be sent.
-    if (!isOpen(o) || o.saved !== saved) return;
-    o.saved = null;
-    unsent.delete(o.path);
-    await store.put(recordOf(o, saved.file, false)).catch((err) => log.debug?.('[Passyble] shared vault record', err));
+    await local.withAgent(async () => {
+      if (!isOpen(o)) return;
+      let dirty = false;
+      if (typeof o.sv.uploaded === 'function') {
+        // After a restart the core doesn't know its mark any more: the copy counts as one from the server.
+        const res = safeEnvelope(saved.mark ? o.sv.uploaded(saved.mark) : o.sv.merge(saved.upload));
+        dirty = !saved.mark || res?.dirty === true;
+        note(o, res?.notice);
+        readVault(o);
+      }
+      // A later change of this vault stored its own copy meanwhile: that one stays, still to be sent.
+      if (o.saved !== saved) return;
+      o.saved = null;
+      unsent.delete(o.path);
+      if (dirty) await keepSent(o);
+      else await store.put(recordOf(o, saved, false));
+    }).catch((err) => log.debug?.('[Passyble] shared vault record', err?.code || err));
+    if (isOpen(o) && !o.saved) await tell(o);
   }
 
   /** Shows what the core did to the members list, once others can get it. */
@@ -508,8 +645,42 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     const list = o.notes;
     o.notes = [];
     if (!list.length) return;
+    await nameThem(o, list);
     addNotices(list);
     await keepNotices(o.account);
+  }
+
+  /** The e-mail addresses of an organisation's people, asked at most every REFRESH_MS. */
+  async function learnNames(org) {
+    if (!org || typeof orgApi.members !== 'function' || now() - (namesAt.get(org) ?? -Infinity) < REFRESH_MS) return;
+    namesAt.set(org, now());
+    try {
+      for (const m of (await orgApi.members(org))?.members || []) if (m?.account_id && m.email) names.set(String(m.account_id), String(m.email));
+    } catch { /* not allowed, offline: account ids are shown */ }
+  }
+
+  /** Keeps the names of the people `list` is about with it: later they may have left. */
+  async function nameThem(o, list) {
+    const accounts = list.flatMap(namedIn);
+    if (!accounts.length) return;
+    if (accounts.some((a) => !names.has(a))) await learnNames(String(o.entry?.org || o.info?.org || ''));
+    for (const n of list) {
+      const who = Object.fromEntries(namedIn(n).filter((a) => names.has(a)).map((a) => [a, names.get(a)]));
+      if (Object.keys(who).length) n.who = who;
+    }
+  }
+
+  /** A notice as the popup gets it: addresses where they are known, no lists of account ids. */
+  function shownNotice({ accounts, who, ...n }) {
+    const name = (a) => who?.[a] || names.get(a) || a;
+    const out = { ...n };
+    if (n.kind === 'key_failed') out.left = n.left && name(n.left) !== n.left ? name(n.left) : '';
+    if (n.kind === 'unusable_key') out.people = accounts.map(name);
+    if (n.kind === 'refused') {
+      out.signed_by = name(n.signed_by);
+      for (const k of ['members_only_there', 'managers_only_there']) out[k] = n[k].map(name);
+    }
+    return out;
   }
 
   async function seenState() {
@@ -527,7 +698,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       if (notices.some((x) => x.id === n.id)) continue;
       // The new key came after all.
       if (n.kind === 'rotated') notices = notices.filter((x) => x.kind !== 'key_failed' || x.vault !== n.vault);
-      const same = n.kind === 'reapplied' ? null : notices.find((x) => x.kind === n.kind && x.vault === n.vault);
+      const same = EACH_TIME.includes(n.kind) ? null : notices.find((x) => x.kind === n.kind && x.vault === n.vault);
       if (!same) notices.push(n);
       else if (n.kind === 'lost_access') {
         same.accounts = [...new Set([...same.accounts, ...n.accounts])];
@@ -569,6 +740,9 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     published = null;
     pqChecked.clear();
     pqDirs.clear();
+    refused.clear();
+    names.clear();
+    namesAt.clear();
     await forgetFiles({ keepUnsent });
     await saveSeen({ rule: null });
     await forgetCloud();
@@ -660,6 +834,19 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     return PLAN_CODES.includes(errors.get(vaultId));
   }
 
+  /**
+   * Asks the server whether it takes uploads of a vault now: '' or the code it refuses them with. It looks at the plan
+   * before the version, so an `If-Match` that no file has is refused either way and nothing is stored.
+   */
+  async function askPlan(path) {
+    try {
+      const res = await files.upload(device, path, PLAN_PROBE, '"plan-check"');
+      return res.conflict ? '' : 'internal';
+    } catch (err) {
+      return err?.code || 'network';
+    }
+  }
+
   async function syncFilesNow(acc, { fast = false } = {}) {
     const failed = [];
     if (!device) return failed;
@@ -687,20 +874,28 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       const rec = stored.get(entry.vault_path);
       const o = open.get(entry.vault_id) || [...open.values()].find((x) => x.path === entry.vault_path);
       if (o) o.entry = entry;
-      if (o?.saved && maySend(o, fast)) {
+      if (o?.saved && !waitsFor(o) && maySend(o, fast)) {
         // What waits is offered as it is, and a newer copy merged only when the server has one: merging first would
         // change the members list of a vault whose plan isn't live, where it can't be uploaded.
         sent.add(o.path);
         if (await send(o)) continue;
+        if (waitsFor(o)) { syncedAt.set(entry.vault_id, now()); continue; }
         const code = errors.get(entry.vault_id) || 'network';
         failed.push({ code, retryAfterMs: o.retryAfterMs });
         if (code === 'busy') return failed;
         if (code === 'signed_out') { await forgetDevice(); return failed; }
         continue;
       }
+      // Nothing waits here, so no upload would tell that the plan is live again.
+      if (o && !o.saved && errors.get(entry.vault_id) === 'subscription_inactive' && !['view', 'fill'].includes(entry.role)
+        && !(await askPlan(entry.vault_path))) {
+        errors.delete(entry.vault_id);
+        placeRef(o);
+      }
       let dl;
       try {
-        dl = await files.download(device, entry.vault_path, rec?.dirty ? null : rec?.etag || o?.etag || null);
+        const had = rec?.dirty && !waitsFor(o) ? null : rec?.etag || o?.etag || null;
+        dl = await files.download(device, entry.vault_path, o?.refusedEtag || refused.get(entry.vault_path)?.etag || had);
       } catch (err) {
         const code = err?.code || 'network';
         errors.set(entry.vault_id, code);
@@ -719,43 +914,43 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         continue;
       }
       // An earlier upload whose answer never came: merging it would confirm this browser's own member changes.
-      if (o?.saved && sameBytes(dl.file, o.saved.file)) {
+      if (o?.saved?.upload && sameBytes(dl.file, o.saved.upload)) {
         await arrived(o, o.saved, dl.etag);
         continue;
       }
       // A copy with changes that aren't on the server yet is merged first, never replaced by the server's.
       const waiting = rec?.dirty === true || unsent.has(entry.vault_path);
-      const fromServer = { path: entry.vault_path, vault_id: entry.vault_id, account: acc.id, file: dl.file, etag: dl.etag, dirty: false, saved_at: now(), entry };
-      if (!waiting) await store.put(fromServer);
       const opened = await local.withAgent(async (agent, meta) => {
         if (meta.locked) return null;
         if (generation !== meta.generation) { closeAll(); generation = meta.generation; }
+        oldCopies = typeof agent.oldCopyPreview === 'function';
         let cur = open.get(entry.vault_id);
         if (!cur && rec?.dirty) {
           try { cur = openOne(agent, rec.file, acc.id, entry, entry.vault_path, rec.etag, rec); } catch { cur = null; }
         }
-        // A merge makes a change that is due to the members list at once, and this browser can't upload it (a Team
-        // rule, a plan that isn't live): the server's copy is opened instead, or what waits here stays as it is.
-        if (cur?.info?.role === 'manage' && !cur.ref.can_edit) {
-          if (cur.saved || waiting) return null;
-          closeOne(cur);
-          cur = null;
-        }
-        if (cur) return (await takeIn(cur, dl, waiting)) && maySend(cur, fast) ? cur : null;
+        if (cur && !isOld(cur)) return (await takeIn(cur, dl, waiting, syncGlue)) && maySend(cur, fast) ? cur : null;
+        // Also while an older copy is open to read: a file that opens as usual takes its place.
         try {
           openOne(agent, dl.file, acc.id, entry, entry.vault_path, dl.etag);
-          // The copy here doesn't open any more, the server's does: nothing in it can be sent.
-          if (waiting) { unsent.delete(entry.vault_path); await store.put(fromServer); }
         } catch (err) {
-          errors.set(entry.vault_id, openErrorCode(err, syncGlue));
+          const code = openErrorCode(err, syncGlue);
+          if (!cur) errors.set(entry.vault_id, code);
+          // Never stored: the file this browser has may be the newer one.
+          refused.set(entry.vault_path, { etag: dl.etag || null, file: code === 'rollback' ? dl.file : null });
+          return null;
         }
+        refused.delete(entry.vault_path);
+        // The copy here doesn't open any more, the server's does: nothing in it can be sent.
+        unsent.delete(entry.vault_path);
+        await store.put({ path: entry.vault_path, vault_id: entry.vault_id, account: acc.id, file: dl.file, etag: dl.etag, dirty: false, own: true,
+          saved_at: now(), entry });
         return null;
       });
       syncedAt.set(entry.vault_id, now());
       if (opened) { sent.add(opened.path); await send(opened); }
     }
     for (const o of [...open.values()]) {
-      if (o.saved && !sent.has(o.path) && maySend(o, fast)) await send(o);
+      if (o.saved && !sent.has(o.path) && !waitsFor(o) && maySend(o, fast)) await send(o);
     }
     await maintainPq();
     return failed;
@@ -768,9 +963,9 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       && !waitsForSecondPassword(o.entry?.org);
   }
 
-  /** This account manages the vault and may change it here (no plan or password rule holding it). */
+  /** This account manages the vault and may change it here (no plan, password rule or newer list holding it). */
   function manages(o) {
-    return o?.info?.role === 'manage' && o.ref?.can_edit === true && typeof o.sv?.pqMaintain === 'function';
+    return !isOld(o) && !waitsFor(o) && o?.info?.role === 'manage' && o.ref?.can_edit === true && typeof o.sv?.pqMaintain === 'function';
   }
 
   /**
@@ -822,6 +1017,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
    */
   async function maintainPq() {
     for (const o of [...open.values()]) {
+      if (isOld(o)) continue;
       const accounts = manages(o) ? pqAccounts(o.info) : [];
       const id = o.ref.id;
       if (accounts.length && now() - (pqChecked.get(id) ?? -Infinity) >= PQ_CHECK_MS) {
@@ -842,7 +1038,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         continue;
       }
       if (changed) await send(o);
-      else if (!o.saved) await tell(o);
+      else if (!o.saved || waitsFor(o)) await tell(o);
     }
   }
 
@@ -860,7 +1056,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     passwordRule = ruleOf({ mode: passwordMode(orgs),
       teams: orgs.filter((o) => o.kind === 'team' && o.policy?.password_mode === 'second_password').map((o) => o.id) });
     rulePasswords = await ruleVaultPasswords();
-    for (const o of open.values()) o.ref = refOf(o);
+    for (const o of open.values()) placeRef(o);
     const has = rulePasswords.counted;
     if (has === null || !orgs.some((o) => o.kind === 'team')) return;
     const answer = `${acc.id}:${has}`;
@@ -1133,6 +1329,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       const at = syncedAt.get(e.vault_id);
       const o = open.get(e.vault_id);
       const reached = typeof at === 'number' && at >= started;
+      const kept = isOld(o) ? 'rollback' : waitsFor(o);
+      if (kept) { failed.push({ vault: o.ref.name, code: kept }); continue; }
       if (reached && (o || !errors.has(e.vault_id))) { synced++; continue; }
       failed.push({ vault: o?.ref?.name || String(e.label || ''), code: errors.get(e.vault_id) || lastError || deviceError || 'network' });
     }
@@ -1148,11 +1346,14 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       const ref = o?.ref || sharedRef({ vault_id: e.vault_id, role: e.role, can_edit: false, can_reveal: e.role !== 'fill' }, e, { writable: false });
       const code = errors.get(e.vault_id) || '';
       vaults.push({ ...ref, items: o ? (o.summaries?.summaries || []).filter((x) => !x.kind || x.kind === 'login').length : 0,
+        waiting_for: waitsFor(o), key_change_due: o?.info?.key_change_due === true && !isOld(o),
+        old_copy: isOld(o) ? 'open' : code === 'rollback' && oldCopies ? 'offered' : '',
         open: !!o, error: code ? { code, message: '' } : null, last_sync: syncedAt.get(e.vault_id) ?? null, signer: o?.signer ?? null,
         pq: pqOf(o) });
     }
-    const unsigned = [...open.values()].flatMap((o) => unsignedNotice(o.ref.id, o.ref.name, o.info));
-    const shown = [...notices, ...unsigned].filter((n) => !s.dismissed.includes(n.id)).map(({ accounts, ...n }) => n);
+    const current = [...open.values()].filter((o) => !isOld(o)).flatMap((o) => [...unsignedNotice(o.ref.id, o.ref.name, o.info),
+      ...unusableNotice(o.ref.id, o.ref.name, o.info)]);
+    const shown = [...notices, ...current].filter((n) => !s.dismissed.includes(n.id)).map(shownNotice);
     const confirmable = pending.filter((p) => !waitsForSecondPassword(p.org));
     return {
       vaults,
@@ -1171,6 +1372,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         policy: policyNotes,
         password_rule: unmetRule(),
         confirm: confirmable.map(({ keys, pin, ...p }) => ({ ...p, vaults: p.vaults.length, pin: pin?.status || null,
+          waiting_for: [...open.values()].filter((o) => p.vaults.includes(o.ref.id) || p.vaults.includes(String(o.entry?.id || ''))).map(waitsFor).find(Boolean) || '',
           keys_changed: pin?.status === 'changed' || p.replaced })),
         // The service refuses a send when any organisation forbids it.
         send: orgs.length > 0 && orgs.every((o) => o.policy?.send_allowed !== false),
@@ -1214,6 +1416,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       } catch (err) {
         // share.needs_update: a quantum-resistant vault takes only people with X-Wing keys (Passyble 0.2 or later).
         if (coreMessageIs(g, err?.message, 'share.needs_update', NEEDS_UPDATE)) throw new PassError('needs_update', String(err.message));
+        const said = memberError(err, g);
+        if (said !== err) throw said;
         if (err?.code === ErrorCode.INTERNAL) throw new PassError('keys_not_verified', String(err.message || 'keys not verified'));
         throw err;
       }
@@ -1243,18 +1447,20 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     await ensureOpen();
     await local.withAgent(async (agent, meta) => { pinKeys(agent, meta, keys, typed); });
     // Without the list the person would be recorded as confirmed and never get into the vaults.
-    const regs = (await orgApi.orgVaults(orgId))?.vaults || [];
+    const regs = ((await orgApi.orgVaults(orgId))?.vaults || []).filter((r) => p.vaults.includes(String(r.id)) || p.vaults.includes(String(r.vault_id)));
+    // Before any change: a vault whose members can't be changed now leaves the person to confirm later.
+    for (const reg of regs) {
+      const o = open.get(String(reg.vault_id));
+      if (o?.info?.role === 'manage') refuseMemberChange(o);
+    }
     let added = 0;
     let skipped = 0;
     let needsUpdate = false;
     const leftOut = new Map();
     for (const reg of regs) {
-      if (!p.vaults.includes(String(reg.id)) && !p.vaults.includes(String(reg.vault_id))) continue;
       const o = open.get(String(reg.vault_id));
       const role = (reg.people || []).find((x) => x.account_id === accountId)?.role;
       if (!o || o.info?.role !== 'manage' || !['manage', 'edit', 'view', 'fill'].includes(role)) { skipped++; continue; }
-      // Its plan isn't live: the change couldn't be uploaded, so none is made and the person stays to confirm.
-      if (!o.ref.can_edit) throw readOnly();
       const member = (o.info.members || []).find((m) => m.account === accountId);
       let change = null;
       if (!member) change = { op: 'add', keys, role };
@@ -1270,7 +1476,10 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         }
         for (const x of res.left_out) leftOut.set(x.account, x);
         if (!res.applied) continue;
-        if (!(await upload(o))) throw new PassError('network', 'the vault could not be uploaded');
+        if (!(await upload(o))) {
+          refuseMemberChange(o);
+          throw new PassError('network', 'the vault could not be uploaded');
+        }
       }
       added++;
     }
@@ -1280,6 +1489,134 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     await orgApi.confirm(orgId, accountId, p.fingerprint);
     pending = pending.filter((x) => x !== p);
     return { added, skipped, left_out };
+  }
+
+  function refuseMemberChange(o) {
+    if (isOld(o)) throw new PassError('old_copy', 'an older copy, open to read only');
+    if (waitsFor(o)) throw new PassError(waitsFor(o) === 'newer_list' ? 'newer_list_elsewhere' : 'members_refused', 'the members can\'t be changed now');
+    if (!uploadable(o.entry)) throw new PassError('no_upload', 'the server takes no uploads of this vault: nobody was added or removed');
+  }
+
+  /**
+   * The files a vault that was refused as older can be opened from, the best first: the one this browser made or had open,
+   * then the server's (somebody who left could have changed items in that one).
+   */
+  async function oldCopyFiles(entry) {
+    const rec = (await store.all().catch(() => [])).find((r) => r.path === entry.vault_path);
+    let offer = refused.get(entry.vault_path);
+    if (!offer?.file && device) {
+      const dl = await files.download(device, entry.vault_path, null).catch(() => null);
+      if (dl?.file) offer = { etag: dl.etag || null, file: dl.file };
+    }
+    // A record from before 0.2 doesn't say whether its file ever opened here: unless it has unsent changes, it doesn't count.
+    const own = rec && (rec.own === true || rec.dirty === true);
+    return [own ? { file: rec.file, etag: rec.etag, own: true, rec } : null, offer?.file ? { ...offer, own: false } : null,
+      rec && !own ? { file: rec.file, etag: rec.etag, own: false } : null].filter(Boolean);
+  }
+
+  /** The preview of the first of those files the core shows (inside withAgent): `{ from, preview }`. */
+  function previewOf(agent, g, list, accountId) {
+    let last = new PassError(ErrorCode.NOT_FOUND, 'no copy of this vault');
+    for (const from of list) {
+      try {
+        return { from, preview: envelope(agent.oldCopyPreview(from.file, accountId)) };
+      } catch (err) {
+        last = memberError(err, g);
+        if (last.code === 'old_copy_not_needed') throw last;
+      }
+    }
+    throw last;
+  }
+
+  async function oldCopyOf(vaultId, fn) {
+    const entry = shared.find((e) => e.vault_id === String(vaultId || ''));
+    const acc = await account.current().catch(() => null);
+    if (!entry || !acc?.id) throw new PassError(ErrorCode.NOT_FOUND, 'no such vault');
+    await ensureOpen();
+    const g = await glue();
+    const list = await oldCopyFiles(entry);
+    try {
+      return await local.withAgent(async (agent, meta) => {
+        if (meta.locked) throw new PassError(ErrorCode.LOCKED, 'The vault is locked');
+        if (typeof agent.oldCopyPreview !== 'function') throw new PassError(ErrorCode.NOT_SUPPORTED, 'this build cannot open an older copy');
+        return fn({ agent, g, entry, account: acc.id, ...previewOf(agent, g, list, acc.id) });
+      });
+    } catch (err) {
+      // It opens as usual by now.
+      if (err?.code === 'old_copy_not_needed') { refused.delete(entry.vault_path); generation = -1; await refresh({ force: true }); }
+      throw err;
+    }
+  }
+
+  /** What is known about the older copy of a vault: nothing is opened, changed or stored. */
+  async function oldCopy(vaultId) {
+    const { p, own, entry, me } = await oldCopyOf(vaultId, ({ preview, from, entry: e, account: a }) => ({ p: preview, own: from.own, entry: e, me: a }));
+    await learnNames(String(entry.org || ''));
+    const name = (a) => names.get(String(a)) || String(a || '');
+    const pins = new Map((Array.isArray(p.pins) ? p.pins : []).map((x) => [x.account, x.status]));
+    const signer = p.signer_status?.status || 'not_pinned';
+    return {
+      vault: entry.vault_id, name: String(entry.label || ''), confirm: String(p.confirm || ''),
+      signed_by: name(p.signed_by), signer_fingerprint: p.signer_fingerprint || '', signer_status: signer,
+      accepted_before: p.accepted_before === true, lists_behind: Number(p.lists_behind) || 0, written_at: Number(p.written_at) || 0,
+      can_confirm: ['yes', 'unknown'].includes(p.can_confirm) ? p.can_confirm : 'no',
+      compare: p.accepted_before !== true || signer !== 'pinned',
+      items_may_be_changed: p.key_replaced_since !== false && !own,
+      members: (Array.isArray(p.members) ? p.members : []).map((m) => ({ account: String(m.account), name: name(m.account), you: m.account === me,
+        role: String(m.role || ''), pin: pins.get(m.account) || '', waiting: m.waiting === true, unusable_key: m.unusable_key === true })),
+      changes: (Array.isArray(p.changes) ? p.changes : []).map((c) => ({ op: String(c?.op || ''), person: name(accountOfChange(c)),
+        role: String(c?.role || ''), group: String(c?.group || '') })),
+    };
+  }
+
+  function openOld({ agent, entry, account: a, from, preview }, confirm) {
+    if (!confirm || preview.confirm !== confirm) throw new PassError('old_copy_changed', 'the copy changed since it was shown');
+    const o = use(agent.openOldCopy(from.file, a), { file: from.file, accountId: a, entry, path: entry.vault_path, etag: from.etag });
+    forgetLists();
+    return o;
+  }
+
+  /** Opens the copy that was shown (`confirm`) to read, until the vault is locked or a newer file comes. */
+  async function openOldCopy(vaultId, confirm) {
+    await oldCopyOf(vaultId, (x) => { openOld(x, String(confirm || '')); });
+    return model();
+  }
+
+  /**
+   * A manager makes the copy that was shown the current vault, with a new list and a new key without `remove`. Then as for
+   * any change: stored, uploaded, and only then remembered. `{ uploaded, code }`.
+   */
+  async function confirmOldCopy(vaultId, { confirm, itemsMayBeChanged = false, compared = false, remove = [] } = {}) {
+    const shown = await oldCopy(vaultId);
+    if (shown.confirm !== confirm) throw new PassError('old_copy_changed', 'the copy changed since it was shown');
+    if (shown.can_confirm === 'no') throw new PassError('read_only_member', 'not a manager of this vault');
+    if (shown.compare && compared !== true) throw new PassError('fingerprint_mismatch', 'the fingerprint was not compared');
+    if (shown.items_may_be_changed && itemsMayBeChanged !== true) throw new PassError('old_copy_items', 'the user has to know about the items');
+    const entry = shared.find((e) => e.vault_id === shown.vault);
+    if (!uploadable(entry)) throw new PassError('no_upload', 'the server takes no uploads of this vault: nobody was added or removed');
+    // The members list may only change when the server takes it: the plan is asked for first.
+    const code = device ? await askPlan(entry.vault_path) : deviceError || 'network';
+    if (PLAN_CODES.includes(code) || code === 'read_only_member') throw new PassError('no_upload', `the server takes no uploads: ${code}`);
+    if (code) throw new PassError('network', `the server could not be asked: ${code}`);
+    const stay = shown.members.filter((m) => !m.you && !remove.includes(m.account)).map((m) => m.account);
+    const directory = await directoryOf({ entry, info: { members: [] } }, stay);
+    const o = await oldCopyOf(vaultId, async (x) => {
+      const old = openOld(x, confirm);
+      try {
+        // Asked above, or the file is this browser's own.
+        envelope(old.sv.confirmOldCopy(confirm, true, JSON.stringify(remove), JSON.stringify(directory)));
+      } catch (err) {
+        closeOne(old);
+        errors.set(entry.vault_id, 'rollback');
+        throw memberError(err, x.g);
+      }
+      readVault(old);
+      refused.delete(entry.vault_path);
+      await keep(old);
+      return old;
+    });
+    const uploaded = await send(o);
+    return { uploaded, code: uploaded ? '' : errors.get(o.ref.id) || 'network' };
   }
 
   /**
@@ -1346,6 +1683,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   }
 
   async function sharedFill(ctx, o, params, { cross = false, confirmed = false, grant = null }) {
+    if (isOld(o)) throw new PassError('old_copy', 'an older copy is only read, never filled');
     const id = String(params.id);
     if (cross ? !confirmed : !(await onPage(ctx, o.ref.id, id, params.url))) {
       throw cross ? new PassError(ErrorCode.CANCELLED, 'not confirmed') : new PassError(ErrorCode.URL_MISMATCH, 'not a login of this page');
@@ -1402,7 +1740,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         const url = String(params.url || '');
         const kept = indexOf(ctx, g);
         const hits = envelope(kept ? kept.index.forUrl(url) : g.multiForUrl(groupsJson(ctx.groups), url));
-        return mergeFind(hits, home, ctx.refs);
+        // An older copy is read, never offered on a page: its websites may not be what the members saved.
+        return mergeFind((hits || []).filter((h) => !isOld(ctx.byVault.get(h.vault_id))), home, ctx.refs);
       }
       case 'logins.search': {
         const home = await next(params);
@@ -1457,6 +1796,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         const found = [];
         // Hidden logins count too: one filled by hand is not offered as new.
         for (const o of ctx.byVault.values()) {
+          if (isOld(o)) continue;
           const hits = envelope(g.multiForUrl(groupsJson([withoutRules(withRights(o.summaries, o.ref))]), url)) || [];
           for (const h of hits) {
             const s = h.summary;
@@ -1540,7 +1880,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   }
 
   return {
-    refresh, syncNow, pull, model, handle, lock, dismiss, confirm, verifySigner, policies, ensureOpen,
+    refresh, syncNow, pull, model, handle, lock, dismiss, confirm, verifySigner, oldCopy, openOldCopy, confirmOldCopy, policies, ensureOpen,
     sendCreate, sendList, sendRevoke,
     signedOut, sendUnsent,
     get active() { return open.size > 0; },

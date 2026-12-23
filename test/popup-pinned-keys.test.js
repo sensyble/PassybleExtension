@@ -142,9 +142,105 @@ test('notices: what happened to a shared vault\'s members list, in one row per v
   assert.equal(lines[0], 'The vault got a new key after a manager left');
   assert.match(lines[1], /^1 member lost access\. Ask them to open an up-to-date Passyble once\./);
   assert.match(lines[2], /^2 members may still be able to open this vault, but their new keys aren't confirmed yet\./);
-  assert.match(rows[1].querySelector('.sub').textContent, /^Someone who left still has this vault's key, and Passyble couldn't replace it\./);
+  assert.match(rows[1].querySelector('.sub').textContent, /^A manager who left Demo Ops still has its key, and Passyble couldn't replace it\./);
   rows[0].querySelector('button').click();
   await flush();
   assert.deepEqual(sent('teams.dismiss').map((m) => m.ids), [['rotated:v-team', 'lost_access:v-team', 'unsigned_key:v-team']]);
   assert.equal($('teams-notices'), null);
+});
+
+test('notices: a refused members list names who signed it and who was only in it; two managers at once is said calmly', async () => {
+  const teams = model({ vaults: [vault('v-team', 'Demo Team', SIGNER('pinned', 'AAAA-5555')), vault('v-ops', 'Demo Ops', SIGNER('pinned', 'AAAA-5555'))] });
+  const refused = (id, name, extra) => ({ id: `refused:${id}`, kind: 'refused', vault: id, name, signed_by: 'victor@example.com', same_time: false, kept_ours: true,
+    replaced: true, members_only_there: ['bob@example.com', 'eve@example.com'], managers_only_there: ['carol@example.com'], ...extra });
+  teams.browser.notices = [refused('v-team', 'Demo Team', {}),
+    refused('v-ops', 'Demo Ops', { same_time: true, replaced: false, members_only_there: [], managers_only_there: [] }),
+    { id: 'u', kind: 'unusable_key', vault: 'v-ops', name: 'Demo Ops', people: ['bob@example.com'] }];
+  reply = agent(teams);
+  const $ = await openPopup();
+  const lines = [...$('teams-notices').querySelectorAll('li')].map((r) => [...r.querySelectorAll('.sub')].map((x) => x.textContent));
+  assert.deepEqual(lines[0], ['This browser refused a members list signed by victor@example.com. The members of Demo Team stay as they were.',
+    'This browser made a new list and a new key, so the other devices follow',
+    'Only in that list: bob@example.com, eve@example.com. A manager can add them again if that was intended.',
+    'Managers only in that list: carol@example.com. A manager can give them the role back if that was intended.']);
+  assert.deepEqual(lines[1], ['Two managers changed the members of Demo Ops at the same time, and the change signed by victor@example.com doesn\'t count. Nothing is wrong.',
+    'bob@example.com has to sign in to Passyble again, and a manager then confirms the new key']);
+});
+
+test('a vault that waits for a newer list, and a key that has to be replaced, are said; nobody can be confirmed meanwhile', async () => {
+  const teams = model({ vaults: [{ ...vault('v-team', 'Demo Team', SIGNER('pinned', 'AAAA-5555')), waiting_for: 'newer_list', key_change_due: true }],
+    confirm: [{ org: 'org-team', account_id: 'acc-bob', email: 'bob@example.com', vaults: 1, pin: 'not_pinned', keys_changed: false, waiting_for: 'newer_list' }] });
+  reply = agent(teams);
+  const $ = await openPopup();
+  const text = [...$('teams-notices').querySelectorAll('li')].map((r) => r.textContent);
+  assert.match(text[0], /^The key of Demo Team has to be replacedSomebody who left still has it/);
+  assert.match(text[1], /Changes stay on this device until it arrives\..*The members can't be changed until then/);
+  assert.equal($('teams-confirm').querySelector('input, button'), null);
+});
+
+const COPY = { vault: 'v-team', name: 'Demo Team', confirm: 'stamp-1', signed_by: 'ada@example.com', signer_fingerprint: 'AAAA-5555', signer_status: 'pinned',
+  accepted_before: false, lists_behind: 0, written_at: 0, can_confirm: 'unknown', compare: true, items_may_be_changed: true, changes: [{ op: 'remove', person: 'dan@example.com' }],
+  members: [{ account: 'me', name: 'me@example.com', you: true, role: 'manage' }, { account: 'acc-bob', name: 'bob@example.com', you: false, role: 'edit' },
+    { account: 'acc-eve', name: 'eve@example.com', you: false, role: 'view', unusable_key: true, waiting: true }] };
+
+async function openCopy(copy, over = {}) {
+  const teams = model({ vaults: [{ ...vault('v-team', 'Demo Team', null), open: false, error: { code: 'rollback' }, old_copy: 'offered' }] });
+  reply = agent(teams, { 'teams.old-copy': () => ok(copy), 'teams.old-copy-open': () => ok(teams), ...over });
+  const $ = await openPopup();
+  $('teams-notices').querySelector('button').click();
+  await flush();
+  return $;
+}
+
+test('an older copy: what is known, everybody in it, and open read-only; without the role nothing else is offered', async () => {
+  const $ = await openCopy({ ...COPY, can_confirm: 'no' });
+  assert.equal($('view-oldcopy').hidden, false);
+  assert.equal($('oldcopy-heading').textContent, 'Open the older copy of Demo Team?');
+  assert.equal(globalThis.document.activeElement, $('oldcopy-body'), 'it starts at the top, with the warnings');
+  const text = $('oldcopy-body').textContent;
+  for (const x of [/None of your devices has accepted this list/, /Somebody who left and still has the old key could have changed items/, /can't tell how much older/, /AAAA-5555/]) assert.match(text, x);
+  assert.equal($('oldcopy-body').querySelectorAll('.oc-members li').length, 3);
+  assert.equal($('oc-make'), null);
+  $('oc-open').click();
+  await flush();
+  assert.deepEqual(sent('teams.old-copy-open').map((m) => [m.vault, m.confirm]), [['v-team', 'stamp-1']]);
+  assert.equal($('snack').textContent, 'Demo Team is open to read');
+  assert.equal($('view-oldcopy').hidden, true);
+});
+
+test('a new key from an older copy: nothing is chosen beforehand, every question is asked, and a refusal is no success', async () => {
+  let answer = { ok: false, error: { code: 'no_upload', message: 'x' } };
+  const $ = await openCopy(COPY, { 'teams.old-copy-confirm': () => answer });
+  $('oc-make').click();
+  assert.match($('oldcopy-body').textContent, /This browser can't tell whether you still manage this vault/);
+  assert.match($('oldcopy-body').textContent, /dan@example\.com removed/);
+  const selects = [...$('oldcopy-body').querySelectorAll('select')];
+  assert.deepEqual(selects.map((s) => [s.dataset.account, s.value]), [['acc-bob', ''], ['acc-eve', '']]);
+  assert.deepEqual([$('oc-compared').checked, $('oc-items').checked], [false, false]);
+  const said = () => { $('oc-confirm').click(); return $('oc-error').textContent; };
+  const choose = (s, value) => { s.value = value; s.dispatchEvent(new globalThis.Event('change')); };
+  choose(selects[0], 'keep');
+  assert.equal(said(), 'Decide about each person first');
+  choose(selects[1], 'remove');
+  assert.equal(said(), 'Compare the fingerprint of ada@example.com first');
+  $('oc-compared').checked = true;
+  assert.equal(said(), 'Tick first that items in this copy may have been changed');
+  assert.deepEqual(sent('teams.old-copy-confirm'), []);
+  $('oc-items').checked = true;
+  said();
+  await flush();
+  assert.match($('oc-error').textContent, /Nobody was added or removed\.$/);
+  assert.equal($('view-oldcopy').hidden, false);
+  answer = ok({ uploaded: false, code: 'network' });
+  said();
+  await flush();
+  assert.match($('snack').textContent, /^Demo Team didn't sync/);
+  const { vault: v, confirm, remove, itemsMayBeChanged, compared } = sent('teams.old-copy-confirm').at(-1);
+  assert.deepEqual([v, confirm, remove, itemsMayBeChanged, compared], ['v-team', 'stamp-1', ['acc-eve'], true, true]);
+});
+
+test('a new key from an older copy needs a fingerprint to compare when the list was never accepted', async () => {
+  const $ = await openCopy({ ...COPY, can_confirm: 'yes', signer_fingerprint: '' });
+  assert.equal($('oc-make'), null);
+  assert.match($('oldcopy-body').textContent, /No fingerprint to compare/);
 });

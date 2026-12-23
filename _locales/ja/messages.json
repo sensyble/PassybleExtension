@@ -3025,8 +3025,14 @@
     }
   },
   "teamsNoticeKeyFailed": {
-    "message": "退出した人がまだこの保管庫の鍵を持っていますが、Passyble は鍵を交換できませんでした。保管庫が保存されるたびにもう一度試します。",
-    "description": "Line under Changes to a shared vault: somebody who left still has its key and replacing it failed. Passyble is the product name: keep it in English."
+    "message": "$VAULT$ から退出したマネージャーがまだ鍵を持っており、Passyble は鍵を交換できませんでした。保存するたびに再試行します。それまでは、追加した内容をその人が読める可能性があります。今は秘密の情報を追加しないでください。ほかにマネージャーがいる場合は、Passyble を開いてもらってください。",
+    "description": "Popup notice line: the shared vault $VAULT$ still has the key somebody who left knows. Security text.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
   },
   "teamsLineHeld_other": {
     "message": "$COUNT$ 件が保留中",
@@ -4333,5 +4339,431 @@
         "example": "alex@example.com"
       }
     }
+  },
+  "teamsNoticeKeyFailedNamed": {
+    "message": "$PERSON$ さんは $VAULT$ から退出しましたが、まだ鍵を持っており、Passyble は鍵を交換できませんでした。保存するたびに再試行します。それまでは、追加した内容を $PERSON$ さんが読める可能性があります。今は秘密の情報を追加しないでください。ほかにマネージャーがいる場合は、Passyble を開いてもらってください。",
+    "description": "As teamsNoticeKeyFailed, with the e-mail address of who left.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyTitle": {
+    "message": "$VAULT$ の古いコピーが届きました",
+    "description": "Popup notice title: the server offered an older copy of a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopySub": {
+    "message": "確認するまで開かれません",
+    "description": "Under teamsOldCopyTitle."
+  },
+  "teamsOldCopyCheck": {
+    "message": "確認",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsOldCopyOpenTitle": {
+    "message": "$VAULT$ の古いコピーを開きますか？",
+    "description": "Title of the view about the older copy.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyText": {
+    "message": "このコピーは、このブラウザーにすでにあったものより古いものです。バックアップの復元が原因の場合も、誰かが変更を隠している場合もあります。",
+    "description": "First text of that view."
+  },
+  "teamsOldCopyBehind_other": {
+    "message": "このブラウザーが把握しているものより $COUNT$ 件前のメンバーリストです",
+    "description": "How much older the copy is.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsOldCopyBehindUnknown": {
+    "message": "どれだけ古いかは、このブラウザーでは分かりません",
+    "description": "Instead of teamsOldCopyBehind."
+  },
+  "teamsOldCopyWritten": {
+    "message": "ファイルによると $DATE$ に保存されました。この日付を保証するものはありません。",
+    "description": "When the copy was saved, by its own word.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 1, 2026"
+      }
+    }
+  },
+  "teamsOldCopyNotAccepted": {
+    "message": "このメンバーリストは、これまでどのデバイスでも承認されていません。続ける前に、$PERSON$ さんのフィンガープリントを通話または対面で照合してください。",
+    "description": "Security warning: $PERSON$ signed the list of members.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyKeyReplaced": {
+    "message": "このコピーの作成後に、保管庫の鍵は新しくなっています。退出後も古い鍵を持っている人が、パスワードやウェブサイトなど、このコピーの内容を書き換えた可能性があります。使う前に、ほかのメンバーに確認してください。",
+    "description": "Security warning about the items in the older copy."
+  },
+  "teamsOldCopySignedBy": {
+    "message": "メンバーリストの署名者: $PERSON$ さん、フィンガープリント",
+    "description": "Label over a fingerprint.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyOpen": {
+    "message": "読み取り専用で開く",
+    "description": "Button of that view."
+  },
+  "teamsOldCopyOpenSub": {
+    "message": "内容を読めます。変更はできず、何もアップロードされません。",
+    "description": "What teamsOldCopyOpen does."
+  },
+  "teamsOldCopyMakeSub": {
+    "message": "誰がアクセスを維持するかを決めます。その後、このコピーの内容で、保管庫を全員が再び使えるようになります。",
+    "description": "What teamsNewKeyMake does with an older copy."
+  },
+  "teamsOldCopyOpened": {
+    "message": "$VAULT$ を読み取り専用で開きました",
+    "description": "Shown after teamsOldCopyOpen.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyMembers": {
+    "message": "一人ずつ決めてください。このコピーの作成後に誰が削除されたかは、このブラウザーでは分かりません。すでにアクセスを失った人がリストに含まれている可能性があります。除外した人に新しい鍵が渡ることはありません。",
+    "description": "Over the members to decide about."
+  },
+  "teamsOldCopyChoose": {
+    "message": "選択",
+    "description": "Empty choice for a member."
+  },
+  "teamsOldCopyKeep": {
+    "message": "アクセスを維持",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyRemove": {
+    "message": "アクセスを削除",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyAccessOf": {
+    "message": "$PERSON$ さんのアクセス",
+    "description": "Accessible name of that choice.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyChange": {
+    "message": "あなたの変更も適用されます: $CHANGE$",
+    "description": "A change to the members this person made earlier.",
+    "placeholders": {
+      "change": {
+        "content": "$1",
+        "example": "Remove bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyUndecided": {
+    "message": "先に全員について決めてください",
+    "description": "Said when a member has no choice yet."
+  },
+  "teamsOldCopyCompareFirst": {
+    "message": "先に $PERSON$ さんのフィンガープリントを照合してください",
+    "description": "Said when the fingerprint is not ticked as compared.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyManagerUnknown": {
+    "message": "現在もこの保管庫のマネージャーかどうか、このブラウザーでは分かりません。マネージャーでなくなっている場合、ほかのメンバーのデバイスは新しい鍵を受け入れません。",
+    "description": "Warning in the view that makes a new key."
+  },
+  "teamsOldCopyItemsAgree": {
+    "message": "このコピーの内容が書き換えられている可能性を理解しています",
+    "description": "Checkbox in the view that makes a new key."
+  },
+  "teamsOldCopyItemsFirst": {
+    "message": "先に、内容が書き換えられている可能性についてのチェックを入れてください",
+    "description": "Said when teamsOldCopyItemsAgree is not ticked."
+  },
+  "teamsMemberUnusable": {
+    "message": "鍵を使用できません",
+    "description": "Tag of a member."
+  },
+  "teamsMemberUnusableSub": {
+    "message": "$PERSON$ さんが Passyble にもう一度サインインした後、マネージャーが新しい鍵を確認します",
+    "description": "What that member has to do.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsMemberWaiting": {
+    "message": "アップデート待ち",
+    "description": "Tag of a member on an older Passyble."
+  },
+  "teamsNewKeyTitle": {
+    "message": "$VAULT$ の新しい鍵を作成しますか？",
+    "description": "Title of the view that makes a new key for a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNewKeyMake": {
+    "message": "鍵を作成",
+    "description": "Button of that view."
+  },
+  "teamsNewKeyDone": {
+    "message": "$TARGET$ に新しい鍵が設定されました",
+    "description": "Shown after teamsNewKeyMake. $TARGET$ is the vault.",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueTitle": {
+    "message": "$VAULT$ の鍵を交換する必要があります",
+    "description": "Popup notice title.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueSub": {
+    "message": "退出した人がまだ鍵を持っており、追加した内容を読める可能性があります。マネージャーが Passyble を開くまで、秘密の情報を追加しないでください。",
+    "description": "Under teamsKeyDueTitle. Security text."
+  },
+  "teamsWaitingNewerList": {
+    "message": "別のデバイスが、より新しいメンバーリストを確認しています。それが届くまで、変更はこのデバイスにとどまります。",
+    "description": "Popup line about a shared vault. Nothing is wrong."
+  },
+  "teamsWaitingManager": {
+    "message": "サーバーに、このデバイスが拒否したメンバーリストがあります。マネージャーのアプリがメンバーを元に戻すまで、変更はこのデバイスにとどまります。",
+    "description": "Popup line about a shared vault."
+  },
+  "teamsWaitingMembersOff": {
+    "message": "それまでメンバーは変更できません",
+    "description": "After teamsWaitingNewerList or teamsWaitingManager."
+  },
+  "teamsRefusedKept": {
+    "message": "このブラウザーは、$PERSON$ さんが署名したメンバーリストを拒否しました。$VAULT$ のメンバーは元のままです。",
+    "description": "Popup notice line. $PERSON$ signed the list.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsRefusedReplaced": {
+    "message": "ほかのデバイスが従うように、このブラウザーが新しいリストと鍵を作成しました",
+    "description": "Popup notice line after teamsRefusedKept."
+  },
+  "teamsRefusedGaveUp": {
+    "message": "このブラウザーには、$PERSON$ さんが署名した $VAULT$ のメンバーリストがありました。ほかのデバイスが維持したリストに合わせて、それを取り下げました。",
+    "description": "Popup notice line.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "person": {
+        "content": "$2",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedSameTime": {
+    "message": "2 人のマネージャーが $VAULT$ のメンバーを同時に変更したため、$PERSON$ さんが署名した変更は適用されませんでした。問題はありません。",
+    "description": "Calm popup notice line.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "person": {
+        "content": "$2",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedMembers": {
+    "message": "そのリストにだけいる人: $NAMES$。意図した変更であれば、マネージャーがもう一度追加できます。",
+    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsRefusedManagers": {
+    "message": "そのリストでだけマネージャーの人: $NAMES$。意図した変更であれば、マネージャーが役割を戻せます。",
+    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsWhoHasAccess": {
+    "message": "アクセスできる人",
+    "description": "Heading over a list of members."
+  },
+  "teamsYou": {
+    "message": "あなた",
+    "description": "Tag of the person's own entry."
+  },
+  "teamsCompared": {
+    "message": "照合しました",
+    "description": "Checkbox under a fingerprint."
+  },
+  "teamsNoFingerprint": {
+    "message": "照合するフィンガープリントがありません。マネージャーにメンバーリストへの再署名を依頼してください。",
+    "description": "Instead of a fingerprint."
+  },
+  "teamsKeysChangedWarning": {
+    "message": "注意: $PERSON$ さんと照合したキーではありません。誰かがなりすましている可能性があります。続ける前に、新しいフィンガープリントを $PERSON$ さんと電話か対面で照合してください。",
+    "description": "Security warning.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsNoUpload": {
+    "message": "この共有保管庫は今アップロードできないため、アクセス権はそのままです。追加または削除された人はいません。",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "teamsChangeAdd": {
+    "message": "$ACCOUNT$ を追加（$ROLE$）",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeRole": {
+    "message": "$ACCOUNT$ を $ROLE$ に変更",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeGroup": {
+    "message": "$ACCOUNT$ を $GROUP$ に移動",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Sales"
+      }
+    }
+  },
+  "teamsChangeGroupNone": {
+    "message": "$ACCOUNT$ を部署から除外",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeKeys": {
+    "message": "$ACCOUNT$ の新しい鍵",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeRemove": {
+    "message": "$ACCOUNT$ を除外",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyReadOnly": {
+    "message": "これは共有保管庫の古いコピーで、表示のみできます。変更するには、マネージャーによる確認が必要です。",
+    "description": "Error: something was to be changed or filled from an older copy of a shared vault."
+  },
+  "teamsOldCopyChanged": {
+    "message": "確認した後に、この共有保管庫またはお使いのデバイスが持つ情報が変わったため、何も変更していません。アクセスできる人をもう一度確認してください。",
+    "description": "Error: the older copy that was shown is no longer the one here."
+  },
+  "teamsOldCopyNotNeeded": {
+    "message": "この共有保管庫のコピーは古いものではありません。いつもどおり開いてください。",
+    "description": "Shown when the shared vault opens as usual again."
   }
 }

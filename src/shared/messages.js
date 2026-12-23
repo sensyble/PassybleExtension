@@ -57,6 +57,13 @@ export const MSG = Object.freeze({
   appUpdateRequired: t('errAppUpdateRequired'),
   extensionUpdateRequired: t('errExtensionUpdateRequired'),
   readOnly: t('errReadOnly'),
+  noUpload: t('teamsNoUpload'),
+  waitingNewerList: `${t('teamsWaitingNewerList')} ${t('teamsWaitingMembersOff')}`,
+  waitingManager: `${t('teamsWaitingManager')} ${t('teamsWaitingMembersOff')}`,
+  oldCopy: t('teamsOldCopyReadOnly'),
+  oldCopyChanged: t('teamsOldCopyChanged'),
+  oldCopyNotNeeded: t('teamsOldCopyNotNeeded'),
+  oldCopyItems: t('teamsOldCopyItemsFirst'),
   fillOnly: t('errFillOnly'),
   wrongAccountPassword: t('errWrongAccountPassword'),
   passwordLimited: t('errPasswordLimited'),
@@ -223,6 +230,13 @@ function pick(err, context) {
     case 'verification_required': return MSG.verificationRequired;
     case 'update_required': return MSG.appUpdateRequired;
     case 'read_only': return MSG.readOnly;
+    case 'no_upload': return MSG.noUpload;
+    case 'newer_list_elsewhere': return MSG.waitingNewerList;
+    case 'members_refused': return MSG.waitingManager;
+    case 'old_copy': return MSG.oldCopy;
+    case 'old_copy_changed': return MSG.oldCopyChanged;
+    case 'old_copy_not_needed': return MSG.oldCopyNotNeeded;
+    case 'old_copy_items': return MSG.oldCopyItems;
     case 'fill_only': return MSG.fillOnly;
     case 'rate_limited': return context === 'unlock' ? MSG.tooManyAttempts : MSG.rateLimited;
     case 'not_supported':

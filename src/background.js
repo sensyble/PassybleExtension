@@ -3220,6 +3220,11 @@ function cloudPull(reason) {
   })().catch((err) => console.debug?.('[Passyble] cloud check', err?.code || err));
 }
 
+async function teamsHere() {
+  if (!(await inBrowserMode())) throw new PassError(ErrorCode.NOT_SUPPORTED, 'Use the Passyble app');
+  return browserTeams();
+}
+
 Object.assign(pageHandlers, {
   async 'teams.model'(msg) {
     if (!(await inBrowserMode())) return null;
@@ -3237,6 +3242,20 @@ Object.assign(pageHandlers, {
   async 'teams.dismiss'(msg) {
     if (!(await inBrowserMode())) return null;
     return browserTeams().dismiss((Array.isArray(msg.ids) ? msg.ids : []).slice(0, 50).map(String));
+  },
+  /** What is known about the older copy of a shared vault, before anything is opened. */
+  async 'teams.old-copy'(msg) {
+    return (await teamsHere()).oldCopy(String(msg.vault || ''));
+  },
+  /** Opens that copy (`confirm`, as shown) to read only. */
+  async 'teams.old-copy-open'(msg) {
+    return (await teamsHere()).openOldCopy(String(msg.vault || ''), String(msg.confirm || ''));
+  },
+  /** A manager makes a new key from that copy, without the accounts in `remove`. */
+  async 'teams.old-copy-confirm'(msg) {
+    return (await teamsHere()).confirmOldCopy(String(msg.vault || ''), { confirm: String(msg.confirm || ''),
+      itemsMayBeChanged: msg.itemsMayBeChanged === true, compared: msg.compared === true,
+      remove: (Array.isArray(msg.remove) ? msg.remove : []).map(String) });
   },
   /** The manager who signed a shared vault's members list, verified after the user compared the fingerprint with them. */
   async 'teams.verify-signer'(msg) {

@@ -3198,8 +3198,14 @@
     }
   },
   "teamsNoticeKeyFailed": {
-    "message": "Jemand, der gegangen ist, hat noch den Schlüssel dieses Tresors, und Passyble konnte ihn nicht ersetzen. Es versucht es bei jedem Speichern des Tresors erneut.",
-    "description": "Line under Changes to a shared vault: somebody who left still has its key and replacing it failed. Passyble is the product name: keep it in English."
+    "message": "Ein Verwalter, der $VAULT$ verlassen hat, hat noch den Schlüssel, und Passyble konnte ihn nicht ersetzen. Es versucht es bei jedem Speichern erneut. Bis dahin kann diese Person vielleicht lesen, was du hinzufügst. Füge vorerst nichts Geheimes hinzu. Wenn der Tresor noch einen Verwalter hat, bitte ihn, Passyble zu öffnen.",
+    "description": "Popup notice line: the shared vault $VAULT$ still has the key somebody who left knows. Security text.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
   },
   "teamsLineHeld_one": {
     "message": "$COUNT$ angehalten",
@@ -4551,5 +4557,441 @@
         "example": "alex@example.com"
       }
     }
+  },
+  "teamsNoticeKeyFailedNamed": {
+    "message": "$PERSON$ hat $VAULT$ verlassen, hat aber noch den Schlüssel, und Passyble konnte ihn nicht ersetzen. Es versucht es bei jedem Speichern erneut. Bis dahin kann $PERSON$ vielleicht lesen, was du hinzufügst. Füge vorerst nichts Geheimes hinzu. Wenn der Tresor noch einen Verwalter hat, bitte ihn, Passyble zu öffnen.",
+    "description": "As teamsNoticeKeyFailed, with the e-mail address of who left.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyTitle": {
+    "message": "Von $VAULT$ kam eine ältere Kopie",
+    "description": "Popup notice title: the server offered an older copy of a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopySub": {
+    "message": "Sie bleibt geschlossen, bis du sie geprüft hast",
+    "description": "Under teamsOldCopyTitle."
+  },
+  "teamsOldCopyCheck": {
+    "message": "Prüfen",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsOldCopyOpenTitle": {
+    "message": "Ältere Kopie von $VAULT$ öffnen?",
+    "description": "Title of the view about the older copy.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyText": {
+    "message": "Diese Kopie ist älter als die, die dieser Browser schon hatte. Der Grund kann eine wiederhergestellte Sicherung sein, oder jemand, der Änderungen verbirgt.",
+    "description": "First text of that view."
+  },
+  "teamsOldCopyBehind_one": {
+    "message": "$COUNT$ Mitgliederliste älter als die, die dieser Browser kennt",
+    "description": "How much older the copy is.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsOldCopyBehind_other": {
+    "message": "$COUNT$ Mitgliederlisten älter als die, die dieser Browser kennt",
+    "description": "How much older the copy is.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsOldCopyBehindUnknown": {
+    "message": "Dieser Browser kann nicht sagen, wie viel älter sie ist",
+    "description": "Instead of teamsOldCopyBehind."
+  },
+  "teamsOldCopyWritten": {
+    "message": "Gespeichert am $DATE$, sagt die Datei. Niemand bestätigt dieses Datum.",
+    "description": "When the copy was saved, by its own word.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 1, 2026"
+      }
+    }
+  },
+  "teamsOldCopyNotAccepted": {
+    "message": "Keines deiner Geräte hat diese Mitgliederliste bisher akzeptiert. Vergleiche den Fingerabdruck von $PERSON$ am Telefon oder persönlich, bevor du weitermachst.",
+    "description": "Security warning: $PERSON$ signed the list of members.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyKeyReplaced": {
+    "message": "Seit dieser Kopie hat der Tresor einen neuen Schlüssel bekommen. Wer gegangen ist und noch den alten Schlüssel hat, könnte Einträge in dieser Kopie geändert haben, etwa ein Passwort oder eine Website. Frag bei einem anderen Mitglied nach, bevor du etwas daraus verwendest.",
+    "description": "Security warning about the items in the older copy."
+  },
+  "teamsOldCopySignedBy": {
+    "message": "Mitgliederliste signiert von $PERSON$, Fingerabdruck",
+    "description": "Label over a fingerprint.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyOpen": {
+    "message": "Nur zum Lesen öffnen",
+    "description": "Button of that view."
+  },
+  "teamsOldCopyOpenSub": {
+    "message": "Du kannst sie lesen. Nichts darin lässt sich ändern, und nichts wird hochgeladen.",
+    "description": "What teamsOldCopyOpen does."
+  },
+  "teamsOldCopyMakeSub": {
+    "message": "Du entscheidest, wer den Zugriff behält. Danach funktioniert der Tresor wieder für alle, mit dem Inhalt dieser Kopie.",
+    "description": "What teamsNewKeyMake does with an older copy."
+  },
+  "teamsOldCopyOpened": {
+    "message": "$VAULT$ ist zum Lesen geöffnet",
+    "description": "Shown after teamsOldCopyOpen.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyMembers": {
+    "message": "Entscheide für jede Person. Dieser Browser kann nicht sagen, wer seit dieser Kopie entfernt wurde, also hat jemand auf dieser Liste den Zugriff vielleicht schon verloren. Wen du weglässt, bekommt den neuen Schlüssel nie.",
+    "description": "Over the members to decide about."
+  },
+  "teamsOldCopyChoose": {
+    "message": "Wählen",
+    "description": "Empty choice for a member."
+  },
+  "teamsOldCopyKeep": {
+    "message": "Behält Zugriff",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyRemove": {
+    "message": "Verliert Zugriff",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyAccessOf": {
+    "message": "Zugriff von $PERSON$",
+    "description": "Accessible name of that choice.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyChange": {
+    "message": "Deine Änderung wird dabei übernommen: $CHANGE$",
+    "description": "A change to the members this person made earlier.",
+    "placeholders": {
+      "change": {
+        "content": "$1",
+        "example": "Remove bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyUndecided": {
+    "message": "Entscheide zuerst für jede Person",
+    "description": "Said when a member has no choice yet."
+  },
+  "teamsOldCopyCompareFirst": {
+    "message": "Vergleiche zuerst den Fingerabdruck von $PERSON$",
+    "description": "Said when the fingerprint is not ticked as compared.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyManagerUnknown": {
+    "message": "Dieser Browser kann nicht sagen, ob du diesen Tresor noch verwaltest. Falls nicht, folgen die Geräte der anderen Mitglieder deinem neuen Schlüssel nicht.",
+    "description": "Warning in the view that makes a new key."
+  },
+  "teamsOldCopyItemsAgree": {
+    "message": "Mir ist klar, dass Einträge in dieser Kopie geändert sein können",
+    "description": "Checkbox in the view that makes a new key."
+  },
+  "teamsOldCopyItemsFirst": {
+    "message": "Hake zuerst an, dass Einträge in dieser Kopie geändert sein können",
+    "description": "Said when teamsOldCopyItemsAgree is not ticked."
+  },
+  "teamsMemberUnusable": {
+    "message": "Schlüssel nicht verwendbar",
+    "description": "Tag of a member."
+  },
+  "teamsMemberUnusableSub": {
+    "message": "$PERSON$ muss sich erneut bei Passyble anmelden, danach bestätigt ein Verwalter den neuen Schlüssel",
+    "description": "What that member has to do.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsMemberWaiting": {
+    "message": "Wartet auf Update",
+    "description": "Tag of a member on an older Passyble."
+  },
+  "teamsNewKeyTitle": {
+    "message": "Neuen Schlüssel für $VAULT$ erstellen?",
+    "description": "Title of the view that makes a new key for a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNewKeyMake": {
+    "message": "Schlüssel erstellen",
+    "description": "Button of that view."
+  },
+  "teamsNewKeyDone": {
+    "message": "$TARGET$ hat einen neuen Schlüssel bekommen",
+    "description": "Shown after teamsNewKeyMake. $TARGET$ is the vault.",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueTitle": {
+    "message": "Der Schlüssel von $VAULT$ muss ersetzt werden",
+    "description": "Popup notice title.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueSub": {
+    "message": "Jemand, der gegangen ist, hat ihn noch und kann vielleicht lesen, was hinzugefügt wird. Füge nichts Geheimes hinzu, bis ein Verwalter Passyble geöffnet hat.",
+    "description": "Under teamsKeyDueTitle. Security text."
+  },
+  "teamsWaitingNewerList": {
+    "message": "Ein anderes deiner Geräte hat eine neuere Mitgliederliste gesehen. Änderungen bleiben auf diesem Gerät, bis sie ankommt.",
+    "description": "Popup line about a shared vault. Nothing is wrong."
+  },
+  "teamsWaitingManager": {
+    "message": "Der Server hat eine Mitgliederliste, die dieses Gerät abgelehnt hat. Änderungen bleiben auf diesem Gerät, bis die App eines Verwalters die Mitglieder wiederhergestellt hat.",
+    "description": "Popup line about a shared vault."
+  },
+  "teamsWaitingMembersOff": {
+    "message": "Bis dahin lassen sich die Mitglieder nicht ändern",
+    "description": "After teamsWaitingNewerList or teamsWaitingManager."
+  },
+  "teamsRefusedKept": {
+    "message": "Dieser Browser hat eine von $PERSON$ signierte Mitgliederliste abgelehnt. Die Mitglieder von $VAULT$ bleiben, wie sie waren.",
+    "description": "Popup notice line. $PERSON$ signed the list.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsRefusedReplaced": {
+    "message": "Dieser Browser hat eine neue Liste und einen neuen Schlüssel erstellt, damit die anderen Geräte folgen",
+    "description": "Popup notice line after teamsRefusedKept."
+  },
+  "teamsRefusedGaveUp": {
+    "message": "Dieser Browser hatte eine von $PERSON$ signierte Mitgliederliste von $VAULT$. Er hat sie zugunsten der Liste aufgegeben, die die anderen Geräte behalten haben.",
+    "description": "Popup notice line.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "person": {
+        "content": "$2",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedSameTime": {
+    "message": "Zwei Verwalter haben die Mitglieder von $VAULT$ gleichzeitig geändert, und die von $PERSON$ signierte Änderung zählt nicht. Es ist alles in Ordnung.",
+    "description": "Calm popup notice line.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "person": {
+        "content": "$2",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedMembers": {
+    "message": "Nur in jener Liste: $NAMES$. Ein Verwalter kann sie wieder hinzufügen, wenn das so gewollt war.",
+    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsRefusedManagers": {
+    "message": "Verwalter nur in jener Liste: $NAMES$. Ein Verwalter kann ihnen die Rolle wieder geben, wenn das so gewollt war.",
+    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsWhoHasAccess": {
+    "message": "Wer Zugriff hat",
+    "description": "Heading over a list of members."
+  },
+  "teamsYou": {
+    "message": "Du",
+    "description": "Tag of the person's own entry."
+  },
+  "teamsCompared": {
+    "message": "Ich habe verglichen",
+    "description": "Checkbox under a fingerprint."
+  },
+  "teamsNoFingerprint": {
+    "message": "Kein Fingerabdruck zum Vergleichen. Bitte einen Verwalter, die Mitgliederliste erneut zu signieren.",
+    "description": "Instead of a fingerprint."
+  },
+  "teamsKeysChangedWarning": {
+    "message": "Achtung: Das sind nicht die Schlüssel, die du mit $PERSON$ verglichen hast. Jemand gibt sich vielleicht als diese Person aus. Vergleiche den neuen Fingerabdruck mit $PERSON$ am Telefon oder persönlich, bevor du weitermachst.",
+    "description": "Security warning.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsNoUpload": {
+    "message": "Dieser geteilte Tresor kann gerade nicht hochgeladen werden, daher bleibt der Zugriff, wie er ist. Niemand wurde hinzugefügt oder entfernt.",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "teamsChangeAdd": {
+    "message": "$ACCOUNT$ hinzugefügt ($ROLE$)",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeRole": {
+    "message": "$ACCOUNT$ jetzt mit Rolle „$ROLE$“",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeGroup": {
+    "message": "$ACCOUNT$ nach $GROUP$ verschoben",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Sales"
+      }
+    }
+  },
+  "teamsChangeGroupNone": {
+    "message": "$ACCOUNT$ aus der Abteilung genommen",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeKeys": {
+    "message": "Neue Schlüssel für $ACCOUNT$",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeRemove": {
+    "message": "$ACCOUNT$ entfernt",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyReadOnly": {
+    "message": "Das ist eine ältere Kopie des geteilten Tresors, die du nur ansehen kannst. Ein Manager muss sie bestätigen, bevor etwas geändert werden kann.",
+    "description": "Error: something was to be changed or filled from an older copy of a shared vault."
+  },
+  "teamsOldCopyChanged": {
+    "message": "Der geteilte Tresor oder das, was deine Geräte über ihn wissen, hat sich geändert, seit du ihn geprüft hast, daher wurde nichts geändert. Prüfe noch einmal, wer Zugriff hat.",
+    "description": "Error: the older copy that was shown is no longer the one here."
+  },
+  "teamsOldCopyNotNeeded": {
+    "message": "Diese Kopie des geteilten Tresors ist keine ältere. Öffne sie wie gewohnt.",
+    "description": "Shown when the shared vault opens as usual again."
   }
 }

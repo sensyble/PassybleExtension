@@ -448,8 +448,8 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 
 /* An unverified (quarantined) copy: a danger marker on its row; the review view's banner, details and actions. */
 .tag.tag-quarantine { display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 4px; vertical-align: middle; }
-#view-review:not([hidden]) { display: flex; flex-direction: column; height: 530px; padding: 8px var(--gutter) 0; }
-#review-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); overflow: auto; }
+:is(#view-review, #view-oldcopy):not([hidden]) { display: flex; flex-direction: column; height: 530px; padding: 8px var(--gutter) 0; }
+:is(#review-body, #oldcopy-body) { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); overflow: auto; }
 .quarantine-banner { display: flex; gap: 8px; padding: 12px; border-radius: var(--r-lg); background: var(--danger-soft);
   box-shadow: inset 0 0 0 1px var(--danger); color: var(--text); }
 .quarantine-icon { flex: none; color: var(--danger); }
@@ -461,6 +461,20 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 .quarantine-details dd { margin: 0; overflow-wrap: anywhere; user-select: text; }
 .quarantine-details ul { margin: 0; padding: 0; list-style: none; }
 .quarantine-actions { margin-top: auto; padding-bottom: 12px; }
+/* The older copy of a shared vault: all of a text that asks for a decision shows. */
+#oldcopy-heading { white-space: normal; overflow-wrap: anywhere; }
+#oldcopy-body:focus { outline: 0; }
+#oldcopy-body p { margin: 0; font-size: var(--fs-sm); line-height: 1.45; overflow-wrap: anywhere; }
+#oldcopy-body .muted { color: var(--text-2); }
+#oldcopy-body .fingerprint { overflow-wrap: anywhere; user-select: text; font-family: var(--mono); font-size: var(--fs-sm); }
+.oc-members { list-style: none; margin: 0; padding: 0; border-radius: var(--r-card); background: var(--surface); }
+.oc-members li { display: grid; gap: 4px; padding: 8px 12px; }
+.oc-members li + li { border-top: 1px solid var(--border); }
+.oc-members .title { white-space: normal; overflow-wrap: anywhere; font-weight: 600; font-size: var(--fs-md); }
+.oc-members .sub { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.oc-members .tag { display: inline-block; margin-left: 6px; white-space: nowrap; }
+#oldcopy-body .ti-check { align-items: flex-start; font-size: var(--fs-sm); line-height: 1.45; }
+#oldcopy-body .oc-error { color: var(--danger); font-weight: 600; }
 /* The typed kinds (SSH keys, bank accounts, Wi-Fi networks...): detail view, type picker and editor. */
 #view-item:not([hidden]) { display: flex; flex-direction: column; height: 530px; padding: 8px var(--gutter) 0; }
 #item-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }

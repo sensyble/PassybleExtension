@@ -3025,8 +3025,14 @@
     }
   },
   "teamsNoticeKeyFailed": {
-    "message": "Seseorang yang sudah keluar masih memiliki kunci brankas ini, dan Passyble tidak dapat menggantinya. Passyble mencoba lagi setiap kali brankas disimpan.",
-    "description": "Line under Changes to a shared vault: somebody who left still has its key and replacing it failed. Passyble is the product name: keep it in English."
+    "message": "Seorang pengelola yang sudah keluar dari $VAULT$ masih punya kuncinya, dan Passyble tidak bisa menggantinya. Passyble mencoba lagi setiap kali menyimpan. Sampai saat itu, orang tersebut mungkin bisa membaca apa yang Anda tambahkan. Jangan tambahkan hal rahasia dulu. Jika brankas punya pengelola lain, minta mereka membuka Passyble.",
+    "description": "Popup notice line: the shared vault $VAULT$ still has the key somebody who left knows. Security text.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
   },
   "teamsLineHeld_other": {
     "message": "$COUNT$ ditahan",
@@ -4333,5 +4339,431 @@
         "example": "alex@example.com"
       }
     }
+  },
+  "teamsNoticeKeyFailedNamed": {
+    "message": "$PERSON$ sudah keluar dari $VAULT$ tetapi masih punya kuncinya, dan Passyble tidak bisa menggantinya. Passyble mencoba lagi setiap kali menyimpan. Sampai saat itu, $PERSON$ mungkin bisa membaca apa yang Anda tambahkan. Jangan tambahkan hal rahasia dulu. Jika brankas punya pengelola lain, minta mereka membuka Passyble.",
+    "description": "As teamsNoticeKeyFailed, with the e-mail address of who left.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyTitle": {
+    "message": "Salinan lama $VAULT$ ditawarkan",
+    "description": "Popup notice title: the server offered an older copy of a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopySub": {
+    "message": "Salinan ini tetap tertutup sampai Anda memeriksanya",
+    "description": "Under teamsOldCopyTitle."
+  },
+  "teamsOldCopyCheck": {
+    "message": "Periksa",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsOldCopyOpenTitle": {
+    "message": "Buka salinan lama $VAULT$?",
+    "description": "Title of the view about the older copy.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyText": {
+    "message": "Salinan ini lebih lama daripada yang sudah ada di browser ini. Penyebabnya bisa cadangan yang dipulihkan, atau seseorang yang menyembunyikan perubahan.",
+    "description": "First text of that view."
+  },
+  "teamsOldCopyBehind_other": {
+    "message": "$COUNT$ daftar anggota lebih lama daripada yang dikenal browser ini",
+    "description": "How much older the copy is.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsOldCopyBehindUnknown": {
+    "message": "Browser ini tidak bisa memastikan seberapa lama selisihnya",
+    "description": "Instead of teamsOldCopyBehind."
+  },
+  "teamsOldCopyWritten": {
+    "message": "Disimpan pada $DATE$, menurut file. Tanggal itu tidak dikonfirmasi siapa pun.",
+    "description": "When the copy was saved, by its own word.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 1, 2026"
+      }
+    }
+  },
+  "teamsOldCopyNotAccepted": {
+    "message": "Belum ada perangkat Anda yang pernah menerima daftar anggota ini. Bandingkan sidik jari $PERSON$ lewat telepon atau secara langsung sebelum melanjutkan.",
+    "description": "Security warning: $PERSON$ signed the list of members.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyKeyReplaced": {
+    "message": "Brankas sudah mendapat kunci baru sejak salinan ini dibuat. Seseorang yang sudah keluar dan masih punya kunci lama bisa saja mengubah item di salinan ini, misalnya kata sandi atau situs web. Tanyakan kepada anggota lain sebelum memakai apa pun dari salinan ini.",
+    "description": "Security warning about the items in the older copy."
+  },
+  "teamsOldCopySignedBy": {
+    "message": "Daftar anggota ditandatangani oleh $PERSON$, sidik jari",
+    "description": "Label over a fingerprint.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyOpen": {
+    "message": "Buka hanya baca",
+    "description": "Button of that view."
+  },
+  "teamsOldCopyOpenSub": {
+    "message": "Anda bisa membacanya. Isinya tidak bisa diubah dan tidak ada yang diunggah.",
+    "description": "What teamsOldCopyOpen does."
+  },
+  "teamsOldCopyMakeSub": {
+    "message": "Anda menentukan siapa yang tetap punya akses. Setelah itu brankas berfungsi lagi untuk semua orang, dengan isi salinan ini.",
+    "description": "What teamsNewKeyMake does with an older copy."
+  },
+  "teamsOldCopyOpened": {
+    "message": "$VAULT$ terbuka untuk dibaca",
+    "description": "Shown after teamsOldCopyOpen.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyMembers": {
+    "message": "Tentukan untuk setiap orang. Browser ini tidak bisa memastikan siapa yang dihapus sejak salinan ini dibuat, jadi seseorang di daftar ini mungkin sudah kehilangan akses. Orang yang Anda keluarkan tidak akan pernah mendapat kunci baru.",
+    "description": "Over the members to decide about."
+  },
+  "teamsOldCopyChoose": {
+    "message": "Pilih",
+    "description": "Empty choice for a member."
+  },
+  "teamsOldCopyKeep": {
+    "message": "Tetap punya akses",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyRemove": {
+    "message": "Kehilangan akses",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyAccessOf": {
+    "message": "Akses $PERSON$",
+    "description": "Accessible name of that choice.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyChange": {
+    "message": "Perubahan Anda ikut diterapkan: $CHANGE$",
+    "description": "A change to the members this person made earlier.",
+    "placeholders": {
+      "change": {
+        "content": "$1",
+        "example": "Remove bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyUndecided": {
+    "message": "Tentukan dulu untuk setiap orang",
+    "description": "Said when a member has no choice yet."
+  },
+  "teamsOldCopyCompareFirst": {
+    "message": "Bandingkan dulu sidik jari $PERSON$",
+    "description": "Said when the fingerprint is not ticked as compared.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyManagerUnknown": {
+    "message": "Browser ini tidak bisa memastikan apakah Anda masih mengelola brankas ini. Jika tidak lagi, perangkat anggota lain tidak akan mengikuti kunci baru Anda.",
+    "description": "Warning in the view that makes a new key."
+  },
+  "teamsOldCopyItemsAgree": {
+    "message": "Saya tahu bahwa item di salinan ini mungkin sudah diubah",
+    "description": "Checkbox in the view that makes a new key."
+  },
+  "teamsOldCopyItemsFirst": {
+    "message": "Centang dulu bahwa item di salinan ini mungkin sudah diubah",
+    "description": "Said when teamsOldCopyItemsAgree is not ticked."
+  },
+  "teamsMemberUnusable": {
+    "message": "Kunci tidak bisa dipakai",
+    "description": "Tag of a member."
+  },
+  "teamsMemberUnusableSub": {
+    "message": "$PERSON$ harus masuk lagi ke Passyble, lalu pengelola mengonfirmasi kunci barunya",
+    "description": "What that member has to do.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsMemberWaiting": {
+    "message": "Menunggu pembaruan",
+    "description": "Tag of a member on an older Passyble."
+  },
+  "teamsNewKeyTitle": {
+    "message": "Buat kunci baru untuk $VAULT$?",
+    "description": "Title of the view that makes a new key for a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNewKeyMake": {
+    "message": "Buat kunci",
+    "description": "Button of that view."
+  },
+  "teamsNewKeyDone": {
+    "message": "$TARGET$ mendapat kunci baru",
+    "description": "Shown after teamsNewKeyMake. $TARGET$ is the vault.",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueTitle": {
+    "message": "Kunci $VAULT$ harus diganti",
+    "description": "Popup notice title.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueSub": {
+    "message": "Seseorang yang sudah keluar masih memilikinya dan mungkin bisa membaca apa yang ditambahkan. Jangan tambahkan hal rahasia sampai pengelola membuka Passyble.",
+    "description": "Under teamsKeyDueTitle. Security text."
+  },
+  "teamsWaitingNewerList": {
+    "message": "Perangkat Anda yang lain sudah melihat daftar anggota yang lebih baru. Perubahan tetap di perangkat ini sampai daftar itu tiba.",
+    "description": "Popup line about a shared vault. Nothing is wrong."
+  },
+  "teamsWaitingManager": {
+    "message": "Server memiliki daftar anggota yang ditolak perangkat ini. Perubahan tetap di perangkat ini sampai aplikasi pengelola mengembalikan para anggota.",
+    "description": "Popup line about a shared vault."
+  },
+  "teamsWaitingMembersOff": {
+    "message": "Sampai saat itu anggota tidak bisa diubah",
+    "description": "After teamsWaitingNewerList or teamsWaitingManager."
+  },
+  "teamsRefusedKept": {
+    "message": "Browser ini menolak daftar anggota yang ditandatangani $PERSON$. Anggota $VAULT$ tetap seperti semula.",
+    "description": "Popup notice line. $PERSON$ signed the list.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsRefusedReplaced": {
+    "message": "Browser ini membuat daftar dan kunci baru agar perangkat lain mengikutinya",
+    "description": "Popup notice line after teamsRefusedKept."
+  },
+  "teamsRefusedGaveUp": {
+    "message": "Browser ini punya daftar anggota $VAULT$ yang ditandatangani $PERSON$. Browser ini melepasnya demi daftar yang dipertahankan perangkat lain.",
+    "description": "Popup notice line.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "person": {
+        "content": "$2",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedSameTime": {
+    "message": "Dua pengelola mengubah anggota $VAULT$ pada saat yang sama, dan perubahan yang ditandatangani $PERSON$ tidak berlaku. Semuanya baik-baik saja.",
+    "description": "Calm popup notice line.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "person": {
+        "content": "$2",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedMembers": {
+    "message": "Hanya di daftar itu: $NAMES$. Pengelola bisa menambahkan mereka lagi jika memang disengaja.",
+    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsRefusedManagers": {
+    "message": "Pengelola hanya di daftar itu: $NAMES$. Pengelola bisa mengembalikan peran mereka jika memang disengaja.",
+    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsWhoHasAccess": {
+    "message": "Siapa yang memiliki akses",
+    "description": "Heading over a list of members."
+  },
+  "teamsYou": {
+    "message": "Anda",
+    "description": "Tag of the person's own entry."
+  },
+  "teamsCompared": {
+    "message": "Saya sudah membandingkannya",
+    "description": "Checkbox under a fingerprint."
+  },
+  "teamsNoFingerprint": {
+    "message": "Tidak ada sidik jari untuk dibandingkan. Minta pengelola menandatangani ulang daftar anggota.",
+    "description": "Instead of a fingerprint."
+  },
+  "teamsKeysChangedWarning": {
+    "message": "Perhatian: ini bukan kunci yang Anda bandingkan dengan $PERSON$ sebelumnya. Mungkin ada yang menyamar sebagai mereka. Bandingkan sidik jari baru dengan $PERSON$ lewat telepon atau langsung sebelum melanjutkan.",
+    "description": "Security warning.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsNoUpload": {
+    "message": "Brankas bersama ini belum dapat diunggah saat ini, jadi akses tetap seperti semula. Tidak ada yang ditambahkan atau dihapus.",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "teamsChangeAdd": {
+    "message": "$ACCOUNT$ ditambahkan ($ROLE$)",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeRole": {
+    "message": "$ACCOUNT$ sekarang $ROLE$",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeGroup": {
+    "message": "$ACCOUNT$ dipindahkan ke $GROUP$",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Sales"
+      }
+    }
+  },
+  "teamsChangeGroupNone": {
+    "message": "$ACCOUNT$ dikeluarkan dari departemennya",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeKeys": {
+    "message": "Kunci baru untuk $ACCOUNT$",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeRemove": {
+    "message": "$ACCOUNT$ dikeluarkan",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyReadOnly": {
+    "message": "Ini salinan lama brankas bersama yang hanya dapat dilihat. Seorang pengelola harus mengonfirmasinya sebelum ada yang dapat diubah.",
+    "description": "Error: something was to be changed or filled from an older copy of a shared vault."
+  },
+  "teamsOldCopyChanged": {
+    "message": "Brankas bersama ini, atau yang diketahui perangkat Anda tentangnya, berubah sejak Anda memeriksanya, jadi tidak ada yang diubah. Periksa lagi siapa yang memiliki akses.",
+    "description": "Error: the older copy that was shown is no longer the one here."
+  },
+  "teamsOldCopyNotNeeded": {
+    "message": "Salinan brankas bersama ini bukan salinan lama. Buka seperti biasa.",
+    "description": "Shown when the shared vault opens as usual again."
   }
 }

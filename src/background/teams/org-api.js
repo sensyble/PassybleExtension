@@ -95,6 +95,8 @@ export function createOrgApi({ account, fetch: fetchFn = (...a) => globalThis.fe
     keys: () => call('GET', '/v1/keys'),
     putKeys: (keys) => call('PUT', '/v1/keys', keys),
     cloudDevice: (deviceName) => call('POST', '/v1/cloud/devices', { device_name: String(deviceName || '').slice(0, 80) }),
+    /** The organisation's people (`account_id`, `email`), for any member. */
+    members: (org) => call('GET', `/v1/orgs/${seg(org)}/members`),
     orgVaults: (org) => call('GET', `/v1/orgs/${seg(org)}/vaults`),
     confirmations: (org) => call('GET', `/v1/orgs/${seg(org)}/confirmations`),
     confirm: (org, accountId, fingerprint) => call('POST', `/v1/orgs/${seg(org)}/confirmations`, { account_id: String(accountId), fingerprint: String(fingerprint) }),

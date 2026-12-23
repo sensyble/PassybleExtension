@@ -3025,8 +3025,14 @@
     }
   },
   "teamsNoticeKeyFailed": {
-    "message": "已离开的人仍持有此密码库的密钥，而 Passyble 未能更换它。每次保存此密码库时都会再试一次。",
-    "description": "Line under Changes to a shared vault: somebody who left still has its key and replacing it failed. Passyble is the product name: keep it in English."
+    "message": "一位已离开 $VAULT$ 的管理者仍持有其密钥，Passyble 未能更换密钥。每次保存时都会重试。在此之前，对方可能仍能读取你添加的内容。目前请勿添加任何机密内容。如果此密码库还有其他管理者，请他们打开 Passyble。",
+    "description": "Popup notice line: the shared vault $VAULT$ still has the key somebody who left knows. Security text.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
   },
   "teamsLineHeld_other": {
     "message": "$COUNT$ 个已暂停",
@@ -4333,5 +4339,431 @@
         "example": "alex@example.com"
       }
     }
+  },
+  "teamsNoticeKeyFailedNamed": {
+    "message": "$PERSON$ 已离开 $VAULT$，但仍持有其密钥，Passyble 未能更换密钥。每次保存时都会重试。在此之前，$PERSON$ 可能仍能读取你添加的内容。目前请勿添加任何机密内容。如果此密码库还有其他管理者，请他们打开 Passyble。",
+    "description": "As teamsNoticeKeyFailed, with the e-mail address of who left.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyTitle": {
+    "message": "收到 $VAULT$ 的较旧副本",
+    "description": "Popup notice title: the server offered an older copy of a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopySub": {
+    "message": "在你检查之前不会打开",
+    "description": "Under teamsOldCopyTitle."
+  },
+  "teamsOldCopyCheck": {
+    "message": "检查",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsOldCopyOpenTitle": {
+    "message": "要打开 $VAULT$ 的较旧副本吗？",
+    "description": "Title of the view about the older copy.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyText": {
+    "message": "此副本比此浏览器上已有的更旧。原因可能是恢复了备份，也可能是有人在隐藏更改。",
+    "description": "First text of that view."
+  },
+  "teamsOldCopyBehind_other": {
+    "message": "比此浏览器所知的成员列表旧 $COUNT$ 个版本",
+    "description": "How much older the copy is.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsOldCopyBehindUnknown": {
+    "message": "此浏览器无法判断它旧了多少",
+    "description": "Instead of teamsOldCopyBehind."
+  },
+  "teamsOldCopyWritten": {
+    "message": "文件显示保存于 $DATE$。此日期未经任何人确认。",
+    "description": "When the copy was saved, by its own word.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 1, 2026"
+      }
+    }
+  },
+  "teamsOldCopyNotAccepted": {
+    "message": "你的任何设备此前都未接受过此成员列表。继续之前，请通过电话或当面与 $PERSON$ 核对指纹。",
+    "description": "Security warning: $PERSON$ signed the list of members.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyKeyReplaced": {
+    "message": "此副本生成后，密码库已更换新密钥。已离开但仍持有旧密钥的人可能更改了此副本中的内容，例如密码或网站。使用其中任何内容前，请先向其他成员核实。",
+    "description": "Security warning about the items in the older copy."
+  },
+  "teamsOldCopySignedBy": {
+    "message": "成员列表由 $PERSON$ 签署，指纹",
+    "description": "Label over a fingerprint.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyOpen": {
+    "message": "以只读方式打开",
+    "description": "Button of that view."
+  },
+  "teamsOldCopyOpenSub": {
+    "message": "你可以查看内容。其中内容无法更改，也不会上传任何内容。",
+    "description": "What teamsOldCopyOpen does."
+  },
+  "teamsOldCopyMakeSub": {
+    "message": "由你决定谁保留访问权限。之后，密码库将以此副本的内容重新供所有人使用。",
+    "description": "What teamsNewKeyMake does with an older copy."
+  },
+  "teamsOldCopyOpened": {
+    "message": "$VAULT$ 已以只读方式打开",
+    "description": "Shown after teamsOldCopyOpen.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyMembers": {
+    "message": "请逐一决定。此浏览器无法判断此副本生成后谁被移除，因此列表中可能有人已失去访问权限。被你排除的人永远不会获得新密钥。",
+    "description": "Over the members to decide about."
+  },
+  "teamsOldCopyChoose": {
+    "message": "选择",
+    "description": "Empty choice for a member."
+  },
+  "teamsOldCopyKeep": {
+    "message": "保留访问权限",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyRemove": {
+    "message": "失去访问权限",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyAccessOf": {
+    "message": "$PERSON$ 的访问权限",
+    "description": "Accessible name of that choice.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyChange": {
+    "message": "你的更改将一并应用：$CHANGE$",
+    "description": "A change to the members this person made earlier.",
+    "placeholders": {
+      "change": {
+        "content": "$1",
+        "example": "Remove bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyUndecided": {
+    "message": "请先对每个人做出决定",
+    "description": "Said when a member has no choice yet."
+  },
+  "teamsOldCopyCompareFirst": {
+    "message": "请先核对 $PERSON$ 的指纹",
+    "description": "Said when the fingerprint is not ticked as compared.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyManagerUnknown": {
+    "message": "此浏览器无法判断你是否仍是此密码库的管理者。如果已不是，其他成员的设备不会采用你的新密钥。",
+    "description": "Warning in the view that makes a new key."
+  },
+  "teamsOldCopyItemsAgree": {
+    "message": "我知道此副本中的内容可能已被更改",
+    "description": "Checkbox in the view that makes a new key."
+  },
+  "teamsOldCopyItemsFirst": {
+    "message": "请先勾选确认此副本中的内容可能已被更改",
+    "description": "Said when teamsOldCopyItemsAgree is not ticked."
+  },
+  "teamsMemberUnusable": {
+    "message": "密钥无法使用",
+    "description": "Tag of a member."
+  },
+  "teamsMemberUnusableSub": {
+    "message": "$PERSON$ 需要重新登录 Passyble，然后由管理者确认新密钥",
+    "description": "What that member has to do.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsMemberWaiting": {
+    "message": "等待更新",
+    "description": "Tag of a member on an older Passyble."
+  },
+  "teamsNewKeyTitle": {
+    "message": "要为 $VAULT$ 创建新密钥吗？",
+    "description": "Title of the view that makes a new key for a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNewKeyMake": {
+    "message": "创建密钥",
+    "description": "Button of that view."
+  },
+  "teamsNewKeyDone": {
+    "message": "$TARGET$ 已更换新密钥",
+    "description": "Shown after teamsNewKeyMake. $TARGET$ is the vault.",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueTitle": {
+    "message": "$VAULT$ 的密钥需要更换",
+    "description": "Popup notice title.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueSub": {
+    "message": "已离开的人仍持有该密钥，可能仍能读取新添加的内容。在管理者打开 Passyble 之前，请勿添加任何机密内容。",
+    "description": "Under teamsKeyDueTitle. Security text."
+  },
+  "teamsWaitingNewerList": {
+    "message": "你的另一台设备已看到更新的成员列表。在该列表到达之前，更改仅保留在此设备上。",
+    "description": "Popup line about a shared vault. Nothing is wrong."
+  },
+  "teamsWaitingManager": {
+    "message": "服务器上有一份被此设备拒绝的成员列表。在管理者的应用恢复成员之前，更改仅保留在此设备上。",
+    "description": "Popup line about a shared vault."
+  },
+  "teamsWaitingMembersOff": {
+    "message": "在此之前无法更改成员",
+    "description": "After teamsWaitingNewerList or teamsWaitingManager."
+  },
+  "teamsRefusedKept": {
+    "message": "此浏览器拒绝了由 $PERSON$ 签署的成员列表。$VAULT$ 的成员保持不变。",
+    "description": "Popup notice line. $PERSON$ signed the list.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsRefusedReplaced": {
+    "message": "此浏览器已创建新列表和新密钥，其他设备会随之更新",
+    "description": "Popup notice line after teamsRefusedKept."
+  },
+  "teamsRefusedGaveUp": {
+    "message": "此浏览器曾有一份由 $PERSON$ 签署的 $VAULT$ 成员列表。它已放弃该列表，改用其他设备保留的列表。",
+    "description": "Popup notice line.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "person": {
+        "content": "$2",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedSameTime": {
+    "message": "两位管理者同时更改了 $VAULT$ 的成员，由 $PERSON$ 签署的更改未生效。一切正常。",
+    "description": "Calm popup notice line.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "person": {
+        "content": "$2",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedMembers": {
+    "message": "仅在该列表中：$NAMES$。如果这是有意的更改，管理者可以重新添加他们。",
+    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsRefusedManagers": {
+    "message": "仅在该列表中为管理者：$NAMES$。如果这是有意的更改，管理者可以恢复其角色。",
+    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsWhoHasAccess": {
+    "message": "谁有访问权限",
+    "description": "Heading over a list of members."
+  },
+  "teamsYou": {
+    "message": "你",
+    "description": "Tag of the person's own entry."
+  },
+  "teamsCompared": {
+    "message": "我已核对",
+    "description": "Checkbox under a fingerprint."
+  },
+  "teamsNoFingerprint": {
+    "message": "没有可核对的指纹。请让管理者重新签名成员列表。",
+    "description": "Instead of a fingerprint."
+  },
+  "teamsKeysChangedWarning": {
+    "message": "注意：这些不是你之前与 $PERSON$ 核对过的密钥。可能有人在冒充对方。继续之前，请通过电话或当面与 $PERSON$ 核对新的指纹。",
+    "description": "Security warning.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsNoUpload": {
+    "message": "此共享密码库目前无法上传，因此访问权限保持不变。没有添加或移除任何人。",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "teamsChangeAdd": {
+    "message": "已添加 $ACCOUNT$（$ROLE$）",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeRole": {
+    "message": "$ACCOUNT$ 的角色现为 $ROLE$",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeGroup": {
+    "message": "$ACCOUNT$ 已移至 $GROUP$",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Sales"
+      }
+    }
+  },
+  "teamsChangeGroupNone": {
+    "message": "$ACCOUNT$ 已移出其部门",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeKeys": {
+    "message": "$ACCOUNT$ 的新密钥",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeRemove": {
+    "message": "已移除 $ACCOUNT$",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyReadOnly": {
+    "message": "这是此共享密码库的旧副本，只能查看。需要管理者确认后才能进行更改。",
+    "description": "Error: something was to be changed or filled from an older copy of a shared vault."
+  },
+  "teamsOldCopyChanged": {
+    "message": "你检查之后，此共享密码库或你的设备对它的记录已更改，因此未做任何更改。请重新检查谁有访问权限。",
+    "description": "Error: the older copy that was shown is no longer the one here."
+  },
+  "teamsOldCopyNotNeeded": {
+    "message": "此共享密码库的副本并不是旧副本。请照常打开。",
+    "description": "Shown when the shared vault opens as usual again."
   }
 }

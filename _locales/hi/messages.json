@@ -3198,8 +3198,14 @@
     }
   },
   "teamsNoticeKeyFailed": {
-    "message": "जा चुके किसी व्यक्ति के पास अभी भी इस वॉल्ट की कुंजी है और Passyble उसे बदल नहीं सका। वॉल्ट हर बार सेव होने पर वह दोबारा कोशिश करता है।",
-    "description": "Line under Changes to a shared vault: somebody who left still has its key and replacing it failed. Passyble is the product name: keep it in English."
+    "message": "$VAULT$ छोड़ चुके एक मैनेजर के पास इसकी कुंजी अब भी है और Passyble उसे बदल नहीं सका। हर बार सेव करने पर यह फिर कोशिश करता है। तब तक वे शायद वह पढ़ सकते हैं जो आप जोड़ते हैं। अभी कुछ भी गोपनीय न जोड़ें। अगर वॉल्ट का कोई और मैनेजर है, तो उनसे Passyble खोलने को कहें।",
+    "description": "Popup notice line: the shared vault $VAULT$ still has the key somebody who left knows. Security text.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
   },
   "teamsLineHeld_one": {
     "message": "$COUNT$ रोका गया",
@@ -4551,5 +4557,441 @@
         "example": "alex@example.com"
       }
     }
+  },
+  "teamsNoticeKeyFailedNamed": {
+    "message": "$PERSON$ ने $VAULT$ छोड़ दिया है, लेकिन उनके पास इसकी कुंजी अब भी है और Passyble उसे बदल नहीं सका। हर बार सेव करने पर यह फिर कोशिश करता है। तब तक $PERSON$ शायद वह पढ़ सकते हैं जो आप जोड़ते हैं। अभी कुछ भी गोपनीय न जोड़ें। अगर वॉल्ट का कोई और मैनेजर है, तो उनसे Passyble खोलने को कहें।",
+    "description": "As teamsNoticeKeyFailed, with the e-mail address of who left.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyTitle": {
+    "message": "$VAULT$ की एक पुरानी कॉपी मिली",
+    "description": "Popup notice title: the server offered an older copy of a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopySub": {
+    "message": "आपके जाँचने तक यह बंद रहेगी",
+    "description": "Under teamsOldCopyTitle."
+  },
+  "teamsOldCopyCheck": {
+    "message": "जाँचें",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsOldCopyOpenTitle": {
+    "message": "$VAULT$ की पुरानी कॉपी खोलें?",
+    "description": "Title of the view about the older copy.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyText": {
+    "message": "यह कॉपी इस ब्राउज़र में पहले से मौजूद कॉपी से पुरानी है। वजह रिस्टोर किया गया बैकअप हो सकता है, या कोई बदलाव छिपा रहा है।",
+    "description": "First text of that view."
+  },
+  "teamsOldCopyBehind_one": {
+    "message": "इस ब्राउज़र की जानी हुई सूची से $COUNT$ सदस्य सूची पुरानी",
+    "description": "How much older the copy is.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsOldCopyBehind_other": {
+    "message": "इस ब्राउज़र की जानी हुई सूची से $COUNT$ सदस्य सूचियाँ पुरानी",
+    "description": "How much older the copy is.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsOldCopyBehindUnknown": {
+    "message": "यह ब्राउज़र नहीं बता सकता कि यह कितनी पुरानी है",
+    "description": "Instead of teamsOldCopyBehind."
+  },
+  "teamsOldCopyWritten": {
+    "message": "फ़ाइल के अनुसार $DATE$ को सेव की गई। इस तारीख की पुष्टि कोई नहीं करता।",
+    "description": "When the copy was saved, by its own word.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 1, 2026"
+      }
+    }
+  },
+  "teamsOldCopyNotAccepted": {
+    "message": "आपके किसी भी डिवाइस ने यह सदस्य सूची पहले स्वीकार नहीं की है। आगे बढ़ने से पहले $PERSON$ का फ़िंगरप्रिंट कॉल पर या मिलकर मिलाएं।",
+    "description": "Security warning: $PERSON$ signed the list of members.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyKeyReplaced": {
+    "message": "इस कॉपी के बाद वॉल्ट को नई कुंजी मिल चुकी है। छोड़कर जा चुका कोई व्यक्ति, जिसके पास पुरानी कुंजी अब भी है, इस कॉपी के आइटम बदल सकता था, जैसे पासवर्ड या वेबसाइट। इसमें से कुछ भी इस्तेमाल करने से पहले किसी दूसरे सदस्य से पूछें।",
+    "description": "Security warning about the items in the older copy."
+  },
+  "teamsOldCopySignedBy": {
+    "message": "सदस्य सूची $PERSON$ ने साइन की, फ़िंगरप्रिंट",
+    "description": "Label over a fingerprint.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyOpen": {
+    "message": "सिर्फ़ पढ़ने के लिए खोलें",
+    "description": "Button of that view."
+  },
+  "teamsOldCopyOpenSub": {
+    "message": "आप इसे पढ़ सकते हैं। इसमें कुछ बदला नहीं जा सकता और कुछ अपलोड नहीं होता।",
+    "description": "What teamsOldCopyOpen does."
+  },
+  "teamsOldCopyMakeSub": {
+    "message": "आप तय करते हैं कि किसका एक्सेस बना रहे। फिर वॉल्ट इस कॉपी की सामग्री के साथ सबके लिए दोबारा काम करता है।",
+    "description": "What teamsNewKeyMake does with an older copy."
+  },
+  "teamsOldCopyOpened": {
+    "message": "$VAULT$ पढ़ने के लिए खुला है",
+    "description": "Shown after teamsOldCopyOpen.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyMembers": {
+    "message": "हर व्यक्ति के बारे में तय करें। यह ब्राउज़र नहीं बता सकता कि इस कॉपी के बाद किसे हटाया गया, इसलिए इस सूची में किसी का एक्सेस पहले ही जा चुका हो सकता है। जिसे आप छोड़ देंगे, उसे नई कुंजी कभी नहीं मिलेगी।",
+    "description": "Over the members to decide about."
+  },
+  "teamsOldCopyChoose": {
+    "message": "चुनें",
+    "description": "Empty choice for a member."
+  },
+  "teamsOldCopyKeep": {
+    "message": "एक्सेस बना रहेगा",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyRemove": {
+    "message": "एक्सेस हट जाएगा",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyAccessOf": {
+    "message": "$PERSON$ का एक्सेस",
+    "description": "Accessible name of that choice.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyChange": {
+    "message": "आपका बदलाव इसके साथ लागू होगा: $CHANGE$",
+    "description": "A change to the members this person made earlier.",
+    "placeholders": {
+      "change": {
+        "content": "$1",
+        "example": "Remove bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyUndecided": {
+    "message": "पहले हर व्यक्ति के बारे में तय करें",
+    "description": "Said when a member has no choice yet."
+  },
+  "teamsOldCopyCompareFirst": {
+    "message": "पहले $PERSON$ का फ़िंगरप्रिंट मिलाएं",
+    "description": "Said when the fingerprint is not ticked as compared.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyManagerUnknown": {
+    "message": "यह ब्राउज़र नहीं बता सकता कि आप अब भी इस वॉल्ट के मैनेजर हैं या नहीं। अगर नहीं हैं, तो दूसरे सदस्यों के डिवाइस आपकी नई कुंजी नहीं अपनाएंगे।",
+    "description": "Warning in the view that makes a new key."
+  },
+  "teamsOldCopyItemsAgree": {
+    "message": "मुझे पता है कि इस कॉपी के आइटम बदले गए हो सकते हैं",
+    "description": "Checkbox in the view that makes a new key."
+  },
+  "teamsOldCopyItemsFirst": {
+    "message": "पहले टिक करें कि इस कॉपी के आइटम बदले गए हो सकते हैं",
+    "description": "Said when teamsOldCopyItemsAgree is not ticked."
+  },
+  "teamsMemberUnusable": {
+    "message": "कुंजी इस्तेमाल नहीं हो सकती",
+    "description": "Tag of a member."
+  },
+  "teamsMemberUnusableSub": {
+    "message": "$PERSON$ को Passyble में दोबारा साइन इन करना होगा, फिर कोई मैनेजर नई कुंजी की पुष्टि करेगा",
+    "description": "What that member has to do.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsMemberWaiting": {
+    "message": "अपडेट का इंतज़ार",
+    "description": "Tag of a member on an older Passyble."
+  },
+  "teamsNewKeyTitle": {
+    "message": "$VAULT$ के लिए नई कुंजी बनाएं?",
+    "description": "Title of the view that makes a new key for a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNewKeyMake": {
+    "message": "कुंजी बनाएं",
+    "description": "Button of that view."
+  },
+  "teamsNewKeyDone": {
+    "message": "$TARGET$ को नई कुंजी मिली",
+    "description": "Shown after teamsNewKeyMake. $TARGET$ is the vault.",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueTitle": {
+    "message": "$VAULT$ की कुंजी बदलनी होगी",
+    "description": "Popup notice title.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueSub": {
+    "message": "छोड़कर जा चुके किसी व्यक्ति के पास यह अब भी है और वह शायद जोड़ी गई चीज़ें पढ़ सकता है। जब तक कोई मैनेजर Passyble न खोले, कुछ भी गोपनीय न जोड़ें।",
+    "description": "Under teamsKeyDueTitle. Security text."
+  },
+  "teamsWaitingNewerList": {
+    "message": "आपके किसी दूसरे डिवाइस ने ज़्यादा नई सदस्य सूची देखी है। उसके आने तक बदलाव इसी डिवाइस पर रहेंगे।",
+    "description": "Popup line about a shared vault. Nothing is wrong."
+  },
+  "teamsWaitingManager": {
+    "message": "सर्वर पर एक ऐसी सदस्य सूची है जिसे इस डिवाइस ने अस्वीकार किया। जब तक किसी मैनेजर का ऐप सदस्यों को वापस नहीं लाता, बदलाव इसी डिवाइस पर रहेंगे।",
+    "description": "Popup line about a shared vault."
+  },
+  "teamsWaitingMembersOff": {
+    "message": "तब तक सदस्य बदले नहीं जा सकते",
+    "description": "After teamsWaitingNewerList or teamsWaitingManager."
+  },
+  "teamsRefusedKept": {
+    "message": "इस ब्राउज़र ने $PERSON$ की साइन की हुई सदस्य सूची अस्वीकार की। $VAULT$ के सदस्य पहले जैसे ही रहेंगे।",
+    "description": "Popup notice line. $PERSON$ signed the list.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsRefusedReplaced": {
+    "message": "इस ब्राउज़र ने नई सूची और नई कुंजी बनाई, ताकि दूसरे डिवाइस उन्हें अपनाएं",
+    "description": "Popup notice line after teamsRefusedKept."
+  },
+  "teamsRefusedGaveUp": {
+    "message": "इस ब्राउज़र में $VAULT$ की $PERSON$ की साइन की हुई सदस्य सूची थी। दूसरे डिवाइसों ने जो सूची रखी, उसके लिए इसने वह छोड़ दी।",
+    "description": "Popup notice line.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "person": {
+        "content": "$2",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedSameTime": {
+    "message": "दो मैनेजरों ने $VAULT$ के सदस्य एक साथ बदले, और $PERSON$ का साइन किया हुआ बदलाव लागू नहीं हुआ। सब कुछ ठीक है।",
+    "description": "Calm popup notice line.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "person": {
+        "content": "$2",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedMembers": {
+    "message": "सिर्फ़ उस सूची में: $NAMES$। अगर ऐसा ही चाहा गया था, तो कोई मैनेजर उन्हें फिर से जोड़ सकता है।",
+    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsRefusedManagers": {
+    "message": "सिर्फ़ उस सूची में मैनेजर: $NAMES$। अगर ऐसा ही चाहा गया था, तो कोई मैनेजर उन्हें भूमिका वापस दे सकता है।",
+    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsWhoHasAccess": {
+    "message": "किसके पास एक्सेस है",
+    "description": "Heading over a list of members."
+  },
+  "teamsYou": {
+    "message": "आप",
+    "description": "Tag of the person's own entry."
+  },
+  "teamsCompared": {
+    "message": "मैंने मिला लिया",
+    "description": "Checkbox under a fingerprint."
+  },
+  "teamsNoFingerprint": {
+    "message": "मिलाने के लिए कोई फ़िंगरप्रिंट नहीं है। किसी मैनेजर से सदस्य सूची पर दोबारा हस्ताक्षर करने को कहें।",
+    "description": "Instead of a fingerprint."
+  },
+  "teamsKeysChangedWarning": {
+    "message": "सावधान: ये वे कुंजियाँ नहीं हैं जिन्हें आपने $PERSON$ के साथ मिलाया था। हो सकता है कोई उनका रूप धरकर आया हो। आगे बढ़ने से पहले नया फ़िंगरप्रिंट $PERSON$ के साथ फ़ोन पर या आमने-सामने मिलाएं।",
+    "description": "Security warning.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsNoUpload": {
+    "message": "यह साझा वॉल्ट अभी अपलोड नहीं हो सकता, इसलिए एक्सेस जैसा था वैसा ही है। न किसी को जोड़ा गया, न हटाया गया।",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "teamsChangeAdd": {
+    "message": "$ACCOUNT$ जोड़े गए ($ROLE$)",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeRole": {
+    "message": "$ACCOUNT$ की भूमिका अब: $ROLE$",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeGroup": {
+    "message": "$ACCOUNT$ को $GROUP$ में ले जाया गया",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Sales"
+      }
+    }
+  },
+  "teamsChangeGroupNone": {
+    "message": "$ACCOUNT$ को उनके विभाग से निकाला गया",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeKeys": {
+    "message": "$ACCOUNT$ के लिए नई कुंजियां",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeRemove": {
+    "message": "$ACCOUNT$ हटाए गए",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyReadOnly": {
+    "message": "यह साझा वॉल्ट की पुरानी कॉपी है, जिसे सिर्फ़ देखा जा सकता है। कुछ भी बदलने से पहले किसी मैनेजर को इसकी पुष्टि करनी होगी।",
+    "description": "Error: something was to be changed or filled from an older copy of a shared vault."
+  },
+  "teamsOldCopyChanged": {
+    "message": "आपके देखने के बाद यह साझा वॉल्ट या इसके बारे में आपके डिवाइस की जानकारी बदल गई है, इसलिए कुछ भी नहीं बदला गया। फिर से देखें कि किसके पास एक्सेस है।",
+    "description": "Error: the older copy that was shown is no longer the one here."
+  },
+  "teamsOldCopyNotNeeded": {
+    "message": "साझा वॉल्ट की यह कॉपी पुरानी नहीं है। इसे हमेशा की तरह खोलें।",
+    "description": "Shown when the shared vault opens as usual again."
   }
 }

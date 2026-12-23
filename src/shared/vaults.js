@@ -158,6 +158,11 @@ const TEAMS_ERROR_KEYS = Object.freeze({
   network: 'teamsErrNetwork',
   busy: 'teamsErrNetwork',
   internal: 'teamsErrInternal',
+  // The server has a members list the core refused; the vault stays closed or keeps its changes here.
+  members_refused: 'teamsWaitingManager',
+  manager: 'teamsWaitingManager',
+  newer_list: 'teamsWaitingNewerList',
+  no_upload: 'teamsNoUpload',
 });
 
 export function teamsErrorKey(code) {

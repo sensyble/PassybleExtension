@@ -27,6 +27,7 @@ import { mountNoteViewer } from './note-viewer.js';
 import { mountItemViewer } from './item-viewer.js';
 import { filterLabel, kindIcon, kindLabel, subtitle as typedSubtitle } from '../shared/item-types.js';
 import { isQuarantined, mountQuarantineReview, quarantineMarker } from './quarantine.js';
+import { mountOldCopy } from './old-copy.js';
 import { mountVaultSwitch } from './vault-switch.js';
 
 applyI18n(document);
@@ -36,7 +37,7 @@ fillWordmark(document.getElementById('logo'));
 const $ = (id) => document.getElementById(id);
 
 $('main').addEventListener('scroll', () => $('main').classList.toggle('scrolled', $('main').scrollTop > 0), { passive: true });
-const views = ['loading', 'locked', 'offline', 'list', 'server', 'quick', 'edit', 'novault', 'ask', 'update', 'readonly', 'qa', 'note', 'review', 'item'];
+const views = ['loading', 'locked', 'offline', 'list', 'server', 'quick', 'edit', 'novault', 'ask', 'update', 'readonly', 'qa', 'note', 'review', 'oldcopy', 'item'];
 let currentView = 'loading';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const R = 6;
@@ -103,6 +104,7 @@ function show(view) {
   if (view !== 'item' && itemViewer?.isOpen) itemViewer.clear();
   // An unverified copy's review is read again each time it opens (its version must be the one shown).
   if (view !== 'review' && quarantineReview?.isOpen) quarantineReview.clear();
+  if (view !== 'oldcopy' && oldCopy?.isOpen) oldCopy.clear();
 }
 
 /** The app's windows hang, but it answers: said above what still works. */
@@ -459,7 +461,7 @@ function renderBrowserTeams(model, raw) {
     $('list').before(el('div', { id: 'teams-line', class: 'teams-line', role: 'status' },
       icon('user'), el('span', { class: 'grow' }, parts.join(' · ')), consoleBtn));
   }
-  const notices = noticeRows(raw);
+  const notices = [...vaultRows(raw), ...noticeRows(raw)];
   if (notices.length) $('list').before(el('ul', { id: 'teams-notices', class: 'teams-confirm', 'aria-label': t('teamsNotices') }, ...notices));
   const signers = signerRows(raw);
   if (signers.length) $('list').before(el('ul', { id: 'teams-signers', class: 'teams-confirm', 'aria-label': t('teamsSignerList') }, ...signers));
@@ -487,7 +489,9 @@ function renderBrowserTeams(model, raw) {
     return el('li', { class: `teams-confirm-row${changed ? ' warn' : ''}`, role: changed ? 'alert' : null },
       el('span', { class: 'title' }, person),
       changed ? el('span', { class: 'sub warn-text' }, t('teamsKeysChanged', person)) : null,
-      el('span', { class: 'sub' }, t('teamsConfirmHint')), input, go);
+      // Members can't be changed while a newer list, or a manager, is waited for.
+      p.waiting_for ? [p.waiting_for === 'manager' ? 'teamsWaitingManager' : 'teamsWaitingNewerList', 'teamsWaitingMembersOff'].map((k) => el('span', { class: 'sub' }, t(k)))
+        : [el('span', { class: 'sub' }, t('teamsConfirmHint')), input, go]);
   });
   $('list').before(el('ul', { id: 'teams-confirm', class: 'teams-confirm', 'aria-label': t('teamsConfirmList') }, ...rows));
 }
@@ -501,17 +505,49 @@ function noticeText(n) {
     case 'rotated': return t('teamsNoticeRotated');
     case 'lost_access': return tp('teamsNoticeLostAccess', count);
     case 'unsigned_key': return tp('teamsNoticeUnsigned', count);
-    case 'key_failed': return t('teamsNoticeKeyFailed');
+    case 'key_failed': return n.left ? t('teamsNoticeKeyFailedNamed', n.left, n.name) : t('teamsNoticeKeyFailed', n.name);
     default: return '';
   }
 }
 
-const WARN_NOTICES = new Set(['dropped', 'lost_access', 'unsigned_key', 'key_failed']);
+/** The lines of one notice: a refused members list names who signed it and who was only in it. */
+function noticeLines(n) {
+  if (n.kind === 'unusable_key') return (n.people || []).map((person) => t('teamsMemberUnusableSub', person));
+  if (n.kind !== 'refused') return [noticeText(n)].filter(Boolean);
+  const first = n.same_time ? t('teamsRefusedSameTime', n.name, n.signed_by)
+    : n.kept_ours ? t('teamsRefusedKept', n.signed_by, n.name) : t('teamsRefusedGaveUp', n.name, n.signed_by);
+  const named = (key, list) => (Array.isArray(list) && list.length ? t(key, list.join(', ')) : '');
+  return [first, n.replaced ? t('teamsRefusedReplaced') : '', named('teamsRefusedMembers', n.members_only_there),
+    named('teamsRefusedManagers', n.managers_only_there)].filter(Boolean);
+}
+
+const warnNotice = (n) => ['dropped', 'lost_access', 'unsigned_key', 'unusable_key', 'key_failed'].includes(n.kind) || (n.kind === 'refused' && !n.same_time);
+
+/** How a shared vault stands now: an older copy to look at, a key that has to be replaced, changes that stay here. */
+function vaultRows(raw) {
+  const vaults = (Array.isArray(raw?.vaults) ? raw.vaults : []).filter((v) => v && !v.home);
+  const failing = new Set((raw?.browser?.notices || []).filter((n) => n?.kind === 'key_failed').map((n) => n.vault));
+  const row = (v, name, title, lines, button = null) => el('li', { class: 'teams-rule teams-notice', 'data-vault': v.id }, icon(name),
+    el('span', { class: 'grow' }, el('span', { class: 'title' }, title), lines.map((x) => el('span', { class: 'sub' }, x))), button);
+  const rows = [];
+  for (const v of vaults) {
+    const name = vaultName(v);
+    if (v.old_copy && !v.waiting_for) {
+      rows.push(row(v, 'shieldAlert', t('teamsOldCopyTitle', name), v.old_copy === 'open' ? [t('teamsOldCopyOpenSub')] : [t('teamsOldCopySub')],
+        el('button', { class: 'btn small', type: 'button', onclick: () => oldCopy.open(v.id) }, t('teamsOldCopyCheck'))));
+    }
+    if (v.key_change_due && !failing.has(v.id)) rows.push(row(v, 'alert', t('teamsKeyDueTitle', name), [t('teamsKeyDueSub')]));
+    if (v.waiting_for) {
+      rows.push(row(v, 'info', name, [t(v.waiting_for === 'manager' ? 'teamsWaitingManager' : 'teamsWaitingNewerList'), t('teamsWaitingMembersOff')]));
+    }
+  }
+  return rows;
+}
 
 function noticeRows(raw) {
   const byVault = new Map();
   for (const n of Array.isArray(raw?.browser?.notices) ? raw.browser.notices : []) {
-    if (!n || !noticeText(n)) continue;
+    if (!n || !noticeLines(n).length) continue;
     if (!byVault.has(n.vault)) byVault.set(n.vault, []);
     byVault.get(n.vault).push(n);
   }
@@ -525,9 +561,9 @@ function noticeRows(raw) {
       }
     } }, t('commonDismiss'));
     return el('li', { class: 'teams-rule teams-notice', 'data-vault': list[0].vault },
-      icon(list.some((n) => WARN_NOTICES.has(n.kind)) ? 'alert' : 'key'),
+      icon(list.some(warnNotice) ? 'alert' : 'key'),
       el('span', { class: 'grow' }, el('span', { class: 'title' }, t('teamsNoticeTitle', list[0].name)),
-        ...list.map((n) => el('span', { class: 'sub' }, noticeText(n)))),
+        ...list.flatMap(noticeLines).map((line) => el('span', { class: 'sub' }, line))),
       dismiss);
   });
 }
@@ -1606,6 +1642,17 @@ const quarantineReview = mountQuarantineReview({
 });
 $('review-back').addEventListener('click', () => quarantineReview.close());
 
+const oldCopy = mountOldCopy({
+  heading: $('oldcopy-heading'),
+  body: $('oldcopy-body'),
+  call: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
+  showView: () => show('oldcopy'),
+  onClose: () => { show('list'); $('search').focus(); },
+  onChanged: () => { renderVaults(); },
+  snack,
+});
+$('oldcopy-back').addEventListener('click', () => oldCopy.back());
+
 let quickInMenu = false;
 
 function placeQuickRow(where) {
@@ -2289,6 +2336,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && currentView === 'note') { e.preventDefault(); noteViewer.close(); }
   if (e.key === 'Escape' && currentView === 'item') { e.preventDefault(); itemViewer.close(); }
   if (e.key === 'Escape' && currentView === 'review') { e.preventDefault(); quarantineReview.close(); }
+  if (e.key === 'Escape' && currentView === 'oldcopy') { e.preventDefault(); oldCopy.back(); }
   if (e.key === 'Escape' && currentView === 'readonly' && !$('ro-back').hidden) { e.preventDefault(); backToUpdate(); }
   if (e.key === 'Escape' && currentView === 'locked' && !$('unlock-cancel').hidden) { e.preventDefault(); cancelUnlock(); }
 });
