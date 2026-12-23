@@ -714,10 +714,11 @@ vaults", EXTENSION_VAULT.md §16). Nothing changes for a user without them.
   service (`GET /v1/me`, `entitlements.orgs`), never tried with an upload. While `waiting_for` is set, changes are stored
   here and nothing is uploaded.
   The popup lists what happened under **Changes to** the vault, with **Dismiss**: changes applied again or not applied, a
-  new key, a refused members list with who signed it and who was only in it, members who lost access or whose key isn't
+  new key, refused members lists (one line for the same person and outcome, who was only in them, **Details** for what this
+  browser did, and from the third on how to end it), members who lost access or whose key isn't
   confirmed or can't be used, and a key that couldn't be replaced. The notices are kept in `storage.session` until then.
 * **An older copy of a shared vault** (browser mode, `src/popup/old-copy.js`): the core refuses a file older than the one
-  this account's devices know. The refused file is never stored over the browser's own. **Check** shows what is known
+  this account's devices know. The refused file is never stored over the browser's own. **View older copy** shows what is known
   about the copy and everybody in it; **Open read-only** opens it in memory until the vault locks or a newer file comes,
   and it is never offered on a page. A manager can make a new key from it after deciding about every member; the
   extension's own stored file is used before the download, whose items somebody who left could have changed.

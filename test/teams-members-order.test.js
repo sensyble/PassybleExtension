@@ -86,7 +86,7 @@ function world({ left = true, resistant = true, unsigned = [], unusable = [], lo
           save: () => { readOnly(); change(); return pack({ ...v, local: { published } }); },
           uploadCopy: () => {
             readOnly();
-            if (b.waiting) throw new Error('share.newer_list_elsewhere');
+            if (b.waiting) { b.copiesWhileWaiting = (b.copiesWhileWaiting || 0) + 1; throw new Error('share.newer_list_elsewhere'); }
             // As the real one: whatever was said about uploads.
             const was = uploads;
             uploads = true;
@@ -521,6 +521,7 @@ test('a newer members list seen by another device: items are saved and stay here
   assert.equal(rec.upload, undefined);
   assert.ok(unpack(rec.file).items.has('new-1'));
   assert.equal(unpack(rec.file).items.has('theirs'), false);
+  assert.equal(w.me.copiesWhileWaiting, undefined, 'waiting_for is looked at first');
   assert.deepEqual((await again.syncNow()).failed, [{ vault: 'Demo Team', code: 'newer_list' }], 'Sync now never calls it done');
   // The list arrived.
   w.me.waiting = null;
@@ -540,6 +541,32 @@ test('a members list the core refused: who signed it and who was only in it is s
   assert.deepEqual([n.signed_by, n.members_only_there, n.kept_ours, n.who], ['victor@example.com', ['bob@example.com'], true, undefined]);
   assert.deepEqual(w.uploads, []);
   assert.equal((await vaultOf(teams)).waiting_for, 'manager');
+});
+
+test('refused lists of one person are one notice until it is dismissed; from the third on it says how to end it', async () => {
+  const w = mine({ left: false });
+  let teams = w.me.worker();
+  await teams.refresh({ force: true });
+  let rev = 50;
+  const refuse = async (over) => {
+    w.me.refusedList = { signed_by: 'acc-victor', at_the_same_time: false, kept_ours: true, replaced: false, members_only_there: [], managers_only_there: [], ...over };
+    w.server = { ...w.server, rev: rev++ };
+    await teams.refresh({ force: true });
+    return (await teams.model()).browser.notices.filter((x) => x.kind === 'refused');
+  };
+  await refuse({ at_the_same_time: true });
+  const [, first] = await refuse({ members_only_there: ['acc-bob'] });
+  // Kept over a restarted service worker.
+  teams = w.me.worker();
+  let list = await refuse({ members_only_there: ['acc-bob', 'acc-eve'], replaced: true });
+  assert.deepEqual(list.map((n) => [n.same_time, n.again, n.replaced, n.members_only_there]),
+    [[true, false, false, []], [false, false, true, ['bob@example.com', 'acc-eve']]]);
+  // What was shown before the second one came is dismissed: the joined notice stays.
+  await teams.dismiss([first.id]);
+  list = await refuse({ kept_ours: false });
+  assert.deepEqual(list.map((n) => [n.same_time, n.kept_ours, n.again]), [[true, true, false], [false, true, true], [false, false, true]]);
+  assert.equal((await teams.dismiss(list.map((n) => n.id))).browser.notices.length, 0);
+  assert.deepEqual((await refuse({})).map((n) => n.again), [false], 'counted anew');
 });
 
 test('a listed key that can\'t be used has its own notice, not the one that asks for an update', async () => {

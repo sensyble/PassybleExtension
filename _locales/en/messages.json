@@ -5705,12 +5705,8 @@
     "message": "It stays closed until you have checked it",
     "description": "Under teamsOldCopyTitle."
   },
-  "teamsOldCopyCheck": {
-    "message": "Check",
-    "description": "Button of that notice: shows what is known about the older copy."
-  },
   "teamsOldCopyOpenTitle": {
-    "message": "Open the older copy of $VAULT$?",
+    "message": "Older copy of $VAULT$",
     "description": "Title of the view about the older copy.",
     "placeholders": {
       "vault": {
@@ -5724,7 +5720,7 @@
     "description": "First text of that view."
   },
   "teamsOldCopyBehind_one": {
-    "message": "$COUNT$ members list older than the one this browser knows",
+    "message": "$COUNT$ change older than what this browser knows",
     "description": "How much older the copy is.",
     "placeholders": {
       "count": {
@@ -5734,7 +5730,7 @@
     }
   },
   "teamsOldCopyBehind_other": {
-    "message": "$COUNT$ members lists older than the one this browser knows",
+    "message": "$COUNT$ changes older than what this browser knows",
     "description": "How much older the copy is.",
     "placeholders": {
       "count": {
@@ -5922,11 +5918,11 @@
     "description": "Under teamsKeyDueTitle. Security text."
   },
   "teamsWaitingNewerList": {
-    "message": "Another of your devices has seen a newer members list. Changes stay on this device until it arrives.",
+    "message": "Another of your devices has seen a newer members list. Changes stay in this browser until it arrives.",
     "description": "Popup line about a shared vault. Nothing is wrong."
   },
   "teamsWaitingManager": {
-    "message": "The server has a members list that this device refused. Changes stay on this device until a manager's app has put the members back.",
+    "message": "The server has a members list that this browser refused. Changes stay in this browser until a manager's app has put the members back.",
     "description": "Popup line about a shared vault."
   },
   "teamsWaitingMembersOff": {
@@ -5934,7 +5930,7 @@
     "description": "After teamsWaitingNewerList or teamsWaitingManager."
   },
   "teamsRefusedKept": {
-    "message": "This browser refused a members list signed by $PERSON$. The members of $VAULT$ stay as they were.",
+    "message": "$PERSON$ tried to change the members of $VAULT$. The members stay as they were.",
     "description": "Popup notice line. $PERSON$ signed the list.",
     "placeholders": {
       "person": {
@@ -5947,12 +5943,8 @@
       }
     }
   },
-  "teamsRefusedReplaced": {
-    "message": "This browser made a new list and a new key, so the other devices follow",
-    "description": "Popup notice line after teamsRefusedKept."
-  },
   "teamsRefusedGaveUp": {
-    "message": "This browser had a members list of $VAULT$ signed by $PERSON$. It gave that list up for the one the other devices kept.",
+    "message": "$PERSON$ changed the members of $VAULT$, but that change doesn't count. The members are the ones the other devices have.",
     "description": "Popup notice line.",
     "placeholders": {
       "vault": {
@@ -5980,7 +5972,7 @@
     }
   },
   "teamsRefusedMembers": {
-    "message": "Only in that list: $NAMES$. A manager can add them again if that was intended.",
+    "message": "If the change was intended, a manager can add these people again: $NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -5990,7 +5982,7 @@
     }
   },
   "teamsRefusedManagers": {
-    "message": "Managers only in that list: $NAMES$. A manager can give them the role back if that was intended.",
+    "message": "If the change was intended, a manager can make these people managers again: $NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -6112,5 +6104,51 @@
   "teamsOldCopyNotNeeded": {
     "message": "This copy of the shared vault isn't an older one. Open it as usual.",
     "description": "Shown when the shared vault opens as usual again."
+  },
+  "teamsOldCopyView": {
+    "message": "View older copy",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsRefusedKeptDetails": {
+    "message": "This browser refused a members list signed by $PERSON$.",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedKept.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedGaveUpDetails": {
+    "message": "This browser had a members list signed by $PERSON$. It gave that list up for the one the other devices kept.",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedGaveUp.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedAgain": {
+    "message": "$PERSON$ has tried this again and again. If it wasn't agreed, a manager should remove them from $VAULT$. That also ends their right to upload changes.",
+    "description": "Popup notice line, once members lists of one person were refused three times. Security text.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeDetails": {
+    "message": "Details",
+    "description": "Opens what this browser did about a refused change of the members."
+  },
+  "teamsRefusedReplacedDetails": {
+    "message": "This browser made a new list and a new key, so the other devices follow.",
+    "description": "Behind teamsNoticeDetails."
   }
 }

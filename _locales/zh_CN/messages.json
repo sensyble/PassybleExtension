@@ -4368,12 +4368,8 @@
     "message": "在你检查之前不会打开",
     "description": "Under teamsOldCopyTitle."
   },
-  "teamsOldCopyCheck": {
-    "message": "检查",
-    "description": "Button of that notice: shows what is known about the older copy."
-  },
   "teamsOldCopyOpenTitle": {
-    "message": "要打开 $VAULT$ 的较旧副本吗？",
+    "message": "$VAULT$ 的较旧副本",
     "description": "Title of the view about the older copy.",
     "placeholders": {
       "vault": {
@@ -4387,7 +4383,7 @@
     "description": "First text of that view."
   },
   "teamsOldCopyBehind_other": {
-    "message": "比此浏览器所知的成员列表旧 $COUNT$ 个版本",
+    "message": "比此浏览器所知的状态旧 $COUNT$ 次更改",
     "description": "How much older the copy is.",
     "placeholders": {
       "count": {
@@ -4575,11 +4571,11 @@
     "description": "Under teamsKeyDueTitle. Security text."
   },
   "teamsWaitingNewerList": {
-    "message": "你的另一台设备已看到更新的成员列表。在该列表到达之前，更改仅保留在此设备上。",
+    "message": "你的另一台设备已看到更新的成员列表。在该列表到达之前，更改仅保留在此浏览器中。",
     "description": "Popup line about a shared vault. Nothing is wrong."
   },
   "teamsWaitingManager": {
-    "message": "服务器上有一份被此设备拒绝的成员列表。在管理者的应用恢复成员之前，更改仅保留在此设备上。",
+    "message": "服务器上有一份被此浏览器拒绝的成员列表。在管理者的应用恢复成员之前，更改仅保留在此浏览器中。",
     "description": "Popup line about a shared vault."
   },
   "teamsWaitingMembersOff": {
@@ -4587,7 +4583,7 @@
     "description": "After teamsWaitingNewerList or teamsWaitingManager."
   },
   "teamsRefusedKept": {
-    "message": "此浏览器拒绝了由 $PERSON$ 签署的成员列表。$VAULT$ 的成员保持不变。",
+    "message": "$PERSON$ 尝试更改 $VAULT$ 的成员。成员保持不变。",
     "description": "Popup notice line. $PERSON$ signed the list.",
     "placeholders": {
       "person": {
@@ -4600,12 +4596,8 @@
       }
     }
   },
-  "teamsRefusedReplaced": {
-    "message": "此浏览器已创建新列表和新密钥，其他设备会随之更新",
-    "description": "Popup notice line after teamsRefusedKept."
-  },
   "teamsRefusedGaveUp": {
-    "message": "此浏览器曾有一份由 $PERSON$ 签署的 $VAULT$ 成员列表。它已放弃该列表，改用其他设备保留的列表。",
+    "message": "$PERSON$ 更改了 $VAULT$ 的成员，但该更改未生效。成员与其他设备上的一致。",
     "description": "Popup notice line.",
     "placeholders": {
       "vault": {
@@ -4633,7 +4625,7 @@
     }
   },
   "teamsRefusedMembers": {
-    "message": "仅在该列表中：$NAMES$。如果这是有意的更改，管理者可以重新添加他们。",
+    "message": "如果这是有意的更改，管理者可以重新添加这些人：$NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -4643,7 +4635,7 @@
     }
   },
   "teamsRefusedManagers": {
-    "message": "仅在该列表中为管理者：$NAMES$。如果这是有意的更改，管理者可以恢复其角色。",
+    "message": "如果这是有意的更改，管理者可以让这些人重新成为管理者：$NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -4765,5 +4757,51 @@
   "teamsOldCopyNotNeeded": {
     "message": "此共享密码库的副本并不是旧副本。请照常打开。",
     "description": "Shown when the shared vault opens as usual again."
+  },
+  "teamsOldCopyView": {
+    "message": "查看较旧副本",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsRefusedKeptDetails": {
+    "message": "此浏览器拒绝了由 $PERSON$ 签署的成员列表。",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedKept.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedGaveUpDetails": {
+    "message": "此浏览器曾有一份由 $PERSON$ 签署的成员列表。它已放弃该列表，改用其他设备保留的列表。",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedGaveUp.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedAgain": {
+    "message": "$PERSON$ 一再尝试这样做。如果这并非事先商定，管理者应将 $PERSON$ 从 $VAULT$ 中移除。这也会终止其上传更改的权限。",
+    "description": "Popup notice line, once members lists of one person were refused three times. Security text.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeDetails": {
+    "message": "详细信息",
+    "description": "Opens what this browser did about a refused change of the members."
+  },
+  "teamsRefusedReplacedDetails": {
+    "message": "此浏览器已创建新列表和新密钥，其他设备会随之更新。",
+    "description": "Behind teamsNoticeDetails."
   }
 }

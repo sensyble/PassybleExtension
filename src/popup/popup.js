@@ -517,8 +517,17 @@ function noticeLines(n) {
   const first = n.same_time ? t('teamsRefusedSameTime', n.name, n.signed_by)
     : n.kept_ours ? t('teamsRefusedKept', n.signed_by, n.name) : t('teamsRefusedGaveUp', n.name, n.signed_by);
   const named = (key, list) => (Array.isArray(list) && list.length ? t(key, list.join(', ')) : '');
-  return [first, n.replaced ? t('teamsRefusedReplaced') : '', named('teamsRefusedMembers', n.members_only_there),
-    named('teamsRefusedManagers', n.managers_only_there)].filter(Boolean);
+  return [first, named('teamsRefusedMembers', n.members_only_there), named('teamsRefusedManagers', n.managers_only_there),
+    n.again ? t('teamsRefusedAgain', n.signed_by, n.name) : ''].filter(Boolean);
+}
+
+/** What this browser did about a refused members list: behind Details. */
+function noticeDetails(list) {
+  const lines = list.filter((n) => n.kind === 'refused').flatMap((n) => [
+    n.same_time ? '' : t(n.kept_ours ? 'teamsRefusedKeptDetails' : 'teamsRefusedGaveUpDetails', n.signed_by),
+    n.replaced ? t('teamsRefusedReplacedDetails') : '']).filter(Boolean);
+  return lines.length ? el('details', { class: 'teams-details' }, el('summary', {}, t('teamsNoticeDetails')),
+    [...new Set(lines)].map((line) => el('span', { class: 'sub' }, line))) : null;
 }
 
 const warnNotice = (n) => ['dropped', 'lost_access', 'unsigned_key', 'unusable_key', 'key_failed'].includes(n.kind) || (n.kind === 'refused' && !n.same_time);
@@ -534,7 +543,7 @@ function vaultRows(raw) {
     const name = vaultName(v);
     if (v.old_copy && !v.waiting_for) {
       rows.push(row(v, 'shieldAlert', t('teamsOldCopyTitle', name), v.old_copy === 'open' ? [t('teamsOldCopyOpenSub')] : [t('teamsOldCopySub')],
-        el('button', { class: 'btn small', type: 'button', onclick: () => oldCopy.open(v.id) }, t('teamsOldCopyCheck'))));
+        el('button', { class: 'btn small', type: 'button', onclick: () => oldCopy.open(v.id) }, t('teamsOldCopyView'))));
     }
     if (v.key_change_due && !failing.has(v.id)) rows.push(row(v, 'alert', t('teamsKeyDueTitle', name), [t('teamsKeyDueSub')]));
     if (v.waiting_for) {
@@ -563,7 +572,7 @@ function noticeRows(raw) {
     return el('li', { class: 'teams-rule teams-notice', 'data-vault': list[0].vault },
       icon(list.some(warnNotice) ? 'alert' : 'key'),
       el('span', { class: 'grow' }, el('span', { class: 'title' }, t('teamsNoticeTitle', list[0].name)),
-        ...list.flatMap(noticeLines).map((line) => el('span', { class: 'sub' }, line))),
+        ...list.flatMap(noticeLines).map((line) => el('span', { class: 'sub' }, line)), noticeDetails(list)),
       dismiss);
   });
 }

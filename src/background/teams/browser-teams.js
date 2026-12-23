@@ -154,12 +154,29 @@ function membersNotices(vaultId, name, notice, { keyEpoch = 0, left = '', unusab
   }
   // One per key: it is tried again at every check, and stays dismissed while it is the same key.
   if (notice.key_change_failed) out.push({ id: `key_failed:${vaultId}:${keyEpoch}`, kind: 'key_failed', vault: vaultId, name, left });
-  for (const [i, x] of (Array.isArray(notice.refused) ? notice.refused : []).entries()) {
-    out.push({ id: `refused:${vaultId}:${Date.now()}:${i}`, kind: 'refused', vault: vaultId, name, signed_by: String(x?.signed_by || ''),
+  for (const x of Array.isArray(notice.refused) ? notice.refused : []) {
+    out.push({ id: `refused:${vaultId}:${crypto.randomUUID()}`, kind: 'refused', vault: vaultId, name, signed_by: String(x?.signed_by || ''),
       same_time: x?.at_the_same_time === true, kept_ours: x?.kept_ours === true, replaced: x?.replaced === true,
       members_only_there: accountsOf(x?.members_only_there), managers_only_there: accountsOf(x?.managers_only_there) });
   }
   return out;
+}
+
+/** From this many refused lists of one person on, the notice says how to end it. */
+const REFUSED_AGAIN = 3;
+
+/** Refused lists of one person that ended the same way are one notice. */
+function sameRefusal(a, b) {
+  return a.kind === 'refused' && ['vault', 'signed_by', 'same_time', 'kept_ours'].every((k) => a[k] === b[k]);
+}
+
+/** Adds the refused list `n` to the notice `into`, which gets its id: dismissing what was shown before doesn't dismiss it. */
+function joinRefused(into, n) {
+  into.id = n.id;
+  into.times = (into.times || 1) + (n.times || 1);
+  into.replaced ||= n.replaced;
+  for (const k of ['members_only_there', 'managers_only_there']) into[k] = [...new Set([...into[k], ...n[k]])];
+  if (n.who) into.who = { ...into.who, ...n.who };
 }
 
 /** The accounts a notice names. */
@@ -676,6 +693,10 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     if (n.kind === 'unusable_key') out.people = accounts.map(name);
     if (n.kind === 'refused') {
       out.signed_by = name(n.signed_by);
+      delete out.times;
+      // Two managers at once are no attempt.
+      out.again = !n.same_time && notices.filter((x) => x.kind === 'refused' && x.vault === n.vault && x.signed_by === n.signed_by && !x.same_time)
+        .reduce((sum, x) => sum + (x.times || 1), 0) >= REFUSED_AGAIN;
       for (const k of ['members_only_there', 'managers_only_there']) out[k] = n[k].map(name);
     }
     return out;
@@ -696,6 +717,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       if (notices.some((x) => x.id === n.id)) continue;
       // The new key came after all.
       if (n.kind === 'rotated') notices = notices.filter((x) => x.kind !== 'key_failed' || x.vault !== n.vault);
+      const joined = n.kind === 'refused' ? notices.find((x) => sameRefusal(x, n)) : null;
+      if (joined) { joinRefused(joined, n); continue; }
       const same = EACH_TIME.includes(n.kind) ? null : notices.find((x) => x.kind === n.kind && x.vault === n.vault);
       if (!same) notices.push(n);
       else if (n.kind === 'lost_access') {

@@ -4586,12 +4586,8 @@
     "message": "Sie bleibt geschlossen, bis du sie geprüft hast",
     "description": "Under teamsOldCopyTitle."
   },
-  "teamsOldCopyCheck": {
-    "message": "Prüfen",
-    "description": "Button of that notice: shows what is known about the older copy."
-  },
   "teamsOldCopyOpenTitle": {
-    "message": "Ältere Kopie von $VAULT$ öffnen?",
+    "message": "Ältere Kopie von $VAULT$",
     "description": "Title of the view about the older copy.",
     "placeholders": {
       "vault": {
@@ -4605,7 +4601,7 @@
     "description": "First text of that view."
   },
   "teamsOldCopyBehind_one": {
-    "message": "$COUNT$ Mitgliederliste älter als die, die dieser Browser kennt",
+    "message": "$COUNT$ Änderung älter als der Stand, den dieser Browser kennt",
     "description": "How much older the copy is.",
     "placeholders": {
       "count": {
@@ -4615,7 +4611,7 @@
     }
   },
   "teamsOldCopyBehind_other": {
-    "message": "$COUNT$ Mitgliederlisten älter als die, die dieser Browser kennt",
+    "message": "$COUNT$ Änderungen älter als der Stand, den dieser Browser kennt",
     "description": "How much older the copy is.",
     "placeholders": {
       "count": {
@@ -4803,11 +4799,11 @@
     "description": "Under teamsKeyDueTitle. Security text."
   },
   "teamsWaitingNewerList": {
-    "message": "Ein anderes deiner Geräte hat eine neuere Mitgliederliste gesehen. Änderungen bleiben auf diesem Gerät, bis sie ankommt.",
+    "message": "Ein anderes deiner Geräte hat eine neuere Mitgliederliste gesehen. Änderungen bleiben in diesem Browser, bis sie ankommt.",
     "description": "Popup line about a shared vault. Nothing is wrong."
   },
   "teamsWaitingManager": {
-    "message": "Der Server hat eine Mitgliederliste, die dieses Gerät abgelehnt hat. Änderungen bleiben auf diesem Gerät, bis die App eines Verwalters die Mitglieder wiederhergestellt hat.",
+    "message": "Der Server hat eine Mitgliederliste, die dieser Browser abgelehnt hat. Änderungen bleiben in diesem Browser, bis die App eines Verwalters die Mitglieder wiederhergestellt hat.",
     "description": "Popup line about a shared vault."
   },
   "teamsWaitingMembersOff": {
@@ -4815,7 +4811,7 @@
     "description": "After teamsWaitingNewerList or teamsWaitingManager."
   },
   "teamsRefusedKept": {
-    "message": "Dieser Browser hat eine von $PERSON$ signierte Mitgliederliste abgelehnt. Die Mitglieder von $VAULT$ bleiben, wie sie waren.",
+    "message": "$PERSON$ wollte die Mitglieder von $VAULT$ ändern. Die Mitglieder bleiben, wie sie waren.",
     "description": "Popup notice line. $PERSON$ signed the list.",
     "placeholders": {
       "person": {
@@ -4828,12 +4824,8 @@
       }
     }
   },
-  "teamsRefusedReplaced": {
-    "message": "Dieser Browser hat eine neue Liste und einen neuen Schlüssel erstellt, damit die anderen Geräte folgen",
-    "description": "Popup notice line after teamsRefusedKept."
-  },
   "teamsRefusedGaveUp": {
-    "message": "Dieser Browser hatte eine von $PERSON$ signierte Mitgliederliste von $VAULT$. Er hat sie zugunsten der Liste aufgegeben, die die anderen Geräte behalten haben.",
+    "message": "$PERSON$ hat die Mitglieder von $VAULT$ geändert, aber diese Änderung zählt nicht. Es gelten die Mitglieder, die die anderen Geräte haben.",
     "description": "Popup notice line.",
     "placeholders": {
       "vault": {
@@ -4861,7 +4853,7 @@
     }
   },
   "teamsRefusedMembers": {
-    "message": "Nur in jener Liste: $NAMES$. Ein Verwalter kann sie wieder hinzufügen, wenn das so gewollt war.",
+    "message": "War die Änderung gewollt, kann ein Verwalter diese Personen wieder hinzufügen: $NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -4871,7 +4863,7 @@
     }
   },
   "teamsRefusedManagers": {
-    "message": "Verwalter nur in jener Liste: $NAMES$. Ein Verwalter kann ihnen die Rolle wieder geben, wenn das so gewollt war.",
+    "message": "War die Änderung gewollt, kann ein Verwalter diese Personen wieder zu Verwaltern machen: $NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -4993,5 +4985,51 @@
   "teamsOldCopyNotNeeded": {
     "message": "Diese Kopie des geteilten Tresors ist keine ältere. Öffne sie wie gewohnt.",
     "description": "Shown when the shared vault opens as usual again."
+  },
+  "teamsOldCopyView": {
+    "message": "Ältere Kopie ansehen",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsRefusedKeptDetails": {
+    "message": "Dieser Browser hat eine von $PERSON$ signierte Mitgliederliste abgelehnt.",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedKept.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedGaveUpDetails": {
+    "message": "Dieser Browser hatte eine von $PERSON$ signierte Mitgliederliste. Er hat sie zugunsten der Liste aufgegeben, die die anderen Geräte behalten haben.",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedGaveUp.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedAgain": {
+    "message": "$PERSON$ hat das immer wieder versucht. Wenn das nicht abgesprochen war, sollte ein Verwalter $PERSON$ aus $VAULT$ entfernen. Damit endet auch das Recht, Änderungen hochzuladen.",
+    "description": "Popup notice line, once members lists of one person were refused three times. Security text.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeDetails": {
+    "message": "Details",
+    "description": "Opens what this browser did about a refused change of the members."
+  },
+  "teamsRefusedReplacedDetails": {
+    "message": "Dieser Browser hat eine neue Liste und einen neuen Schlüssel erstellt, damit die anderen Geräte folgen.",
+    "description": "Behind teamsNoticeDetails."
   }
 }

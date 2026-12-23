@@ -4368,12 +4368,8 @@
     "message": "Salinan ini tetap tertutup sampai Anda memeriksanya",
     "description": "Under teamsOldCopyTitle."
   },
-  "teamsOldCopyCheck": {
-    "message": "Periksa",
-    "description": "Button of that notice: shows what is known about the older copy."
-  },
   "teamsOldCopyOpenTitle": {
-    "message": "Buka salinan lama $VAULT$?",
+    "message": "Salinan lama $VAULT$",
     "description": "Title of the view about the older copy.",
     "placeholders": {
       "vault": {
@@ -4387,7 +4383,7 @@
     "description": "First text of that view."
   },
   "teamsOldCopyBehind_other": {
-    "message": "$COUNT$ daftar anggota lebih lama daripada yang dikenal browser ini",
+    "message": "$COUNT$ perubahan lebih lama daripada yang diketahui browser ini",
     "description": "How much older the copy is.",
     "placeholders": {
       "count": {
@@ -4575,11 +4571,11 @@
     "description": "Under teamsKeyDueTitle. Security text."
   },
   "teamsWaitingNewerList": {
-    "message": "Perangkat Anda yang lain sudah melihat daftar anggota yang lebih baru. Perubahan tetap di perangkat ini sampai daftar itu tiba.",
+    "message": "Perangkat Anda yang lain sudah melihat daftar anggota yang lebih baru. Perubahan tetap di browser ini sampai daftar itu tiba.",
     "description": "Popup line about a shared vault. Nothing is wrong."
   },
   "teamsWaitingManager": {
-    "message": "Server memiliki daftar anggota yang ditolak perangkat ini. Perubahan tetap di perangkat ini sampai aplikasi pengelola mengembalikan para anggota.",
+    "message": "Server memiliki daftar anggota yang ditolak browser ini. Perubahan tetap di browser ini sampai aplikasi pengelola mengembalikan para anggota.",
     "description": "Popup line about a shared vault."
   },
   "teamsWaitingMembersOff": {
@@ -4587,7 +4583,7 @@
     "description": "After teamsWaitingNewerList or teamsWaitingManager."
   },
   "teamsRefusedKept": {
-    "message": "Browser ini menolak daftar anggota yang ditandatangani $PERSON$. Anggota $VAULT$ tetap seperti semula.",
+    "message": "$PERSON$ mencoba mengubah anggota $VAULT$. Anggotanya tetap seperti semula.",
     "description": "Popup notice line. $PERSON$ signed the list.",
     "placeholders": {
       "person": {
@@ -4600,12 +4596,8 @@
       }
     }
   },
-  "teamsRefusedReplaced": {
-    "message": "Browser ini membuat daftar dan kunci baru agar perangkat lain mengikutinya",
-    "description": "Popup notice line after teamsRefusedKept."
-  },
   "teamsRefusedGaveUp": {
-    "message": "Browser ini punya daftar anggota $VAULT$ yang ditandatangani $PERSON$. Browser ini melepasnya demi daftar yang dipertahankan perangkat lain.",
+    "message": "$PERSON$ mengubah anggota $VAULT$, tetapi perubahan itu tidak berlaku. Anggotanya sama seperti di perangkat lain.",
     "description": "Popup notice line.",
     "placeholders": {
       "vault": {
@@ -4633,7 +4625,7 @@
     }
   },
   "teamsRefusedMembers": {
-    "message": "Hanya di daftar itu: $NAMES$. Pengelola bisa menambahkan mereka lagi jika memang disengaja.",
+    "message": "Jika perubahan itu disengaja, pengelola bisa menambahkan orang-orang ini lagi: $NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -4643,7 +4635,7 @@
     }
   },
   "teamsRefusedManagers": {
-    "message": "Pengelola hanya di daftar itu: $NAMES$. Pengelola bisa mengembalikan peran mereka jika memang disengaja.",
+    "message": "Jika perubahan itu disengaja, pengelola bisa menjadikan orang-orang ini pengelola lagi: $NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -4765,5 +4757,51 @@
   "teamsOldCopyNotNeeded": {
     "message": "Salinan brankas bersama ini bukan salinan lama. Buka seperti biasa.",
     "description": "Shown when the shared vault opens as usual again."
+  },
+  "teamsOldCopyView": {
+    "message": "Lihat salinan lama",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsRefusedKeptDetails": {
+    "message": "Browser ini menolak daftar anggota yang ditandatangani $PERSON$.",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedKept.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedGaveUpDetails": {
+    "message": "Browser ini punya daftar anggota yang ditandatangani $PERSON$. Browser ini melepasnya demi daftar yang dipertahankan perangkat lain.",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedGaveUp.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedAgain": {
+    "message": "$PERSON$ sudah berulang kali mencobanya. Jika ini tidak disepakati, pengelola sebaiknya menghapus $PERSON$ dari $VAULT$. Dengan begitu haknya mengunggah perubahan juga berakhir.",
+    "description": "Popup notice line, once members lists of one person were refused three times. Security text.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeDetails": {
+    "message": "Detail",
+    "description": "Opens what this browser did about a refused change of the members."
+  },
+  "teamsRefusedReplacedDetails": {
+    "message": "Browser ini membuat daftar dan kunci baru agar perangkat lain mengikutinya.",
+    "description": "Behind teamsNoticeDetails."
   }
 }

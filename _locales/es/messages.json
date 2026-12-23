@@ -4652,12 +4652,8 @@
     "message": "Sigue cerrada hasta que la revises",
     "description": "Under teamsOldCopyTitle."
   },
-  "teamsOldCopyCheck": {
-    "message": "Revisar",
-    "description": "Button of that notice: shows what is known about the older copy."
-  },
   "teamsOldCopyOpenTitle": {
-    "message": "¿Abrir la copia más antigua de $VAULT$?",
+    "message": "Copia más antigua de $VAULT$",
     "description": "Title of the view about the older copy.",
     "placeholders": {
       "vault": {
@@ -4671,7 +4667,7 @@
     "description": "First text of that view."
   },
   "teamsOldCopyBehind_one": {
-    "message": "$COUNT$ lista de miembros más antigua que la que conoce este navegador",
+    "message": "Va $COUNT$ cambio por detrás de lo que conoce este navegador",
     "description": "How much older the copy is.",
     "placeholders": {
       "count": {
@@ -4681,7 +4677,7 @@
     }
   },
   "teamsOldCopyBehind_many": {
-    "message": "$COUNT$ listas de miembros más antigua que la que conoce este navegador",
+    "message": "Va $COUNT$ cambios por detrás de lo que conoce este navegador",
     "description": "How much older the copy is.",
     "placeholders": {
       "count": {
@@ -4691,7 +4687,7 @@
     }
   },
   "teamsOldCopyBehind_other": {
-    "message": "$COUNT$ listas de miembros más antigua que la que conoce este navegador",
+    "message": "Va $COUNT$ cambios por detrás de lo que conoce este navegador",
     "description": "How much older the copy is.",
     "placeholders": {
       "count": {
@@ -4879,11 +4875,11 @@
     "description": "Under teamsKeyDueTitle. Security text."
   },
   "teamsWaitingNewerList": {
-    "message": "Otro de tus dispositivos ha visto una lista de miembros más reciente. Los cambios se quedan en este dispositivo hasta que llegue.",
+    "message": "Otro de tus dispositivos ha visto una lista de miembros más reciente. Los cambios se quedan en este navegador hasta que llegue.",
     "description": "Popup line about a shared vault. Nothing is wrong."
   },
   "teamsWaitingManager": {
-    "message": "El servidor tiene una lista de miembros que este dispositivo rechazó. Los cambios se quedan en este dispositivo hasta que la app de un gestor restaure los miembros.",
+    "message": "El servidor tiene una lista de miembros que este navegador rechazó. Los cambios se quedan en este navegador hasta que la app de un gestor restaure los miembros.",
     "description": "Popup line about a shared vault."
   },
   "teamsWaitingMembersOff": {
@@ -4891,7 +4887,7 @@
     "description": "After teamsWaitingNewerList or teamsWaitingManager."
   },
   "teamsRefusedKept": {
-    "message": "Este navegador rechazó una lista de miembros firmada por $PERSON$. Los miembros de $VAULT$ siguen como estaban.",
+    "message": "$PERSON$ intentó cambiar los miembros de $VAULT$. Los miembros siguen como estaban.",
     "description": "Popup notice line. $PERSON$ signed the list.",
     "placeholders": {
       "person": {
@@ -4904,12 +4900,8 @@
       }
     }
   },
-  "teamsRefusedReplaced": {
-    "message": "Este navegador creó una lista y una clave nuevas para que los demás dispositivos las sigan",
-    "description": "Popup notice line after teamsRefusedKept."
-  },
   "teamsRefusedGaveUp": {
-    "message": "Este navegador tenía una lista de miembros de $VAULT$ firmada por $PERSON$. La abandonó por la que conservaron los demás dispositivos.",
+    "message": "$PERSON$ cambió los miembros de $VAULT$, pero ese cambio no cuenta. Valen los miembros que tienen los demás dispositivos.",
     "description": "Popup notice line.",
     "placeholders": {
       "vault": {
@@ -4937,7 +4929,7 @@
     }
   },
   "teamsRefusedMembers": {
-    "message": "Solo en esa lista: $NAMES$. Un gestor puede volver a añadirlos si era la intención.",
+    "message": "Si el cambio era intencionado, un gestor puede volver a añadir a estas personas: $NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -4947,7 +4939,7 @@
     }
   },
   "teamsRefusedManagers": {
-    "message": "Gestores solo en esa lista: $NAMES$. Un gestor puede devolverles el rol si era la intención.",
+    "message": "Si el cambio era intencionado, un gestor puede volver a dar el rol de gestor a estas personas: $NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -5069,5 +5061,51 @@
   "teamsOldCopyNotNeeded": {
     "message": "Esta copia de la bóveda compartida no es más antigua. Ábrela como siempre.",
     "description": "Shown when the shared vault opens as usual again."
+  },
+  "teamsOldCopyView": {
+    "message": "Ver copia más antigua",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsRefusedKeptDetails": {
+    "message": "Este navegador rechazó una lista de miembros firmada por $PERSON$.",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedKept.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedGaveUpDetails": {
+    "message": "Este navegador tenía una lista de miembros firmada por $PERSON$. La abandonó por la que conservaron los demás dispositivos.",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedGaveUp.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedAgain": {
+    "message": "$PERSON$ lo ha intentado una y otra vez. Si no estaba acordado, un gestor debería quitar a $PERSON$ de $VAULT$. Así también pierde el derecho a subir cambios.",
+    "description": "Popup notice line, once members lists of one person were refused three times. Security text.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeDetails": {
+    "message": "Detalles",
+    "description": "Opens what this browser did about a refused change of the members."
+  },
+  "teamsRefusedReplacedDetails": {
+    "message": "Este navegador creó una lista y una clave nuevas para que los demás dispositivos las sigan.",
+    "description": "Behind teamsNoticeDetails."
   }
 }

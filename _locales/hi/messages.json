@@ -4586,12 +4586,8 @@
     "message": "आपके जाँचने तक यह बंद रहेगी",
     "description": "Under teamsOldCopyTitle."
   },
-  "teamsOldCopyCheck": {
-    "message": "जाँचें",
-    "description": "Button of that notice: shows what is known about the older copy."
-  },
   "teamsOldCopyOpenTitle": {
-    "message": "$VAULT$ की पुरानी कॉपी खोलें?",
+    "message": "$VAULT$ की पुरानी कॉपी",
     "description": "Title of the view about the older copy.",
     "placeholders": {
       "vault": {
@@ -4605,7 +4601,7 @@
     "description": "First text of that view."
   },
   "teamsOldCopyBehind_one": {
-    "message": "इस ब्राउज़र की जानी हुई सूची से $COUNT$ सदस्य सूची पुरानी",
+    "message": "इस ब्राउज़र की जानकारी से $COUNT$ बदलाव पुरानी",
     "description": "How much older the copy is.",
     "placeholders": {
       "count": {
@@ -4615,7 +4611,7 @@
     }
   },
   "teamsOldCopyBehind_other": {
-    "message": "इस ब्राउज़र की जानी हुई सूची से $COUNT$ सदस्य सूचियाँ पुरानी",
+    "message": "इस ब्राउज़र की जानकारी से $COUNT$ बदलाव पुरानी",
     "description": "How much older the copy is.",
     "placeholders": {
       "count": {
@@ -4803,11 +4799,11 @@
     "description": "Under teamsKeyDueTitle. Security text."
   },
   "teamsWaitingNewerList": {
-    "message": "आपके किसी दूसरे डिवाइस ने ज़्यादा नई सदस्य सूची देखी है। उसके आने तक बदलाव इसी डिवाइस पर रहेंगे।",
+    "message": "आपके किसी दूसरे डिवाइस ने ज़्यादा नई सदस्य सूची देखी है। उसके आने तक बदलाव इसी ब्राउज़र में रहेंगे।",
     "description": "Popup line about a shared vault. Nothing is wrong."
   },
   "teamsWaitingManager": {
-    "message": "सर्वर पर एक ऐसी सदस्य सूची है जिसे इस डिवाइस ने अस्वीकार किया। जब तक किसी मैनेजर का ऐप सदस्यों को वापस नहीं लाता, बदलाव इसी डिवाइस पर रहेंगे।",
+    "message": "सर्वर पर एक ऐसी सदस्य सूची है जिसे इस ब्राउज़र ने अस्वीकार किया। जब तक किसी मैनेजर का ऐप सदस्यों को वापस नहीं लाता, बदलाव इसी ब्राउज़र में रहेंगे।",
     "description": "Popup line about a shared vault."
   },
   "teamsWaitingMembersOff": {
@@ -4815,7 +4811,7 @@
     "description": "After teamsWaitingNewerList or teamsWaitingManager."
   },
   "teamsRefusedKept": {
-    "message": "इस ब्राउज़र ने $PERSON$ की साइन की हुई सदस्य सूची अस्वीकार की। $VAULT$ के सदस्य पहले जैसे ही रहेंगे।",
+    "message": "$PERSON$ ने $VAULT$ के सदस्य बदलने की कोशिश की। सदस्य पहले जैसे ही रहेंगे।",
     "description": "Popup notice line. $PERSON$ signed the list.",
     "placeholders": {
       "person": {
@@ -4828,12 +4824,8 @@
       }
     }
   },
-  "teamsRefusedReplaced": {
-    "message": "इस ब्राउज़र ने नई सूची और नई कुंजी बनाई, ताकि दूसरे डिवाइस उन्हें अपनाएं",
-    "description": "Popup notice line after teamsRefusedKept."
-  },
   "teamsRefusedGaveUp": {
-    "message": "इस ब्राउज़र में $VAULT$ की $PERSON$ की साइन की हुई सदस्य सूची थी। दूसरे डिवाइसों ने जो सूची रखी, उसके लिए इसने वह छोड़ दी।",
+    "message": "$PERSON$ ने $VAULT$ के सदस्य बदले, लेकिन वह बदलाव लागू नहीं हुआ। सदस्य वही हैं जो दूसरे डिवाइसों पर हैं।",
     "description": "Popup notice line.",
     "placeholders": {
       "vault": {
@@ -4861,7 +4853,7 @@
     }
   },
   "teamsRefusedMembers": {
-    "message": "सिर्फ़ उस सूची में: $NAMES$। अगर ऐसा ही चाहा गया था, तो कोई मैनेजर उन्हें फिर से जोड़ सकता है।",
+    "message": "अगर बदलाव जानबूझकर किया गया था, तो कोई मैनेजर इन लोगों को फिर से जोड़ सकता है: $NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -4871,7 +4863,7 @@
     }
   },
   "teamsRefusedManagers": {
-    "message": "सिर्फ़ उस सूची में मैनेजर: $NAMES$। अगर ऐसा ही चाहा गया था, तो कोई मैनेजर उन्हें भूमिका वापस दे सकता है।",
+    "message": "अगर बदलाव जानबूझकर किया गया था, तो कोई मैनेजर इन लोगों को फिर से मैनेजर बना सकता है: $NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -4993,5 +4985,51 @@
   "teamsOldCopyNotNeeded": {
     "message": "साझा वॉल्ट की यह कॉपी पुरानी नहीं है। इसे हमेशा की तरह खोलें।",
     "description": "Shown when the shared vault opens as usual again."
+  },
+  "teamsOldCopyView": {
+    "message": "पुरानी कॉपी देखें",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsRefusedKeptDetails": {
+    "message": "इस ब्राउज़र ने $PERSON$ की साइन की हुई सदस्य सूची अस्वीकार की।",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedKept.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedGaveUpDetails": {
+    "message": "इस ब्राउज़र में $PERSON$ की साइन की हुई सदस्य सूची थी। दूसरे डिवाइसों ने जो सूची रखी, उसके लिए इसने वह छोड़ दी।",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedGaveUp.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedAgain": {
+    "message": "$PERSON$ ने यह बार-बार करने की कोशिश की है। अगर इस पर सहमति नहीं थी, तो किसी मैनेजर को $PERSON$ को $VAULT$ से हटा देना चाहिए। इससे बदलाव अपलोड करने का उनका अधिकार भी खत्म हो जाता है।",
+    "description": "Popup notice line, once members lists of one person were refused three times. Security text.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeDetails": {
+    "message": "विवरण",
+    "description": "Opens what this browser did about a refused change of the members."
+  },
+  "teamsRefusedReplacedDetails": {
+    "message": "इस ब्राउज़र ने नई सूची और नई कुंजी बनाई, ताकि दूसरे डिवाइस उन्हें अपनाएं।",
+    "description": "Behind teamsNoticeDetails."
   }
 }

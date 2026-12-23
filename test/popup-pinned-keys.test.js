@@ -153,16 +153,21 @@ test('notices: a refused members list names who signed it and who was only in it
   const teams = model({ vaults: [vault('v-team', 'Demo Team', SIGNER('pinned', 'AAAA-5555')), vault('v-ops', 'Demo Ops', SIGNER('pinned', 'AAAA-5555'))] });
   const refused = (id, name, extra) => ({ id: `refused:${id}`, kind: 'refused', vault: id, name, signed_by: 'victor@example.com', same_time: false, kept_ours: true,
     replaced: true, members_only_there: ['bob@example.com', 'eve@example.com'], managers_only_there: ['carol@example.com'], ...extra });
-  teams.browser.notices = [refused('v-team', 'Demo Team', {}),
+  teams.browser.notices = [refused('v-team', 'Demo Team', { again: true }),
     refused('v-ops', 'Demo Ops', { same_time: true, replaced: false, members_only_there: [], managers_only_there: [] }),
     { id: 'u', kind: 'unusable_key', vault: 'v-ops', name: 'Demo Ops', people: ['bob@example.com'] }];
   reply = agent(teams);
   const $ = await openPopup();
   const lines = [...$('teams-notices').querySelectorAll('li')].map((r) => [...r.querySelectorAll('.sub')].map((x) => x.textContent));
-  assert.deepEqual(lines[0], ['This browser refused a members list signed by victor@example.com. The members of Demo Team stay as they were.',
-    'This browser made a new list and a new key, so the other devices follow',
-    'Only in that list: bob@example.com, eve@example.com. A manager can add them again if that was intended.',
-    'Managers only in that list: carol@example.com. A manager can give them the role back if that was intended.']);
+  assert.deepEqual(lines[0], ['victor@example.com tried to change the members of Demo Team. The members stay as they were.',
+    'If the change was intended, a manager can add these people again: bob@example.com, eve@example.com',
+    'If the change was intended, a manager can make these people managers again: carol@example.com',
+    "victor@example.com has tried this again and again. If it wasn't agreed, a manager should remove them from Demo Team. That also ends their right to upload changes.",
+    'This browser refused a members list signed by victor@example.com.',
+    'This browser made a new list and a new key, so the other devices follow.']);
+  const [details] = $('teams-notices').querySelectorAll('details');
+  assert.deepEqual([details.open, details.querySelector('summary').textContent, details.querySelectorAll('.sub').length], [false, 'Details', 2]);
+  assert.equal($('teams-notices').querySelectorAll('details').length, 1, 'nothing to explain when two managers changed it at once');
   assert.deepEqual(lines[1], ['Two managers changed the members of Demo Ops at the same time, and the change signed by victor@example.com doesn\'t count. Nothing is wrong.',
     'bob@example.com has to sign in to Passyble again, and a manager then confirms the new key']);
 });
@@ -174,7 +179,7 @@ test('a vault that waits for a newer list, and a key that has to be replaced, ar
   const $ = await openPopup();
   const text = [...$('teams-notices').querySelectorAll('li')].map((r) => r.textContent);
   assert.match(text[0], /^The key of Demo Team has to be replacedSomebody who left still has it/);
-  assert.match(text[1], /Changes stay on this device until it arrives\..*The members can't be changed until then/);
+  assert.match(text[1], /Changes stay in this browser until it arrives\..*The members can't be changed until then/);
   assert.equal($('teams-confirm').querySelector('input, button'), null);
 });
 
@@ -187,7 +192,9 @@ async function openCopy(copy, over = {}) {
   const teams = model({ vaults: [{ ...vault('v-team', 'Demo Team', null), open: false, error: { code: 'rollback' }, old_copy: 'offered' }] });
   reply = agent(teams, { 'teams.old-copy': () => ok(copy), 'teams.old-copy-open': () => ok(teams), ...over });
   const $ = await openPopup();
-  $('teams-notices').querySelector('button').click();
+  const view = $('teams-notices').querySelector('button');
+  assert.equal(view.textContent, 'View older copy');
+  view.click();
   await flush();
   return $;
 }
@@ -195,7 +202,7 @@ async function openCopy(copy, over = {}) {
 test('an older copy: what is known, everybody in it, and open read-only; without the role nothing else is offered', async () => {
   const $ = await openCopy({ ...COPY, can_confirm: 'no' });
   assert.equal($('view-oldcopy').hidden, false);
-  assert.equal($('oldcopy-heading').textContent, 'Open the older copy of Demo Team?');
+  assert.equal($('oldcopy-heading').textContent, 'Older copy of Demo Team');
   assert.equal(globalThis.document.activeElement, $('oldcopy-body'), 'it starts at the top, with the warnings');
   const text = $('oldcopy-body').textContent;
   for (const x of [/None of your devices has accepted this list/, /Somebody who left and still has the old key could have changed items/, /can't tell how much older/, /AAAA-5555/]) assert.match(text, x);

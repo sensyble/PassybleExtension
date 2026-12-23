@@ -4368,12 +4368,8 @@
     "message": "確認するまで開かれません",
     "description": "Under teamsOldCopyTitle."
   },
-  "teamsOldCopyCheck": {
-    "message": "確認",
-    "description": "Button of that notice: shows what is known about the older copy."
-  },
   "teamsOldCopyOpenTitle": {
-    "message": "$VAULT$ の古いコピーを開きますか？",
+    "message": "$VAULT$ の古いコピー",
     "description": "Title of the view about the older copy.",
     "placeholders": {
       "vault": {
@@ -4387,7 +4383,7 @@
     "description": "First text of that view."
   },
   "teamsOldCopyBehind_other": {
-    "message": "このブラウザーが把握しているものより $COUNT$ 件前のメンバーリストです",
+    "message": "このブラウザーが把握している状態より $COUNT$ 件の変更分だけ古いコピーです",
     "description": "How much older the copy is.",
     "placeholders": {
       "count": {
@@ -4575,11 +4571,11 @@
     "description": "Under teamsKeyDueTitle. Security text."
   },
   "teamsWaitingNewerList": {
-    "message": "別のデバイスが、より新しいメンバーリストを確認しています。それが届くまで、変更はこのデバイスにとどまります。",
+    "message": "別のデバイスが、より新しいメンバーリストを確認しています。それが届くまで、変更はこのブラウザーにとどまります。",
     "description": "Popup line about a shared vault. Nothing is wrong."
   },
   "teamsWaitingManager": {
-    "message": "サーバーに、このデバイスが拒否したメンバーリストがあります。マネージャーのアプリがメンバーを元に戻すまで、変更はこのデバイスにとどまります。",
+    "message": "サーバーに、このブラウザーが拒否したメンバーリストがあります。マネージャーのアプリがメンバーを元に戻すまで、変更はこのブラウザーにとどまります。",
     "description": "Popup line about a shared vault."
   },
   "teamsWaitingMembersOff": {
@@ -4587,7 +4583,7 @@
     "description": "After teamsWaitingNewerList or teamsWaitingManager."
   },
   "teamsRefusedKept": {
-    "message": "このブラウザーは、$PERSON$ さんが署名したメンバーリストを拒否しました。$VAULT$ のメンバーは元のままです。",
+    "message": "$PERSON$ さんが $VAULT$ のメンバーを変更しようとしました。メンバーは元のままです。",
     "description": "Popup notice line. $PERSON$ signed the list.",
     "placeholders": {
       "person": {
@@ -4600,12 +4596,8 @@
       }
     }
   },
-  "teamsRefusedReplaced": {
-    "message": "ほかのデバイスが従うように、このブラウザーが新しいリストと鍵を作成しました",
-    "description": "Popup notice line after teamsRefusedKept."
-  },
   "teamsRefusedGaveUp": {
-    "message": "このブラウザーには、$PERSON$ さんが署名した $VAULT$ のメンバーリストがありました。ほかのデバイスが維持したリストに合わせて、それを取り下げました。",
+    "message": "$PERSON$ さんが $VAULT$ のメンバーを変更しましたが、その変更は適用されませんでした。メンバーはほかのデバイスと同じです。",
     "description": "Popup notice line.",
     "placeholders": {
       "vault": {
@@ -4633,7 +4625,7 @@
     }
   },
   "teamsRefusedMembers": {
-    "message": "そのリストにだけいる人: $NAMES$。意図した変更であれば、マネージャーがもう一度追加できます。",
+    "message": "意図した変更であれば、マネージャーが次の人をもう一度追加できます: $NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -4643,7 +4635,7 @@
     }
   },
   "teamsRefusedManagers": {
-    "message": "そのリストでだけマネージャーの人: $NAMES$。意図した変更であれば、マネージャーが役割を戻せます。",
+    "message": "意図した変更であれば、マネージャーが次の人をもう一度マネージャーにできます: $NAMES$",
     "description": "Popup notice line. $NAMES$ are e-mail addresses.",
     "placeholders": {
       "names": {
@@ -4765,5 +4757,51 @@
   "teamsOldCopyNotNeeded": {
     "message": "この共有保管庫のコピーは古いものではありません。いつもどおり開いてください。",
     "description": "Shown when the shared vault opens as usual again."
+  },
+  "teamsOldCopyView": {
+    "message": "古いコピーを見る",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsRefusedKeptDetails": {
+    "message": "このブラウザーは、$PERSON$ さんが署名したメンバーリストを拒否しました。",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedKept.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedGaveUpDetails": {
+    "message": "このブラウザーには、$PERSON$ さんが署名したメンバーリストがありました。ほかのデバイスが維持したリストに合わせて、それを取り下げました。",
+    "description": "Behind teamsNoticeDetails, after teamsRefusedGaveUp.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsRefusedAgain": {
+    "message": "$PERSON$ さんが何度もこれを試みています。合意した変更でなければ、マネージャーが $VAULT$ から $PERSON$ さんを削除することをおすすめします。変更をアップロードする権限もなくなります。",
+    "description": "Popup notice line, once members lists of one person were refused three times. Security text.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeDetails": {
+    "message": "詳細",
+    "description": "Opens what this browser did about a refused change of the members."
+  },
+  "teamsRefusedReplacedDetails": {
+    "message": "ほかのデバイスが従うように、このブラウザーが新しいリストと鍵を作成しました。",
+    "description": "Behind teamsNoticeDetails."
   }
 }
