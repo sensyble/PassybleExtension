@@ -990,6 +990,20 @@ async function tellAfterPopup(sender, tabId, text) {
   popupFeedback = { text, at: Date.now() };
 }
 
+/**
+ * Something the user asked for from the keyboard or the page's menu didn't work: said on the page, else in the
+ * popup, which opens for it where the browser lets it (or says it when the user opens it next).
+ */
+async function tellFailure(tab, err) {
+  const e = PassError.from(err);
+  if (e.code === ErrorCode.CANCELLED || typeof tab?.id !== 'number') return;
+  const text = friendlyError(e);
+  const res = isWebUrl(tab.url) ? await Promise.resolve().then(() => sendToFrame(tab.id, { type: 'cmd.notice', text }, 0)).catch(() => null) : null;
+  if (res?.ok) return;
+  popupFeedback = { text, at: Date.now() };
+  try { await ext.action?.openPopup?.(typeof tab.windowId === 'number' ? { windowId: tab.windowId } : undefined); } catch { /* the next popup says it */ }
+}
+
 async function copyWithFeedback(msg, sender, run, { done, notDone }) {
   let res;
   try {
@@ -1018,8 +1032,11 @@ const COPY_AFTER_UNLOCK = new Set(['popup.copy-item', 'popup.card-copy']);
 async function finishAfterUnlock(msg, sender, res) {
   const fill = msg.then?.fill;
   if (fill) {
-    const done = await sendToFillFrame(Number(fill.tabId), { type: 'cmd.fill-item', id: itemId(fill.id) }).catch(() => null);
-    return { ...res, filled: !!done && done.ok !== false };
+    const done = await sendToFillFrame(Number(fill.tabId), { type: 'cmd.fill-item', id: itemId(fill.id) })
+      .catch((err) => ({ ok: false, error: PassError.from(err).toJSON() }));
+    const filled = !!done && done.ok !== false;
+    if (!filled) fillNotDone(msg, sender, done?.error || null);
+    return { ...res, filled };
   }
   const copy = msg.then?.copy;
   if (copy && typeof copy === 'object' && COPY_AFTER_UNLOCK.has(copy.type)) {
@@ -1032,7 +1049,14 @@ async function finishAfterUnlock(msg, sender, res) {
   return res;
 }
 
-function copyNotDone(msg, sender) {
+/** The popup may be gone by now: the page says why the fill it asked for did not happen. */
+function fillNotDone(msg, sender, error) {
+  if (error?.code === ErrorCode.CANCELLED) return;
+  tellAfterPopup(sender, msg.then.fill.tabId, error ? friendlyError(error) : t('commonNoLoginForm')).catch(() => {});
+}
+
+function unlockNotDone(msg, sender, err) {
+  if (msg.then?.fill) fillNotDone(msg, sender, PassError.from(err));
   const copy = msg.then?.copy;
   const notice = COPY_AFTER_UNLOCK.has(copy?.type) ? COPY_NOTICE[copy.field] : null;
   if (notice) tellAfterPopup(sender, copy.tabId, t(notice.notDone)).catch(() => {});
@@ -2734,7 +2758,7 @@ const pageHandlers = {
 
   /** The desktop app's own unlock prompt. It takes the focus, so the fill or copy the popup was unlocking for (`then`) is finished here. */
   async 'popup.unlock'(msg, sender) {
-    const res = await agent('unlock').catch((err) => { copyNotDone(msg, sender); throw err; });
+    const res = await agent('unlock').catch((err) => { unlockNotDone(msg, sender, err); throw err; });
     refreshActiveBadges();
     return finishAfterUnlock(msg, sender, res);
   },
@@ -2776,7 +2800,7 @@ const pageHandlers = {
   /** Windows Hello takes the focus, which closes the popup: the fill or copy it was unlocking for (`then`) is finished here. */
   async 'popup.unlock-hello'(msg, sender) {
     const res = await helloUnlock(msg.then?.fill?.id ?? unlockForPage(msg, sender))
-      .catch((err) => { copyNotDone(msg, sender); throw err; });
+      .catch((err) => { unlockNotDone(msg, sender, err); throw err; });
     return finishAfterUnlock(msg, sender, res);
   },
 
@@ -3808,6 +3832,7 @@ const commands = createCommands({
   blocked: () => versionCheck.blocked(),
   sendToFillFrame,
   notify: (tabId, text) => sendToFrame(tabId, { type: 'cmd.notice', text }, 0),
+  failed: tellFailure,
   lock: () => pageHandlers['popup.lock'](),
   generate: async (url) => {
     const symbols = !(url && await prefersNoSymbols(url).catch(() => false));
@@ -3949,7 +3974,7 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
     // The frame that was right-clicked fills the field it remembers from the `contextmenu` event.
     const symbols = info.menuItemId === MENU_GENERATE;
     sendToFrameInjecting(tab.id, { type: 'cmd.generate-here', symbols }, info.frameId ?? 0)
-      .catch((err) => console.warn('[Passyble] context menu generate failed', err));
+      .catch((err) => tellFailure(tab, err));
     return;
   }
   if (info.menuItemId === MENU_USERNAME || info.menuItemId === MENU_ALIAS) {
@@ -3957,13 +3982,13 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
     const frameId = info.frameId ?? 0;
     if (kind === 'alias') aliasClick = { tabId: tab.id, frameId, at: Date.now() };
     sendToFrameInjecting(tab.id, { type: 'cmd.generate-username-here', kind }, frameId)
-      .catch((err) => console.warn('[Passyble] context menu generate failed', err));
+      .catch((err) => tellFailure(tab, err));
     return;
   }
   if (info.menuItemId !== MENU_ID) return;
   sendToFrame(tab.id, { type: 'cmd.fill-login', fromContextMenu: true }, info.frameId ?? 0)
     .catch(() => sendToFillFrame(tab.id, { type: 'cmd.fill-login', fromContextMenu: true }))
-    .catch((err) => console.warn('[Passyble] context menu fill failed', err));
+    .catch((err) => tellFailure(tab, err));
 });
 
 /** Injects content scripts into tabs that were open before install / update. */

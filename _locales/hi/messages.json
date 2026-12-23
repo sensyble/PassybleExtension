@@ -1837,6 +1837,9 @@
   "noticeNoOtp": {
     "message": "इस साइट के लिए कोई 2FA कोड सेव नहीं किया गया है"
   },
+  "noticeNotFilled": {
+    "message": "यह फ़ॉर्म नहीं भरा जा सका। इसके बजाय Passyble पॉपअप से कॉपी करें।"
+  },
   "toastOtpTitle": {
     "message": "2FA कोड · $NAME$",
     "placeholders": {

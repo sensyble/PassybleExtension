@@ -1758,6 +1758,9 @@
   "noticeNoOtp": {
     "message": "このサイトの 2FA コードは保存されていません"
   },
+  "noticeNotFilled": {
+    "message": "このフォームに入力できませんでした。代わりに Passyble のポップアップからコピーしてください。"
+  },
   "toastOtpTitle": {
     "message": "2FA コード · $NAME$",
     "placeholders": {

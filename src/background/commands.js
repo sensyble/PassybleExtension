@@ -3,11 +3,13 @@
 // is awaited: Firefox allows it only while the key press is being handled. Below the minimum version nothing
 // fills, generates, locks or syncs.
 
+import { ErrorCode, PassError, Reason } from '../shared/errors.js';
+
 export const POPUP_ACTION_TTL_MS = 60_000;
 
 const POPUP_ACTIONS = Object.freeze({ 'scan-qr': 'scan', 'new-note': 'note' });
 
-export function createCommands({ ext, isWebUrl, blocked, sendToFillFrame, notify, lock, generate, copy, sync, syncText, t,
+export function createCommands({ ext, isWebUrl, blocked, sendToFillFrame, notify, failed = async () => {}, lock, generate, copy, sync, syncText, t,
   errorText, now = Date.now }) {
   let popupAction = null;
 
@@ -90,8 +92,14 @@ export function createCommands({ ext, isWebUrl, blocked, sendToFillFrame, notify
   async function fill(command, tab) {
     if (await blocked()) return { done: false };
     const target = await activeTab(tab);
-    if (!target || !isWebUrl(target.url)) return { done: false };
-    await sendToFillFrame(target.id, { type: command === 'fill-login' ? 'cmd.fill-login' : 'cmd.fill-otp' });
+    if (!target) return { done: false };
+    try {
+      if (!isWebUrl(target.url)) throw new PassError(ErrorCode.NOT_FOUND, 'Passyble only works on http(s) pages', Reason.WEB_PAGES_ONLY);
+      await sendToFillFrame(target.id, { type: command === 'fill-login' ? 'cmd.fill-login' : 'cmd.fill-otp' });
+    } catch (err) {
+      await failed(target, err);
+      return { done: false };
+    }
     return { done: 'sent' };
   }
 

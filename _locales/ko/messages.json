@@ -1758,6 +1758,9 @@
   "noticeNoOtp": {
     "message": "이 사이트에 저장된 2FA 코드가 없어요"
   },
+  "noticeNotFilled": {
+    "message": "이 양식을 채우지 못했어요. 대신 Passyble 팝업에서 복사하세요."
+  },
   "toastOtpTitle": {
     "message": "2FA 코드 · $NAME$",
     "placeholders": {

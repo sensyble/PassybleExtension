@@ -1837,6 +1837,9 @@
   "noticeNoOtp": {
     "message": "Für diese Website ist kein 2FA-Code gespeichert"
   },
+  "noticeNotFilled": {
+    "message": "Dieses Formular konnte nicht ausgefüllt werden. Kopiere stattdessen aus dem Passyble-Popup."
+  },
   "toastOtpTitle": {
     "message": "2FA-Code · $NAME$",
     "placeholders": {

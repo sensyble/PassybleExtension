@@ -11,7 +11,7 @@ const NEW_TAB = { id: 8, windowId: 3, url: 'chrome://newtab/' };
 function setup({ openPopup = async () => {}, frame = async () => ({ ok: true }), blocked = false, lock = async () => ({ locked: true }),
   generated = { password: 'Gen-Pass-123!', byAgent: true }, copied = { ok: true, byApp: true }, active = WEB_TAB,
   sync = async () => ({ synced: 2, failed: [], no_sync: false }) } = {}) {
-  const log = { opened: [], frames: [], notices: [], generated: [], copied: [], locks: 0, syncs: 0 };
+  const log = { opened: [], frames: [], notices: [], failures: [], generated: [], copied: [], locks: 0, syncs: 0 };
   let clock = 1_000;
   const ext = {
     action: openPopup ? { openPopup: (opts) => { log.opened.push(opts); return openPopup(opts); } } : {},
@@ -23,6 +23,7 @@ function setup({ openPopup = async () => {}, frame = async () => ({ ok: true }),
     blocked: async () => blocked,
     sendToFillFrame: async (tabId, message) => { log.frames.push([tabId, message]); return frame(tabId, message); },
     notify: async (tabId, text) => { log.notices.push([tabId, text]); },
+    failed: async (tab, err) => { log.failures.push([tab.id, err.code, err.reason]); },
     lock: async () => { log.locks++; return lock(); },
     generate: async (url) => { log.generated.push(url); return generated; },
     copy: async (password, byAgent) => { log.copied.push([password, byAgent]); return copied; },
@@ -134,6 +135,10 @@ test('fill-login / fill-otp: sent to the frame with the user\'s field, on web pa
   const notWeb = setup({ active: NEW_TAB });
   assert.deepEqual(await notWeb.commands.handle('fill-login', NEW_TAB), { done: false });
   assert.deepEqual(notWeb.log.frames, []);
+  assert.deepEqual(notWeb.log.failures, [[8, 'not_found', 'web_pages_only']], 'and the user hears why');
+  const restricted = setup({ frame: async () => { throw Object.assign(new Error('x'), { code: 'cannot_run_here' }); } });
+  assert.deepEqual(await restricted.commands.handle('fill-login', WEB_TAB), { done: false });
+  assert.deepEqual(restricted.log.failures, [[7, 'cannot_run_here', undefined]]);
 });
 
 test('sync-now: syncs, and the page says "Synced just now"', async () => {

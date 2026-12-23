@@ -1758,6 +1758,9 @@
   "noticeNoOtp": {
     "message": "此网站没有保存 2FA 验证码"
   },
+  "noticeNotFilled": {
+    "message": "无法填写此表单。请改为从 Passyble 弹窗中复制。"
+  },
   "toastOtpTitle": {
     "message": "2FA 验证码 · $NAME$",
     "placeholders": {

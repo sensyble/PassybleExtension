@@ -2335,6 +2335,10 @@
     "message": "No 2FA code saved for this site",
     "description": "In-page notice after the 2FA shortcut."
   },
+  "noticeNotFilled": {
+    "message": "Couldn't fill this form. Copy from the Passyble popup instead.",
+    "description": "Notice on the page: the login, card or address the user picked went into no field (the form changed, or its fields refuse the value). \"Popup\" is the window under the Passyble toolbar button."
+  },
   "toastOtpTitle": {
     "message": "2FA code · $NAME$",
     "description": "Title of the in-page 2FA code notice.",

@@ -1885,6 +1885,9 @@
   "noticeNoOtp": {
     "message": "Aucun code 2FA enregistré pour ce site"
   },
+  "noticeNotFilled": {
+    "message": "Impossible de remplir ce formulaire. Copiez plutôt depuis la fenêtre Passyble."
+  },
   "toastOtpTitle": {
     "message": "Code 2FA · $NAME$",
     "placeholders": {

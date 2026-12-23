@@ -1758,6 +1758,9 @@
   "noticeNoOtp": {
     "message": "Tidak ada kode 2FA yang tersimpan untuk situs ini"
   },
+  "noticeNotFilled": {
+    "message": "Formulir ini tidak bisa diisi. Salin dari popup Passyble saja."
+  },
   "toastOtpTitle": {
     "message": "Kode 2FA · $NAME$",
     "placeholders": {
