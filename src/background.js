@@ -3988,6 +3988,7 @@ ext.runtime.onInstalled.addListener(async (details) => {
   // Removes stale settings. Backticks: not message names (test/i18n.test.js looks at quoted strings).
   Promise.resolve().then(() => ext.storage.local.remove(`revealFilled`)).catch(() => {});
   Promise.resolve().then(() => ext.storage.local.remove(`vaultAppTip`)).catch(() => {});
+  Promise.resolve().then(() => ext.storage.local.remove(`popupTypeFilter`)).catch(() => {});
   // Firefox reports 'install' each time a temporary add-on is loaded, so `welcomeShown` keeps it to one tab.
   if (details?.reason === 'install') {
     detecting = detectMode().catch(() => {});

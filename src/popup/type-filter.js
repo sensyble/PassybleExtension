@@ -1,10 +1,7 @@
 // Only kinds the agent's lists tell apart are offered: Favorites needs `items.favorite`, Notes needs `notes.list`, and
 // the typed kinds (SSH keys, bank accounts, Wi-Fi networks...) need `items.typed` and are listed once the vault has one.
-import { ext } from '../shared/api.js';
 import { t } from '../shared/i18n.js';
 import { TYPED_KINDS, filterLabel } from '../shared/item-types.js';
-
-const STORE_KEY = 'popupTypeFilter';
 
 const always = () => true;
 const never = () => false;
@@ -44,27 +41,14 @@ export function mountTypeFilter({ onChange }) {
   const available = (kind) => !KINDS[kind].needs || (offered[KINDS[kind].needs]
     && (typeof KINDS[kind].typed !== 'string' || kind === selected || offered.kinds.includes(kind)));
 
+  // Not kept for the next popup: a filter forgotten there would hide logins.
   function choose(kind) {
     if (kind === selected) return;
     selected = kind;
-    save();
     onChange();
   }
 
-  function save() {
-    try { Promise.resolve(ext.storage?.local?.set({ [STORE_KEY]: selected })).catch(() => {}); } catch { /* not kept */ }
-  }
-
-  // The kind kept from last time, before the first list is drawn.
-  const ready = (async () => {
-    try {
-      const stored = (await ext.storage?.local?.get(STORE_KEY))?.[STORE_KEY];
-      if (typeof stored === 'string' && Object.hasOwn(KINDS, stored)) selected = stored;
-    } catch { /* All */ }
-  })();
-
   return {
-    ready,
     items() {
       return Object.entries(KINDS).filter(([kind]) => available(kind)).map(([kind, def]) => ({
         id: `type-${kind}`, label: labelOf(def), selected: kind === selected, onSelect: () => choose(kind),
@@ -74,7 +58,6 @@ export function mountTypeFilter({ onChange }) {
     reset() {
       if (selected === 'all') return false;
       selected = 'all';
-      save();
       return true;
     },
     update(next) {

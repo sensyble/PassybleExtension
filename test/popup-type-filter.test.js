@@ -108,7 +108,7 @@ test('type filter: chips for the kinds the agent lists, All pressed first; a kin
   assert.deepEqual(shownRows($), ['c', 'd']);
   await press('logins');
   assert.deepEqual(shownRows($), ['a', 'b', 'c', 'd']);
-  assert.equal(store.popupTypeFilter, 'logins', 'the last kind is kept');
+  assert.ok(!('popupTypeFilter' in store), 'the kind is not kept');
 });
 
 test('type filter: combines with the search box and the vault filter; typing does not reset it', async () => {
@@ -154,18 +154,22 @@ test('type filter: Cards and Addresses show their lists without a search; other 
   assert.equal($('forms').hidden, true);
 });
 
-test('type filter: the kind is restored in a new popup; Cards and Addresses only where the app has them', async () => {
-  store = { popupTypeFilter: 'passkeys' }; storageBroken = false;
+test('type filter: a new popup starts on All, also after a filter; Cards and Addresses only where the app has them', async () => {
+  store = {}; storageBroken = false;
   reply = agent();
+  await openPopup();
+  await press('passkeys');
   let $ = await openPopup();
-  assert.equal(checked('passkeys'), 'true');
-  assert.deepEqual(shownRows($), ['c', 'd']);
+  assert.equal(checked('all'), 'true');
+  assert.deepEqual(shownRows($), ['a', 'b', 'c', 'd']);
 
-  store = { popupTypeFilter: 'cards' };
+  store = { popupTypeFilter: 'passkeys' }; // kept by an older version
+  $ = await openPopup();
+  assert.equal(checked('all'), 'true');
+
   reply = agent({ state: { ...STATE, can_cards: false, can_identities: false } });
   $ = await openPopup();
   assert.deepEqual(kindNames(), ['All', 'Logins', '2FA', 'Passkey']);
-  assert.equal(checked('all'), 'true', 'a kind that is not offered falls back to All');
 });
 
 test('type filter: a storage that fails is no problem', async () => {
@@ -198,17 +202,15 @@ function notesAgent(sent, { notes = NOTES, noteGet = (msg) => ok(msg.copy ? { co
 
 const ids = ($, list) => [...$(list).children].filter((li) => !li.hidden).map((li) => li.dataset.id);
 
-test('type filter: Favorites and Notes only with an agent that lists them; a kept Notes falls back to All', async () => {
+test('type filter: Favorites and Notes only with an agent that lists them', async () => {
   store = {}; storageBroken = false;
   reply = notesAgent([]);
   await openPopup();
   assert.deepEqual(kindNames(), ['All', 'Favorites', 'Logins', '2FA', 'Passkey', 'Cards', 'Identities', 'Notes']);
 
-  store = { popupTypeFilter: 'notes' };
   reply = agent();
   const $ = await openPopup();
   assert.deepEqual(kindNames(), ['All', 'Logins', '2FA', 'Passkey', 'Cards', 'Identities']);
-  assert.equal(checked('all'), 'true');
   assert.equal($('notes').hidden, true);
 });
 

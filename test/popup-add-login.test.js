@@ -5,7 +5,6 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 let reply = () => ({ ok: true, result: null });
-let stored = {};
 let instance = 0;
 
 const ITEMS = [{ id: 'gh', title: 'GitHub', username: 'octo' }, { id: 'gw', title: 'GitHub work', username: 'mona' }];
@@ -15,7 +14,6 @@ const STATE = { url: 'https://github.com/login', supported: true, locked: false,
 const flush = async (n = 4) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
 
 async function openPopup(state = STATE, filter = '') {
-  stored = filter ? { popupTypeFilter: filter } : {};
   reply = (msg) => {
     if (msg.type === 'popup.state') return { ok: true, result: state };
     if (msg.type === 'popup.search') return { ok: true, result: { items: [] } };
@@ -28,6 +26,7 @@ async function openPopup(state = STATE, filter = '') {
   await import(`../src/popup/popup.js?instance=add-${++instance}`);
   await flush();
   const $ = (id) => dom.window.document.getElementById(id);
+  if (filter) { $('filter').click(); $(`type-${filter}`).click(); await flush(); }
   const type = async (q) => {
     $('search').value = q;
     $('search').dispatchEvent(new dom.window.Event('input'));
@@ -44,7 +43,7 @@ before(() => {
   globalThis.chrome = {
     runtime: { id: 'pass-ext', sendMessage: async (msg) => reply(msg), onMessage: { addListener: () => {} }, openOptionsPage: () => {} },
     tabs: { query: async () => [{ id: 1, url: 'https://github.com/login' }] },
-    storage: { local: { get: async () => stored, set: async () => {} }, sync: { get: async () => ({}), set: async () => {} } },
+    storage: { local: { get: async () => ({}), set: async () => {} }, sync: { get: async () => ({}), set: async () => {} } },
   };
   const realSetInterval = globalThis.setInterval;
   globalThis.setInterval = (fn, ms) => { const t = realSetInterval(fn, ms); t.unref?.(); return t; };
