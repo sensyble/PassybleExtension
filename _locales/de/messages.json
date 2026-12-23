@@ -57,7 +57,7 @@
     "message": "Wird synchronisiert…"
   },
   "syncDone": {
-    "message": "Gerade synchronisiert"
+    "message": "Gerade eben synchronisiert"
   },
   "syncFailed": {
     "message": "$VAULT$ wurde nicht synchronisiert: $REASON$",
@@ -181,7 +181,7 @@
     "message": "Rückgängig"
   },
   "commonDismiss": {
-    "message": "Schließen"
+    "message": "Ausblenden"
   },
   "commonClose": {
     "message": "Schließen"
@@ -304,10 +304,10 @@
     "message": "Passyble funktioniert nur auf normalen Webseiten"
   },
   "errPickInPopup": {
-    "message": "Wähle den Login zuerst im Passyble-Popup aus"
+    "message": "Wähle das Login zuerst im Passyble-Popup aus"
   },
   "errNothingToSave": {
-    "message": "Diese Speicheranfrage ist abgelaufen. Melde dich erneut an, um den Login zu speichern."
+    "message": "Diese Speicheranfrage ist abgelaufen. Melde dich erneut an, um das Login zu speichern."
   },
   "errNothingToUndo": {
     "message": "Es gibt nichts mehr rückgängig zu machen"
@@ -532,7 +532,7 @@
     "message": "Suchen"
   },
   "popupSearchLabel": {
-    "message": "Logins suchen"
+    "message": "Logins durchsuchen"
   },
   "popupSearchVault": {
     "message": "Tresor durchsuchen"
@@ -781,7 +781,7 @@
     "message": "Namen kopieren"
   },
   "popupCopyEmail": {
-    "message": "E-Mail-Adresse kopieren"
+    "message": "E-Mail kopieren"
   },
   "popupCopyPhone": {
     "message": "Telefonnummer kopieren"
@@ -1219,7 +1219,7 @@
     "message": "Passkeys"
   },
   "optionsShortcuts": {
-    "message": "Tastenkombinationen"
+    "message": "Tastenkürzel"
   },
   "optionsServerHeading": {
     "message": "Passyble Server"
@@ -1947,7 +1947,7 @@
     "message": "Aktualisieren"
   },
   "bannerNotNow": {
-    "message": "Nicht jetzt"
+    "message": "Jetzt nicht"
   },
   "bannerEdit": {
     "message": "Bearbeiten"
@@ -2256,7 +2256,7 @@
     "message": "Vermeide wiederholte Zeichen, Folgen wie abcd oder 1234 und Tastaturreihen wie qwertz"
   },
   "vaultMasterGuessable": {
-    "message": "Zu leicht zu erraten. Füge mehr Wörter oder zufällige Zeichen hinzu: Vier oder mehr Wörter ohne Zusammenhang funktionieren gut."
+    "message": "Zu leicht zu erraten. Füge weitere Wörter oder zufällige Zeichen hinzu: Vier oder mehr Wörter ohne Zusammenhang funktionieren gut."
   },
   "vaultMasterStrongEnough": {
     "message": "$STRENGTH$: stark genug für ein Master-Passwort",
@@ -2729,10 +2729,10 @@
     "message": "Nur auf diesem Gerät. Wenn du dieses Gerät verlierst, verlierst du diese Passwörter. Du kannst die Sicherung auf Google Drive jetzt oder später einschalten."
   },
   "localOnlySetUpSync": {
-    "message": "Sync einrichten"
+    "message": "Synchronisierung einrichten"
   },
   "localOnlyNotNow": {
-    "message": "Nicht jetzt"
+    "message": "Jetzt nicht"
   },
   "localOnlyDetails": {
     "message": "Was das bedeutet"
@@ -2741,7 +2741,7 @@
     "message": "Du kannst die Logins dieses Tresors nutzen, aber nicht ändern"
   },
   "errFillOnly": {
-    "message": "Dieser Login kann ausgefüllt, aber nicht angezeigt oder kopiert werden"
+    "message": "Dieses Login kann ausgefüllt, aber nicht angezeigt oder kopiert werden"
   },
   "bannerSaveIn": {
     "message": "Speichern in"
@@ -2977,13 +2977,13 @@
     "message": "Dein Konto ist gesperrt"
   },
   "teamsErrNetwork": {
-    "message": "Server nicht erreichbar"
+    "message": "Der Server war nicht erreichbar"
   },
   "teamsErrInternal": {
-    "message": "Dieser Tresor ließ sich nicht öffnen"
+    "message": "Dieser Tresor konnte nicht geöffnet werden"
   },
   "teamsErrVaultLimit": {
-    "message": "Dein Tarif hostet keine weiteren Tresore in Passyble Cloud. Nutze Google Drive, WebDAV oder einen Ordner für mehr, oder wechsle den Tarif."
+    "message": "Dein Tarif hostet keine weiteren Tresore auf Passyble Cloud. Nutze Google Drive, WebDAV oder einen Ordner für mehr oder wechsle den Tarif."
   },
   "teamsOpenConsole": {
     "message": "Auf der Website verwalten"
@@ -2995,7 +2995,7 @@
     "message": "Dieser Browser kann seinem Tresor kein zweites Passwort geben. Du kannst die Einträge dieses Teams hier nutzen, aber nicht ändern. Nutze die Passyble-App unter Windows oder Android oder frag deinen Team-Admin."
   },
   "teamsRuleOneTitle": {
-    "message": "Dein Team nutzt nur ein Passwort"
+    "message": "Dein Team nutzt ein einziges Passwort"
   },
   "teamsRuleOneBrowser": {
     "message": "$VAULT$ hat noch ein eigenes Passwort, und dieser Browser kann es nicht auf dein Passyble-Passwort umstellen. Nutze die Passyble-App unter Windows oder Android oder frag deinen Team-Admin.",
@@ -3175,7 +3175,7 @@
     "message": "Hat 2FA"
   },
   "qaNewLoginFor": {
-    "message": "Neuer Login für $SITE$",
+    "message": "Neues Login für $SITE$",
     "placeholders": {
       "site": {
         "content": "$1",
@@ -3187,7 +3187,7 @@
     "message": "diese Website"
   },
   "qaPickHint": {
-    "message": "Wähle den Login, zu dem er hinzugefügt wird."
+    "message": "Wähle das Login, zu dem er hinzugefügt wird."
   },
   "qaReplacesTotp": {
     "message": "Sein bisheriger 2FA-Code wird ersetzt."
@@ -3205,7 +3205,7 @@
     }
   },
   "qaTotpSavedNew": {
-    "message": "Als neuer Login gespeichert: $TITLE$",
+    "message": "Als neues Login gespeichert: $TITLE$",
     "placeholders": {
       "title": {
         "content": "$1",
@@ -3833,7 +3833,7 @@
     "message": "Diese Notiz ist voll. Speichere die Auswahl als neue Notiz."
   },
   "quarantineUnverified": {
-    "message": "Ungeprüfte Kopie"
+    "message": "Nicht bestätigte Kopie"
   },
   "quarantineBody": {
     "message": "Diese Kopie stammt von einem Gerät, das noch deinen alten Tresorschlüssel verwendet hat. Passyble füllt sie nicht aus und bietet sie nirgends an, bis du sie behältst. Behalte sie nur, wenn du diese Angaben wiedererkennst."
@@ -3845,7 +3845,7 @@
     "message": "In den Papierkorb"
   },
   "quarantineChanged": {
-    "message": "Diese Kopie hat sich geändert. Prüfe sie erneut, bevor du sie behältst."
+    "message": "Diese Kopie hat sich geändert. Prüfe sie noch einmal, bevor du sie behältst."
   },
   "quarantineKept": {
     "message": "Kopie behalten"

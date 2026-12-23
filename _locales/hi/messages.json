@@ -286,7 +286,7 @@
     "message": "मास्टर पासवर्ड गलत है। Caps Lock जांचें और फिर कोशिश करें।"
   },
   "errTooManyAttempts": {
-    "message": "बहुत ज़्यादा कोशिशें हो गईं। एक मिनट रुकें, फिर कोशिश करें।"
+    "message": "बहुत ज़्यादा कोशिशें हो गईं। एक मिनट रुकें, फिर दोबारा कोशिश करें।"
   },
   "errUnlockNeedsUpdate": {
     "message": "यहां अनलॉक करने के लिए Passyble डेस्कटॉप ऐप अपडेट करें, या Passyble में अनलॉक करें"
@@ -466,7 +466,7 @@
     "message": "सेटअप गाइड"
   },
   "popupBack": {
-    "message": "वापस जाएं"
+    "message": "वापस"
   },
   "popupBackEsc": {
     "message": "वापस जाएं (Esc)"
@@ -857,7 +857,7 @@
     "message": "वेबसाइट जोड़ें"
   },
   "editorRemoveWebsite": {
-    "message": "वेबसाइट हटाएं"
+    "message": "वेबसाइट हटाएँ"
   },
   "editorNotes": {
     "message": "नोट"
@@ -993,7 +993,7 @@
     "message": "सिर्फ़ यही पता, इसके दूसरे सबडोमेन नहीं।"
   },
   "editorRuleNever": {
-    "message": "कभी न दिखाएं"
+    "message": "कभी न दिखाएँ"
   },
   "editorRuleNeverDetail": {
     "message": "अपने आप कभी सुझाया या भरा नहीं जाता। खोज में फिर भी मिलता है।"
@@ -1300,7 +1300,7 @@
     "message": "Passyble डेस्कटॉप ऐप"
   },
   "optionsNotChecked": {
-    "message": "अभी जांचा नहीं गया"
+    "message": "अभी तक जांचा नहीं गया"
   },
   "optionsChecking": {
     "message": "जांच हो रही है…"
@@ -1704,7 +1704,7 @@
     "message": "आसान PIN न रखें"
   },
   "genPinEntry": {
-    "message": "PIN बनाएँ"
+    "message": "PIN बनाएं"
   },
   "genLength": {
     "message": "लंबाई"
@@ -2016,7 +2016,7 @@
     "message": "यह सबसे आम पासवर्ड में से एक है"
   },
   "issueWeak": {
-    "message": "इस पासवर्ड का आसानी से अनुमान लगाया जा सकता है"
+    "message": "इस पासवर्ड का अनुमान लगाना आसान है"
   },
   "issueReused_one": {
     "message": "आप यह पासवर्ड $COUNT$ दूसरे लॉगिन के लिए भी इस्तेमाल करते हैं",
@@ -2037,7 +2037,7 @@
     }
   },
   "issueUsedBefore": {
-    "message": "आप इस लॉगिन के लिए यह पासवर्ड पहले इस्तेमाल कर चुके हैं"
+    "message": "आप इस लॉगिन के लिए यह पासवर्ड पहले भी इस्तेमाल कर चुके हैं"
   },
   "issueContainsUsername": {
     "message": "इस पासवर्ड में आपका उपयोगकर्ता नाम है"
@@ -2055,7 +2055,7 @@
     }
   },
   "issueUseStrong": {
-    "message": "मज़बूत पासवर्ड इस्तेमाल करें"
+    "message": "इसकी जगह मज़बूत पासवर्ड इस्तेमाल करें"
   },
   "issueStrong": {
     "message": "मज़बूत"
@@ -2088,7 +2088,7 @@
     "message": "भरें"
   },
   "popupDismiss": {
-    "message": "हटाएं"
+    "message": "खारिज करें"
   },
   "popupStatusLockedBrowser": {
     "message": "लॉक है (इस ब्राउज़र का वॉल्ट)। अनलॉक करने के लिए क्लिक करें।"
@@ -2250,13 +2250,13 @@
     "message": "यह सबसे आम पासवर्ड में से एक है। कुछ और चुनें।"
   },
   "vaultMasterContainsName": {
-    "message": "अपना ईमेल पता, उपयोगकर्ता नाम और वॉल्ट का नाम इसमें न रखें"
+    "message": "अपना ईमेल पता, उपयोगकर्ता नाम और वॉल्ट का नाम इसमें न डालें"
   },
   "vaultMasterPattern": {
-    "message": "दोहराए गए अक्षरों, abcd या 1234 जैसे क्रमों और qwerty जैसी कीबोर्ड पंक्तियों से बचें"
+    "message": "दोहराए गए वर्ण, abcd या 1234 जैसे क्रम और qwerty जैसी कीबोर्ड पंक्तियों से बचें"
   },
   "vaultMasterGuessable": {
-    "message": "अनुमान लगाना बहुत आसान है। और शब्द या रैंडम अक्षर जोड़ें: चार या उससे ज़्यादा असंबंधित शब्द अच्छे रहते हैं।"
+    "message": "अनुमान लगाना बहुत आसान है। और शब्द या रैंडम वर्ण जोड़ें: चार या ज़्यादा आपस में असंबंधित शब्द अच्छे रहते हैं।"
   },
   "vaultMasterStrongEnough": {
     "message": "$STRENGTH$: मास्टर पासवर्ड के लिए काफ़ी मज़बूत",
@@ -2274,7 +2274,7 @@
     "message": "मज़बूत"
   },
   "welcomePasswordsDiffer": {
-    "message": "पासवर्ड मेल नहीं खाते। उन्हें फिर से लिखें।"
+    "message": "पासवर्ड मेल नहीं खाते। उन्हें फिर से टाइप करें।"
   },
   "welcomeCreating": {
     "message": "आपका वॉल्ट बन रहा है…"
@@ -2738,13 +2738,13 @@
     "message": "इसका क्या मतलब है"
   },
   "errReadOnly": {
-    "message": "आप इस वॉल्ट के लॉगिन इस्तेमाल कर सकते हैं, पर बदल नहीं सकते"
+    "message": "आप इस वॉल्ट के लॉगिन इस्तेमाल कर सकते हैं, लेकिन उन्हें बदल नहीं सकते"
   },
   "errFillOnly": {
-    "message": "यह लॉगिन भरा जा सकता है, पर दिखाया या कॉपी नहीं किया जा सकता"
+    "message": "यह लॉगिन भरा जा सकता है, लेकिन दिखाया या कॉपी नहीं किया जा सकता"
   },
   "bannerSaveIn": {
-    "message": "यहाँ सहेजें"
+    "message": "इसमें सेव करें"
   },
   "bannerMyVault": {
     "message": "निजी"
@@ -2878,7 +2878,7 @@
     }
   },
   "teamsFillOnly": {
-    "message": "केवल भरना"
+    "message": "सिर्फ़ भरना"
   },
   "teamsOpenInPassyble": {
     "message": "Passyble में खोलें"
@@ -2941,10 +2941,10 @@
     }
   },
   "teamsRoleManage": {
-    "message": "प्रबंधित कर सकते हैं"
+    "message": "मैनेज कर सकते हैं"
   },
   "teamsRoleEdit": {
-    "message": "संपादित कर सकते हैं"
+    "message": "बदल सकते हैं"
   },
   "teamsRoleView": {
     "message": "देख सकते हैं"
@@ -2956,7 +2956,7 @@
     "message": "पहले Passyble ऐप में साझा करना सेट करें"
   },
   "teamsErrNotMember": {
-    "message": "अब आपके पास पहुँच नहीं है"
+    "message": "अब आपके पास एक्सेस नहीं है"
   },
   "teamsErrKeysMismatch": {
     "message": "आपके खाते की दूसरी कुंजियों के साथ साझा किया गया"
@@ -2968,10 +2968,10 @@
     "message": "इस डिवाइस पर पहले से मौजूद कॉपी से पुरानी"
   },
   "teamsErrReadOnlyMember": {
-    "message": "आपकी भूमिका बदलाव की अनुमति नहीं देती"
+    "message": "आपकी भूमिका बदलाव करने की अनुमति नहीं देती"
   },
   "teamsErrSubscriptionInactive": {
-    "message": "केवल पढ़ने के लिए: प्लान सक्रिय नहीं है"
+    "message": "सिर्फ़ पढ़ने के लिए: प्लान सक्रिय नहीं है"
   },
   "teamsErrAccountSuspended": {
     "message": "आपका खाता निलंबित है"
@@ -2980,10 +2980,10 @@
     "message": "सर्वर से कनेक्ट नहीं हो सका"
   },
   "teamsErrInternal": {
-    "message": "यह वॉल्ट नहीं खुल सका"
+    "message": "यह वॉल्ट खोला नहीं जा सका"
   },
   "teamsErrVaultLimit": {
-    "message": "आपका प्लान Passyble Cloud पर इससे ज़्यादा वॉल्ट होस्ट नहीं करता। और वॉल्ट के लिए Google Drive, WebDAV या फ़ोल्डर इस्तेमाल करें, या प्लान बदलें।"
+    "message": "आपका प्लान Passyble Cloud पर इससे ज़्यादा वॉल्ट होस्ट नहीं करता। और के लिए Google Drive, WebDAV या फ़ोल्डर इस्तेमाल करें, या प्लान बदलें।"
   },
   "teamsOpenConsole": {
     "message": "वेबसाइट पर प्रबंधित करें"
@@ -3121,10 +3121,10 @@
     "message": "यह ब्राउज़र किसी दूसरे डिवाइस पर मंज़ूरी का इंतज़ार कर रहा है"
   },
   "optionsHelpSupport": {
-    "message": "सहायता और सपोर्ट"
+    "message": "मदद और सहायता"
   },
   "popupHelpSupport": {
-    "message": "सहायता और सपोर्ट"
+    "message": "मदद और सहायता"
   },
   "qaGroupLabel": {
     "message": "त्वरित कार्य"
@@ -3845,7 +3845,7 @@
     "message": "ट्रैश में भेजें"
   },
   "quarantineChanged": {
-    "message": "यह कॉपी बदल गई है। रखने से पहले इसे फिर से जाँचें।"
+    "message": "यह कॉपी बदल गई है। रखने से पहले इसे फिर से जांचें।"
   },
   "quarantineKept": {
     "message": "कॉपी रखी गई"

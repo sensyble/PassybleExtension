@@ -27,7 +27,7 @@
     "message": "Generar una contraseña (rellena el campo activo o, si no, la copia)"
   },
   "cmdNewNote": {
-    "message": "Nueva nota segura"
+    "message": "Nota segura nueva"
   },
   "cmdLock": {
     "message": "Bloquear Passyble"
@@ -303,7 +303,7 @@
     "message": "Contraseña maestra incorrecta. Comprueba el bloqueo de mayúsculas e inténtalo de nuevo."
   },
   "errTooManyAttempts": {
-    "message": "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
+    "message": "Demasiados intentos. Espera un minuto y vuelve a intentarlo."
   },
   "errUnlockNeedsUpdate": {
     "message": "Actualiza la app de escritorio de Passyble para desbloquear aquí, o desbloquea en Passyble"
@@ -342,7 +342,7 @@
     "message": "Rellenar con Passyble"
   },
   "ctxGenerate": {
-    "message": "Generar contraseña"
+    "message": "Generar una contraseña"
   },
   "ctxGenerateNoSymbols": {
     "message": "Generar contraseña (solo letras y números)"
@@ -495,7 +495,7 @@
     "message": "Esto puede tardar unos segundos"
   },
   "popupRetry": {
-    "message": "Intentar de nuevo"
+    "message": "Reintentar"
   },
   "popupSetupGuide": {
     "message": "Guía de configuración"
@@ -816,7 +816,7 @@
     "message": "Copiar nombre"
   },
   "popupCopyEmail": {
-    "message": "Copiar correo"
+    "message": "Copiar correo electrónico"
   },
   "popupCopyPhone": {
     "message": "Copiar teléfono"
@@ -911,7 +911,7 @@
     }
   },
   "editorGenerate": {
-    "message": "Generar contraseña"
+    "message": "Generar una contraseña"
   },
   "editorGenerateUsername": {
     "message": "Generar nombre de usuario"
@@ -1034,7 +1034,7 @@
     "message": "Nunca se sugiere ni se rellena por sí solo. Sigue en la búsqueda."
   },
   "editorRuleSuggested": {
-    "message": "Sugerido"
+    "message": "Recomendado"
   },
   "editorRuleBadgeHost": {
     "message": "Mismo host"
@@ -1278,10 +1278,10 @@
     "message": "Escanear código QR"
   },
   "optionsShortcutGenerate": {
-    "message": "Generar contraseña"
+    "message": "Generar una contraseña"
   },
   "optionsShortcutNewNote": {
-    "message": "Nueva nota segura"
+    "message": "Nota segura nueva"
   },
   "optionsShortcutLock": {
     "message": "Bloquear"
@@ -1609,7 +1609,7 @@
     "message": "Guardar con"
   },
   "passkeySaveNewLogin": {
-    "message": "Nuevo inicio de sesión"
+    "message": "Inicio de sesión nuevo"
   },
   "passkeySaveLoginUser": {
     "message": "$TITLE$ · $USERNAME$",
@@ -1667,7 +1667,7 @@
     "message": "Passyble no puede responder ahora"
   },
   "passkeyTryAgain": {
-    "message": "Intentar de nuevo"
+    "message": "Reintentar"
   },
   "passkeyFrameTitle": {
     "message": "Passyble no puede responder aquí"
@@ -2067,7 +2067,7 @@
     "message": "El autocompletado del navegador vuelve a estar activado"
   },
   "issueListLabel": {
-    "message": "Comprobación de contraseña"
+    "message": "Comprobación de la contraseña"
   },
   "issueCommon": {
     "message": "Es una de las contraseñas más comunes"
@@ -2103,7 +2103,7 @@
     }
   },
   "issueUsedBefore": {
-    "message": "Ya usaste esta contraseña antes en este inicio de sesión"
+    "message": "Ya usaste antes esta contraseña en este inicio de sesión"
   },
   "issueContainsUsername": {
     "message": "Esta contraseña contiene tu nombre de usuario"
@@ -2337,10 +2337,10 @@
     "message": "Buena"
   },
   "vaultStrengthStrong": {
-    "message": "Fuerte"
+    "message": "Segura"
   },
   "welcomePasswordsDiffer": {
-    "message": "Las contraseñas no coinciden. Escríbelas de nuevo."
+    "message": "Las contraseñas no coinciden. Vuelve a escribirlas."
   },
   "welcomeCreating": {
     "message": "Creando tu bóveda…"
@@ -2382,7 +2382,7 @@
     "message": "Bloquear al bloquear el equipo"
   },
   "optionsVerifyEachFill": {
-    "message": "Confirmar cada relleno"
+    "message": "Confirmar cada autocompletado"
   },
   "optionsVerifyEachFillDetails": {
     "message": "Pide tu contraseña maestra cada vez."
@@ -2400,7 +2400,7 @@
     "message": "Tu contraseña maestra es más fácil de adivinar de lo que Passyble permite ahora para las nuevas. Sigue funcionando."
   },
   "optionsDeleteForGood": {
-    "message": "Eliminar para siempre"
+    "message": "Eliminar definitivamente"
   },
   "optionsDeleted": {
     "message": "Bóveda eliminada de este navegador"
@@ -2832,7 +2832,7 @@
     "description": "Popup: a vault row's context menu in the Filter menu or the vault switcher: pin that vault, so it comes right after the current vault in every vault list."
   },
   "popupUnpinVault": {
-    "message": "Dejar de fijar bóveda",
+    "message": "Dejar de fijar",
     "description": "Popup: a pinned vault row's context menu in the Filter menu or the vault switcher: take its pin off."
   },
   "popupFilter": {
@@ -3202,7 +3202,7 @@
     "message": "Añade el código QR de 2FA que aparece en esta página"
   },
   "qaNewNote": {
-    "message": "Nueva nota"
+    "message": "Nota nueva"
   },
   "qaNewNoteTitle": {
     "message": "Añade una nota segura, como códigos de recuperación"
@@ -3211,7 +3211,7 @@
     "message": "Generar"
   },
   "qaGenerateTitle": {
-    "message": "Generar contraseña"
+    "message": "Generar una contraseña"
   },
   "qaNoQr": {
     "message": "No se ve ningún código QR en esta página. Desplázate hasta que se vea y vuelve a intentarlo."
@@ -3280,7 +3280,7 @@
     }
   },
   "qaNoteHeading": {
-    "message": "Nueva nota"
+    "message": "Nota nueva"
   },
   "qaNoteTitle": {
     "message": "Título"
@@ -3756,7 +3756,7 @@
     "description": "Popup, Filter menu: what a screen reader hears for its Show section, which narrows the list to one kind of item."
   },
   "popupTypeAll": {
-    "message": "Todo",
+    "message": "Todos",
     "description": "Popup, type filter chip: every kind of item."
   },
   "popupTypeLogins": {
@@ -3851,7 +3851,7 @@
     "message": "Buscar notas"
   },
   "clipNewNote": {
-    "message": "Nueva nota"
+    "message": "Nota nueva"
   },
   "clipNotes": {
     "message": "Notas"
@@ -3911,7 +3911,7 @@
     "message": "Mover a la papelera"
   },
   "quarantineChanged": {
-    "message": "Esta copia ha cambiado. Revísala de nuevo antes de conservarla."
+    "message": "Esta copia cambió. Revísala de nuevo antes de conservarla."
   },
   "quarantineKept": {
     "message": "Copia conservada"

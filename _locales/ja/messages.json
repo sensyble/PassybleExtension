@@ -27,7 +27,7 @@
     "message": "パスワードを生成（選択中の欄に入力、なければコピー）"
   },
   "cmdNewNote": {
-    "message": "新しいセキュアメモ"
+    "message": "新しいセキュアノート"
   },
   "cmdLock": {
     "message": "Passyble をロック"
@@ -256,7 +256,7 @@
     "message": "マスターパスワードが違います。Caps Lock を確認して、もう一度お試しください。"
   },
   "errTooManyAttempts": {
-    "message": "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。"
+    "message": "試行回数が多すぎます。1 分待ってから、もう一度お試しください。"
   },
   "errUnlockNeedsUpdate": {
     "message": "ここでロックを解除するには Passyble デスクトップアプリを更新してください。または、Passyble でロックを解除してください。"
@@ -412,7 +412,7 @@
     "message": "数秒かかることがあります"
   },
   "popupRetry": {
-    "message": "再試行"
+    "message": "もう一度試す"
   },
   "popupSetupGuide": {
     "message": "セットアップガイド"
@@ -445,7 +445,7 @@
     "message": "候補を自動で開く"
   },
   "settingAutoSuggestDetails": {
-    "message": "ログイン欄をクリックすると、保存したログインを開きます。"
+    "message": "ログイン欄をクリックすると、保存したログイン情報を開きます。"
   },
   "settingAutoGenerate": {
     "message": "強力なパスワードを提案"
@@ -730,7 +730,7 @@
     "message": "カードの詳細をコピーするには Passyble デスクトップアプリを更新してください"
   },
   "popupCopyName": {
-    "message": "氏名をコピー"
+    "message": "名前をコピー"
   },
   "popupCopyEmail": {
     "message": "メールアドレスをコピー"
@@ -802,7 +802,7 @@
     "message": "ウェブサイト"
   },
   "editorMoreDetails": {
-    "message": "詳細",
+    "message": "その他の詳細",
     "description": "Popup editor: the button that shows or hides a login's other websites, 2FA, notes and vault (closed for a new login)."
   },
   "editorAddWebsite": {
@@ -933,7 +933,7 @@
     "message": "このウェブサイトでの自動入力"
   },
   "editorRuleSubdomains": {
-    "message": "サブドメイン"
+    "message": "サブドメインも含む"
   },
   "editorRuleSubdomainsDetail": {
     "message": "このサイトとそのすべてのサブドメイン。既定の設定です。"
@@ -1135,7 +1135,7 @@
     "message": "保存を確認しないサイト"
   },
   "optionsNeverSaveEmpty": {
-    "message": "まだサイトはありません。Passyble がログインの保存を提案したときに「このサイトでは今後表示しない」を選んでください。"
+    "message": "まだサイトはありません。Passyble がログイン情報の保存を提案したときに「このサイトでは今後表示しない」を選んでください。"
   },
   "optionsRemove": {
     "message": "削除"
@@ -1198,7 +1198,7 @@
     "message": "パスワードを生成"
   },
   "optionsShortcutNewNote": {
-    "message": "新しいセキュアメモ"
+    "message": "新しいセキュアノート"
   },
   "optionsShortcutLock": {
     "message": "ロック"
@@ -1252,10 +1252,10 @@
     "message": "Passyble デスクトップアプリ"
   },
   "optionsNotChecked": {
-    "message": "未確認"
+    "message": "まだ確認していません"
   },
   "optionsChecking": {
-    "message": "確認しています…"
+    "message": "確認中…"
   },
   "optionsConnected": {
     "message": "接続済み · $APP$ · $STATE$",
@@ -1511,7 +1511,7 @@
     "message": "Passyble はロックされています。このサイトのパスキーを使うには、ロックを解除してください。"
   },
   "passkeyElsewhere": {
-    "message": "別のデバイスを使う"
+    "message": "別のデバイスを使用"
   },
   "passkeySaveTitle": {
     "message": "$SITE$ のパスキーを Passyble に保存しますか？",
@@ -1584,7 +1584,7 @@
     "message": "Passyble は今は応答できません"
   },
   "passkeyTryAgain": {
-    "message": "再試行"
+    "message": "もう一度試す"
   },
   "passkeyFrameTitle": {
     "message": "Passyble はここでは応答できません"
@@ -1626,7 +1626,7 @@
     "message": "パスワードのオプション"
   },
   "genOptionsTitle": {
-    "message": "パスワードジェネレーター"
+    "message": "パスワード生成"
   },
   "genOptionsEntry": {
     "message": "パスワードのオプション"
@@ -1656,7 +1656,7 @@
     "message": "推測されやすいPINを避ける"
   },
   "genPinEntry": {
-    "message": "PINを生成"
+    "message": "PIN を生成"
   },
   "genLength": {
     "message": "長さ"
@@ -1922,13 +1922,13 @@
     "message": "ブラウザーの自動入力をオンに戻しました"
   },
   "issueListLabel": {
-    "message": "パスワードチェック"
+    "message": "パスワードのチェック"
   },
   "issueCommon": {
-    "message": "これは非常によく使われているパスワードの 1 つです"
+    "message": "非常によく使われているパスワードの 1 つです"
   },
   "issueWeak": {
-    "message": "このパスワードは推測されやすいです"
+    "message": "推測されやすいパスワードです"
   },
   "issueReused_other": {
     "message": "このパスワードはほかの $COUNT$ 件のログイン情報でも使われています",
@@ -1940,13 +1940,13 @@
     }
   },
   "issueUsedBefore": {
-    "message": "このログイン情報で以前に使ったパスワードです"
+    "message": "このログイン情報で以前使ったパスワードです"
   },
   "issueContainsUsername": {
-    "message": "このパスワードにはユーザー名が含まれています"
+    "message": "パスワードにユーザー名が含まれています"
   },
   "issueContainsSite": {
-    "message": "このパスワードにはサイト名が含まれています"
+    "message": "パスワードにサイト名が含まれています"
   },
   "issueShort": {
     "message": "短い: $MIN$ 文字以上にしてください",
@@ -1958,7 +1958,7 @@
     }
   },
   "issueUseStrong": {
-    "message": "代わりに強力なパスワードを使う"
+    "message": "代わりに強力なパスワードを使用"
   },
   "issueStrong": {
     "message": "強い"
@@ -2150,10 +2150,10 @@
     }
   },
   "vaultMasterCommon": {
-    "message": "これは非常によく使われているパスワードの 1 つです。別のものにしてください。"
+    "message": "非常によく使われているパスワードの 1 つです。別のものにしてください。"
   },
   "vaultMasterContainsName": {
-    "message": "メールアドレス、ユーザー名、保管庫の名前は含めないでください"
+    "message": "メールアドレス、ユーザー名、保管庫の名前を含めないでください"
   },
   "vaultMasterPattern": {
     "message": "同じ文字の繰り返し、abcd や 1234 のような連続、qwerty のようなキーボードの並びは避けてください"
@@ -2171,7 +2171,7 @@
     }
   },
   "vaultStrengthOk": {
-    "message": "良好"
+    "message": "良い"
   },
   "vaultStrengthStrong": {
     "message": "強い"
@@ -2219,7 +2219,7 @@
     "message": "コンピューターのロック時にロック"
   },
   "optionsVerifyEachFill": {
-    "message": "入力ごとに確認"
+    "message": "入力のたびに確認"
   },
   "optionsVerifyEachFillDetails": {
     "message": "毎回マスターパスワードを確認します。"
@@ -2632,10 +2632,10 @@
     "message": "これの意味"
   },
   "errReadOnly": {
-    "message": "この保管庫のログインは使用できますが、変更はできません"
+    "message": "この保管庫のログイン情報は使えますが、変更はできません"
   },
   "errFillOnly": {
-    "message": "このログインは入力できますが、表示やコピーはできません"
+    "message": "このログイン情報は入力できますが、表示やコピーはできません"
   },
   "bannerSaveIn": {
     "message": "保存先"
@@ -2656,11 +2656,11 @@
     "message": "すべての保管庫"
   },
   "popupPinVault": {
-    "message": "保管庫を固定",
+    "message": "保管庫をピン留め",
     "description": "Popup: a vault row's context menu in the Filter menu or the vault switcher: pin that vault, so it comes right after the current vault in every vault list."
   },
   "popupUnpinVault": {
-    "message": "保管庫の固定を解除",
+    "message": "ピン留めを外す",
     "description": "Popup: a pinned vault row's context menu in the Filter menu or the vault switcher: take its pin off."
   },
   "popupFilter": {
@@ -2710,7 +2710,7 @@
     }
   },
   "popupVaultPinned": {
-    "message": "固定済み",
+    "message": "ピン留め済み",
     "description": "Popup: what a screen reader hears after a pinned vault's name in a vault list."
   },
   "popupPinLimit": {
@@ -2732,7 +2732,7 @@
     }
   },
   "popupSwitchVault": {
-    "message": "保管庫を切り替え"
+    "message": "保管庫を切り替える"
   },
   "popupSwitchUnlockInApp": {
     "message": "Passyble アプリで $VAULT$ のロックを解除してください",
@@ -2808,16 +2808,16 @@
     }
   },
   "teamsRoleManage": {
-    "message": "管理できる"
+    "message": "管理可能"
   },
   "teamsRoleEdit": {
-    "message": "編集できる"
+    "message": "編集可能"
   },
   "teamsRoleView": {
-    "message": "閲覧できる"
+    "message": "閲覧可能"
   },
   "teamsRoleFill": {
-    "message": "入力できる"
+    "message": "入力可能"
   },
   "teamsErrNoKeyset": {
     "message": "先に Passyble アプリで共有を設定してください"
@@ -2835,7 +2835,7 @@
     "message": "この端末にあったものより古いコピーです"
   },
   "teamsErrReadOnlyMember": {
-    "message": "あなたのロールでは変更できません"
+    "message": "あなたの役割では変更できません"
   },
   "teamsErrSubscriptionInactive": {
     "message": "読み取り専用: プランが有効ではありません"
@@ -2850,7 +2850,7 @@
     "message": "この保管庫を開けませんでした"
   },
   "teamsErrVaultLimit": {
-    "message": "ご利用のプランでは、Passyble Cloud にこれ以上保管庫を置けません。追加する場合は Google Drive、WebDAV、フォルダを使うか、プランを変更してください。"
+    "message": "ご利用のプランでは、Passyble Cloud にこれ以上共有保管庫を置けません。さらに増やすには Google Drive、WebDAV、フォルダーを使うか、プランを変更してください。"
   },
   "teamsOpenConsole": {
     "message": "ウェブサイトで管理"
@@ -2862,7 +2862,7 @@
     "message": "このブラウザーでは保管庫に 2 つ目のパスワードを設定できないため、ここではこのチームのアイテムを使えますが、変更はできません。Windows または Android の Passyble アプリを使うか、チームの管理者に相談してください。"
   },
   "teamsRuleOneTitle": {
-    "message": "チームではパスワードを 1 つだけ使います"
+    "message": "チームでは 1 つのパスワードを使います"
   },
   "teamsRuleOneBrowser": {
     "message": "$VAULT$ にはまだ専用のパスワードがあり、このブラウザーでは Passyble パスワードに切り替えられません。Windows または Android の Passyble アプリを使うか、チームの管理者に相談してください。",
@@ -2955,7 +2955,7 @@
     "message": "確認済みの鍵ではありません。新しいフィンガープリントを管理者と照合するまで、この保管庫を信頼しないでください:"
   },
   "teamsSignerVerify": {
-    "message": "一致しています"
+    "message": "一致する"
   },
   "teamsSignerVerified": {
     "message": "$VAULT$ を確認しました",
@@ -2997,7 +2997,7 @@
     "message": "新しいメモ"
   },
   "qaNewNoteTitle": {
-    "message": "安全なメモを追加（リカバリーコードなど）"
+    "message": "セキュアノートを追加（リカバリーコードなど）"
   },
   "qaGenerate": {
     "message": "生成"
@@ -3096,10 +3096,10 @@
     }
   },
   "qaNoteUntitled": {
-    "message": "安全なメモ"
+    "message": "セキュアノート"
   },
   "qaNoteHint": {
-    "message": "安全なメモとして保管庫に保存されます。"
+    "message": "セキュアノートとして保管庫に保存されます。"
   },
   "qaNoteSaved": {
     "message": "メモを保存しました"
@@ -3108,7 +3108,7 @@
     "message": "ここでメモを追加するには Passyble を更新してください"
   },
   "qaGenerateHeading": {
-    "message": "パスワードジェネレーター"
+    "message": "パスワード生成"
   },
   "qaGeneratedLabel": {
     "message": "生成されたパスワード"
@@ -3309,13 +3309,13 @@
     "message": "別のデバイスの「設定 → Passyble パスワード」に、このフィンガープリントが表示されていることを確認してください。"
   },
   "accountApproveFingerprintLabel": {
-    "message": "アカウント鍵のフィンガープリント"
+    "message": "アカウントキーのフィンガープリント"
   },
   "accountApproveMatches": {
-    "message": "一致しています"
+    "message": "一致する"
   },
   "accountApproveNoMatch": {
-    "message": "一致しません"
+    "message": "一致しない"
   },
   "accountApproveNotKept": {
     "message": "鍵は保存されませんでした。フィンガープリントが一致しない場合、アカウントの鍵ではない可能性があります。別のデバイスからもう一度リクエストし、再び起きる場合はサポートにお問い合わせください。"
@@ -3491,7 +3491,7 @@
     }
   },
   "changedPassword": {
-    "message": "パスワードを変更しました"
+    "message": "パスワードを変更"
   },
   "changedFromSite": {
     "message": "$SITE$ 用に保存されています。更新すると、このログイン情報に $HOST$ も追加されます。",
@@ -3563,11 +3563,11 @@
     "description": "Popup, type filter chip: only secure notes."
   },
   "popupSecureNotes": {
-    "message": "セキュアメモ",
+    "message": "セキュアノート",
     "description": "Popup: heading of the list of secure notes (the Notes and Favorites filters)."
   },
   "popupSecureNote": {
-    "message": "セキュアメモ",
+    "message": "セキュアノート",
     "description": "Popup: the line under a secure note's title in the list."
   },
   "popupShowNote": {
@@ -3688,13 +3688,13 @@
     "message": "このコピーは、古い保管庫キーをまだ使っていたデバイスから届きました。残すまで、Passyble はこれを入力したり、どこにも表示したりしません。この内容に覚えがある場合にのみ残してください。"
   },
   "quarantineKeep": {
-    "message": "このコピーを残す"
+    "message": "このコピーを保持"
   },
   "quarantineDelete": {
     "message": "ゴミ箱に移動"
   },
   "quarantineChanged": {
-    "message": "このコピーは変更されました。残す前にもう一度確認してください。"
+    "message": "このコピーは変更されました。保持する前にもう一度確認してください。"
   },
   "quarantineKept": {
     "message": "コピーを残しました"
@@ -4177,7 +4177,7 @@
     }
   },
   "noticeBreachMany_other": {
-    "message": "$COUNT$ 件のログインのパスワードがデータ漏えいで見つかりました。早めに変更してください。",
+    "message": "$COUNT$ 件のログイン情報のパスワードがデータ漏えいで見つかりました。早めに変更してください。",
     "placeholders": {
       "count": {
         "content": "$1",

@@ -213,7 +213,7 @@
     "message": "Mot de passe"
   },
   "commonNoUsername": {
-    "message": "Sans nom d’utilisateur"
+    "message": "Aucun nom d’utilisateur"
   },
   "commonPasskey": {
     "message": "Clé d’accès"
@@ -240,7 +240,7 @@
     "message": "Déverrouiller dans l’application Passyble"
   },
   "commonConfirmHello": {
-    "message": "Confirmez avec Windows Hello…"
+    "message": "Confirmer avec Windows Hello…"
   },
   "commonNoLoginForm": {
     "message": "Aucun formulaire de connexion trouvé sur cette page"
@@ -336,7 +336,7 @@
     "message": "Trop de nouveaux alias. Patientez une minute."
   },
   "errGeneric": {
-    "message": "Un problème est survenu. Réessayez."
+    "message": "Une erreur s’est produite. Réessayez."
   },
   "ctxFill": {
     "message": "Remplir avec Passyble"
@@ -892,7 +892,7 @@
     "message": "Ajouter un site web"
   },
   "editorRemoveWebsite": {
-    "message": "Supprimer le site web"
+    "message": "Retirer le site web"
   },
   "editorNotes": {
     "message": "Notes"
@@ -1034,7 +1034,7 @@
     "message": "Jamais suggéré ni rempli automatiquement. Toujours dans la recherche."
   },
   "editorRuleSuggested": {
-    "message": "Suggéré"
+    "message": "Conseillé"
   },
   "editorRuleBadgeHost": {
     "message": "Même hôte"
@@ -1287,7 +1287,7 @@
     "message": "Verrouiller"
   },
   "optionsShortcutSync": {
-    "message": "Synchroniser"
+    "message": "Synchroniser maintenant"
   },
   "optionsShortcutRecord": {
     "message": "Modifier"
@@ -2004,7 +2004,7 @@
     "message": "Mettre à jour"
   },
   "bannerNotNow": {
-    "message": "Plus tard"
+    "message": "Pas maintenant"
   },
   "bannerEdit": {
     "message": "Modifier"
@@ -2154,13 +2154,13 @@
     "message": "Remplir"
   },
   "popupDismiss": {
-    "message": "Masquer"
+    "message": "Ignorer"
   },
   "popupStatusLockedBrowser": {
     "message": "Verrouillé (coffre dans ce navigateur). Cliquez pour déverrouiller."
   },
   "popupVerifyTitle": {
-    "message": "Confirmez votre identité"
+    "message": "Confirmez que c’est vous"
   },
   "popupCardConfirmTitle": {
     "message": "Remplir cette carte ?"
@@ -2316,13 +2316,13 @@
     "message": "C’est l’un des mots de passe les plus courants. Choisissez-en un autre."
   },
   "vaultMasterContainsName": {
-    "message": "N’y mettez pas votre adresse e-mail, votre nom d’utilisateur ni le nom du coffre"
+    "message": "N’y mettez ni votre adresse e-mail, ni votre nom d’utilisateur, ni le nom du coffre"
   },
   "vaultMasterPattern": {
     "message": "Évitez les caractères répétés, les suites comme abcd ou 1234 et les rangées du clavier comme azerty"
   },
   "vaultMasterGuessable": {
-    "message": "Trop facile à deviner. Ajoutez des mots ou des caractères aléatoires : quatre mots sans lien entre eux, ou plus, fonctionnent bien."
+    "message": "Trop facile à deviner. Ajoutez des mots ou des caractères aléatoires : quatre mots sans rapport entre eux ou plus fonctionnent bien."
   },
   "vaultMasterStrongEnough": {
     "message": "$STRENGTH$ : assez solide pour un mot de passe principal",
@@ -2786,7 +2786,7 @@
     "message": "Une copie provenant d’un autre appareil, ou une sauvegarde."
   },
   "localOnlyTitle": {
-    "message": "Ce coffre se trouve uniquement sur cet appareil"
+    "message": "Ce coffre n’est que sur cet appareil"
   },
   "localOnlyBody": {
     "message": "Si cet appareil est perdu, volé, endommagé ou réinitialisé, les mots de passe de ce coffre seront définitivement perdus. Activez la synchronisation ou la sauvegarde (Google Drive est gratuit), ou exportez régulièrement une copie de sauvegarde."
@@ -2798,7 +2798,7 @@
     "message": "Configurer la synchronisation"
   },
   "localOnlyNotNow": {
-    "message": "Plus tard"
+    "message": "Pas maintenant"
   },
   "localOnlyDetails": {
     "message": "Ce que cela signifie"
@@ -2807,7 +2807,7 @@
     "message": "Vous pouvez utiliser les identifiants de ce coffre, mais pas les modifier"
   },
   "errFillOnly": {
-    "message": "Cet identifiant peut être rempli, mais pas affiché ni copié"
+    "message": "Cet identifiant peut être rempli, mais ni affiché ni copié"
   },
   "bannerSaveIn": {
     "message": "Enregistrer dans"
@@ -3037,19 +3037,19 @@
     "message": "Votre rôle ne permet pas de modifications"
   },
   "teamsErrSubscriptionInactive": {
-    "message": "Lecture seule : l’abonnement n’est pas actif"
+    "message": "Lecture seule : la formule n’est pas active"
   },
   "teamsErrAccountSuspended": {
     "message": "Votre compte est suspendu"
   },
   "teamsErrNetwork": {
-    "message": "Serveur injoignable"
+    "message": "Impossible de joindre le serveur"
   },
   "teamsErrInternal": {
-    "message": "Ce coffre n’a pas pu s’ouvrir"
+    "message": "Ce coffre n’a pas pu être ouvert"
   },
   "teamsErrVaultLimit": {
-    "message": "Votre abonnement n’héberge pas d’autres coffres sur Passyble Cloud. Utilisez Google Drive, WebDAV ou un dossier pour en avoir plus, ou changez d’abonnement."
+    "message": "Votre offre n’héberge pas plus de coffres sur Passyble Cloud. Utilisez Google Drive, WebDAV ou un dossier pour en avoir plus, ou changez d’offre."
   },
   "teamsOpenConsole": {
     "message": "Gérer sur le site web"
@@ -3708,7 +3708,7 @@
     }
   },
   "changedPassword": {
-    "message": "Mot de passe changé"
+    "message": "Mot de passe modifié"
   },
   "changedFromSite": {
     "message": "Enregistré pour $SITE$. La mise à jour ajoute aussi $HOST$ à cet identifiant.",
@@ -3756,7 +3756,7 @@
     "description": "Popup, Filter menu: what a screen reader hears for its Show section, which narrows the list to one kind of item."
   },
   "popupTypeAll": {
-    "message": "Tout",
+    "message": "Tous",
     "description": "Popup, type filter chip: every kind of item."
   },
   "popupTypeLogins": {

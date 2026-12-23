@@ -445,7 +445,7 @@
     "message": "Buka saran secara otomatis"
   },
   "settingAutoSuggestDetails": {
-    "message": "Membuka login Anda saat Anda mengeklik kolom masuk."
+    "message": "Membuka info masuk Anda saat Anda mengeklik kolom masuk."
   },
   "settingAutoGenerate": {
     "message": "Sarankan kata sandi yang kuat"
@@ -806,7 +806,7 @@
     "description": "Popup editor: the button that shows or hides a login's other websites, 2FA, notes and vault (closed for a new login)."
   },
   "editorAddWebsite": {
-    "message": "Tambahkan situs web"
+    "message": "Tambah situs web"
   },
   "editorRemoveWebsite": {
     "message": "Hapus situs web"
@@ -861,7 +861,7 @@
     "message": "Tindakan info masuk"
   },
   "editorDelete": {
-    "message": "Pindahkan ke Sampah"
+    "message": "Pindahkan ke sampah"
   },
   "editorSaved": {
     "message": "Tersimpan"
@@ -915,7 +915,7 @@
     "message": "Pindai QR di halaman ini"
   },
   "editorAdd": {
-    "message": "Tambahkan"
+    "message": "Tambah"
   },
   "editorNoQr": {
     "message": "Tidak ada kode QR 2FA di halaman ini"
@@ -945,7 +945,7 @@
     "message": "Hanya alamat persis ini, bukan subdomain lainnya."
   },
   "editorRuleNever": {
-    "message": "Jangan tampilkan"
+    "message": "Jangan pernah tampilkan"
   },
   "editorRuleNeverDetail": {
     "message": "Tidak pernah disarankan atau diisi sendiri. Tetap ada di pencarian."
@@ -1135,7 +1135,7 @@
     "message": "Situs tanpa permintaan simpan"
   },
   "optionsNeverSaveEmpty": {
-    "message": "Belum ada situs. Pilih “Jangan untuk situs ini” saat Passyble menawarkan untuk menyimpan login."
+    "message": "Belum ada situs. Pilih “Jangan untuk situs ini” saat Passyble menawarkan untuk menyimpan info masuk."
   },
   "optionsRemove": {
     "message": "Hapus"
@@ -1958,7 +1958,7 @@
     }
   },
   "issueUseStrong": {
-    "message": "Ganti dengan kata sandi yang kuat"
+    "message": "Gunakan kata sandi yang kuat sebagai gantinya"
   },
   "issueStrong": {
     "message": "Kuat"
@@ -2150,16 +2150,16 @@
     }
   },
   "vaultMasterCommon": {
-    "message": "Ini salah satu kata sandi yang paling umum. Pilih yang lain."
+    "message": "Ini salah satu kata sandi paling umum. Pilih yang lain."
   },
   "vaultMasterContainsName": {
-    "message": "Jangan sertakan alamat email, nama pengguna, dan nama brankas Anda"
+    "message": "Jangan masukkan alamat email, nama pengguna, atau nama brankas Anda"
   },
   "vaultMasterPattern": {
     "message": "Hindari karakter berulang, urutan seperti abcd atau 1234, dan baris keyboard seperti qwerty"
   },
   "vaultMasterGuessable": {
-    "message": "Terlalu mudah ditebak. Tambahkan lebih banyak kata atau karakter acak: empat kata atau lebih yang tidak saling berhubungan sudah bagus."
+    "message": "Terlalu mudah ditebak. Tambahkan lebih banyak kata atau karakter acak: empat kata atau lebih yang tidak saling berhubungan bekerja dengan baik."
   },
   "vaultMasterStrongEnough": {
     "message": "$STRENGTH$: cukup kuat untuk kata sandi utama",
@@ -2632,10 +2632,10 @@
     "message": "Apa artinya ini"
   },
   "errReadOnly": {
-    "message": "Anda dapat memakai login di brankas ini, tetapi tidak dapat mengubahnya"
+    "message": "Anda dapat memakai info masuk di brankas ini, tetapi tidak dapat mengubahnya"
   },
   "errFillOnly": {
-    "message": "Login ini dapat diisi, tetapi tidak dapat ditampilkan atau disalin"
+    "message": "Info masuk ini dapat diisi, tetapi tidak dapat ditampilkan atau disalin"
   },
   "bannerSaveIn": {
     "message": "Simpan di"
@@ -2838,7 +2838,7 @@
     "message": "Peran Anda tidak mengizinkan perubahan"
   },
   "teamsErrSubscriptionInactive": {
-    "message": "Hanya baca: paket tidak aktif"
+    "message": "Hanya baca: paketnya tidak aktif"
   },
   "teamsErrAccountSuspended": {
     "message": "Akun Anda ditangguhkan"
@@ -2850,7 +2850,7 @@
     "message": "Brankas ini tidak dapat dibuka"
   },
   "teamsErrVaultLimit": {
-    "message": "Paket Anda tidak menampung lebih banyak brankas di Passyble Cloud. Gunakan Google Drive, WebDAV, atau folder untuk menambah, atau ganti paket."
+    "message": "Paket Anda tidak menyediakan lagi brankas di Passyble Cloud. Gunakan Google Drive, WebDAV, atau folder untuk menambah, atau ganti paket."
   },
   "teamsOpenConsole": {
     "message": "Kelola di situs web"
@@ -3691,7 +3691,7 @@
     "message": "Simpan salinan ini"
   },
   "quarantineDelete": {
-    "message": "Pindahkan ke Sampah"
+    "message": "Pindahkan ke sampah"
   },
   "quarantineChanged": {
     "message": "Salinan ini berubah. Periksa lagi sebelum menyimpannya."
@@ -4177,7 +4177,7 @@
     }
   },
   "noticeBreachMany_other": {
-    "message": "Kata sandi dari $COUNT$ login muncul dalam kebocoran data. Segera ganti.",
+    "message": "Kata sandi dari $COUNT$ info masuk muncul dalam kebocoran data. Segera ganti.",
     "placeholders": {
       "count": {
         "content": "$1",

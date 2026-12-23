@@ -151,7 +151,7 @@
     "message": "撤销"
   },
   "commonDismiss": {
-    "message": "关闭"
+    "message": "忽略"
   },
   "commonClose": {
     "message": "关闭"
@@ -193,7 +193,7 @@
     "message": "在 Passyble 应用中解锁"
   },
   "commonConfirmHello": {
-    "message": "请使用 Windows Hello 确认…"
+    "message": "使用 Windows Hello 确认…"
   },
   "commonNoLoginForm": {
     "message": "此页面上没有找到登录表单"
@@ -385,7 +385,7 @@
     "message": "没看到 Windows Hello？请查看此窗口后面，或输入你的主密码。"
   },
   "popupUnlockEmpty": {
-    "message": "请输入主密码"
+    "message": "请输入你的主密码"
   },
   "popupUnlocking": {
     "message": "正在解锁…"
@@ -802,7 +802,7 @@
     "message": "网站"
   },
   "editorMoreDetails": {
-    "message": "更多详情",
+    "message": "更多详细信息",
     "description": "Popup editor: the button that shows or hides a login's other websites, 2FA, notes and vault (closed for a new login)."
   },
   "editorAddWebsite": {
@@ -951,7 +951,7 @@
     "message": "不会自动建议或填充。仍可在搜索中找到。"
   },
   "editorRuleSuggested": {
-    "message": "推荐"
+    "message": "建议"
   },
   "editorRuleBadgeHost": {
     "message": "同一主机"
@@ -1526,7 +1526,7 @@
     "message": "保存到"
   },
   "passkeySaveNewLogin": {
-    "message": "新登录信息"
+    "message": "新建登录信息"
   },
   "passkeySaveLoginUser": {
     "message": "$TITLE$ · $USERNAME$",
@@ -1928,7 +1928,7 @@
     "message": "这是最常见的密码之一"
   },
   "issueWeak": {
-    "message": "此密码容易被猜到"
+    "message": "此密码很容易被猜到"
   },
   "issueReused_other": {
     "message": "你在另外 $COUNT$ 个登录信息中使用了此密码",
@@ -1991,13 +1991,13 @@
     "message": "填充"
   },
   "popupDismiss": {
-    "message": "关闭"
+    "message": "忽略"
   },
   "popupStatusLockedBrowser": {
     "message": "已锁定（此浏览器中的密码库）。点击解锁。"
   },
   "popupVerifyTitle": {
-    "message": "确认是你本人"
+    "message": "确认是你本人操作"
   },
   "popupCardConfirmTitle": {
     "message": "填充这张卡？"
@@ -2153,13 +2153,13 @@
     "message": "这是最常见的密码之一。请换一个。"
   },
   "vaultMasterContainsName": {
-    "message": "不要包含你的电子邮件地址、用户名和密码库名称"
+    "message": "不要包含你的电子邮件地址、用户名或密码库名称"
   },
   "vaultMasterPattern": {
-    "message": "避免重复字符、abcd 或 1234 这样的序列，以及 qwerty 这样的键盘连续键"
+    "message": "避免重复字符、abcd 或 1234 这样的序列以及 qwerty 这样的键盘排列"
   },
   "vaultMasterGuessable": {
-    "message": "太容易被猜到。请添加更多单词或随机字符：四个或更多互不相关的单词效果很好。"
+    "message": "太容易被猜到。请加入更多单词或随机字符：四个或更多互不相关的单词效果很好。"
   },
   "vaultMasterStrongEnough": {
     "message": "$STRENGTH$：作为主密码已足够强",
@@ -2177,7 +2177,7 @@
     "message": "强"
   },
   "welcomePasswordsDiffer": {
-    "message": "两次输入的密码不一致，请重新输入"
+    "message": "两次输入的密码不一致。请重新输入。"
   },
   "welcomeCreating": {
     "message": "正在创建你的密码库…"
@@ -2219,7 +2219,7 @@
     "message": "电脑锁定时锁定"
   },
   "optionsVerifyEachFill": {
-    "message": "每次填充前确认"
+    "message": "每次填充都需确认"
   },
   "optionsVerifyEachFillDetails": {
     "message": "每次都要求输入主密码。"
@@ -2632,10 +2632,10 @@
     "message": "这是什么意思"
   },
   "errReadOnly": {
-    "message": "你可以使用此密码库中的登录信息，但不能更改"
+    "message": "你可以使用此密码库中的登录信息，但无法更改"
   },
   "errFillOnly": {
-    "message": "此登录信息可以填写，但不能显示或复制"
+    "message": "此登录信息可以填充，但无法显示或复制"
   },
   "bannerSaveIn": {
     "message": "保存到"
@@ -2772,7 +2772,7 @@
     }
   },
   "teamsFillOnly": {
-    "message": "仅填写"
+    "message": "仅填充"
   },
   "teamsOpenInPassyble": {
     "message": "在 Passyble 中打开"
@@ -2817,13 +2817,13 @@
     "message": "可查看"
   },
   "teamsRoleFill": {
-    "message": "可填写"
+    "message": "可填充"
   },
   "teamsErrNoKeyset": {
     "message": "请先在 Passyble 应用中设置共享"
   },
   "teamsErrNotMember": {
-    "message": "你已无权访问"
+    "message": "你已不再拥有访问权限"
   },
   "teamsErrKeysMismatch": {
     "message": "是用你账户的其他密钥共享的"
@@ -2838,19 +2838,19 @@
     "message": "你的角色不允许更改"
   },
   "teamsErrSubscriptionInactive": {
-    "message": "只读：套餐未生效"
+    "message": "只读：套餐未激活"
   },
   "teamsErrAccountSuspended": {
     "message": "你的账户已被停用"
   },
   "teamsErrNetwork": {
-    "message": "无法连接服务器"
+    "message": "无法连接到服务器"
   },
   "teamsErrInternal": {
     "message": "无法打开此密码库"
   },
   "teamsErrVaultLimit": {
-    "message": "你的套餐无法在 Passyble Cloud 上托管更多密码库。可使用 Google Drive、WebDAV 或文件夹来存放更多，或更换套餐。"
+    "message": "你的套餐不能再在 Passyble Cloud 上托管更多密码库。请使用 Google Drive、WebDAV 或文件夹来存放更多，或更换套餐。"
   },
   "teamsOpenConsole": {
     "message": "在网站上管理"
