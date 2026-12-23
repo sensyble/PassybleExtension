@@ -2498,10 +2498,8 @@ const pageHandlers = {
     const url = await tabUrl(msg.tabId);
     // Read-only (forced update): search and copy only, nothing filled, edited or saved.
     const extensionBlocked = await versionCheck.blocked();
-    if (!isWebUrl(url) && !extensionBlocked) {
-      const action = commands.takePopupAction(msg.tabId);
-      return { url, supported: false, ...(action ? { quick_action: action } : {}) };
-    }
+    // A new tab, a browser page or a file: the whole popup without a site (`no_site`): nothing to fill, scan or match.
+    const page = isWebUrl(url) ? { url, supported: true } : { url, supported: false, no_site: true };
     const status = await agent('status');
     const features = Array.isArray(status.features) ? status.features : [];
     const readOnly = extensionBlocked ? 'extension' : status.update_required === true ? 'app' : null;
@@ -2525,27 +2523,27 @@ const pageHandlers = {
     // Soft-locked: the agent still lists the logins (no secrets); filling or copying a secret unlocks first.
     const readOnlyFields = readOnly ? { read_only: readOnly } : {};
     const quick = readOnly ? {} : { can_edit: features.includes('edit'), can_notes: features.includes('notes.create') };
-    if (status.locked && !status.soft_locked) return { url, supported: true, locked: true, ...readOnlyFields, ...quick, ...unlock, ...quickAction };
+    if (status.locked && !status.soft_locked) return { ...page, locked: true, ...readOnlyFields, ...quick, ...unlock, ...quickAction };
     if (readOnly) {
-      return { url, supported: true, locked: !!status.locked, soft_locked: !!status.locked, items: [], pending_otp: null, read_only: readOnly,
+      return { ...page, locked: !!status.locked, soft_locked: !!status.locked, items: [], pending_otp: null, read_only: readOnly,
         can_edit: false, can_icons: features.includes('icons.get'), can_search: features.includes('logins.search'), ...unlock };
     }
-    let found;
+    let found = { items: [] };
     try {
-      found = await agent('logins.find', { url });
+      if (page.supported) found = await agent('logins.find', { url });
     } catch (err) {
-      if (PassError.from(err).code === ErrorCode.LOCKED) return { url, supported: true, locked: true, ...quick, ...unlock, ...quickAction };
+      if (PassError.from(err).code === ErrorCode.LOCKED) return { ...page, locked: true, ...quick, ...unlock, ...quickAction };
       throw err;
     }
     let similar = null;
-    if (!(found.items || []).length && features.includes('logins.similar')) {
+    if (page.supported && !(found.items || []).length && features.includes('logins.similar')) {
       try {
         const res = await agent('logins.similar', { url, limit: SIMILAR_LIMIT });
         similar = { items: (Array.isArray(res?.items) ? res.items : []).filter((it) => it && !it.lookalike).slice(0, SIMILAR_LIMIT),
           vaults: Array.isArray(res?.vaults) ? res.vaults : [] };
       } catch { /* none */ }
     }
-    return { url, supported: true, locked: !!status.locked, soft_locked: !!status.locked, items: found.items || [], pending_otp: found.pending_otp || null,
+    return { ...page, locked: !!status.locked, soft_locked: !!status.locked, items: found.items || [], pending_otp: found.pending_otp || null,
       ...(similar ? { similar } : {}), ...(search ? { search } : {}),
       vaults: Array.isArray(found.vaults) ? found.vaults : [], can_vaults: features.includes('vaults'),
       can_pins: features.includes('vaults.pins'), can_move: features.includes('items.move'),
@@ -3075,9 +3073,9 @@ const pageHandlers = {
   },
 
   async 'popup.show-item'(msg) {
-    // A card, note, address or other item belongs to no page.
-    const url = msg.any === true ? '' : requireWebUrl(await tabUrl(msg.tabId));
-    return editCall('app.show_item', { url, id: itemId(msg.id) }, promptFor(msg));
+    // A card, note, address or other item belongs to no page, nor does a login found from a tab that is no website.
+    const url = msg.any === true ? '' : await tabUrl(msg.tabId);
+    return editCall('app.show_item', { url: isWebUrl(url) ? url : '', id: itemId(msg.id) }, promptFor(msg));
   },
 
   /** "New item in Passyble": the app opens its form for a new item in its own window. */

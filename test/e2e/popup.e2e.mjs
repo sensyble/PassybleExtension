@@ -169,3 +169,42 @@ test('fill from the popup finds the sign-in form in an embedded frame of the log
     assert.deepEqual(await fillOn([`${site(mine)}|${style}`]), { [mine]: none }, style);
   }
 });
+
+test('on a tab that is no website the popup searches, lists and copies the whole vault at once; nothing is asked about a site', { skip }, async () => {
+  agent.reset();
+  const call = agent.call;
+  agent.call = function (method, p) {
+    switch (method) {
+      case 'status': return { ...call.call(this, method, p), features: ['edit', 'logins.search', 'items.typed', 'cards', 'identities', 'notes.list', 'notes.create'] };
+      case 'logins.search': return { items: [{ id: 'demo', title: 'Demo login', username: 'demo@example.com', domain: 'example.com' }], truncated: false };
+      case 'items.list': return { items: (p.kinds.includes('card') ? [{ id: 'card', kind: 'card', title: 'Demo card', detail: '•••• 4242' }] : [{ id: 'wifi', kind: 'wifi', title: 'Demo network', detail: 'Home' }]) };
+      case 'items.reveal': case 'logins.copy': return { copied: true };
+      case 'notes.list': return { items: [{ id: 'note', title: 'Demo note' }] };
+      default: return call.call(this, method, p);
+    }
+  };
+  const page = await context.newPage(); // about:blank
+  try {
+    await page.bringToFront();
+    // Its address is none the extension may read, so the active tab is asked for.
+    const id = await (await serviceWorker()).evaluate(async () => (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0].id);
+    const popup = await openPopup(id);
+    await popup.locator('#search').waitFor({ state: 'visible' });
+    assert.equal(await popup.locator('#search-vault').isVisible(), false);
+    await popup.fill('#search', 'demo');
+    for (const id of ['demo', 'card', 'note', 'wifi']) await popup.locator(`li[data-id="${id}"]`).waitFor({ state: 'visible' });
+    await popup.click('li[data-id="demo"] .item-main');
+    await popup.click('li[data-id="card"] .item-main');
+    await sleep(400);
+    assert.deepEqual(agent.calls.filter((c) => c.method === 'items.reveal').map((c) => c.params), [{ id: 'card', field: 'card.number', copy: true }]);
+    assert.equal(agent.calls.filter((c) => c.method === 'logins.copy').length, 1);
+    assert.deepEqual(agent.calls.filter((c) => ['logins.find', 'logins.similar', 'cards.list', 'identities.list'].includes(c.method)), []);
+    await popup.click('#menu-btn');
+    assert.equal(await popup.locator('#menu-scan').count(), 0, 'no page to scan');
+    assert.equal(await popup.locator('#menu-note').count(), 1);
+    await popup.close();
+  } finally {
+    delete agent.call;
+    await page.close();
+  }
+});

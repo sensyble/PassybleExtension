@@ -2168,3 +2168,19 @@ test('popup.show-item with `any` names no page; popup.new-item asks the app for 
   const older = (await send({ type: 'popup.state', tabId: 1 }, popupSender)).result;
   assert.deepEqual([older.can_show_items, older.can_new_item], [undefined, undefined]);
 });
+
+test('popup.state on a tab that is no website: the whole vault, no question about a site; items open in the app without a page', async () => {
+  tabsById.set(46, { id: 46, url: 'chrome://newtab/', active: false });
+  agent = (m) => (m === 'status' ? { locked: false, version: '1', features: ['edit', 'logins.search', 'logins.similar', 'items.typed', 'cards', 'notes.list'] } : { items: [] });
+  const from = calls.length;
+  const { result } = await send({ type: 'popup.state', tabId: 46 }, popupSender);
+  assert.deepEqual([result.supported, result.no_site, result.locked, result.can_search, result.can_cards, result.can_typed, result.can_note_list, result.items],
+    [false, true, false, true, true, true, true, []]);
+  assert.deepEqual(calls.slice(from).map((c) => c[0]), ['status']);
+  await send({ type: 'popup.show-item', tabId: 46, id: 'gl' }, popupSender);
+  assert.deepEqual(lastCall('app.show_item'), { url: '', id: 'gl' });
+  agent = () => ({ locked: true, features: ['unlock.inline'] });
+  const locked = (await send({ type: 'popup.state', tabId: 46 }, popupSender)).result;
+  assert.deepEqual([locked.supported, locked.no_site, locked.locked, locked.can_unlock_inline], [false, true, true, true]);
+  tabsById.delete(46);
+});

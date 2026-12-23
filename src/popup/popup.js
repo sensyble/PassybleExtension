@@ -871,7 +871,7 @@ function resultRow(item) {
   const rights = itemRights(item, vaults);
   const menuItems = () => [
     item.has_totp ? { icon: 'clock', label: t('popupCopyOtp'), onSelect: () => copyItem(item, 'totp') } : null,
-    vaultOnly || state?.browser ? null : { icon: 'external', label: t('commonOpenInPassyble'), onSelect: () => showItem(item) },
+    (vaultOnly && !state?.no_site) || state?.browser ? null : { icon: 'external', label: t('commonOpenInPassyble'), onSelect: () => showItem(item) },
   ].filter(Boolean);
   const actions = [
     iconButton('user', t('popupCopyUsername'), () => copyItem(item, 'username')),
@@ -1037,7 +1037,7 @@ async function renderForms() {
   const box = $('forms');
   const list = $('forms-list');
   const q = $('search').value.trim().toLowerCase();
-  if (vaultOnly || !(state?.can_cards || state?.can_identities) || (q.length < 2 && !typeFilter.browses)) {
+  if (!(state?.can_cards || state?.can_identities) || (q.length < 2 && !typeFilter.browses)) {
     box.hidden = true;
     list.replaceChildren();
     settleFavoritesEmpty();
@@ -1152,7 +1152,7 @@ async function renderNotes() {
   const box = $('notes');
   const list = $('notes-list');
   const q = $('search').value.trim().toLowerCase();
-  if (vaultOnly || !state?.can_note_list || !notesWanted(q)) {
+  if (!state?.can_note_list || !notesWanted(q)) {
     box.hidden = true;
     list.replaceChildren();
     return;
@@ -1210,7 +1210,7 @@ async function loadTyped() {
 async function renderTyped() {
   const box = $('typed');
   const list = $('typed-list');
-  if (vaultOnly || !state?.can_typed || (state?.locked && !state?.soft_locked)) {
+  if (!state?.can_typed || (state?.locked && !state?.soft_locked)) {
     box.hidden = true;
     list.replaceChildren();
     return;
@@ -1254,7 +1254,7 @@ function breachTag(item) {
 
 function settleFavoritesEmpty() {
   settleSearchMessage();
-  if (vaultOnly || !typeFilter.browses || typeFilter.noLogins) return;
+  if ((vaultOnly && !state?.no_site) || !typeFilter.browses || typeFilter.noLogins) return;
   if ($('search').value.trim() && state?.can_search) return;
   const shown = (id) => [...$(id).children].some((li) => !li.hidden);
   const any = shown('list') || (!$('forms').hidden && shown('forms-list')) || (!$('notes').hidden && shown('notes-list'))
@@ -1289,7 +1289,10 @@ function applyFilter() {
     li.hidden = !match;
     if (match) visible++;
   }
-  if (!vaultOnly) {
+  if (state?.no_site) {
+    if (typeFilter.browses) settleFavoritesEmpty();
+    else setEmpty(q || typeFilter.noLogins ? '' : t('popupNothingHere'), { iconName: 'globe', caption: t('popupNothingHereText') });
+  } else if (!vaultOnly) {
     // Typing searches the vault too: no "no matches" here while the results come.
     if (visible || typeFilter.noLogins) setEmpty('');
     else if (q && state?.can_search) setEmpty('');
@@ -1373,7 +1376,7 @@ async function load() {
   else vaultSwitch.refresh();
   renderVaultExtras();
   renderVaults();
-  vaultOnly = false;
+  vaultOnly = !!state.no_site;
   $('search').closest('.search-row').hidden = false;
   $('add-login').hidden = true;
   $('draft-tip').hidden = true;
@@ -1394,7 +1397,7 @@ async function load() {
   $('typed-list').replaceChildren();
   typedData = null;
   typedLoading = null;
-  if (state.supported === false) {
+  if (state.supported === false && !state.no_site) {
     setStatus('');
     placeQuickRow(null);
     show('list');
@@ -1440,7 +1443,7 @@ function renderLoaded() {
   show('list');
   placeQuickRow('list');
   renderUpdateTip();
-  $('search').placeholder = t('popupSearch');
+  $('search').placeholder = t(vaultOnly ? 'popupSearchVault' : 'popupSearch');
   if (typeof state.search === 'string' && state.search) $('search').value = state.search.slice(0, 128);
   renderList();
   if ($('search').value.trim().length >= 2) scheduleSearch();
@@ -1763,7 +1766,7 @@ let quickInMenu = false;
 
 function placeQuickRow(where) {
   const row = $('qa-row');
-  const on = !!where && !unlockOnly && !askOnly && state?.supported !== false && !state?.read_only && !updateInfo?.required;
+  const on = !!where && !unlockOnly && !askOnly && (state?.supported !== false || !!state.no_site) && !state?.read_only && !updateInfo?.required;
   quickInMenu = on && where === 'list';
   if (on && where === 'locked') $('view-locked').append(row);
   quick.render({ visible: on && where === 'locked' });
@@ -1773,7 +1776,7 @@ function quickMenuItems() {
   if (!quickInMenu || currentView !== 'list') return [];
   const run = (kind) => () => { quick.run(kind).catch(() => {}); };
   return [
-    state?.can_edit ? { id: 'menu-scan', icon: 'qr', label: t('qaScanQr'), detail: t('qaScanQrTitle'), onSelect: run('scan') } : null,
+    state?.can_edit && state.supported !== false ? { id: 'menu-scan', icon: 'qr', label: t('qaScanQr'), detail: t('qaScanQrTitle'), onSelect: run('scan') } : null,
     state?.can_notes ? { id: 'menu-note', icon: 'note', label: t('qaNewNote'), onSelect: run('note') } : null,
     // The vault in this browser makes the typed kinds here; the Passyble app makes them in its own window.
     state?.browser && state?.can_typed_edit && state?.can_typed

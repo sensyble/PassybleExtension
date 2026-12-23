@@ -274,7 +274,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
       onclick: () => options.make() }, icon('retry'));
     const copyBtn = el('button', { class: 'btn primary', type: 'submit', id: 'qa-copy' }, t('qaCopy'));
     const st = state() || {};
-    const saveBtn = st.can_edit && st.can_add !== false && st.supported !== false
+    const saveBtn = (st.supported === false ? st.can_add : st.can_edit)
       ? el('button', { class: 'btn', type: 'button', id: 'qa-save-login', onclick: () => { if (!busy && generated) onSaveLogin(generated.password); } }, t('qaSaveAsLogin'))
       : el('button', { class: 'btn', type: 'button', onclick: () => leave() }, t('commonCancel'));
     await options.ready();
