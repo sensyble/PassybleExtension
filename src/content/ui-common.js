@@ -503,7 +503,7 @@ const BASE_CSS = `
 @media (prefers-color-scheme: dark) {
   .pass-ui {
     --surface: #18181a; --surface-2: #212124; --surface-3: #2a2a2e; --border: #2a2a2d; --border-strong: #3a3a3e;
-    --surface-raised: #212124; --fill-hover: rgba(237, 237, 237, .05); --fill-selected: rgba(237, 237, 237, .11);
+    --surface-raised: #222225; --fill-hover: rgba(237, 237, 237, .05); --fill-selected: rgba(237, 237, 237, .11);
     --text: #ededed; --text-2: #b4b4b8; --text-3: #8e8e93;
     --accent: #ededed; --accent-hover: #ffffff; --accent-text: #111111; --accent-soft: #2a2a2e;
     --lime: #c6f432; --lime-mark: #c6f432; --lime-ink: #c6f432; --lime-soft: rgba(198, 244, 50, .12);
