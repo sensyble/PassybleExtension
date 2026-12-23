@@ -564,6 +564,9 @@
   "popupNoOtherMatches": {
     "message": "कोई और लॉगिन मेल नहीं खाता"
   },
+  "popupMoreMatches": {
+    "message": "और भी मेल हैं। उन्हें कम करने के लिए और टाइप करें।"
+  },
   "popupSearchNeedsUpdate": {
     "message": "पूरे वॉल्ट में खोजने के लिए Passyble डेस्कटॉप ऐप अपडेट करें"
   },

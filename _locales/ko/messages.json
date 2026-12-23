@@ -516,6 +516,9 @@
   "popupNoOtherMatches": {
     "message": "일치하는 다른 로그인 정보가 없어요"
   },
+  "popupMoreMatches": {
+    "message": "일치하는 항목이 더 있어요. 더 입력하면 범위를 좁힐 수 있어요."
+  },
   "popupSearchNeedsUpdate": {
     "message": "전체 보관함을 검색하려면 Passyble 데스크톱 앱을 업데이트하세요"
   },

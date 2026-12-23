@@ -721,6 +721,10 @@
     "message": "No other logins match",
     "description": "The vault search found nothing else."
   },
+  "popupMoreMatches": {
+    "message": "There are more matches. Type more to narrow them down.",
+    "description": "Under the vault search results: only the first matches are listed. Typing more narrows them."
+  },
   "popupSearchNeedsUpdate": {
     "message": "Update the Passyble desktop app to search your whole vault",
     "description": "The desktop app is too old for the vault search."

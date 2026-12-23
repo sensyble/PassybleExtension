@@ -564,6 +564,9 @@
   "popupNoOtherMatches": {
     "message": "Keine weiteren Logins passen"
   },
+  "popupMoreMatches": {
+    "message": "Es gibt weitere Treffer. Gib mehr ein, um sie einzugrenzen."
+  },
   "popupSearchNeedsUpdate": {
     "message": "Aktualisiere die Passyble-Desktop-App, um deinen gesamten Tresor zu durchsuchen"
   },

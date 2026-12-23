@@ -188,6 +188,9 @@ main.scrolled .list-top { box-shadow: 0 1px 0 var(--border); }
 .section-title + .list { margin-top: 8px; }
 .results-msg { margin: var(--sp-2); }
 li.results-msg { padding: 8px; }
+.list-error { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2); color: var(--text-2); }
+.list-error .grow { flex: 1 1 auto; min-width: 0; }
+.list-error .btn { flex: none; }
 
 .view-head { display: flex; align-items: center; gap: var(--sp-1); margin: -2px 0 var(--sp-3) -4px; }
 .view-head h2 { margin: 0; flex: 1; min-width: 0; font-size: var(--fs-title); line-height: 1.25; overflow-wrap: anywhere; }

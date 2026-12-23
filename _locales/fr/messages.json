@@ -599,6 +599,9 @@
   "popupNoOtherMatches": {
     "message": "Aucun autre identifiant ne correspond"
   },
+  "popupMoreMatches": {
+    "message": "Il y a d’autres résultats. Saisissez plus de texte pour les affiner."
+  },
   "popupSearchNeedsUpdate": {
     "message": "Mettez à jour l’application de bureau Passyble pour rechercher dans tout votre coffre"
   },

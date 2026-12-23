@@ -763,6 +763,10 @@ vaults", EXTENSION_VAULT.md §16). Nothing changes for a user without them.
     refresh. For an account in a Team, the answer (`{ "second_password": bool }`) goes to `PUT
     /v1/me/second-password` with the extension's own account session at a Teams refresh, when it differs from
     the last one sent for this sign-in. `sharing_blocked` isn't read: there is no share action here.
+* **What the popup's lists show** (`src/popup/popup.js`): the type filter starts on **All** at every opening (it is not
+  kept). A search under All looks at every kind: logins (`logins.search`), cards and addresses, secure notes by title and
+  the typed items. It lists the first 20 logins; when the agent says there are more (`truncated`), a line under them says
+  so. A list that couldn't be read says why, with **Try again** (locked: **Unlock**), instead of looking empty.
 * **Vault filter and pinned vaults** (`src/popup/vault-filter.js`, both modes, two or more vaults open): over the
   list, a button with the vault shown ("All vaults" or a vault's name; the home vault without a name is
   "Personal") whose menu picks one, and a chip per pinned vault (a click shows only it, a second click all again).

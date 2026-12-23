@@ -794,6 +794,7 @@ const SEARCH_DEBOUNCE_MS = 250;
 let searchTimer = 0;
 let searchSeq = 0;
 let searchFound = null;
+let searchMore = false; // the vault has more matches than the search answers with
 
 function scheduleSearch() {
   clearTimeout(searchTimer);
@@ -829,6 +830,7 @@ async function runSearch(query) {
   if (seq !== searchSeq) return; // a newer query is on its way
   noteVaults(res?.vaults);
   searchFound = Array.isArray(res?.items) ? res.items.filter(Boolean) : [];
+  searchMore = res?.truncated === true;
   renderResults();
 }
 
@@ -844,8 +846,8 @@ function renderResults() {
   list.replaceChildren(...items.map((item) => resultRow(item)));
   $('results').hidden = false;
   $('results-title').hidden = vaultOnly;
-  msg.hidden = items.length > 0;
-  msg.textContent = items.length ? '' : t('popupNoOtherMatches');
+  msg.hidden = items.length > 0 && !searchMore;
+  msg.textContent = searchMore ? t('popupMoreMatches') : items.length ? '' : t('popupNoOtherMatches');
   if (typeFilter.noLogins) $('results').hidden = true; // cards, addresses or notes only: their lists below show
   setActive(-1);
   settleSearchMessage();
@@ -855,7 +857,7 @@ function renderResults() {
 /** "No other logins match" only when the search found nothing else either (a card, a note, a typed item). */
 function settleSearchMessage() {
   const msg = $('results-msg');
-  if (!searchFound || !msg.textContent || msg.hidden || typeFilter.noLogins) return;
+  if (!searchFound || searchMore || !msg.textContent || msg.hidden || typeFilter.noLogins) return;
   const elsewhere = ['forms', 'notes', 'typed'].some((id) => !$(id).hidden && $(`${id}-list`).children.length > 0);
   $('results').hidden = elsewhere;
 }
@@ -972,18 +974,36 @@ async function showItem(item) {
   }
 }
 
+/** Stands in a list that couldn't be read, so it never looks empty. `again` reads it again. */
+function listErrorRow(err, again) {
+  // The form asks for the password here; without it (an older app) reading again opens the app's prompt.
+  const unlocks = err?.code === 'locked' && !!state?.can_unlock_inline;
+  const button = el('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
+    button.disabled = true;
+    try {
+      if (unlocks) await askUnlock();
+      await again();
+    } catch (e) {
+      report(e);
+    } finally {
+      button.disabled = false;
+    }
+  } }, t(unlocks ? 'popupUnlock' : 'popupRetry'));
+  return el('li', { class: 'list-error', role: 'alert' }, el('span', { class: 'grow' }, friendlyError(err)), button);
+}
+
 let formsData = null;    // { cards, identities, locked } for this popup, loaded with the first search
 let formsLoading = null;
 
-/** Lists the vault's cards and identities once (no secrets), for the search. */
+/** Lists the vault's cards and identities once (no secrets), for the search. `error`: they couldn't be read. */
 async function loadForms() {
   if (formsData) return formsData;
   formsLoading ??= send('popup.forms', { tabId: tab.id }).then((res) => {
     formsData = { cards: Array.isArray(res?.cards) ? res.cards : [], identities: Array.isArray(res?.identities) ? res.identities : [] };
     return formsData;
-  }, () => {
+  }, (error) => {
     formsLoading = null;
-    return { cards: [], identities: [] };
+    return { cards: [], identities: [], error };
   });
   return formsLoading;
 }
@@ -1014,6 +1034,7 @@ async function renderForms() {
     ...(typeFilter.showsForms('cards') ? data.cards.filter((c) => hit(cardSearchText(c), c)).map(cardRow) : []),
     ...(typeFilter.showsForms('addresses') ? data.identities.filter((i) => hit(identitySearchText(i), i)).map(identityRow) : []),
   ];
+  if (data.error) rows.push(listErrorRow(data.error, renderForms));
   list.replaceChildren(...rows);
   box.hidden = rows.length === 0;
   if (typeFilter.formsOnly) setEmpty(rows.length ? '' : t('popupNoFilterMatches'), { iconName: 'search' });
@@ -1088,35 +1109,41 @@ async function copyIdentity(identity, field) {
 let notesData = null;    // the vault's notes (no text) for this popup, loaded when Favorites or Notes is chosen
 let notesLoading = null;
 
-/** Titles, favorites and vaults only; never a note's text. */
+/** Titles, favorites and vaults only; never a note's text. `error` on the list: they couldn't be read. */
 async function loadNotes() {
   if (notesData) return notesData;
   notesLoading ??= send('popup.notes').then((res) => {
     notesData = Array.isArray(res?.items) ? res.items.filter((n) => n && typeof n.id === 'string') : [];
     noteVaults(res?.vaults);
     return notesData;
-  }, () => {
+  }, (error) => {
     notesLoading = null;
-    return [];
+    return Object.assign([], { error });
   });
   return notesLoading;
+}
+
+/** Notes and Favorites list them without a search; under All a search finds them by title. */
+function notesWanted(q) {
+  return typeFilter.showsNotes || (q.length >= 2 && !typeFilter.active);
 }
 
 async function renderNotes() {
   const box = $('notes');
   const list = $('notes-list');
-  if (vaultOnly || !state?.can_note_list || !typeFilter.showsNotes) {
+  const q = $('search').value.trim().toLowerCase();
+  if (vaultOnly || !state?.can_note_list || !notesWanted(q)) {
     box.hidden = true;
     list.replaceChildren();
     return;
   }
-  const q = $('search').value.trim().toLowerCase();
   const notes = await loadNotes();
-  if ($('search').value.trim().toLowerCase() !== q || !typeFilter.showsNotes) return; // changed meanwhile
+  if ($('search').value.trim().toLowerCase() !== q || !notesWanted(q)) return; // changed meanwhile
   const words = q.split(/\s+/).filter(Boolean);
   const rows = notes
     .filter((n) => vaultFilter.matches(n.vault_id) && typeFilter.keeps(n) && words.every((w) => (n.title || '').toLowerCase().includes(w)))
     .map(noteRow);
+  if (notes.error) rows.push(listErrorRow(notes.error, renderNotes));
   list.replaceChildren(...rows);
   box.hidden = rows.length === 0;
   if (typeFilter.noLogins && !typeFilter.formsOnly) setEmpty(rows.length ? '' : t('popupNoFilterMatches'), { iconName: 'search' });
@@ -1142,7 +1169,7 @@ function updateTypeFilter() {
     notes: !!state?.can_note_list, typed: !!state?.can_typed, kinds: [...new Set((typedData || []).map((i) => i.kind))] });
 }
 
-/** Ids, kinds, titles, public lines and vaults only; never a secret. */
+/** Ids, kinds, titles, public lines and vaults only; never a secret. `error` on the list: they couldn't be read. */
 async function loadTyped() {
   if (typedData) return typedData;
   typedLoading ??= send('popup.items').then((res) => {
@@ -1151,9 +1178,9 @@ async function loadTyped() {
     updateTypeFilter();
     filterMenu.render();
     return typedData;
-  }, () => {
+  }, (error) => {
     typedLoading = null;
-    return [];
+    return Object.assign([], { error });
   });
   return typedLoading;
 }
@@ -1176,6 +1203,7 @@ async function renderTyped() {
     .filter((i) => (typeFilter.showsTyped(i.kind) || searching) && vaultFilter.matches(i.vault_id)
       && typeFilter.keeps(i) && words.every((w) => `${i.title || ''} ${i.detail || ''}`.toLowerCase().includes(w)))
     .map(typedRow);
+  if (items.error && (searching || typeFilter.typedKind || typeFilter.browses)) rows.push(listErrorRow(items.error, renderTyped));
   list.replaceChildren(...rows);
   const kind = typeFilter.typedKind;
   $('typed-title').hidden = !kind;
@@ -1303,7 +1331,6 @@ async function load() {
   if (askOnly) { await loadAskOnly(); return; }
   [tab] = await ext.tabs.query({ active: true, currentWindow: true });
   updateInfo = await send('update.state').catch(() => null);
-  await typeFilter.ready;
   if (updateInfo?.required && !readOnlyOpen) { showUpdateRequired(); return; }
   let failure = null;
   try {
@@ -1492,7 +1519,7 @@ async function runRoSearch(query) {
   if (seq !== roSeq) return;
   const items = (res?.items || []).filter((i) => i && typeof i.id === 'string');
   $('ro-list').replaceChildren(...items.map((item) => readOnlyRow(item)));
-  setRoMsg(items.length ? '' : t('menuNoMatches'));
+  setRoMsg(res?.truncated === true ? t('popupMoreMatches') : items.length ? '' : t('menuNoMatches'));
   if (items.length && state?.can_icons) showIcons($('ro-list'), { ids: items.map((i) => i.id) });
 }
 

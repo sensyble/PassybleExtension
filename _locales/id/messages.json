@@ -516,6 +516,9 @@
   "popupNoOtherMatches": {
     "message": "Tidak ada info masuk lain yang cocok"
   },
+  "popupMoreMatches": {
+    "message": "Ada kecocokan lain. Ketik lebih banyak untuk mempersempitnya."
+  },
   "popupSearchNeedsUpdate": {
     "message": "Perbarui aplikasi desktop Passyble untuk mencari di seluruh brankas Anda"
   },

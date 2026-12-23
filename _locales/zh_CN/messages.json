@@ -516,6 +516,9 @@
   "popupNoOtherMatches": {
     "message": "没有其他匹配的登录信息"
   },
+  "popupMoreMatches": {
+    "message": "还有更多匹配项。继续输入以缩小范围。"
+  },
   "popupSearchNeedsUpdate": {
     "message": "请更新 Passyble 桌面应用以搜索整个密码库"
   },

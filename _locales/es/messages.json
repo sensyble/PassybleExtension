@@ -599,6 +599,9 @@
   "popupNoOtherMatches": {
     "message": "Ningún otro inicio de sesión coincide"
   },
+  "popupMoreMatches": {
+    "message": "Hay más coincidencias. Escribe más para acotarlas."
+  },
   "popupSearchNeedsUpdate": {
     "message": "Actualiza la app de escritorio de Passyble para buscar en toda tu bóveda"
   },

@@ -516,6 +516,9 @@
   "popupNoOtherMatches": {
     "message": "ほかに一致するログイン情報はありません"
   },
+  "popupMoreMatches": {
+    "message": "ほかにも一致するものがあります。続けて入力すると絞り込めます。"
+  },
   "popupSearchNeedsUpdate": {
     "message": "保管庫全体を検索するには Passyble デスクトップアプリを更新してください"
   },
