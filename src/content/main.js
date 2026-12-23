@@ -14,6 +14,7 @@ import { showOtpToast, showNotice, showActionToast } from './toast.js';
 import { showPasskeyPrompt, showPasskeyNone, passkeyAccount } from './passkey-prompt.js';
 import { createPasskeyFlow } from './passkey-flow.js';
 import { isOwnNode } from './ui-common.js';
+import { areaInView } from './frame-view.js';
 import {
   decideOtpAction, decideShortcutAction, looksLike2faPage, looksLikeLoginPath, looksSignedIn,
   TOAST_DELAY_MS, SKIP_DETECT_MS, PENDING_OTP_WINDOW_MS,
@@ -2002,6 +2003,22 @@ async function commandFillOtp() {
   }
 }
 
+/**
+ * The background looks for the frame with the sign-in form (none was focused). The top frame answers itself; another
+ * one speaks up only with a field the user can see, and the background takes its address from the browser.
+ */
+async function commandLoginFrame(want, token) {
+  rescanNow();
+  const active = deepActiveElement();
+  const field = want === 'otp' ? otpEntryForCommand()?.fields[0]
+    : (active?.tagName === 'INPUT' && formInfo(active) ? active : targetGroup()?.field);
+  if (isTop) return !!field;
+  if (!field || opaqueOrigin()) return false;
+  const area = await areaInView(field);
+  if (area > 0) await bg('frame.login', { token, area });
+  return area > 0;
+}
+
 async function commandFillItem(id) {
   rescanNow();
   const target = targetGroup();
@@ -2016,6 +2033,7 @@ function onRuntimeMessage(msg, sender, sendResponse) {
     'cmd.fill-login': () => commandFillLogin(),
     'cmd.fill-otp': () => commandFillOtp(),
     'cmd.fill-item': () => commandFillItem(String(msg.id)),
+    'cmd.login-frame': () => commandLoginFrame(msg.want === 'otp' ? 'otp' : 'login', String(msg.token || '')),
     // The keyboard shortcut (`focused`): the focused field and the site's choice; the context menu: its item's.
     'cmd.generate-here': () => (msg.focused === true ? commandGenerateHere(undefined, { focused: true }) : commandGenerateHere(msg.symbols !== false)),
     'cmd.generate-username-here': () => commandGenerateUsernameHere(msg.kind === 'alias' ? 'alias' : 'username'),

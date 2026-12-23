@@ -173,6 +173,13 @@ export function startServer(agent) {
       return;
     }
     if (url.pathname === '/done') { send(200, page('Done', '<h1>Signed in</h1>')); return; }
+    if (url.pathname === '/embed') { // popup.e2e.mjs: ?f=<path or address>|<style>, one frame each
+      const frames = url.searchParams.getAll('f').map((f) => f.split('|'));
+      const esc = (s = '') => s.replace(/[&"<]/g, (c) => `&#${c.charCodeAt(0)};`);
+      send(200, page('Shop', `<h1>Demo shop</h1>${frames.map(([src, style]) =>
+        `<iframe src="${esc(src)}" style="border:0;width:480px;height:360px;${esc(style)}"></iframe>`).join('')}`));
+      return;
+    }
     if (url.pathname === '/signup') { send(200, page('Create account', SIGNUP_FORM)); return; }
     const em = /^\/email\/([\w-]+)(\/password)?$/.exec(url.pathname);
     if (em && EMAIL_PAGES[em[1]]) {

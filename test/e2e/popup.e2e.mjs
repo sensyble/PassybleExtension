@@ -102,7 +102,7 @@ test('a form left unsaved is back after the popup closed and the worker was stop
   await popup.close();
 
   const other = await context.newPage();
-  await other.goto(`${base}/s/none`).catch(() => {});
+  await other.goto(`${base}/done`).catch(() => {});
   const elsewhere = await openPopup(await tabIdOf(other));
   await elsewhere.locator('#view-list').waitFor({ state: 'visible' });
   await sleep(500);
@@ -126,4 +126,46 @@ test('a form left unsaved is back after the popup closed and the worker was stop
   assert.ok(!(await popup.evaluate(async () => JSON.stringify(await chrome.storage.session.get(null)))).includes('passFormDraft'));
   await popup.close();
   await page.close();
+});
+
+/** The username and password in each frame of `page` that has a sign-in form, by the frame's site. */
+async function filledFrames(page) {
+  const out = {};
+  for (const frame of page.frames()) {
+    const got = await frame.evaluate(() => { const p = document.querySelector('#password'); return p ? [document.querySelector('#email').value, p.value] : null; });
+    if (got) out[new URL(frame.url()).hostname] = got;
+  }
+  return out;
+}
+
+test('fill from the popup finds the sign-in form in an embedded frame of the login\'s site, and no other', { skip }, async () => {
+  agent.reset();
+  const { port } = server.address();
+  const site = (host) => `http://${host}:${port}/s/skip/login`;
+  const mine = 'sso.example.localhost';
+  agent.items.splice(0, agent.items.length, { id: 'sso', title: 'Demo SSO', username: 'demo@example.com', password: PASSWORD, urls: [`http://${mine}`] });
+  const fillOn = async (frames, top = 'www.example.localhost') => {
+    const page = await context.newPage();
+    try {
+      await page.goto(`http://${top}:${port}/embed?${frames.map((f) => `f=${encodeURIComponent(f)}`).join('&')}`);
+      await sleep(900);
+      const id = await tabIdOf(page);
+      const popup = await openPopup(id);
+      await popup.locator('#list .item-main').first().waitFor({ state: 'visible' });
+      await page.bringToFront(); // the toolbar's popup leaves its page on screen
+      await popup.evaluate(() => document.querySelector('#list .item-main').click());
+      await sleep(1500);
+      const out = await filledFrames(page);
+      await popup.close().catch(() => {});
+      return out;
+    } finally {
+      await page.close();
+    }
+  };
+  const done = ['demo@example.com', PASSWORD];
+  const none = ['', ''];
+  assert.deepEqual(await fillOn([site('login.other.localhost'), site(mine)]), { 'login.other.localhost': none, [mine]: done }, 'the other site\'s frame stays empty');
+  for (const style of ['opacity:0', 'width:20px;height:20px', 'position:absolute;left:-3000px', 'visibility:hidden', 'transform:scale(.05)']) {
+    assert.deepEqual(await fillOn([`${site(mine)}|${style}`]), { [mine]: none }, style);
+  }
 });

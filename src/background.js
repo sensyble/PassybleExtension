@@ -1389,6 +1389,14 @@ const contentHandlers = {
     return callNew(() => agent('generate.copy', { password: msg.password }));
   },
 
+  /** A frame has a sign-in form in view (`cmd.login-frame`). Only its sender info says which site it is. */
+  async 'frame.login'(msg, sender) {
+    if (frameSearch && sender.tab?.id === frameSearch.tabId && msg.token === frameSearch.token && Number(sender.frameId) > 0) {
+      frameSearch.found.set(sender.frameId, { frameId: sender.frameId, url: frameUrl(sender), area: Number(msg.area) || 0 });
+    }
+    return {};
+  },
+
   async focus(msg, sender) {
     tabState(sender.tab.id).focus = { frameId: sender.frameId ?? 0, at: Date.now() };
     return {};
@@ -3814,7 +3822,41 @@ async function sendToFrame(tabId, message, frameId) {
   return ext.tabs.sendMessage(tabId, message, { frameId });
 }
 
-/** Sends a fill command to the frame that last had a login field focused (else the top frame). */
+const FRAME_SEARCH_MS = 450;
+const FRAMES_MAX = 10;
+/** What a command needs a frame to have. Not `cmd.fill-cross`: a login of another site never belongs to an embedded page. */
+const FRAME_COMMANDS = { 'cmd.fill-item': 'login', 'cmd.fill-login': 'login', 'cmd.fill-otp': 'otp' };
+/** The search on its way: { tabId, token, found: Map<frameId, { frameId, url, area }> } */
+let frameSearch = null;
+
+/**
+ * Embedded frames that show a sign-in form and whose address (as the browser reports it) has the login `id`, or
+ * any login, by the rules every fill follows; the biggest first. The fill itself is checked again by the agent.
+ */
+async function matchingFrames(tabId, want, id) {
+  const search = { tabId, token: crypto.randomUUID(), found: new Map() };
+  frameSearch = search;
+  try {
+    // To every frame; only the first answer comes back this way, so each one reports by itself.
+    Promise.resolve(ext.tabs.sendMessage(tabId, { type: 'cmd.login-frame', want, token: search.token })).catch(() => {});
+    await new Promise((r) => setTimeout(r, FRAME_SEARCH_MS));
+  } finally {
+    if (frameSearch === search) frameSearch = null;
+  }
+  const out = [];
+  for (const frame of [...search.found.values()].sort((a, b) => b.area - a.area).slice(0, FRAMES_MAX)) {
+    if (!isWebUrl(frame.url)) continue;
+    const res = await agent('logins.find', { url: frame.url }, { automatic: true }).catch(() => null);
+    const items = Array.isArray(res?.items) ? res.items : [];
+    if (id ? items.some((i) => i.id === id) : items.length) out.push(frame.frameId);
+  }
+  return out;
+}
+
+/**
+ * Sends a fill command to the frame that last had a login field focused, else to the top frame, and when that one has no
+ * sign-in form to a matching frame that shows one.
+ */
 async function sendToFillFrame(tabId, message) {
   const frameId = focusFrame(tabId);
   if (frameId !== 0) {
@@ -3822,6 +3864,14 @@ async function sendToFillFrame(tabId, message) {
       const res = await sendToFrame(tabId, message, frameId);
       if (res?.ok) return res;
     } catch { /* frame gone: fall back to the top frame */ }
+  }
+  const want = FRAME_COMMANDS[message.type];
+  const top = want ? await sendToFrame(tabId, { type: 'cmd.login-frame', want }, 0).catch(() => null) : null;
+  if (top?.ok === false) {
+    for (const other of await matchingFrames(tabId, want, message.id)) {
+      const res = await sendToFrame(tabId, message, other).catch(() => null);
+      if (res?.ok) return res;
+    }
   }
   try {
     return await sendToFrame(tabId, message, 0);

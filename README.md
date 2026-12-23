@@ -378,6 +378,7 @@ src/content/passkey-flow.js   a page's own get() / create() answered in its card
 src/content/detect.js         pure form detection (username / current / new password / OTP / split OTP; cards and
                               identities: detectFormFields)
 src/content/fill.js           framework-friendly filling (native setter + events), split OTP
+src/content/frame-view.js     whether the user can see a field of an embedded frame
 src/content/autofill.js       cards and identities into a form: expiry formats, selects, split card numbers
 src/content/menu.js           inline icon + dropdown (closed shadow DOM)
 src/content/password-rules.js what a new-password field allows (passwordrules, pattern, length) for the generator
@@ -960,6 +961,14 @@ recommended version (`appVersionDismissed`), so it shows again when the owner ra
   `popup.*` handlers only accept messages from extension pages. The agent rechecks URL ↔ item binding
   for `logins.fill`, `totp.get` and the passkey calls, so a compromised page can't fetch another site's
   credential by item id.
+* **Fills into embedded frames.** A fill from the popup or a shortcut goes to the frame whose field had the focus, else to the
+  top page. When the top page has no sign-in form, the frames of the tab are asked for one (`cmd.login-frame`). A frame
+  only says that it has one; the background takes the frame's address from the browser (`sender.url`, `sender.origin`), asks
+  the agent for the logins of that address (`logins.find`, the same rules as everywhere) and fills only a frame the chosen
+  login belongs to; the agent checks it again in `logins.fill`. Frames that are hidden, transparent, covered, transformed,
+  tiny or out of view don't count (`src/content/frame-view.js`, IntersectionObserver v2; where the browser has none, Firefox
+  and Safari, only frames of the top page's own origin do). **Fill on this page** with another site's login never looks
+  into frames.
 * **Opaque origins.** A sandboxed iframe or a page served with `Content-Security-Policy: sandbox`
   (often used for user-uploaded HTML) has a URL that names a site but an opaque origin: it is not that
   site. The content scripts don't start there (`document.domain === ""`), the bridge leaves its
