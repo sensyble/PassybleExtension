@@ -14,11 +14,12 @@ import { DRAFT_ALARM, createDrafts } from './shared/drafts.js';
 import { parsePairingLink, normalizeServerAddress } from './shared/pairing.js';
 import { isNeverSave, addNeverSave, NEVER_SAVE_CARDS_KEY } from './shared/never-save.js';
 import { createCardSave } from './background/card-save.js';
-import { prefersNoSymbols, rememberSymbols, rememberOptions } from './shared/generate-prefs.js';
+import { generatorOptions, prefersNoSymbols, rememberSymbols, rememberOptions } from './shared/generate-prefs.js';
+import { generateNow } from './shared/generate-now.js';
 import { createCommands } from './background/commands.js';
 import { MENU_SAVE_SELECTION, createNoteClip } from './background/note-clip.js';
 import { createHttpAuth } from './background/http-auth.js';
-import { generatePassword, isPlainPassword, DEFAULT_LENGTH, PIN_DEFAULT_LENGTH, PIN_MIN_LENGTH, PIN_MAX_LENGTH } from './shared/generator.js';
+import { generatePassword, isPlainPassword, DEFAULT_LENGTH, PIN_DEFAULT_LENGTH, PIN_MIN_LENGTH, PIN_MAX_LENGTH, wordsOf } from './shared/generator.js';
 import { autoSavePlan, createGeneratedPasswords } from './background/generated.js';
 import { changedPlan, changesOf, filledLogin, liveFilled } from './background/fill-changes.js';
 import { isSecureFormUrl } from './shared/cards.js';
@@ -3891,6 +3892,12 @@ async function sendToFillFrame(tabId, message) {
   }
 }
 
+/** The passphrase wordlist, read as a file when one is asked for: a service worker can't import() it. */
+async function passphraseWords() {
+  const text = await (await fetch(ext.runtime.getURL('src/shared/passphrase-words.js'))).text();
+  return wordsOf(/`([^`]*)`/.exec(text)?.[1]);
+}
+
 const commands = createCommands({
   ext,
   isWebUrl,
@@ -3901,13 +3908,7 @@ const commands = createCommands({
   lock: () => pageHandlers['popup.lock'](),
   generate: async (url) => {
     const symbols = !(url && await prefersNoSymbols(url).catch(() => false));
-    try {
-      const res = await contentHandlers.generate({ length: DEFAULT_LENGTH, ...(symbols ? {} : { symbols: false }) });
-      if (typeof res?.password === 'string' && res.password && (symbols || isPlainPassword(res.password))) {
-        return { password: res.password, byAgent: res.local !== true };
-      }
-    } catch { /* the desktop app is not running: generated here */ }
-    return { password: generatePassword({ length: DEFAULT_LENGTH, symbols }), byAgent: false };
+    return generateNow({ options: await generatorOptions(), symbols, ask: (params) => contentHandlers.generate(params), words: passphraseWords });
   },
   copy: async (password, byAgent) => {
     if (byAgent) {

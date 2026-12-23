@@ -5,8 +5,7 @@ import { icon } from '../shared/svg-icon.js';
 import { t } from '../shared/i18n.js';
 import { notesCounter } from './notes-counter.js';
 import { friendlyError, MSG } from '../shared/messages.js';
-import { generatePassword, isPlainPassword, DEFAULT_LENGTH } from '../shared/generator.js';
-import { prefersNoSymbols, rememberSymbols } from '../shared/generate-prefs.js';
+import { mountPasswordOptions } from './password-options.js';
 import { decodeQrImage } from '../shared/qr-decode.js';
 import { askDiscard } from './form-keeper.js';
 import { matchLogins, newLoginFields, pickAuthenticator } from '../shared/otpauth.js';
@@ -39,7 +38,7 @@ const PROBLEMS = {
   invalid: () => t('qaInvalidQr'),
 };
 
-export function mountQuickActions({ row, body, setHeading, call, request, tab, state, ensureUnlocked, showView, onClose, snack, copy, keeper,
+export function mountQuickActions({ row, body, setHeading, call, request, tab, state, ensureUnlocked, showView, onClose, snack, copy, keeper, onSaveLogin = () => {},
   decode = (dataUrl) => decodeQrImage(dataUrl), canEdit = () => true }) {
   let open = null; // 'scan' | 'note' | 'generate' while a view is open
   let busy = false;
@@ -263,47 +262,29 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     }
   }
 
-  let seq = 0; // the latest New password / checkbox change wins
-
-  async function newPassword(out, symbols = true) {
-    const mine = ++seq;
-    let password = '';
-    let byAgent = false;
-    try {
-      // A plain request: generating never asks to unlock (locked, or no answer: generated here).
-      const res = await request('popup.generate', { length: DEFAULT_LENGTH, ...(symbols ? {} : { symbols: false }) });
-      if (typeof res?.password === 'string' && res.password && (symbols || isPlainPassword(res.password))) {
-        password = res.password;
-        byAgent = res.local !== true;
-      }
-    } catch { /* generated here below */ }
-    if (open !== 'generate' || mine !== seq) return;
-    if (!password) password = generatePassword({ length: DEFAULT_LENGTH, symbols });
-    generated = { password, byAgent };
-    out.textContent = password;
-  }
-
   async function generator() {
     if (busy) return;
-    const site = tab()?.url || '';
     const out = el('output', { class: 'qa-password qa-mono', id: 'qa-password', 'aria-label': t('qaGeneratedLabel'), 'aria-live': 'polite' });
-    const plain = el('input', { type: 'checkbox', id: 'qa-no-symbols' });
-    const symbols = () => !plain.checked;
-    plain.addEventListener('change', () => {
-      rememberSymbols(site, symbols()).catch(() => {});
-      newPassword(out, symbols());
+    // A plain request: generating never asks to unlock (locked, or no answer: generated here).
+    const options = mountPasswordOptions({
+      el, prefix: 'qa-gen', site: tab()?.url || '', regenerate: false, ask: (params) => request('popup.generate', params), alive: () => out.isConnected,
+      onPassword: (got) => { generated = got; out.textContent = got.password; },
     });
     const again = el('button', { class: 'icon-btn', type: 'button', id: 'qa-regenerate', title: t('qaRegenerate'), 'aria-label': t('qaRegenerate'),
-      onclick: () => newPassword(out, symbols()) }, icon('retry'));
-    const foot = footer(t('qaCopy'), (btn) => copyPassword(btn), { id: 'qa-copy' });
-    plain.checked = await prefersNoSymbols(site).catch(() => false);
+      onclick: () => options.make() }, icon('retry'));
+    const copyBtn = el('button', { class: 'btn primary', type: 'submit', id: 'qa-copy' }, t('qaCopy'));
+    const st = state() || {};
+    const saveBtn = st.can_edit && st.can_add !== false && st.supported !== false
+      ? el('button', { class: 'btn', type: 'button', id: 'qa-save-login', onclick: () => { if (!busy && generated) onSaveLogin(generated.password); } }, t('qaSaveAsLogin'))
+      : el('button', { class: 'btn', type: 'button', onclick: () => leave() }, t('commonCancel'));
+    await options.ready();
     mount('generate', t('qaGenerateHeading'), [
       el('div', { class: 'qa-generated' }, out, again),
-      el('label', { class: 'gen-plain' }, plain, el('span', {}, t('commonNoSymbols'))),
+      options.panel,
       el('p', { class: 'ed-note' }, t('qaGenerateHint')),
-    ], foot);
-    await newPassword(out, symbols());
-    foot.primary.focus();
+    ], { primary: copyBtn, bar: el('div', { class: 'ed-actions qa-actions' }, saveBtn, copyBtn), onPrimary: (btn) => copyPassword(btn) });
+    await options.make();
+    copyBtn.focus();
   }
 
   async function copyPassword(btn) {

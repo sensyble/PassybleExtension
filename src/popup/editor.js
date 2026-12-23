@@ -4,10 +4,7 @@
 import { icon } from '../shared/svg-icon.js';
 import { openMenu, closeMenu, menuIsOpen } from '../ui/popover.js';
 import { friendlyError } from '../shared/messages.js';
-import { isPlainPassword, MIN_LENGTH, PASSPHRASE_MIN_WORDS, wordsOf } from '../shared/generator.js';
-import { cleanOptions, generatorOptions, prefersNoSymbols, rememberOptions, rememberSymbols } from '../shared/generate-prefs.js';
-import { agentCanMake, makeLocally, planFor } from '../content/generate-plan.js';
-import { LENGTH_MAX, WORDS_MAX } from '../content/gen-options.js';
+import { mountPasswordOptions } from './password-options.js';
 import { formatCode } from '../shared/otp-logic.js';
 import { getSettings, setSettings } from '../shared/settings.js';
 import { t } from '../shared/i18n.js';
@@ -19,16 +16,6 @@ import { notesCounter } from './notes-counter.js';
 /** A website's rule (Item.url_rules): `subdomains` is the default and is never sent as a rule. */
 const RULES = ['subdomains', 'host', 'never'];
 const RULE_BADGE = { host: 'editorRuleBadgeHost', never: 'editorRuleBadgeNever' };
-
-const CHAR_TYPES = [['uppercase', 'A-Z', 'genUppercase'], ['lowercase', 'a-z', 'genLowercase'], ['digits', '0-9', 'genDigits'],
-  ['symbols', '!@#', 'genSymbols']];
-
-let wordList = null;
-/** The passphrase wordlist (62 KB), loaded the first time a passphrase is made here; null if it can't be. */
-function passphraseWords() {
-  wordList ??= import('../shared/passphrase-words.js').then((m) => wordsOf(m.PASSPHRASE_WORDS), () => { wordList = null; return null; });
-  return wordList;
-}
 
 const SITE_DEBOUNCE_MS = 150;
 
@@ -444,106 +431,33 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     }
   }
 
-  /** Passwords with every letter and digit type come from the desktop app's `generate` when it answers; the rest is made here. */
+  /** The options (password-options.js) behind a chevron beside the field's dice button. */
   function passwordGenerator(onFill, isEmpty) {
     const opened = current;
-    const site = tab()?.url || '';
-    let prefs = null; // { options, symbols }, read before the first password here
-    let seq = 0;
-    const id = (name) => `ed-gen-${name}`;
-    const panel = el('div', { class: 'ed-gen', id: id('panel'), role: 'group', 'aria-label': t('genOptionsButton'), hidden: true });
-    const toggle = el('button', { class: 'icon-btn ed-gen-toggle', type: 'button', id: id('toggle'), title: t('genOptionsButton'),
-      'aria-label': t('genOptionsButton'), 'aria-expanded': 'false', 'aria-controls': id('panel') }, icon('chevronDown', { size: 16 }));
+    const options = mountPasswordOptions({
+      el, prefix: 'ed-gen', site: tab()?.url || '', ask: (params) => send('popup.generate', params), alive: () => current === opened,
+      onPassword: ({ password }) => onFill(password),
+      refused: (err) => {
+        if (err.code === 'agent_unavailable' || err.code === 'timeout') return false;
+        snack(friendlyError(err));
+        return true;
+      },
+    });
+    const { panel } = options;
+    panel.hidden = true;
+    const toggle = el('button', { class: 'icon-btn ed-gen-toggle', type: 'button', id: 'ed-gen-toggle', title: t('genOptionsButton'),
+      'aria-label': t('genOptionsButton'), 'aria-expanded': 'false', 'aria-controls': panel.id }, icon('chevronDown', { size: 16 }));
     toggle.addEventListener('click', () => (panel.hidden ? open() : hide()));
-
-    async function readPrefs() {
-      prefs ??= { options: await generatorOptions(), symbols: !(await prefersNoSymbols(site).catch(() => false)) };
-      return prefs;
-    }
-
-    async function fill() {
-      const mine = ++seq;
-      const { options, symbols } = await readPrefs();
-      const plan = planFor(options, {}, symbols);
-      let value = '';
-      if (agentCanMake(plan)) {
-        try {
-          ({ password: value } = await send('popup.generate', { length: plan.length, ...(plan.symbols ? {} : { symbols: false }) }));
-        } catch (err) {
-          if (err.code !== 'agent_unavailable' && err.code !== 'timeout') { snack(friendlyError(err)); return; }
-        }
-        if (typeof value !== 'string' || (!plan.symbols && !isPlainPassword(value))) value = '';
-      }
-      if (!value) value = makeLocally(plan, {}, { words: plan.mode === 'passphrase' ? await passphraseWords() : null }).password;
-      if (current !== opened || mine !== seq) return;
-      onFill(value);
-    }
-
-    const mode = (value, label) => el('label', {}, el('input', { type: 'radio', name: id('mode'), value, id: id(value) }), el('span', {}, label));
-    const modes = el('div', { class: 'ed-gen-modes', role: 'radiogroup', 'aria-label': t('genModeLabel') },
-      mode('password', t('genModePassword')), mode('passphrase', t('genModePassphrase')));
-    const slider = (name, label, min, max) => {
-      const input = el('input', { type: 'range', id: id(name), min, max, step: 1 });
-      const out = el('output', { for: id(name) });
-      return { input, out, nodes: [el('div', { class: 'ed-gen-row' }, el('label', { for: id(name) }, label), out), input] };
-    };
-    const length = slider('length', t('genLength'), MIN_LENGTH, LENGTH_MAX);
-    const words = slider('words', t('genWords'), PASSPHRASE_MIN_WORDS, WORDS_MAX);
-    const chip = (name, text, label) => el('label', { class: 'ed-gen-chip', title: label },
-      el('input', { type: 'checkbox', id: id(name), 'aria-label': label }), el('span', { 'aria-hidden': 'true' }, text));
-    const passwordPart = el('div', { class: 'ed-gen-part' }, ...length.nodes,
-      el('div', { class: 'ed-gen-types', role: 'group', 'aria-label': t('genTypes') }, CHAR_TYPES.map(([name, text, label]) => chip(name, text, t(label)))));
-    const passphrasePart = el('div', { class: 'ed-gen-part' }, ...words.nodes,
-      el('div', { class: 'ed-gen-types' }, chip('hyphens', t('genHyphensChip'), t('genHyphens'))));
-    panel.append(modes, passwordPart, passphrasePart,
-      el('div', { class: 'ed-gen-actions' }, textButton('retry', t('genRegenerate'), () => fill(), { id: id('regenerate') })));
-    const box = (name) => panel.querySelector(`#${id(name)}`);
-
-    function sync() {
-      const { options, symbols } = prefs;
-      for (const radio of modes.querySelectorAll('input')) radio.checked = radio.value === options.mode;
-      passwordPart.hidden = options.mode === 'passphrase';
-      passphrasePart.hidden = !passwordPart.hidden;
-      length.input.value = String(Math.min(LENGTH_MAX, options.length));
-      length.out.textContent = length.input.value;
-      words.input.value = String(Math.min(WORDS_MAX, options.words));
-      words.out.textContent = words.input.value;
-      const on = { ...options, symbols };
-      const count = CHAR_TYPES.filter(([name]) => on[name]).length;
-      for (const [name] of CHAR_TYPES) {
-        box(name).checked = !!on[name];
-        box(name).disabled = on[name] && count === 1;
-      }
-      box('hyphens').checked = symbols;
-    }
-
-    function change(next, symbols = prefs.symbols) {
-      if (symbols !== prefs.symbols) rememberSymbols(site, symbols).catch(() => {});
-      prefs = { options: cleanOptions({ ...prefs.options, ...next }), symbols };
-      sync();
-      rememberOptions(prefs.options).catch(() => {});
-      fill();
-    }
-
-    for (const radio of modes.querySelectorAll('input')) radio.addEventListener('change', () => change({ mode: radio.value }));
-    length.input.addEventListener('input', () => change({ length: Number(length.input.value) }));
-    words.input.addEventListener('input', () => change({ words: Number(words.input.value) }));
-    for (const [name] of CHAR_TYPES) {
-      box(name).addEventListener('change', () => (name === 'symbols' ? change({}, box(name).checked) : change({ [name]: box(name).checked })));
-    }
-    box('hyphens').addEventListener('change', () => change({}, box('hyphens').checked));
-
     const layer = { close: () => hide(true) };
 
     async function open() {
-      await readPrefs();
+      await options.ready();
       if (current !== opened) return;
-      sync();
       panel.hidden = false;
       toggle.setAttribute('aria-expanded', 'true');
       layers.push(layer);
       panel.querySelector('input:checked').focus();
-      if (isEmpty()) fill();
+      if (isEmpty()) options.make();
     }
 
     function hide(focusToggle = false) {
@@ -553,7 +467,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
       if (focusToggle) toggle.focus();
     }
 
-    return { fill, toggle, panel };
+    return { fill: () => options.make(), toggle, panel };
   }
 
   function siteList(input, { queryOf, pick }) {
@@ -893,6 +807,12 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
 
   const api = {
     get isOpen() { return !!current; },
+    /** A new login with `values` (e.g. a password just generated) already in its form, unsaved. */
+    async openWith(values) {
+      if (!(await api.open(null))) return false;
+      apply(values);
+      return true;
+    },
     async open(item) {
       clear();
       if (!item) {

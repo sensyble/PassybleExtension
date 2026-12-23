@@ -3214,6 +3214,9 @@
   "qaCopy": {
     "message": "复制"
   },
+  "qaSaveAsLogin": {
+    "message": "保存为登录信息"
+  },
   "qaGenerateHint": {
     "message": "复制的密码会在 45 秒后从剪贴板清除。"
   },

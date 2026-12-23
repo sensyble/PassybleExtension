@@ -3462,6 +3462,9 @@
   "qaCopy": {
     "message": "Copiar"
   },
+  "qaSaveAsLogin": {
+    "message": "Guardar inicio de sesión"
+  },
   "qaGenerateHint": {
     "message": "La contraseña copiada se borra del portapapeles a los 45 segundos."
   },

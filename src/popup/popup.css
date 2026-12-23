@@ -389,8 +389,6 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 .qa-generated { display: flex; align-items: center; gap: var(--sp-2); min-height: 52px; padding: 6px 4px 6px 12px;
   border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface-2); }
 .qa-password { flex: 1; min-width: 0; font: 600 var(--fs-md)/1.4 var(--mono); letter-spacing: .02em; overflow-wrap: anywhere; user-select: all; }
-.gen-plain { display: flex; align-items: center; gap: 8px; align-self: flex-start; font-size: var(--fs-sm); color: var(--text-2); cursor: pointer; }
-.gen-plain[hidden] { display: none; }
 
 .local-reminder { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; padding: 12px;
   border-radius: var(--r-lg); background: var(--surface); font-size: var(--fs-sm); }

@@ -3214,6 +3214,9 @@
   "qaCopy": {
     "message": "복사"
   },
+  "qaSaveAsLogin": {
+    "message": "로그인 정보로 저장"
+  },
   "qaGenerateHint": {
     "message": "복사한 비밀번호는 45초 후 클립보드에서 지워져요."
   },

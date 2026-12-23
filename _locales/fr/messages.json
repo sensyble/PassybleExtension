@@ -3462,6 +3462,9 @@
   "qaCopy": {
     "message": "Copier"
   },
+  "qaSaveAsLogin": {
+    "message": "Créer un identifiant"
+  },
   "qaGenerateHint": {
     "message": "Un mot de passe copié est effacé du presse-papiers au bout de 45 secondes."
   },

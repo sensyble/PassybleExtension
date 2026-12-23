@@ -378,7 +378,7 @@ test('Generate: the desktop app\'s password, New password, Copy by the desktop a
   assert.ok(!JSON.stringify(storageWrites).includes(made), 'never in extension storage');
 });
 
-test('Generate: "Letters and numbers only" generates again at once and is remembered for the tab\'s site', async () => {
+test('Generate: without special characters it generates again at once and is remembered for the tab\'s site', async () => {
   const store = {};
   const realLocal = chrome.storage.local;
   chrome.storage.local = {
@@ -390,12 +390,10 @@ test('Generate: "Letters and numbers only" generates again at once and is rememb
     const { $ } = await openPopup();
     fromMenu($, 'menu-generate');
     await flush();
-    const box = $('qa-no-symbols');
-    assert.equal(box.type, 'checkbox');
-    assert.equal(box.checked, false);
-    assert.equal(box.closest('label').textContent, 'Letters and numbers only');
+    const box = $('qa-gen-symbols');
+    assert.equal(box.checked, true);
     assert.equal($('qa-password').textContent, 'Generated-Pw-123!');
-    box.checked = true;
+    box.checked = false;
     box.dispatchEvent(new Event('change'));
     await flush();
     assert.equal($('qa-password').textContent, 'PlainGeneratedPw2345');
@@ -407,21 +405,21 @@ test('Generate: "Letters and numbers only" generates again at once and is rememb
     $('qa-back').click();
     await flush();
 
-    // Next time on this site: ticked from the start. A password the agent copies only when it made it.
+    // Next time on this site: off from the start. A password the agent copies only when it made it.
     reply = agent({ 'popup.generate': () => ok({ password: 'LocalPlainPassword23', local: true }) });
     const again = await openPopup();
     fromMenu(again.$, 'menu-generate');
     await flush();
-    assert.equal(again.$('qa-no-symbols').checked, true);
+    assert.equal(again.$('qa-gen-symbols').checked, false);
     assert.deepEqual(sent('popup.generate'), [{ type: 'popup.generate', length: 20, symbols: false }]);
     again.$('qa-copy').click();
     await flush();
     assert.equal(sent('popup.generate-copy').length, 0, 'generated in the background: the browser copies it');
     assert.ok(clipboard.includes('LocalPlainPassword23'));
 
-    // Unticked: with symbols, and the site is forgotten.
-    const box2 = again.$('qa-no-symbols');
-    box2.checked = false;
+    // Ticked again: with symbols, and the site is forgotten.
+    const box2 = again.$('qa-gen-symbols');
+    box2.checked = true;
     box2.dispatchEvent(new Event('change'));
     await flush();
     assert.deepEqual(store.generateNoSymbols, []);
@@ -514,4 +512,52 @@ test('the popup\'s own shortcut: the focus is in the search field (on a page Pas
   reply = agent({ 'popup.state': () => ok({ url: 'chrome://newtab/', supported: false }) });
   const other = await openPopup();
   assert.equal(other.document.activeElement, other.$('search-vault'));
+});
+
+test('Generate follows the options set in the editor or the page, and changes them; Save as login puts the password into a new login', async () => {
+  const store = { generateOptions: { mode: 'password', length: 31 } };
+  const realLocal = chrome.storage.local;
+  chrome.storage.local = {
+    get: async (keys) => Object.fromEntries([keys].flat().filter((k) => k in store).map((k) => [k, store[k]])),
+    set: async (o) => { Object.assign(store, o); },
+  };
+  try {
+    reply = agent({ 'popup.generate': (m) => ok({ password: `Generated-Pw-${m.length}` }) });
+    const { $, document } = await openPopup();
+    fromMenu($, 'menu-generate');
+    await flush();
+    assert.equal($('qa-password').textContent, 'Generated-Pw-31');
+    assert.equal($('qa-gen-length').value, '31');
+    const input = (id, value) => { $(id).value = value; $(id).dispatchEvent(new Event('input')); };
+    input('qa-gen-length', '40');
+    await flush();
+    assert.equal($('qa-password').textContent, 'Generated-Pw-40');
+    assert.equal(store.generateOptions.length, 40);
+    $('qa-gen-passphrase').checked = true;
+    $('qa-gen-passphrase').dispatchEvent(new Event('change'));
+    await new Promise((r) => setTimeout(r, 150)); // the wordlist
+    assert.match($('qa-password').textContent, /^\S+-\S+-\S+/);
+    const made = $('qa-password').textContent;
+
+    $('qa-save-login').click();
+    await flush();
+    assert.equal($('view-edit').hidden, false);
+    assert.equal(document.getElementById('ed-password').value, made);
+    assert.equal(document.getElementById('ed-title').value, 'github.com');
+    assert.equal(sent('popup.edit-save').length, 0, 'saved by the user, not by itself');
+    $('ed-cancel').click();
+    await flush();
+    assert.ok($('discard-ok'), 'the password is not saved yet: it asks');
+  } finally {
+    chrome.storage.local = realLocal;
+  }
+});
+
+test('Generate where logins can\'t be added has Cancel instead of Save as login', async () => {
+  reply = agent({}, { ...STATE, can_edit: false });
+  const { $ } = await openPopup();
+  fromMenu($, 'menu-generate');
+  await flush();
+  assert.equal($('qa-save-login'), null);
+  assert.ok($('qa-copy'));
 });

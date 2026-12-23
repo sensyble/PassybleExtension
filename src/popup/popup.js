@@ -1668,6 +1668,7 @@ const quick = mountQuickActions({
   snack,
   copy,
   canEdit: (item) => itemRights(item, vaults).edit,
+  onSaveLogin: async (password) => { if (await editor.openWith({ password })) show('edit'); },
 });
 
 const noteViewer = mountNoteViewer({

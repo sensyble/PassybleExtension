@@ -4431,6 +4431,10 @@
     "message": "Copy",
     "description": "Button: copy the generated password."
   },
+  "qaSaveAsLogin": {
+    "message": "Save as login",
+    "description": "Button beside \"Copy\" in the popup's password generator: opens the form for a new login with this password in it"
+  },
   "qaGenerateHint": {
     "message": "A copied password is cleared from the clipboard after 45 seconds.",
     "description": "Note under the generated password."

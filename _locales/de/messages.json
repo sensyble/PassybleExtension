@@ -3396,6 +3396,9 @@
   "qaCopy": {
     "message": "Kopieren"
   },
+  "qaSaveAsLogin": {
+    "message": "Als Login speichern"
+  },
   "qaGenerateHint": {
     "message": "Ein kopiertes Passwort wird nach 45 Sekunden aus der Zwischenablage gelöscht."
   },

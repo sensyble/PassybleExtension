@@ -3214,6 +3214,9 @@
   "qaCopy": {
     "message": "コピー"
   },
+  "qaSaveAsLogin": {
+    "message": "ログイン情報に保存"
+  },
   "qaGenerateHint": {
     "message": "コピーしたパスワードは 45 秒後にクリップボードから消去されます。"
   },

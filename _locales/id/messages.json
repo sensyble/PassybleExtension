@@ -3214,6 +3214,9 @@
   "qaCopy": {
     "message": "Salin"
   },
+  "qaSaveAsLogin": {
+    "message": "Simpan info masuk"
+  },
   "qaGenerateHint": {
     "message": "Kata sandi yang disalin dihapus dari papan klip setelah 45 detik."
   },
