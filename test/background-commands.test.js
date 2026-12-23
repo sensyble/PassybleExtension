@@ -65,6 +65,22 @@ test('popup action: forgotten after a minute; a later shortcut replaces it', asy
   assert.equal(commands.takePopupAction(7), 'note');
 });
 
+test('an action the popup unlocks for is kept a minute for the next popup of that tab, and called off by it', () => {
+  const { commands, tick } = setup();
+  commands.popupActionLater(7, 'scan');
+  assert.equal(commands.takePopupAction(8), null);
+  commands.popupActionLater(8, null);
+  assert.equal(commands.takePopupAction(7), 'scan', 'another tab does not call it off');
+  commands.popupActionLater(7, 'note');
+  commands.popupActionLater(7, null);
+  assert.equal(commands.takePopupAction(7), null);
+  commands.popupActionLater(7, 'anything');
+  assert.equal(commands.takePopupAction(7), null);
+  commands.popupActionLater(7, 'scan');
+  tick(POPUP_ACTION_TTL_MS + 1);
+  assert.equal(commands.takePopupAction(7), null);
+});
+
 test('popup not allowed (or no openPopup): the page says to click Passyble in the toolbar; that popup starts the action', async () => {
   const { commands, log } = setup({ openPopup: async () => { throw new Error('not allowed'); } });
   assert.deepEqual(await commands.handle('scan-qr', WEB_TAB), { opened: false });

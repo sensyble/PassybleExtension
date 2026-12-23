@@ -121,5 +121,11 @@ export function createCommands({ ext, isWebUrl, blocked, sendToFillFrame, notify
     return pending.action;
   }
 
-  return { handle, takePopupAction };
+  /** The popup starts `action` once it is unlocked; the unlock may close it (null: it went on by itself). */
+  function popupActionLater(tabId, action) {
+    if (Object.values(POPUP_ACTIONS).includes(action)) popupAction = { action, tabId: Number(tabId), at: now() };
+    else if (popupAction?.tabId === Number(tabId)) popupAction = null;
+  }
+
+  return { handle, takePopupAction, popupActionLater };
 }

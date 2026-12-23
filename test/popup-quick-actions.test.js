@@ -244,6 +244,26 @@ test('Scan QR: the agent refusing the code is said in the popup words and the vi
   assert.equal($('qa-save').disabled, false, 'can try again');
 });
 
+test('Scan QR on a locked vault unlocks before it looks at the page, so an unlock that closes the popup loses no scan', async () => {
+  let locked = true;
+  reply = agent({
+    'popup.state': () => ok(locked ? { ...STATE, locked, items: [], can_unlock_inline: true, unlock_hello: false } : { ...STATE, can_unlock_inline: true }),
+    'popup.unlock-password': () => { locked = false; return ok({ locked: false }); },
+  });
+  const { $, window } = await openPopup();
+  qrTexts = [LINK];
+  $('qa-scan').click();
+  await flush();
+  assert.equal(captures.length, 0);
+  assert.deepEqual(sent('popup.quick-later').map((m) => [m.tabId, m.action]), [[1, 'scan']], 'the next popup would go on');
+  $('master').value = 'master';
+  $('unlock-form').dispatchEvent(new window.Event('submit', { cancelable: true }));
+  await flush();
+  assert.equal(captures.length, 1);
+  assert.equal($('view-qa').hidden, false);
+  assert.equal(sent('popup.quick-later').at(-1).action, null, 'done here');
+});
+
 test('New note: the recovery codes suggestion, monospace text, Save only with text, "Note saved"', async () => {
   reply = agent();
   const { $ } = await openPopup();

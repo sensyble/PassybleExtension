@@ -2952,6 +2952,11 @@ const pageHandlers = {
     return res;
   },
 
+  async 'popup.quick-later'(msg) {
+    commands.popupActionLater(msg.tabId, msg.action);
+    return {};
+  },
+
   async 'popup.note-create'(msg) {
     const res = await editCall('notes.create', { fields: noteFields(msg.fields) }, promptFor(msg));
     return { id: res?.id, title: res?.title };

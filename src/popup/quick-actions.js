@@ -109,8 +109,27 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     showView();
   }
 
+  /**
+   * Unlocks before `kind` starts; false when it didn't. Windows Hello closes the popup: the background keeps the
+   * action a minute, and the popup opened next goes on with it.
+   */
+  async function unlockedFor(kind) {
+    if (!state()?.locked) return true;
+    const later = (action) => request('popup.quick-later', { tabId: tab()?.id, action }).catch(() => {});
+    later(kind);
+    try {
+      await ensureUnlocked();
+      return true;
+    } catch (err) {
+      if (err?.code !== 'cancelled') snack(friendlyError(err));
+      return false;
+    } finally {
+      later(null);
+    }
+  }
+
   async function scan() {
-    if (busy) return;
+    if (busy || !(await unlockedFor('scan')) || busy) return;
     const current = tab();
     setBusy(scanBtn, true);
     let texts = null;
@@ -126,12 +145,6 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     if (!texts) { snack(t('editorCantReadPage')); return; }
     const found = pickAuthenticator(texts);
     if (!found.totp) { snack(PROBLEMS[found.problem]()); return; }
-    try {
-      await ensureUnlocked();
-    } catch (err) {
-      if (err?.code !== 'cancelled') snack(friendlyError(err));
-      return;
-    }
     showScan(found.totp);
   }
 
@@ -207,13 +220,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
 
   /** `values`: the note as it was left (form-keeper.js). */
   async function note(values = null) {
-    if (busy) return false;
-    try {
-      await ensureUnlocked();
-    } catch (err) {
-      if (err?.code !== 'cancelled') snack(friendlyError(err));
-      return false;
-    }
+    if (busy || !(await unlockedFor('note'))) return false;
     const site = hostOf(state()?.url || tab()?.url || '');
     const title = el('input', { id: 'qa-note-title', type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: 256,
       placeholder: t('qaNoteUntitled'), 'aria-label': t('qaNoteTitle') });
