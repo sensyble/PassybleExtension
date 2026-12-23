@@ -3885,6 +3885,108 @@
       }
     }
   },
+  "teamsNotices": {
+    "message": "Shared vault notices",
+    "description": "Accessible name of the popup's list of notices about shared vaults (browser mode)."
+  },
+  "teamsNoticeTitle": {
+    "message": "Changes to $VAULT$",
+    "description": "Popup notice title: something changed in a shared vault. $VAULT$ is its name.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeReapplied_one": {
+    "message": "$COUNT$ of your changes was applied again",
+    "description": "Line under Changes to a shared vault: the user's own member changes, lost to somebody else's change at the same time, were made again. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "teamsNoticeReapplied_other": {
+    "message": "$COUNT$ of your changes were applied again",
+    "description": "Line under Changes to a shared vault: the user's own member changes, lost to somebody else's change at the same time, were made again. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeDropped_one": {
+    "message": "$COUNT$ change couldn't be applied",
+    "description": "Line under Changes to a shared vault: the user's own member changes no longer made sense after somebody else's, so they were dropped. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeDropped_other": {
+    "message": "$COUNT$ changes couldn't be applied",
+    "description": "Line under Changes to a shared vault: the user's own member changes no longer made sense after somebody else's, so they were dropped. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeRotated": {
+    "message": "The vault got a new key after a manager left",
+    "description": "Line under Changes to a shared vault: a manager left, so the vault's key was replaced."
+  },
+  "teamsNoticeLostAccess_one": {
+    "message": "$COUNT$ member lost access. Ask them to open an up-to-date Passyble once. A manager's Passyble then gives them access on its own.",
+    "description": "Line under Changes to a shared vault: members who can't open the vault since it got a new key. Passyble is the product name: keep it in English. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeLostAccess_other": {
+    "message": "$COUNT$ members lost access. Ask them to open an up-to-date Passyble once. A manager's Passyble then gives them access on its own.",
+    "description": "Line under Changes to a shared vault: members who can't open the vault since it got a new key. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeUnsigned_one": {
+    "message": "$COUNT$ member may still be able to open this vault, but their new key isn't confirmed yet. They should open Passyble once, or they lose access the next time the members change.",
+    "description": "Line under Changes to a shared vault: members whose new key isn't confirmed in the members list yet. Passyble is the product name: keep it in English. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeUnsigned_other": {
+    "message": "$COUNT$ members may still be able to open this vault, but their new keys aren't confirmed yet. They should open Passyble once, or they lose access the next time the members change.",
+    "description": "Line under Changes to a shared vault: members whose new key isn't confirmed in the members list yet. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeKeyFailed": {
+    "message": "Someone who left still has this vault's key, and Passyble couldn't replace it. It tries again each time the vault is saved.",
+    "description": "Line under Changes to a shared vault: somebody who left still has its key and replacing it failed. Passyble is the product name: keep it in English."
+  },
   "teamsLineHeld_one": {
     "message": "$COUNT$ on hold",
     "description": "Popup line: shared vaults held until this browser signs in as the organisation requires. $COUNT$ is a number. Singular form.",

@@ -2966,6 +2966,68 @@
       }
     }
   },
+  "teamsNotices": {
+    "message": "共有保管庫のお知らせ",
+    "description": "Accessible name of the popup's list of notices about shared vaults (browser mode)."
+  },
+  "teamsNoticeTitle": {
+    "message": "$VAULT$ の変更",
+    "description": "Popup notice title: something changed in a shared vault. $VAULT$ is its name.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeReapplied_other": {
+    "message": "$COUNT$ 件の変更を再適用しました",
+    "description": "Line under Changes to a shared vault: the user's own member changes, lost to somebody else's change at the same time, were made again. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeDropped_other": {
+    "message": "$COUNT$ 件の変更を適用できませんでした",
+    "description": "Line under Changes to a shared vault: the user's own member changes no longer made sense after somebody else's, so they were dropped. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeRotated": {
+    "message": "マネージャーが退出したため、保管庫に新しい鍵が設定されました",
+    "description": "Line under Changes to a shared vault: a manager left, so the vault's key was replaced."
+  },
+  "teamsNoticeLostAccess_other": {
+    "message": "$COUNT$ 人のメンバーがアクセスできなくなりました。最新の Passyble を一度開いてもらってください。その後、マネージャーの Passyble が自動的にアクセスを付与します。",
+    "description": "Line under Changes to a shared vault: members who can't open the vault since it got a new key. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeUnsigned_other": {
+    "message": "$COUNT$ 人のメンバーはまだこの保管庫を開ける可能性がありますが、新しい鍵が未確認です。Passyble を一度開いてもらってください。開かないと、次にメンバーが変更されたときにアクセスできなくなります。",
+    "description": "Line under Changes to a shared vault: members whose new key isn't confirmed in the members list yet. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeKeyFailed": {
+    "message": "退出した人がまだこの保管庫の鍵を持っていますが、Passyble は鍵を交換できませんでした。保管庫が保存されるたびにもう一度試します。",
+    "description": "Line under Changes to a shared vault: somebody who left still has its key and replacing it failed. Passyble is the product name: keep it in English."
+  },
   "teamsLineHeld_other": {
     "message": "$COUNT$ 件が保留中",
     "placeholders": {

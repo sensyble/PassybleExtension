@@ -423,6 +423,10 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 .teams-rule .grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .teams-rule .sub { color: var(--text-2); }
 .teams-confirm { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.teams-notice { flex-wrap: wrap; margin: 0; }
+/* The button goes under the text, which would be too narrow next to it. */
+.teams-notice .grow { flex-basis: 80%; gap: 4px; }
+.teams-notice .btn { margin-left: auto; }
 .teams-confirm-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; padding: 8px 12px;
   border-radius: var(--r-lg); background: var(--surface); }
 /* These texts ask for a decision about someone's keys: they wrap, nothing of them is cut. */

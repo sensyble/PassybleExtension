@@ -260,11 +260,14 @@ test('a manager: the vault becomes quantum-resistant once every member has updat
   assert.deepEqual(model.vaults[0].pq, { quantum_resistant: true, behind: 0, known: true });
   assert.equal(sharedWithMe(model).pqBehind, 0);
 
-  // Quantum-resistant with nobody waiting: no more lookups or core calls.
+  // Quantum-resistant with nobody waiting: no more lookups. The core is still asked, as a new key may be due after a
+  // manager left, and without anything due nothing goes up.
   const calls = log.maintains.length;
   clock.now += PQ_CHECK_MS;
   await teams.refresh({ force: true });
-  assert.equal(log.maintains.length, calls);
+  assert.ok(log.maintains.length > calls);
+  assert.ok(log.maintains.slice(calls).every((dir) => !dir.length));
+  assert.equal(log.uploads, 1);
   assert.equal(log.personKeys.length, 4);
 });
 

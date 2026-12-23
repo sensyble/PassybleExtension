@@ -702,6 +702,15 @@ vaults", EXTENSION_VAULT.md §16). Nothing changes for a user without them.
   keys, by account and fingerprint, IndexedDB `passyble-known-keys`, `known-keys.js`; kept over a sign-out), and an
   answer without it gets it back before anything is wrapped for the person. Keys this browser never saw can still be
   left out.
+* **Members lists the core changes by itself** (browser mode, `browser-teams.js`; Core's docs/ARCHITECTURE.md 15.5):
+  opening a shared vault only marks a change that is due, such as a new key after a manager left. After each sync the
+  extension calls `pqMaintain` for every vault this account manages, stores the file (`dirty` in `passyble-teams`),
+  uploads it with `If-Match`, and only then shows what happened. The home vault is saved after the shared file, also
+  each time a 412 answer made it merge, so stopping the service worker between two steps leaves no list that only the
+  home vault knows (`test/teams-members-order.test.js` stops it after every step). A vault this browser can't upload to
+  (its plan isn't live, a Team password rule) gets no such change. The popup lists it under **Changes to** the vault, with
+  **Dismiss**: changes applied again or not applied, a new key, members who lost access, members whose new key isn't
+  confirmed, and a key that couldn't be replaced. The notices are kept in `storage.session` until then.
 * **Quick Cloud checks** (browser mode, `cloud-cadence.js`, `browser-teams.js` `pull`): with a Passyble Cloud
   device (only a paid plan gets one) and the vault unlocked, the shared vault files are checked with conditional
   GETs (304 when nothing changed) on unlock, when the browser is back online, on popup open after 15 s, and every

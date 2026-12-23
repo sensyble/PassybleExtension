@@ -2966,6 +2966,68 @@
       }
     }
   },
+  "teamsNotices": {
+    "message": "Pemberitahuan brankas bersama",
+    "description": "Accessible name of the popup's list of notices about shared vaults (browser mode)."
+  },
+  "teamsNoticeTitle": {
+    "message": "Perubahan pada $VAULT$",
+    "description": "Popup notice title: something changed in a shared vault. $VAULT$ is its name.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeReapplied_other": {
+    "message": "$COUNT$ perubahan Anda diterapkan lagi",
+    "description": "Line under Changes to a shared vault: the user's own member changes, lost to somebody else's change at the same time, were made again. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeDropped_other": {
+    "message": "$COUNT$ perubahan tidak dapat diterapkan",
+    "description": "Line under Changes to a shared vault: the user's own member changes no longer made sense after somebody else's, so they were dropped. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeRotated": {
+    "message": "Brankas mendapat kunci baru setelah seorang pengelola keluar",
+    "description": "Line under Changes to a shared vault: a manager left, so the vault's key was replaced."
+  },
+  "teamsNoticeLostAccess_other": {
+    "message": "$COUNT$ anggota kehilangan akses. Minta mereka membuka Passyble versi terbaru sekali. Setelah itu Passyble milik pengelola memberi mereka akses dengan sendirinya.",
+    "description": "Line under Changes to a shared vault: members who can't open the vault since it got a new key. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeUnsigned_other": {
+    "message": "$COUNT$ anggota mungkin masih bisa membuka brankas ini, tetapi kunci baru mereka belum dikonfirmasi. Mereka perlu membuka Passyble sekali, atau akses mereka hilang saat daftar anggota berubah lagi.",
+    "description": "Line under Changes to a shared vault: members whose new key isn't confirmed in the members list yet. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeKeyFailed": {
+    "message": "Seseorang yang sudah keluar masih memiliki kunci brankas ini, dan Passyble tidak dapat menggantinya. Passyble mencoba lagi setiap kali brankas disimpan.",
+    "description": "Line under Changes to a shared vault: somebody who left still has its key and replacing it failed. Passyble is the product name: keep it in English."
+  },
   "teamsLineHeld_other": {
     "message": "$COUNT$ ditahan",
     "placeholders": {

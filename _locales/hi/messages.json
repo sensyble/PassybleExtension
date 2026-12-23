@@ -3099,6 +3099,108 @@
       }
     }
   },
+  "teamsNotices": {
+    "message": "शेयर किए गए वॉल्ट की सूचनाएं",
+    "description": "Accessible name of the popup's list of notices about shared vaults (browser mode)."
+  },
+  "teamsNoticeTitle": {
+    "message": "$VAULT$ में बदलाव",
+    "description": "Popup notice title: something changed in a shared vault. $VAULT$ is its name.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeReapplied_one": {
+    "message": "आपका $COUNT$ बदलाव फिर से लागू किया गया",
+    "description": "Line under Changes to a shared vault: the user's own member changes, lost to somebody else's change at the same time, were made again. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "teamsNoticeReapplied_other": {
+    "message": "आपके $COUNT$ बदलाव फिर से लागू किए गए",
+    "description": "Line under Changes to a shared vault: the user's own member changes, lost to somebody else's change at the same time, were made again. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeDropped_one": {
+    "message": "$COUNT$ बदलाव लागू नहीं हो सका",
+    "description": "Line under Changes to a shared vault: the user's own member changes no longer made sense after somebody else's, so they were dropped. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeDropped_other": {
+    "message": "$COUNT$ बदलाव लागू नहीं हो सके",
+    "description": "Line under Changes to a shared vault: the user's own member changes no longer made sense after somebody else's, so they were dropped. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeRotated": {
+    "message": "एक मैनेजर के जाने के बाद वॉल्ट को नई कुंजी मिली",
+    "description": "Line under Changes to a shared vault: a manager left, so the vault's key was replaced."
+  },
+  "teamsNoticeLostAccess_one": {
+    "message": "$COUNT$ सदस्य का एक्सेस चला गया। उनसे कहें कि वे अपडेट किया हुआ Passyble एक बार खोलें। फिर किसी मैनेजर का Passyble उन्हें अपने आप एक्सेस दे देता है।",
+    "description": "Line under Changes to a shared vault: members who can't open the vault since it got a new key. Passyble is the product name: keep it in English. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeLostAccess_other": {
+    "message": "$COUNT$ सदस्यों का एक्सेस चला गया। उनसे कहें कि वे अपडेट किया हुआ Passyble एक बार खोलें। फिर किसी मैनेजर का Passyble उन्हें अपने आप एक्सेस दे देता है।",
+    "description": "Line under Changes to a shared vault: members who can't open the vault since it got a new key. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeUnsigned_one": {
+    "message": "$COUNT$ सदस्य शायद अभी भी यह वॉल्ट खोल सकते हैं, लेकिन उनकी नई कुंजी की पुष्टि अभी नहीं हुई है। उन्हें एक बार Passyble खोलना चाहिए, वरना सदस्यों में अगले बदलाव पर उनका एक्सेस चला जाएगा।",
+    "description": "Line under Changes to a shared vault: members whose new key isn't confirmed in the members list yet. Passyble is the product name: keep it in English. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeUnsigned_other": {
+    "message": "$COUNT$ सदस्य शायद अभी भी यह वॉल्ट खोल सकते हैं, लेकिन उनकी नई कुंजियों की पुष्टि अभी नहीं हुई है। उन्हें एक बार Passyble खोलना चाहिए, वरना सदस्यों में अगले बदलाव पर उनका एक्सेस चला जाएगा।",
+    "description": "Line under Changes to a shared vault: members whose new key isn't confirmed in the members list yet. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeKeyFailed": {
+    "message": "जा चुके किसी व्यक्ति के पास अभी भी इस वॉल्ट की कुंजी है और Passyble उसे बदल नहीं सका। वॉल्ट हर बार सेव होने पर वह दोबारा कोशिश करता है।",
+    "description": "Line under Changes to a shared vault: somebody who left still has its key and replacing it failed. Passyble is the product name: keep it in English."
+  },
   "teamsLineHeld_one": {
     "message": "$COUNT$ रोका गया",
     "placeholders": {

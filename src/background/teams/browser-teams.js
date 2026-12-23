@@ -30,6 +30,8 @@ export const PIN_SCOPE = 'personal';
 const PIN_STATUSES = Object.freeze(['pinned', 'not_pinned', 'changed']);
 /** How often a manager's browser asks the account service for one shared vault's members' keys. */
 export const PQ_CHECK_MS = 15 * 60_000;
+/** The kinds of what the core did to a members list by itself (`MembersNotice`), as the notices carry them. */
+const MEMBERS_KINDS = Object.freeze(['reapplied', 'dropped', 'rotated', 'lost_access', 'key_failed']);
 // The English texts of share.waiting_update and share.needs_update: only for a WebAssembly without coreMessageIs.
 const WAITING_UPDATE = /quantum-resistant shared vault again/i;
 const NEEDS_UPDATE = /uses an older Passyble/i;
@@ -56,13 +58,18 @@ function accountOfChange(change) {
 
 /**
  * The members whose published keys matter for quantum resistance (`SharedInfo`): before the upgrade everyone but
- * this account (all need X-Wing keys), after it the members still waiting for access.
+ * this account (all need X-Wing keys), after it the members still waiting for access and those whose new key isn't
+ * confirmed in the list (`unsigned_key`), who would lose access with the next vault key.
  */
 export function pqAccounts(info) {
   if (!info || !Array.isArray(info.members)) return [];
   const resistant = info.quantum_resistant === true;
-  return info.members.filter((m) => m && typeof m.account === 'string' && m.account !== info.account && (!resistant || m.waiting === true))
-    .map((m) => m.account);
+  return info.members.filter((m) => m && typeof m.account === 'string' && m.account !== info.account
+    && (!resistant || m.waiting === true || m.unsigned_key === true)).map((m) => m.account);
+}
+
+function sameBytes(a, b) {
+  return a instanceof Uint8Array && b instanceof Uint8Array && a.length === b.length && a.every((x, i) => x === b[i]);
 }
 
 /**
@@ -93,9 +100,17 @@ export function envelope(text) {
   return out?.result;
 }
 
-/** The `teams_errors` code of an openShared failure. The WebAssembly gives only the core's English message. */
+// The core's texts of an openShared failure: said in the browser's language, so they are told apart by their key.
+const OPEN_ERRORS = Object.freeze({
+  'share.members_rollback': 'rollback', 'share.removed': 'not_a_member', 'share.not_a_member': 'not_a_member',
+  'share.keys_mismatch': 'keys_mismatch', 'share.no_keyset': 'no_keyset', 'share.members_invalid': 'untrusted',
+  'share.members_unverified': 'untrusted', 'share.genesis_changed': 'untrusted', 'share.handover_not_confirmed': 'untrusted',
+});
+
+/** The `teams_errors` code of an openShared failure. The WebAssembly gives only the core's message. */
 function openErrorCode(err, g) {
   const text = String(err?.message || err || '');
+  for (const [key, code] of Object.entries(OPEN_ERRORS)) if (coreMessageIs(g, text, key)) return code;
   // share.waiting_update: a quantum-resistant vault this account waits to get access to again.
   if (coreMessageIs(g, text, 'share.waiting_update', WAITING_UPDATE)) return 'waiting_update';
   if (/not a member|removed|no longer/i.test(text)) return 'not_a_member';
@@ -105,7 +120,7 @@ function openErrorCode(err, g) {
   return 'internal';
 }
 
-function membersNotices(vaultId, name, notice) {
+function membersNotices(vaultId, name, notice, keyEpoch = 0) {
   if (!notice || typeof notice !== 'object') return [];
   const out = [];
   for (const kind of ['reapplied', 'dropped']) {
@@ -113,7 +128,20 @@ function membersNotices(vaultId, name, notice) {
     if (Array.isArray(list) && list.length) out.push({ id: `${kind}:${vaultId}:${Date.now()}`, kind, vault: vaultId, name, count: list.length });
   }
   if (notice.rotated_after_leave) out.push({ id: `rotated:${vaultId}:${Date.now()}`, kind: 'rotated', vault: vaultId, name });
+  if (Array.isArray(notice.lost_access) && notice.lost_access.length) {
+    const accounts = notice.lost_access.map(String);
+    out.push({ id: `lost_access:${vaultId}:${Date.now()}`, kind: 'lost_access', vault: vaultId, name, accounts, count: accounts.length });
+  }
+  // One per key: it is tried again at every check, and stays dismissed while it is the same key.
+  if (notice.key_change_failed) out.push({ id: `key_failed:${vaultId}:${keyEpoch}`, kind: 'key_failed', vault: vaultId, name });
   return out;
+}
+
+/** For a manager: members whose new key isn't confirmed in the signed list yet. Said until that changes or it is dismissed. */
+function unsignedNotice(vaultId, name, info) {
+  if (info?.role !== 'manage' || !Array.isArray(info.members)) return [];
+  const accounts = info.members.filter((m) => m?.unsigned_key === true && m.account !== info.account).map((m) => String(m.account)).sort();
+  return accounts.length ? [{ id: `unsigned_key:${vaultId}:${accounts.join(',')}`, kind: 'unsigned_key', vault: vaultId, name, count: accounts.length }] : [];
 }
 
 function ruleOf(r) {
@@ -170,6 +198,9 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   let rulePasswords = null;
   let reported = '';
   let pulling = null;
+  // The notices kept in `cloudState` were read (a restarted service worker shows them again).
+  let noticesRead = false;
+  let cloudTurn = Promise.resolve();
   // Vaults with a change that isn't on the server yet (their record in `store` is `dirty`).
   const unsent = new Set();
   let filesTurn = Promise.resolve();
@@ -251,7 +282,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         const entry = shared.find((e) => e.vault_path === rec.path) || rec.entry;
         if (!entry) continue;
         try {
-          openOne(agent, rec.file, acc.id, entry, rec.path, rec.etag);
+          openOne(agent, rec.file, acc.id, entry, rec.path, rec.etag, rec);
         } catch (err) {
           errors.set(entry.vault_id, openErrorCode(err, g));
         }
@@ -260,15 +291,30 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     });
   }
 
-  function openOne(agent, file, accountId, entry, path, etag) {
+  /**
+   * Opens a shared vault's file. The core only marks a change that is due to the members list; `maintainPq` or the
+   * next change of the vault makes it. `rec`: the stored record `file` comes from, whose unsent copy still has to go up.
+   *
+   * `saved`: the newest copy that isn't on the server yet, already in `store`. `notes`: what the core did to the
+   * members list, said once the copy that has it is on the server.
+   */
+  function openOne(agent, file, accountId, entry, path, etag, rec = null) {
     const sv = agent.openShared(file, accountId);
-    const o = { sv, entry, path, etag, account: accountId, turn: 0, summaries: null, info: null, ref: null };
+    const o = { sv, entry, path, etag, account: accountId, saved: null, notes: [], sending: Promise.resolve(), retryAfterMs: 0,
+      summaries: null, info: null, ref: null };
     readVault(o);
+    if (rec?.dirty) {
+      o.saved = { file };
+      if (Array.isArray(rec.notes)) o.notes = rec.notes;
+    }
     open.set(o.info?.vault_id || entry.vault_id, o);
     errors.delete(entry.vault_id);
-    const notice = safeEnvelope(sv.takeNotice());
-    addNotices(membersNotices(o.ref.id, o.ref.name, notice));
     return o;
+  }
+
+  function closeOne(o) {
+    try { o.sv.free?.(); } catch { /* freed */ }
+    open.delete(o.ref.id);
   }
 
   function safeEnvelope(text) {
@@ -291,7 +337,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   }
 
   function refOf(o) {
-    const writable = !['view', 'fill'].includes(o.entry?.role) && errors.get(o.entry?.vault_id) !== 'subscription_inactive'
+    const writable = !['view', 'fill'].includes(o.entry?.role) && !planBlocked(o.entry?.vault_id)
       && !waitsForSecondPassword(o.entry?.org);
     return sharedRef(o.summaries, o.entry, { writable });
   }
@@ -338,33 +384,69 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   }
 
   function recordOf(o, file, dirty) {
-    return { path: o.path, vault_id: o.ref.id, account: o.account, file, etag: o.etag, dirty, saved_at: now(), entry: o.entry };
+    return { path: o.path, vault_id: o.ref.id, account: o.account, file, etag: o.etag, dirty, saved_at: now(), entry: o.entry,
+      ...(dirty && o.notes.length ? { notes: o.notes } : {}) };
+  }
+
+  /** Whether `o` is still the open vault: after a lock or a sign-out it is freed, and nothing may be written from it. */
+  function isOpen(o) {
+    return open.get(o.ref.id) === o;
+  }
+
+  function note(o, notice) {
+    o.notes.push(...membersNotices(o.ref.id, o.ref.name, notice, Number(o.info?.key_epoch) || 0));
+  }
+
+  /**
+   * Inside withAgent: makes the file that has to go up and stores it as not sent, before the home vault is saved (at
+   * the end of withAgent). So wherever the service worker is stopped, no members list is only in the home vault.
+   */
+  async function keep(o) {
+    const file = o.sv.save();
+    // Making the file makes a change that was due.
+    const notice = safeEnvelope(o.sv.takeNotice());
+    if (notice) { note(o, notice); readVault(o); }
+    o.saved = { file };
+    unsent.add(o.path);
+    await store.put(recordOf(o, file, true));
   }
 
   /** Stores and uploads a changed shared vault (If-Match; a newer remote copy is merged first). */
   async function upload(o) {
-    const turn = ++o.turn;
-    unsent.add(o.path);
-    let file = await local.withAgent(async () => o.sv.save());
-    await store.put(recordOf(o, file, true));
-    if (!device) return false;
+    await local.withAgent(async () => {
+      if (!isOpen(o)) throw new PassError(ErrorCode.LOCKED, 'The vault was locked');
+      await keep(o);
+    });
+    return send(o);
+  }
+
+  /** Uploads `o.saved`, one upload of a vault at a time: each one starts from the etag the one before it left. */
+  function send(o) {
+    const run = o.sending.then(() => sendNow(o));
+    o.sending = run.catch(() => {});
+    return run;
+  }
+
+  async function sendNow(o) {
+    const refused = (err) => {
+      errors.set(o.ref.id, err?.code || 'network');
+      o.retryAfterMs = Number(err?.retryAfterMs) || 0;
+      o.ref = refOf(o);
+      return false;
+    };
     for (let i = 0; i < UPLOAD_TRIES; i++) {
+      const { saved } = o;
+      // The upload before this one took the change along.
+      if (!saved) return true;
+      if (!device) return false;
       let res;
       try {
-        res = await files.upload(device, o.path, file, o.etag);
+        res = await files.upload(device, o.path, saved.file, o.etag);
       } catch (err) {
-        errors.set(o.ref.id, err?.code || 'network');
-        return false;
+        return refused(err);
       }
       if (!res.conflict) {
-        o.etag = res.etag || null;
-        // A later change of this vault stored its own copy meanwhile: that one stays, still to be sent.
-        if (o.turn === turn) {
-          unsent.delete(o.path);
-          await store.put(recordOf(o, file, false));
-        }
-        errors.delete(o.ref.id);
-        syncedAt.set(o.ref.id, now());
+        await arrived(o, saved, res.etag);
         return true;
       }
       let dl;
@@ -372,19 +454,62 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         dl = await files.download(device, o.path, null);
       } catch (err) {
         // The newer copy could not be fetched: the change stays dirty here and goes up at the next check.
-        errors.set(o.ref.id, err?.code || 'network');
-        return false;
+        return refused(err);
       }
-      file = await local.withAgent(async () => {
-        const merged = envelope(o.sv.merge(dl.file));
-        addNotices(membersNotices(o.ref.id, o.ref.name, merged?.notice));
-        readVault(o);
-        return o.sv.save();
+      // An earlier upload whose answer never came.
+      if (sameBytes(dl.file, saved.file)) {
+        await arrived(o, saved, dl.etag);
+        return true;
+      }
+      const merged = await local.withAgent(async () => {
+        if (!isOpen(o)) return false;
+        await takeIn(o, dl, true);
+        return true;
       });
-      o.etag = dl.etag || null;
+      if (!merged) return false;
     }
-    errors.set(o.ref.id, 'network');
-    return false;
+    return refused(null);
+  }
+
+  /**
+   * Inside withAgent: merges the server's copy. What has to go up afterwards is stored at once, each time: the home
+   * vault remembers the merged members list when withAgent ends. True when there is something to send.
+   */
+  async function takeIn(o, dl, waiting) {
+    const merged = envelope(o.sv.merge(dl.file));
+    note(o, merged?.notice);
+    o.etag = dl.etag || null;
+    readVault(o);
+    let made = false;
+    try { made = maintainNow(o); } catch (err) { log.debug?.('[Passyble] members list', err?.code || err); }
+    if (!waiting && !o.saved && !made && !(merged?.dirty && o.ref.can_edit)) return false;
+    await keep(o);
+    return true;
+  }
+
+  /** `saved` is on the server. */
+  async function arrived(o, saved, etag) {
+    o.etag = etag || null;
+    errors.delete(o.ref.id);
+    syncedAt.set(o.ref.id, now());
+    o.ref = refOf(o);
+    // Closed meanwhile: its record stays unsent, and the next check finds the same file on the server.
+    if (!isOpen(o) || o.saved !== saved) return;
+    await tell(o);
+    // A later change of this vault stored its own copy meanwhile: that one stays, still to be sent.
+    if (!isOpen(o) || o.saved !== saved) return;
+    o.saved = null;
+    unsent.delete(o.path);
+    await store.put(recordOf(o, saved.file, false)).catch((err) => log.debug?.('[Passyble] shared vault record', err));
+  }
+
+  /** Shows what the core did to the members list, once others can get it. */
+  async function tell(o) {
+    const list = o.notes;
+    o.notes = [];
+    if (!list.length) return;
+    addNotices(list);
+    await keepNotices(o.account);
   }
 
   async function seenState() {
@@ -398,7 +523,29 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   }
 
   function addNotices(list) {
-    for (const n of list) if (!notices.some((x) => x.kind === n.kind && x.vault === n.vault && x.kind !== 'reapplied')) notices.push(n);
+    for (const n of list) {
+      if (notices.some((x) => x.id === n.id)) continue;
+      // The new key came after all.
+      if (n.kind === 'rotated') notices = notices.filter((x) => x.kind !== 'key_failed' || x.vault !== n.vault);
+      const same = n.kind === 'reapplied' ? null : notices.find((x) => x.kind === n.kind && x.vault === n.vault);
+      if (!same) notices.push(n);
+      else if (n.kind === 'lost_access') {
+        same.accounts = [...new Set([...same.accounts, ...n.accounts])];
+        same.count = same.accounts.length;
+      }
+    }
+  }
+
+  /** The members list notices outlive a restarted service worker: a quick check in the background is where they come from. */
+  async function keepNotices(accountId) {
+    await saveCloud({ notices: { account: accountId, list: notices.filter((n) => MEMBERS_KINDS.includes(n.kind)) } });
+  }
+
+  async function readNotices(acc) {
+    if (noticesRead) return;
+    noticesRead = true;
+    const kept = (await loadCloud()).notices;
+    if (kept?.account === acc.id && Array.isArray(kept.list)) addNotices(kept.list.filter((n) => MEMBERS_KINDS.includes(n?.kind)));
   }
 
   /**
@@ -414,6 +561,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     device = null;
     pending = [];
     notices = [];
+    noticesRead = false;
     policyNotes = [];
     status = 'off';
     passwordRule = null;
@@ -423,7 +571,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     pqDirs.clear();
     await forgetFiles({ keepUnsent });
     await saveSeen({ rule: null });
-    await cloudState.remove().catch(() => {});
+    await forgetCloud();
     await Promise.resolve(cloudAlarm(false)).catch(() => {});
   }
 
@@ -523,7 +671,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       const mine = !rec.account || rec.account === acc.id;
       if (listed.has(path) && mine) continue;
       const o = [...open.values()].find((x) => x.path === path);
-      if (o) { try { o.sv.free?.(); } catch { /* freed */ } open.delete(o.ref.id); }
+      if (o) closeOne(o);
       // On hold: closed, but changes that never reached the server wait for the hold to end.
       if (rec.dirty && mine && onHold.has(path)) {
         if (!rec.held) await store.put({ ...rec, held: true }).catch(() => {});
@@ -539,6 +687,17 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       const rec = stored.get(entry.vault_path);
       const o = open.get(entry.vault_id) || [...open.values()].find((x) => x.path === entry.vault_path);
       if (o) o.entry = entry;
+      if (o?.saved && maySend(o, fast)) {
+        // What waits is offered as it is, and a newer copy merged only when the server has one: merging first would
+        // change the members list of a vault whose plan isn't live, where it can't be uploaded.
+        sent.add(o.path);
+        if (await send(o)) continue;
+        const code = errors.get(entry.vault_id) || 'network';
+        failed.push({ code, retryAfterMs: o.retryAfterMs });
+        if (code === 'busy') return failed;
+        if (code === 'signed_out') { await forgetDevice(); return failed; }
+        continue;
+      }
       let dl;
       try {
         dl = await files.download(device, entry.vault_path, rec?.dirty ? null : rec?.etag || o?.etag || null);
@@ -551,47 +710,52 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         if (code === 'signed_out') { await forgetDevice(); return failed; }
         continue;
       }
+      // A suspended account's files can't be read either: this one can again.
+      if (errors.get(entry.vault_id) === 'account_suspended') errors.delete(entry.vault_id);
       if (dl.unchanged) {
         syncedAt.set(entry.vault_id, now());
         if (TRANSIENT_CODES.includes(errors.get(entry.vault_id))) errors.delete(entry.vault_id);
         if (o) readVault(o);
         continue;
       }
+      // An earlier upload whose answer never came: merging it would confirm this browser's own member changes.
+      if (o?.saved && sameBytes(dl.file, o.saved.file)) {
+        await arrived(o, o.saved, dl.etag);
+        continue;
+      }
       // A copy with changes that aren't on the server yet is merged first, never replaced by the server's.
       const waiting = rec?.dirty === true || unsent.has(entry.vault_path);
       const fromServer = { path: entry.vault_path, vault_id: entry.vault_id, account: acc.id, file: dl.file, etag: dl.etag, dirty: false, saved_at: now(), entry };
       if (!waiting) await store.put(fromServer);
-      let replaced = false;
       const opened = await local.withAgent(async (agent, meta) => {
         if (meta.locked) return null;
         if (generation !== meta.generation) { closeAll(); generation = meta.generation; }
         let cur = open.get(entry.vault_id);
         if (!cur && rec?.dirty) {
-          try { cur = openOne(agent, rec.file, acc.id, entry, entry.vault_path, rec.etag); } catch { cur = null; }
+          try { cur = openOne(agent, rec.file, acc.id, entry, entry.vault_path, rec.etag, rec); } catch { cur = null; }
         }
-        if (cur) {
-          const merged = envelope(cur.sv.merge(dl.file));
-          addNotices(membersNotices(cur.ref.id, cur.ref.name, merged?.notice));
-          cur.etag = dl.etag;
-          readVault(cur);
-          return (merged?.dirty || waiting) && maySend(cur, fast) ? cur : null;
+        // A merge makes a change that is due to the members list at once, and this browser can't upload it (a Team
+        // rule, a plan that isn't live): the server's copy is opened instead, or what waits here stays as it is.
+        if (cur?.info?.role === 'manage' && !cur.ref.can_edit) {
+          if (cur.saved || waiting) return null;
+          closeOne(cur);
+          cur = null;
         }
+        if (cur) return (await takeIn(cur, dl, waiting)) && maySend(cur, fast) ? cur : null;
         try {
           openOne(agent, dl.file, acc.id, entry, entry.vault_path, dl.etag);
-          replaced = waiting;
+          // The copy here doesn't open any more, the server's does: nothing in it can be sent.
+          if (waiting) { unsent.delete(entry.vault_path); await store.put(fromServer); }
         } catch (err) {
           errors.set(entry.vault_id, openErrorCode(err, syncGlue));
         }
         return null;
       });
-      // The copy here doesn't open any more, the server's does: nothing in it can be sent.
-      if (replaced) { unsent.delete(entry.vault_path); await store.put(fromServer); }
       syncedAt.set(entry.vault_id, now());
-      if (opened) { sent.add(opened.path); await upload(opened); }
+      if (opened) { sent.add(opened.path); await send(opened); }
     }
-    const dirty = new Set((await store.all().catch(() => [])).filter((r) => r.dirty).map((r) => r.path));
-    for (const o of open.values()) {
-      if (dirty.has(o.path) && !sent.has(o.path) && maySend(o, fast)) await upload(o);
+    for (const o of [...open.values()]) {
+      if (o.saved && !sent.has(o.path) && maySend(o, fast)) await send(o);
     }
     await maintainPq();
     return failed;
@@ -638,34 +802,47 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   }
 
   /**
-   * After a sync, in every shared vault this account manages that isn't fully quantum-resistant: the members' keys
-   * (fetched at most every PQ_CHECK_MS per vault) go to the core, which upgrades the vault to version 4 once
-   * every member has an X-Wing key, or gives waiting members access once they have. Uploaded when it changed.
+   * Inside withAgent: lets the core make what is due in a vault this account manages (a new key after a manager left,
+   * member changes to apply again, quantum resistance) with the members' keys at hand. True when the list changed.
+   */
+  function maintainNow(o) {
+    if (!manages(o)) return false;
+    const res = envelope(o.sv.pqMaintain(JSON.stringify(directoryKept(o, pqAccounts(o.info)) || [])));
+    if (res?.changed !== true) return false;
+    readVault(o);
+    return true;
+  }
+
+  /**
+   * After a sync, in every shared vault this account manages, also one that is quantum-resistant with nobody waiting:
+   * the core makes the change that opening the vault only marked, upgrades it to version 5 once every member has an
+   * X-Wing key, or gives waiting members access once they have. The members' keys it needs are fetched at most every
+   * PQ_CHECK_MS per vault. What changed is stored, then uploaded; only then is it said. A vault this browser may not
+   * change (`manages`) is left as it is.
    */
   async function maintainPq() {
     for (const o of [...open.values()]) {
-      if (!manages(o)) continue;
-      const accounts = pqAccounts(o.info);
-      if (o.info.quantum_resistant === true && !accounts.length) continue;
+      const accounts = manages(o) ? pqAccounts(o.info) : [];
       const id = o.ref.id;
       if (accounts.length && now() - (pqChecked.get(id) ?? -Infinity) >= PQ_CHECK_MS) {
         pqChecked.set(id, now());
         pqDirs.set(id, await directoryOf(o, accounts));
       }
-      const dir = directoryKept(o, accounts) || [];
       let changed = false;
       try {
         changed = await local.withAgent(async (agent, meta) => {
-          if (meta.locked || open.get(id) !== o) return false;
-          const res = envelope(o.sv.pqMaintain(JSON.stringify(dir)));
-          if (res?.changed === true) readVault(o);
-          return res?.changed === true;
+          if (meta.locked || !isOpen(o)) return false;
+          if (maintainNow(o)) { await keep(o); return true; }
+          note(o, safeEnvelope(o.sv.takeNotice()));
+          return false;
         });
       } catch (err) {
-        log.debug?.('[Passyble] quantum-resistance upgrade', err?.code || err);
+        // Not stored, or refused by the core: tried again at the next check.
+        log.debug?.('[Passyble] members list', err?.code || err);
         continue;
       }
-      if (changed) await upload(o);
+      if (changed) await send(o);
+      else if (!o.saved) await tell(o);
     }
   }
 
@@ -756,8 +933,14 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     return raw && typeof raw === 'object' ? raw : {};
   }
 
-  async function saveCloud(patch) {
-    await cloudState.set({ ...(await loadCloud()), ...patch }).catch(() => {});
+  function saveCloud(patch) {
+    cloudTurn = cloudTurn.then(async () => cloudState.set({ ...(await loadCloud()), ...patch })).catch(() => {});
+    return cloudTurn;
+  }
+
+  function forgetCloud() {
+    cloudTurn = cloudTurn.then(() => cloudState.remove()).catch(() => {});
+    return cloudTurn;
   }
 
   async function lastDevice(acc) {
@@ -773,6 +956,11 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   /** The vaults whose plan is not live, kept with the device for a restarted service worker. */
   function planCodes() {
     return Object.fromEntries(shared.filter((e) => planBlocked(e.vault_id)).map((e) => [e.vault_id, errors.get(e.vault_id)]));
+  }
+
+  /** What a restarted service worker knows of the plans: no list is changed in a vault that can't be uploaded. */
+  function readPlan(saved) {
+    for (const [id, code] of Object.entries(saved.plan || {})) if (PLAN_CODES.includes(code) && !errors.has(id)) errors.set(id, code);
   }
 
   async function checked(failed) {
@@ -809,11 +997,12 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     if (!acc?.id) return stop('signed_out');
     if ((await local.info().catch(() => ({ locked: true }))).locked) return stop('locked');
     let saved = await loadCloud();
-    if (saved.account && saved.account !== acc.id) { await cloudState.remove().catch(() => {}); saved = {}; }
+    if (saved.account && saved.account !== acc.id) { await forgetCloud(); saved = {}; }
+    await readNotices(acc);
     const mine = saved.account === acc.id;
     if (!device && mine && saved.device) {
       useDevice(saved.device);
-      for (const [id, code] of Object.entries(saved.plan || {})) if (PLAN_CODES.includes(code) && !errors.has(id)) errors.set(id, code);
+      readPlan(saved);
     }
     if (!device && !(await store.all().catch(() => [])).length) return stop('no_cloud');
     if (!online()) return { skipped: 'offline' };
@@ -837,6 +1026,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     if (!(await teamsOn())) { status = 'off'; return; }
     const acc = await account.current().catch(() => null);
     if (!acc?.id) { await signedOut({ keepUnsent: true }); return; }
+    await readNotices(acc);
     lastError = '';
     let me;
     try {
@@ -868,6 +1058,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       if (err?.status === 0 || err?.status === 429 || err?.status >= 500) renewed = await lastDevice(acc);
     }
     useDevice(renewed);
+    const before = await loadCloud();
+    if (before.account === acc.id) readPlan(before);
     if (!orgs.length && !shared.length && !invites) {
       closeAll();
       // Without the service's list (`deviceError`) nobody said the vaults are gone.
@@ -876,7 +1068,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       notices = [];
       pending = [];
       policyNotes = [];
-      await saveCloud({ account: acc.id, device, at: now(), plan: {} });
+      await saveCloud({ account: acc.id, device, at: now(), plan: {}, notices: null });
       await armAlarm();
       return;
     }
@@ -959,7 +1151,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         open: !!o, error: code ? { code, message: '' } : null, last_sync: syncedAt.get(e.vault_id) ?? null, signer: o?.signer ?? null,
         pq: pqOf(o) });
     }
-    const shown = notices.filter((n) => !s.dismissed.includes(n.id));
+    const unsigned = [...open.values()].flatMap((o) => unsignedNotice(o.ref.id, o.ref.name, o.info));
+    const shown = [...notices, ...unsigned].filter((n) => !s.dismissed.includes(n.id)).map(({ accounts, ...n }) => n);
     const confirmable = pending.filter((p) => !waitsForSecondPassword(p.org));
     return {
       vaults,
@@ -985,11 +1178,14 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     };
   }
 
-  async function dismiss(id) {
+  async function dismiss(ids) {
+    const gone = (Array.isArray(ids) ? ids : [ids]).filter((id) => typeof id === 'string' && id);
     const s = await seenState();
-    if (typeof id === 'string' && id && !s.dismissed.includes(id)) s.dismissed = [...s.dismissed.slice(-199), id];
-    notices = notices.filter((n) => n.id !== id);
+    s.dismissed = [...s.dismissed.filter((id) => !gone.includes(id)), ...gone].slice(-200);
+    notices = notices.filter((n) => !gone.includes(n.id));
     await saveSeen({ dismissed: s.dismissed });
+    const acc = await account.current().catch(() => null);
+    if (acc?.id) await keepNotices(acc.id);
     return model();
   }
 
@@ -1057,6 +1253,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       const o = open.get(String(reg.vault_id));
       const role = (reg.people || []).find((x) => x.account_id === accountId)?.role;
       if (!o || o.info?.role !== 'manage' || !['manage', 'edit', 'view', 'fill'].includes(role)) { skipped++; continue; }
+      // Its plan isn't live: the change couldn't be uploaded, so none is made and the person stays to confirm.
+      if (!o.ref.can_edit) throw readOnly();
       const member = (o.info.members || []).find((m) => m.account === accountId);
       let change = null;
       if (!member) change = { op: 'add', keys, role };

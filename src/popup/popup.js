@@ -377,6 +377,7 @@ async function renderVaults() {
   $('teams-rule')?.remove();
   $('teams-confirm')?.remove();
   $('teams-signers')?.remove();
+  $('teams-notices')?.remove();
   const browserMode = !!state?.browser;
   const linked = (browserMode || state?.can_vaults) && !state?.locked;
   // Browser mode: the browser vault's own Teams and Family (signed-in Passyble account only).
@@ -458,6 +459,8 @@ function renderBrowserTeams(model, raw) {
     $('list').before(el('div', { id: 'teams-line', class: 'teams-line', role: 'status' },
       icon('user'), el('span', { class: 'grow' }, parts.join(' · ')), consoleBtn));
   }
+  const notices = noticeRows(raw);
+  if (notices.length) $('list').before(el('ul', { id: 'teams-notices', class: 'teams-confirm', 'aria-label': t('teamsNotices') }, ...notices));
   const signers = signerRows(raw);
   if (signers.length) $('list').before(el('ul', { id: 'teams-signers', class: 'teams-confirm', 'aria-label': t('teamsSignerList') }, ...signers));
   const waiting = Array.isArray(raw?.browser?.confirm) ? raw.browser.confirm.slice(0, 3) : [];
@@ -487,6 +490,46 @@ function renderBrowserTeams(model, raw) {
       el('span', { class: 'sub' }, t('teamsConfirmHint')), input, go);
   });
   $('list').before(el('ul', { id: 'teams-confirm', class: 'teams-confirm', 'aria-label': t('teamsConfirmList') }, ...rows));
+}
+
+/** What Passyble did to a shared vault's members list by itself, and what is left to do, worded as in the desktop app. */
+function noticeText(n) {
+  const count = Math.max(1, Number(n.count) || 1);
+  switch (n.kind) {
+    case 'reapplied': return tp('teamsNoticeReapplied', count);
+    case 'dropped': return tp('teamsNoticeDropped', count);
+    case 'rotated': return t('teamsNoticeRotated');
+    case 'lost_access': return tp('teamsNoticeLostAccess', count);
+    case 'unsigned_key': return tp('teamsNoticeUnsigned', count);
+    case 'key_failed': return t('teamsNoticeKeyFailed');
+    default: return '';
+  }
+}
+
+const WARN_NOTICES = new Set(['dropped', 'lost_access', 'unsigned_key', 'key_failed']);
+
+function noticeRows(raw) {
+  const byVault = new Map();
+  for (const n of Array.isArray(raw?.browser?.notices) ? raw.browser.notices : []) {
+    if (!n || !noticeText(n)) continue;
+    if (!byVault.has(n.vault)) byVault.set(n.vault, []);
+    byVault.get(n.vault).push(n);
+  }
+  return [...byVault.values()].slice(0, 3).map((list) => {
+    const dismiss = el('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
+      try {
+        await send('teams.dismiss', { ids: list.map((n) => n.id) });
+        renderVaults();
+      } catch (err) {
+        snack(friendlyError(err));
+      }
+    } }, t('commonDismiss'));
+    return el('li', { class: 'teams-rule teams-notice', 'data-vault': list[0].vault },
+      icon(list.some((n) => WARN_NOTICES.has(n.kind)) ? 'alert' : 'key'),
+      el('span', { class: 'grow' }, el('span', { class: 'title' }, t('teamsNoticeTitle', list[0].name)),
+        ...list.map((n) => el('span', { class: 'sub' }, noticeText(n)))),
+      dismiss);
+  });
 }
 
 function pinErrorText(err, person) {

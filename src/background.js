@@ -3233,6 +3233,11 @@ Object.assign(pageHandlers, {
     if (!(await inBrowserMode())) throw new PassError(ErrorCode.NOT_SUPPORTED, 'Confirm people in the Passyble app');
     return browserTeams().confirm(String(msg.org || ''), String(msg.account || ''), String(msg.fingerprint || ''));
   },
+  /** Notices of shared vaults the user has read (`ids`, from `teams.model`). */
+  async 'teams.dismiss'(msg) {
+    if (!(await inBrowserMode())) return null;
+    return browserTeams().dismiss((Array.isArray(msg.ids) ? msg.ids : []).slice(0, 50).map(String));
+  },
   /** The manager who signed a shared vault's members list, verified after the user compared the fingerprint with them. */
   async 'teams.verify-signer'(msg) {
     if (!(await inBrowserMode())) throw new PassError(ErrorCode.NOT_SUPPORTED, 'Compare fingerprints in the Passyble app');

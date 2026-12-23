@@ -128,3 +128,23 @@ test('confirm: changed keys are a loud warning; left out and refused confirmatio
   await flush();
   assert.equal($('snack').textContent, "That fingerprint doesn't match. Compare it again with the person.");
 });
+
+test('notices: what happened to a shared vault\'s members list, in one row per vault, dismissed together', async () => {
+  const n = (kind, vaultId, name, count) => ({ id: `${kind}:${vaultId}`, kind, vault: vaultId, name, ...(count ? { count } : {}) });
+  const teams = model({ vaults: [vault('v-team', 'Demo Team', SIGNER('pinned', 'AAAA-5555'))] });
+  teams.browser.notices = [n('shared', 'v-new', 'Demo New'), n('rotated', 'v-team', 'Demo Team'), n('lost_access', 'v-team', 'Demo Team', 1),
+    n('unsigned_key', 'v-team', 'Demo Team', 2), n('key_failed', 'v-ops', 'Demo Ops')];
+  reply = agent(teams, { 'teams.dismiss': () => { teams.browser.notices = []; return ok(teams); } });
+  const $ = await openPopup();
+  const rows = [...$('teams-notices').querySelectorAll('li')];
+  assert.deepEqual(rows.map((r) => r.querySelector('.title').textContent), ['Changes to Demo Team', 'Changes to Demo Ops']);
+  const lines = [...rows[0].querySelectorAll('.sub')].map((x) => x.textContent);
+  assert.equal(lines[0], 'The vault got a new key after a manager left');
+  assert.match(lines[1], /^1 member lost access\. Ask them to open an up-to-date Passyble once\./);
+  assert.match(lines[2], /^2 members may still be able to open this vault, but their new keys aren't confirmed yet\./);
+  assert.match(rows[1].querySelector('.sub').textContent, /^Someone who left still has this vault's key, and Passyble couldn't replace it\./);
+  rows[0].querySelector('button').click();
+  await flush();
+  assert.deepEqual(sent('teams.dismiss').map((m) => m.ids), [['rotated:v-team', 'lost_access:v-team', 'unsigned_key:v-team']]);
+  assert.equal($('teams-notices'), null);
+});

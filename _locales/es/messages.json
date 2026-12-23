@@ -3165,6 +3165,108 @@
       }
     }
   },
+  "teamsNotices": {
+    "message": "Avisos de bóvedas compartidas",
+    "description": "Accessible name of the popup's list of notices about shared vaults (browser mode)."
+  },
+  "teamsNoticeTitle": {
+    "message": "Cambios en $VAULT$",
+    "description": "Popup notice title: something changed in a shared vault. $VAULT$ is its name.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeReapplied_one": {
+    "message": "$COUNT$ de tus cambios se aplicó de nuevo",
+    "description": "Line under Changes to a shared vault: the user's own member changes, lost to somebody else's change at the same time, were made again. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "teamsNoticeReapplied_other": {
+    "message": "$COUNT$ de tus cambios se aplicaron de nuevo",
+    "description": "Line under Changes to a shared vault: the user's own member changes, lost to somebody else's change at the same time, were made again. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeDropped_one": {
+    "message": "No se pudo aplicar $COUNT$ cambio",
+    "description": "Line under Changes to a shared vault: the user's own member changes no longer made sense after somebody else's, so they were dropped. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeDropped_other": {
+    "message": "No se pudieron aplicar $COUNT$ cambios",
+    "description": "Line under Changes to a shared vault: the user's own member changes no longer made sense after somebody else's, so they were dropped. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeRotated": {
+    "message": "La bóveda recibió una clave nueva después de que saliera un gestor",
+    "description": "Line under Changes to a shared vault: a manager left, so the vault's key was replaced."
+  },
+  "teamsNoticeLostAccess_one": {
+    "message": "$COUNT$ miembro perdió el acceso. Pídele que abra una vez Passyble actualizado. Después, el Passyble de un gestor le da acceso automáticamente.",
+    "description": "Line under Changes to a shared vault: members who can't open the vault since it got a new key. Passyble is the product name: keep it in English. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeLostAccess_other": {
+    "message": "$COUNT$ miembros perdieron el acceso. Pídeles que abran una vez Passyble actualizado. Después, el Passyble de un gestor les da acceso automáticamente.",
+    "description": "Line under Changes to a shared vault: members who can't open the vault since it got a new key. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeUnsigned_one": {
+    "message": "Es posible que $COUNT$ miembro aún pueda abrir esta bóveda, pero su nueva clave todavía no está confirmada. Debe abrir Passyble una vez o perderá el acceso la próxima vez que cambien los miembros.",
+    "description": "Line under Changes to a shared vault: members whose new key isn't confirmed in the members list yet. Passyble is the product name: keep it in English. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeUnsigned_other": {
+    "message": "Es posible que $COUNT$ miembros aún puedan abrir esta bóveda, pero sus nuevas claves todavía no están confirmadas. Deben abrir Passyble una vez o perderán el acceso la próxima vez que cambien los miembros.",
+    "description": "Line under Changes to a shared vault: members whose new key isn't confirmed in the members list yet. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeKeyFailed": {
+    "message": "Alguien que salió todavía tiene la clave de esta bóveda y Passyble no pudo reemplazarla. Lo intenta de nuevo cada vez que se guarda la bóveda.",
+    "description": "Line under Changes to a shared vault: somebody who left still has its key and replacing it failed. Passyble is the product name: keep it in English."
+  },
   "teamsLineHeld_one": {
     "message": "$COUNT$ en espera",
     "placeholders": {
