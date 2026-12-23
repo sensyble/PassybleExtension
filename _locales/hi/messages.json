@@ -1912,6 +1912,9 @@
   "toastDraftChangeDetail": {
     "message": "बदलाव सबमिट करने तक अलग लॉगिन के रूप में रखा गया"
   },
+  "toastHeldLocked": {
+    "message": "Passyble लॉक है। अनलॉक करने पर पासवर्ड सेव हो जाएगा।"
+  },
   "toastDraftRemoved": {
     "message": "Passyble से हटा दिया गया"
   },

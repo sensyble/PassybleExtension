@@ -1824,6 +1824,9 @@
   "toastDraftChangeDetail": {
     "message": "在你提交更改之前，会保留为单独的登录信息"
   },
+  "toastHeldLocked": {
+    "message": "Passyble 已锁定。解锁后会保存密码。"
+  },
   "toastDraftRemoved": {
     "message": "已从 Passyble 中移除"
   },

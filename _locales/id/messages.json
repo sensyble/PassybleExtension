@@ -1824,6 +1824,9 @@
   "toastDraftChangeDetail": {
     "message": "Disimpan sebagai info masuk terpisah sampai Anda mengirim perubahan"
   },
+  "toastHeldLocked": {
+    "message": "Passyble terkunci. Kata sandi disimpan saat Anda membuka kuncinya."
+  },
   "toastDraftRemoved": {
     "message": "Dihapus dari Passyble"
   },

@@ -1912,6 +1912,9 @@
   "toastDraftChangeDetail": {
     "message": "Bleibt ein separates Login, bis du die Änderung absendest"
   },
+  "toastHeldLocked": {
+    "message": "Passyble ist gesperrt. Das Passwort wird beim Entsperren gespeichert."
+  },
   "toastDraftRemoved": {
     "message": "Aus Passyble entfernt"
   },

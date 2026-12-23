@@ -1969,6 +1969,9 @@
   "toastDraftChangeDetail": {
     "message": "Se conserva como un inicio de sesión aparte hasta que envíes el cambio"
   },
+  "toastHeldLocked": {
+    "message": "Passyble está bloqueado. La contraseña se guardará cuando lo desbloquees."
+  },
   "toastDraftRemoved": {
     "message": "Quitado de Passyble"
   },

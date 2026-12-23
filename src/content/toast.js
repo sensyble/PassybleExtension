@@ -208,6 +208,7 @@ export function showActionToast({ text, detail = null, action, onAction, onClose
         clearTimeout(timer);
         timer = setTimeout(close, 3000);
       },
+      close,
     });
   });
   closeBtn.addEventListener('click', (e) => { if (e.isTrusted) close(); });

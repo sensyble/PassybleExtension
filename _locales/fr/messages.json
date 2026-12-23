@@ -1969,6 +1969,9 @@
   "toastDraftChangeDetail": {
     "message": "Conservé comme identifiant distinct jusqu’à ce que vous validiez le changement"
   },
+  "toastHeldLocked": {
+    "message": "Passyble est verrouillé. Le mot de passe sera enregistré au déverrouillage."
+  },
   "toastDraftRemoved": {
     "message": "Supprimé de Passyble"
   },

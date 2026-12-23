@@ -12,12 +12,12 @@ async function digest(origin, password) {
 }
 
 /** One tab's generated passwords: `matches` is true for exactly this password and origin within the TTL. */
-export function createGeneratedPasswords({ now = () => Date.now() } = {}) {
+export function createGeneratedPasswords({ now = () => Date.now(), ttl = GENERATED_TTL_MS } = {}) {
   let entries = [];
 
   const prune = () => {
     const t = now();
-    entries = entries.filter((e) => t - e.at < GENERATED_TTL_MS);
+    entries = entries.filter((e) => t - e.at < ttl);
   };
 
   return {

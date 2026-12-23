@@ -1824,6 +1824,9 @@
   "toastDraftChangeDetail": {
     "message": "변경 내용을 제출할 때까지 별도의 로그인 정보로 보관돼요"
   },
+  "toastHeldLocked": {
+    "message": "Passyble이 잠겨 있어요. 잠금을 해제하면 비밀번호가 저장돼요."
+  },
   "toastDraftRemoved": {
     "message": "Passyble에서 삭제했어요"
   },

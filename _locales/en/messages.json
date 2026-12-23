@@ -2425,6 +2425,10 @@
     "message": "Kept as a separate login until you submit the change",
     "description": "Tooltip of the notice on a change-password form."
   },
+  "toastHeldLocked": {
+    "message": "Passyble is locked. The password is saved when you unlock it.",
+    "description": "In-page notice after a password was generated while Passyble is locked. Its button is Unlock."
+  },
   "toastDraftRemoved": {
     "message": "Removed from Passyble",
     "description": "In-page notice after Undo."

@@ -1824,6 +1824,9 @@
   "toastDraftChangeDetail": {
     "message": "変更を送信するまで、別のログイン情報として保持されます"
   },
+  "toastHeldLocked": {
+    "message": "Passyble はロックされています。ロックを解除するとパスワードが保存されます。"
+  },
   "toastDraftRemoved": {
     "message": "Passyble から削除しました"
   },

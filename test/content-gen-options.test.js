@@ -265,7 +265,7 @@ test('the menu\'s "Password options" row opens the card with the focus inside, a
   await key(box, 'Escape');
   assert.equal(doc.activeElement, pw);
   await tick(20);
-  assert.ok(!sent.some((m) => m.type === 'draft.save'), 'from the menu, unchanged: nothing saved (the submit saves it)');
+  assert.equal(sent.filter((m) => m.type === 'draft.save').length, 1, 'the password in the field is saved, also from the menu');
 });
 
 test('saved options decide what the generate button makes: a passphrase, made here', async () => {

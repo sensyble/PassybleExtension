@@ -1433,8 +1433,10 @@ test('draft.undo deletes the draft (restorable), only from its site; locked unlo
     if (m === 'logins.delete') return { undo_secs: 60 };
     return {};
   };
+  locked = false;
   const saved = await send({ type: 'draft.save', username: '', password: 'Gen-8', kind: 'signup' }, sender('https://shop.example/signup'));
-  assert.equal(saved.result.id, 'd8', 'unlocked, then saved');
+  assert.equal(saved.result.id, 'd8');
+  locked = true;
   const elsewhere = await send({ type: 'draft.undo', id: 'd8' }, sender('https://evil.test/'));
   assert.equal(elsewhere.ok, false);
   const undone = await send({ type: 'draft.undo', id: 'd8' }, sender('https://shop.example/signup'));
@@ -1531,9 +1533,9 @@ test('save.edit-get: only the edit page in a frame of that tab, with the banner\
   assert.equal(cross.ok, true);
   assert.equal(cross.result.password, undefined);
   assert.ok(!JSON.stringify(cross).includes('secret-pw'));
-  // Nothing comes back once the captured password's time is over (5 minutes).
+  // Nothing comes back once the captured password's time is over (a sign-up: 11 minutes).
   const realNow = Date.now;
-  Date.now = () => realNow() + 6 * 60_000;
+  Date.now = () => realNow() + 11 * 60_000 + 1000;
   try {
     assert.equal((await send({ type: 'save.edit-get', token: other.token }, editFrame(42, 'https://www.example.com/welcome'))).error.code, 'not_found');
   } finally {
