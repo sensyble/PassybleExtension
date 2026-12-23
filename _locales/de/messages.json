@@ -4731,7 +4731,7 @@
     }
   },
   "teamsOldCopyManagerUnknown": {
-    "message": "Dieser Browser kann nicht sagen, ob du diesen Tresor noch verwaltest. Falls nicht, folgen die Geräte der anderen Mitglieder deinem neuen Schlüssel nicht.",
+    "message": "Dieser Browser kann nicht sagen, ob du diesen Tresor noch verwaltest. Falls nicht, erreicht dein neuer Schlüssel die anderen Mitglieder vielleicht nicht.",
     "description": "Warning in the view that makes a new key."
   },
   "teamsOldCopyItemsAgree": {

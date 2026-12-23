@@ -4503,7 +4503,7 @@
     }
   },
   "teamsOldCopyManagerUnknown": {
-    "message": "Browser ini tidak bisa memastikan apakah Anda masih mengelola brankas ini. Jika tidak lagi, perangkat anggota lain tidak akan mengikuti kunci baru Anda.",
+    "message": "Browser ini tidak bisa memastikan apakah Anda masih mengelola brankas ini. Jika tidak lagi, kunci baru Anda mungkin tidak sampai ke anggota lain.",
     "description": "Warning in the view that makes a new key."
   },
   "teamsOldCopyItemsAgree": {

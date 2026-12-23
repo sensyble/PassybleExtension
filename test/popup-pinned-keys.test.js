@@ -188,6 +188,12 @@ async function openCopy(copy, over = {}) {
   return $;
 }
 
+test('an older copy: the own row says the role shown, the others what is signed', async () => {
+  const members = [{ ...COPY.members[0], shown_role: 'view' }, { ...COPY.members[1], role: 'manage' }];
+  const $ = await openCopy({ ...COPY, can_confirm: 'no', members });
+  assert.deepEqual([...$('oldcopy-body').querySelectorAll('.oc-members li .sub')].map((x) => x.textContent), ['Can view', 'Can manage']);
+});
+
 test('an older copy: what is known, everybody in it, and open read-only; without the role nothing else is offered', async () => {
   const $ = await openCopy({ ...COPY, can_confirm: 'no' });
   assert.equal($('view-oldcopy').hidden, false);

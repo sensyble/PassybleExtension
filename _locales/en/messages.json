@@ -5850,7 +5850,7 @@
     }
   },
   "teamsOldCopyManagerUnknown": {
-    "message": "This browser can't tell whether you still manage this vault. If you no longer do, the other members' devices won't follow your new key.",
+    "message": "This browser can't tell whether you still manage this vault. If you no longer do, your new key may not reach the other members.",
     "description": "Warning in the view that makes a new key."
   },
   "teamsOldCopyItemsAgree": {

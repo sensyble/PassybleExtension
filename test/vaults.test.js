@@ -121,3 +121,11 @@ test('the agent\'s role errors are worded', () => {
   assert.equal(friendlyError({ code: 'fill_only', message: 'x' }), MSG.fillOnly);
   assert.match(MSG.fillOnly, /not shown or copied/);
 });
+
+test('a shared vault\'s row says the role shown, its signed role stays', () => {
+  const row = (role, shown_role) => sharedWithMe({ vaults: [{ id: 'v', name: 'Demo', role, shown_role }] }).vaults[0];
+  assert.deepEqual([row('manage', 'view').role, row('manage', 'view').roleKey], ['manage', 'teamsRoleView']);
+  assert.equal(row('manage', 'edit').roleKey, 'teamsRoleEdit');
+  assert.equal(row('manage').roleKey, 'teamsRoleManage');
+  assert.equal(row('view', 'edit').roleKey, 'teamsRoleView');
+});

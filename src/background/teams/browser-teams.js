@@ -252,6 +252,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   // The paths of the vaults whose members the server doesn't let this account change (`manage` of its `whoami`, or an
   // upload it refused for that), kept in `cloudState` until the next `whoami`.
   const membersOff = new Set();
+  /** Of those, the ones the server takes no uploads for either. Only for the role shown. */
+  const offReadOnly = new Set();
   let membersOffRead = false;
   // The files in `keptStore`, without their contents: `{ id, path, vault_id, account, name, at }`; null until read.
   let keptFiles = null;
@@ -405,6 +407,13 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     return !membersOff.has(entry?.vault_path);
   }
 
+  /** The role shown as this account's own: where the server takes no members list from it, a signed manager reads as
+   *  what it can still do there. For showing only, nothing is decided by it. */
+  function shownRole(entry, role) {
+    if (role !== 'manage' || managesOnServer(entry)) return role;
+    return offReadOnly.has(entry?.vault_path) ? 'view' : 'edit';
+  }
+
   /** Tells the core what the server takes from here: it makes no members list that couldn't be uploaded. */
   function allow(o) {
     if (o.freed) return;
@@ -432,14 +441,16 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   }
 
   async function keepMembersOff(accountId) {
-    await saveCloud({ members_off: { account: accountId, paths: [...membersOff] } });
+    await saveCloud({ members_off: { account: accountId, paths: [...membersOff], read_only: [...offReadOnly] } });
   }
 
   async function readMembersOff(acc) {
     if (membersOffRead) return;
     membersOffRead = true;
     const kept = (await loadCloud()).members_off;
-    if (kept?.account === acc.id && Array.isArray(kept.paths)) for (const path of kept.paths) setMembersOff(String(path), true);
+    if (kept?.account !== acc.id || !Array.isArray(kept.paths)) return;
+    for (const path of kept.paths) setMembersOff(String(path), true);
+    for (const path of Array.isArray(kept.read_only) ? kept.read_only : []) offReadOnly.add(String(path));
   }
 
   /** Asks the vault server whose members this account may change. Without an answer, the last one stays. */
@@ -450,6 +461,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     // Only a plain `false` counts: a server from before 0.2 doesn't say.
     const off = new Set(listed.filter((v) => v?.manage === false).map((v) => String(v.path)));
     for (const path of new Set([...membersOff, ...off])) setMembersOff(path, off.has(path));
+    offReadOnly.clear();
+    for (const v of listed) if (v?.manage === false && v.writable === false) offReadOnly.add(String(v.path));
     await keepMembersOff(acc.id);
   }
 
@@ -804,6 +817,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     names.clear();
     namesAt.clear();
     membersOff.clear();
+    offReadOnly.clear();
     membersOffRead = false;
     await forgetFiles({ keepUnsent });
     if (dropKept) {
@@ -1494,7 +1508,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       const o = open.get(e.vault_id);
       const ref = o?.ref || sharedRef({ vault_id: e.vault_id, role: e.role, can_edit: false, can_reveal: e.role !== 'fill' }, e, { writable: false });
       const code = errors.get(e.vault_id) || '';
-      vaults.push({ ...ref, items: o ? (o.summaries?.summaries || []).filter((x) => !x.kind || x.kind === 'login').length : 0,
+      vaults.push({ ...ref, shown_role: shownRole(e, ref.role), items: o ? (o.summaries?.summaries || []).filter((x) => !x.kind || x.kind === 'login').length : 0,
         key_change_due: o?.info?.key_change_due === true && !isOld(o),
         old_copy: isOld(o) ? 'open' : code === 'rollback' && oldCopies ? 'offered' : '',
         open: !!o, error: code ? { code, message: '' } : null, last_sync: syncedAt.get(e.vault_id) ?? null, signer: o?.signer ?? null,
@@ -1721,7 +1735,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       compare: p.accepted_before !== true || signer !== 'pinned',
       items_may_be_changed: p.key_replaced_since !== false && !own,
       members: (Array.isArray(p.members) ? p.members : []).map((m) => ({ account: String(m.account), name: name(m.account), you: m.account === me,
-        role: String(m.role || ''), pin: pins.get(m.account) || '', waiting: m.waiting === true, unusable_key: m.unusable_key === true })),
+        role: String(m.role || ''), ...(m.account === me ? { shown_role: shownRole(entry, String(m.role || '')) } : {}),
+        pin: pins.get(m.account) || '', waiting: m.waiting === true, unusable_key: m.unusable_key === true })),
       changes: (Array.isArray(p.changes) ? p.changes : []).map((c) => ({ op: String(c?.op || ''), person: name(accountOfChange(c)),
         role: String(c?.role || ''), group: String(c?.group || '') })),
     };

@@ -4503,7 +4503,7 @@
     }
   },
   "teamsOldCopyManagerUnknown": {
-    "message": "現在もこの保管庫のマネージャーかどうか、このブラウザーでは分かりません。マネージャーでなくなっている場合、ほかのメンバーのデバイスは新しい鍵を受け入れません。",
+    "message": "現在もこの保管庫のマネージャーかどうか、このブラウザーでは分かりません。マネージャーでなくなっている場合、新しいキーはほかのメンバーに届かないことがあります。",
     "description": "Warning in the view that makes a new key."
   },
   "teamsOldCopyItemsAgree": {

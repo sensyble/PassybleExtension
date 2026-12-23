@@ -204,7 +204,7 @@ function world({ left = true, resistant = true, unsigned = [], unusable = [], lo
           whoami: async () => {
             if (!b.online || w.noWhoami) throw failure('network');
             w.whoamis = (w.whoamis || 0) + 1;
-            return { vaults: [{ path: SHARED.vault_path, role: 'editor', writable: true, ...(w.manage === undefined ? {} : { manage: w.manage }) }] };
+            return { vaults: [{ path: SHARED.vault_path, role: 'editor', writable: w.writable !== false, ...(w.manage === undefined ? {} : { manage: w.manage }) }] };
           },
           download: async (device, path, etag) => {
             if (!b.online) throw failure('network');
@@ -927,6 +927,24 @@ test('an older copy, while the server lets this account change no members: shown
   await t.refresh({ force: true });
   const copy = await t.oldCopy('v-team');
   assert.deepEqual(await t.confirmOldCopy('v-team', { confirm: copy.confirm, itemsMayBeChanged: true }), { uploaded: false, code: 'members_manager_only' });
+}));
+
+test('a manager the server takes no members list from: the own role shown is what it can still do', () => byKey(async () => {
+  for (const [manage, writable, shown] of [[true, true, 'manage'], [false, true, 'edit'], [false, false, 'view']]) {
+    const w = lockedOut();
+    Object.assign(w, { manage, writable });
+    const teams = w.me.worker();
+    await teams.refresh({ force: true });
+    const said = async (t) => (await t.oldCopy('v-team')).members.map((m) => [m.role, m.shown_role]);
+    const expected = [['manage', shown], ['edit', undefined], ['edit', undefined]];
+    assert.deepEqual(await said(teams), expected);
+    assert.equal((await vaultOf(teams)).shown_role, (await vaultOf(teams)).role === 'manage' ? shown : (await vaultOf(teams)).role);
+    // A new worker without an answer from the server keeps the last one.
+    w.noWhoami = true;
+    const again = w.me.worker();
+    await again.refresh({ force: true });
+    assert.deepEqual(await said(again), expected);
+  }
 }));
 
 test('a vault an earlier version locked out: refused as an older copy, in any language of the core', async () => {
