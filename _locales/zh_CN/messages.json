@@ -4240,7 +4240,7 @@
     "message": "此项目没有文件"
   },
   "typedFilesBrowserNote": {
-    "message": "文件可从 Passyble 应用下载。此浏览器中的保管库只显示数量。"
+    "message": "文件可从 Passyble 应用下载。此浏览器中的密码库只显示数量。"
   },
   "typedFilesOldApp": {
     "message": "请更新 Passyble 应用,以便在此处打开文件"
