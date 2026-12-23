@@ -39,6 +39,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
   canFiles = () => false, inBrowser = () => false }) {
   let current = null; // { mode: 'detail' | 'edit' | 'pick', entry?, item? } on screen
   let seq = 0;        // the latest open wins; Close calls off one still on its way
+  const shownSecrets = new Set(); // what hides each value or QR code on screen again
 
   const report = (err) => {
     if (err?.code === 'cancelled') return;
@@ -49,7 +50,13 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     current = null;
     seq++;
     cancelDownloads();
+    shownSecrets.clear();
     body.replaceChildren();
+  }
+
+  /** The unlock form stands in for this view: nothing shown stays behind it, a form being filled in does. */
+  function mask() {
+    for (const hide of [...shownSecrets]) hide();
   }
 
   function close() {
@@ -97,9 +104,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
       else extras.push(el('p', { class: 'muted small ti-in-app', id: 'ti-files-note' }, t(inBrowser() ? 'typedFilesBrowserNote' : 'typedFilesOldApp')));
     }
     const qr = kind === 'wifi' ? el('div', { class: 'ti-qr', id: 'ti-qr' }) : null;
-    if (qr) {
-      qr.append(el('button', { class: 'btn', type: 'button', id: 'ti-show-qr', onclick: () => showQr(item, qr) }, icon('qr'), el('span', {}, t('typedShowQr'))));
-    }
+    if (qr) qr.append(qrButton(item, qr));
     const edit = canEdit()
       ? el('button', { class: 'btn primary', type: 'button', id: 'ti-edit', onclick: () => openEditor(item.kind, item.id) }, icon('edit'), t('popupEdit'))
       : null;
@@ -109,6 +114,10 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
       el('div', { class: 'ti-scroll' }, head, el('div', { class: 'ti-rows' }, rows), qr, ...extras, note),
       el('div', { class: 'ed-actions' }, closeBtn, edit),
     );
+  }
+
+  function qrButton(item, box) {
+    return el('button', { class: 'btn', type: 'button', id: 'ti-show-qr', onclick: () => showQr(item, box) }, icon('qr'), el('span', {}, t('typedShowQr')));
   }
 
   // ---- Files (the Passyble app only; view and download) ---------------------------------------------
@@ -220,14 +229,15 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     if (!row.secret) return plainRow(row.label, row.value, row);
     const value = el('span', { class: 'ti-value mono masked', 'data-field': row.key }, row.mask);
     let shown = null;
+    const hide = () => {
+      shown = null;
+      value.textContent = row.mask;
+      value.classList.add('masked');
+      setToggle(false);
+      shownSecrets.delete(hide);
+    };
     const toggle = iconButton('eye', t('typedShow', row.label), async () => {
-      if (shown !== null) {
-        shown = null;
-        value.textContent = row.mask;
-        value.classList.add('masked');
-        setToggle(false);
-        return;
-      }
+      if (shown !== null) { hide(); return; }
       try {
         const res = await call('popup.item-reveal', { id: item.id, field: row.key });
         if (current?.item !== item) return;
@@ -235,6 +245,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         value.textContent = shown;
         value.classList.remove('masked');
         setToggle(true);
+        shownSecrets.add(hide);
       } catch (err) {
         report(err);
       }
@@ -299,6 +310,8 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     path.setAttribute('fill', '#000000');
     svg.append(bg, path);
     box.replaceChildren(el('p', { class: 'ti-qr-title' }, t('typedQrTitle', qr.ssid || '')), svg, el('p', { class: 'muted small' }, t('typedQrHint')));
+    const hide = () => { box.replaceChildren(qrButton(item, box)); shownSecrets.delete(hide); };
+    shownSecrets.add(hide);
   }
 
   // ---- Type picker (the vault in this browser) -----------------------------------------------------
@@ -477,6 +490,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     openEditor,
     close,
     clear,
+    mask,
     get isOpen() { return current !== null; },
     get mode() { return current?.mode ?? null; },
   };

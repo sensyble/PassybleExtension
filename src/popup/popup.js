@@ -97,13 +97,17 @@ function show(view) {
   if (lastStatus !== null) setStatus(lastStatus);
   renderSyncButton(view);
   renderStuck(view);
-  if (view !== 'edit' && editor?.isOpen) editor.clear();
-  // A quick action's view stays while the unlock form asks for it (its Cancel comes back to it).
-  if (view !== 'qa' && view !== 'locked' && quick?.isOpen) quick.clear();
+  // What is being typed stays while the unlock form asks for it: its Cancel comes back to the filled form.
+  const standsIn = view === 'locked';
+  if (view !== 'edit' && !standsIn && editor?.isOpen) editor.clear();
+  if (view !== 'qa' && !standsIn && quick?.isOpen) quick.clear();
   // A note's text leaves the page as soon as its viewer does (an unlock asked before it opens shows no text).
   if (view !== 'note' && noteViewer?.isOpen) noteViewer.clear();
   // A shown secret, the Wi-Fi QR code or the typed item editor's form leave the page with their view.
-  if (view !== 'item' && itemViewer?.isOpen) itemViewer.clear();
+  if (view !== 'item' && itemViewer?.isOpen) {
+    if (standsIn) itemViewer.mask();
+    else itemViewer.clear();
+  }
   // An unverified copy's review is read again each time it opens (its version must be the one shown).
   if (view !== 'review' && quarantineReview?.isOpen) quarantineReview.clear();
   if (view !== 'oldcopy' && oldCopy?.isOpen) oldCopy.clear();

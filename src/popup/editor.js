@@ -757,7 +757,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     }
     if (current !== opened) return;
     try {
-      await send('popup.edit-save', { tabId: tab().id, id: current.id || undefined, fields: collect(), ...(isNew && target ? { vault: target.id } : {}) });
+      await send('popup.edit-save', { tabId: tab().id, id: opened.id || undefined, fields: collect(), ...(isNew && target ? { vault: target.id } : {}) });
     } catch (err) {
       snack(friendlyError(err, { context: 'edit' }));
       button.disabled = false;
@@ -770,8 +770,8 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     }
     // The fields are saved either way; a move that didn't happen says why.
     try {
-      const moved = await send('popup.edit-move', { tabId: tab().id, id: current.id, vault: target.id });
-      close(true, { moved: { id: typeof moved?.id === 'string' ? moved.id : current.id, vault: target } });
+      const moved = await send('popup.edit-move', { tabId: tab().id, id: opened.id, vault: target.id });
+      close(true, { moved: { id: typeof moved?.id === 'string' ? moved.id : opened.id, vault: target } });
     } catch (err) {
       snack(friendlyError(err, { context: 'edit' }));
       close(true);
@@ -818,7 +818,8 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
 
   /** An open menu or list takes the keys first; Esc during "Move to a shared vault?" answers no. */
   function onKey(e) {
-    if (!current || e.defaultPrevented) return;
+    // Behind the unlock form the keys are its own.
+    if (!current || e.defaultPrevented || root.closest('[hidden]')) return;
     const save = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's';
     if (e.key !== 'Escape' && !save) return;
     e.preventDefault();
