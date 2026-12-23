@@ -193,6 +193,8 @@
           </div>
         </div>
       </div>
+      <!-- Stays in view while the lists scroll: the search, and "Add login" at the top of them. -->
+      <div class="list-top">
       <div class="search-row">
         <div class="search">
           <span class="search-icon" aria-hidden="true" data-icon="search"></span>
@@ -203,11 +205,15 @@
           <button class="filter-clear" id="filter-clear" type="button" hidden data-icon="close" data-icon-size="14"></button>
         </div>
       </div>
+      <div class="add-row" id="add-row">
+        <h3 class="section-title" id="site-title" hidden data-i18n="popupOnThisSite">On this site</h3>
+        <button class="btn add-login" id="add-login" type="button" data-icon="plus" hidden><span data-i18n="popupAddLogin">Add login</span></button>
+      </div>
+      </div>
       <div class="qa-row" id="qa-row" hidden></div>
       <div id="lookup" hidden></div>
       <!-- An international (xn--) address: most are real sites, so no alarm here. -->
       <p class="host-note" id="host-note" hidden></p>
-      <h3 class="section-title" id="site-title" hidden data-i18n="popupOnThisSite">On this site</h3>
       <ul class="list" id="list" aria-label="Logins for this site" data-i18n-aria-label="popupSiteLogins"></ul>
       <div class="empty" id="empty-state" hidden>
         <div class="state-icon" id="empty-icon" aria-hidden="true" data-icon="key" data-icon-size="22"></div>
@@ -221,7 +227,6 @@
         <h3 class="section-title" data-i18n="menuSimilarSites">Similar sites</h3>
         <ul class="list" id="similar-list" role="listbox" aria-label="Similar sites" data-i18n-aria-label="menuSimilarSites"></ul>
       </div>
-      <button class="btn ghost add-login" id="add-login" type="button" data-icon="plus" hidden><span data-i18n="popupAddLogin">Add login</span></button>
       <div id="results" hidden>
         <h3 class="section-title" id="results-title" data-i18n="popupInVault">In your vault</h3>
         <ul class="list" id="result-list" role="listbox" aria-label="Logins in your vault" data-i18n-aria-label="popupVaultLogins"></ul>
