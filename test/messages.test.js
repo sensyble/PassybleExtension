@@ -151,7 +151,7 @@ test('the generate context: the core\'s translated sentence, else a text chosen 
   assert.equal(friendlyError(e('internal', "SimpleLogin n'a pas accepté le jeton"), { context: 'generate' }), "SimpleLogin n'a pas accepté le jeton");
   assert.equal(friendlyError(e('invalid_params', 'the catch-all domain is not valid'), { context: 'generate' }), 'The catch-all domain is not valid');
   assert.equal(friendlyError(e('not_found', 'Set up the e-mail generator in Passyble: Settings, Generator.'), { context: 'generate' }), MSG.generateNotSetUp);
-  assert.equal(friendlyError(e('not_supported', 'This build has no e-mail alias services.'), { context: 'generate' }), MSG.aliasNotSupported);
+  assert.equal(friendlyError(e('not_supported', 'This build has no email alias services.'), { context: 'generate' }), MSG.aliasNotSupported);
   assert.equal(friendlyError(e('not_supported', 'unknown method generate.email'), { context: 'generate' }), MSG.notSupported);
   assert.equal(friendlyError(e('rate_limited', 'Too many new aliases. Wait a minute.'), { context: 'generate' }), MSG.aliasRateLimited);
   // The desktop app's own English for requests the extension doesn't send, and the extension's own exceptions.
