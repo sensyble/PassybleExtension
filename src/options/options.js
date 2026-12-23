@@ -224,7 +224,7 @@ function shortcutRow(c) {
     change.addEventListener('click', () => startRecording(c, key, change));
     const reset = document.createElement('button');
     reset.type = 'button';
-    reset.className = 'link-btn shortcut-reset';
+    reset.className = 'text-link shortcut-reset';
     reset.textContent = t('optionsShortcutReset');
     reset.setAttribute('aria-label', t('optionsShortcutResetLabel', c.label));
     reset.addEventListener('click', () => resetShortcut(c.name));
@@ -669,7 +669,7 @@ function showSignOutForm(open, { unsent = 0 } = {}) {
   $('account-signout-unsent').hidden = !unsentVaults;
   $('account-signout-unsent').textContent = unsentVaults ? tp('accountSignOutUnsent', unsentVaults) : '';
   $('account-signout-confirm-label').textContent = t(unsentVaults ? 'accountSignOutAnyway' : 'accountSignOut');
-  $('account-signout-confirm').classList.toggle('danger', !!unsentVaults);
+  $('account-signout-confirm').classList.toggle('danger-fill', !!unsentVaults);
   $('account-signout-app-part').hidden = accountState?.app_peer?.same_account !== true;
   $('account-signout').hidden = open || !accountState?.signed_in;
   if (open) {

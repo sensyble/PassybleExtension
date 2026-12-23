@@ -130,7 +130,7 @@ test('approve from another device: the QR, the code to type there, the fingerpri
   assert.equal($('ap-fingerprint').textContent, FINGERPRINT);
   assert.equal($('ap-older').hidden, true, 'sealed with X-Wing: no notice');
   assert.equal($('ap-check-part').querySelector('p').textContent,
-    'Check that your other device shows this fingerprint in Settings, Passyble password.');
+    'Check that your other device shows this fingerprint in Settings → Passyble password.');
   assert.equal($('ap-match').textContent, 'It matches');
   assert.equal($('ap-mismatch').textContent, "It doesn't match");
   assert.equal(sent('account.approval-confirm').length, 0);

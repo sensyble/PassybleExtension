@@ -6,7 +6,7 @@ import { mountServerPair } from '../ui/server-pair.js';
 import { openMenu, closeMenu } from '../ui/popover.js';
 import { attachTooltip } from '../ui/tooltip.js';
 import { SENSYBLE_URL } from '../shared/credit.js';
-import { friendlyError, isAppFrozen, isAppStuck, isHostMissing, MSG, startError } from '../shared/messages.js';
+import { friendlyError, isAppFrozen, isAppStuck, isHostMissing, MSG, startError, titleAndText } from '../shared/messages.js';
 import { icon, hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
 import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountEditor } from './editor.js';
@@ -18,7 +18,9 @@ import { openWelcome } from '../shared/welcome-link.js';
 import { brokenVaultText } from '../shared/broken-vault.js';
 import { browserVaultSupported } from '../shared/vault-mode.js';
 import { ACCOUNT_DATA, askDataConsent } from '../shared/data-consent.js';
-import { filterVaults, itemRights, moveTargets, passwordPolicy, pinnedFirst, pinsOf, sharedWithMe, teamsSection, vaultLabel, vaultTable } from '../shared/vaults.js';
+import {
+  CHANGES_WAIT, filterVaults, itemRights, moveTargets, passwordPolicy, pinnedFirst, pinsOf, sharedWithMe, teamsErrorKey, teamsSection, vaultLabel, vaultTable,
+} from '../shared/vaults.js';
 import { syncOutcome } from '../shared/sync.js';
 import { mountVaultFilter, vaultName } from './vault-filter.js';
 import { mountTypeFilter } from './type-filter.js';
@@ -27,6 +29,7 @@ import { mountNoteViewer } from './note-viewer.js';
 import { mountItemViewer } from './item-viewer.js';
 import { filterLabel, kindIcon, kindLabel, subtitle as typedSubtitle } from '../shared/item-types.js';
 import { isQuarantined, mountQuarantineReview, quarantineMarker } from './quarantine.js';
+import { mountOldCopy } from './old-copy.js';
 import { mountVaultSwitch } from './vault-switch.js';
 
 applyI18n(document);
@@ -36,7 +39,7 @@ fillWordmark(document.getElementById('logo'));
 const $ = (id) => document.getElementById(id);
 
 $('main').addEventListener('scroll', () => $('main').classList.toggle('scrolled', $('main').scrollTop > 0), { passive: true });
-const views = ['loading', 'locked', 'offline', 'list', 'server', 'quick', 'edit', 'novault', 'ask', 'update', 'readonly', 'qa', 'note', 'review', 'item'];
+const views = ['loading', 'locked', 'offline', 'list', 'server', 'quick', 'edit', 'novault', 'ask', 'update', 'readonly', 'qa', 'note', 'review', 'oldcopy', 'item'];
 let currentView = 'loading';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const R = 6;
@@ -103,6 +106,7 @@ function show(view) {
   if (view !== 'item' && itemViewer?.isOpen) itemViewer.clear();
   // An unverified copy's review is read again each time it opens (its version must be the one shown).
   if (view !== 'review' && quarantineReview?.isOpen) quarantineReview.clear();
+  if (view !== 'oldcopy' && oldCopy?.isOpen) oldCopy.clear();
 }
 
 /** The app's windows hang, but it answers: said above what still works. */
@@ -377,6 +381,7 @@ async function renderVaults() {
   $('teams-rule')?.remove();
   $('teams-confirm')?.remove();
   $('teams-signers')?.remove();
+  $('teams-notices')?.remove();
   const browserMode = !!state?.browser;
   const linked = (browserMode || state?.can_vaults) && !state?.locked;
   // Browser mode: the browser vault's own Teams and Family (signed-in Passyble account only).
@@ -458,6 +463,8 @@ function renderBrowserTeams(model, raw) {
     $('list').before(el('div', { id: 'teams-line', class: 'teams-line', role: 'status' },
       icon('user'), el('span', { class: 'grow' }, parts.join(' · ')), consoleBtn));
   }
+  const notices = [...vaultRows(raw), ...noticeRows(raw)];
+  if (notices.length) $('list').before(el('ul', { id: 'teams-notices', class: 'teams-confirm', 'aria-label': t('teamsNotices') }, ...notices));
   const signers = signerRows(raw);
   if (signers.length) $('list').before(el('ul', { id: 'teams-signers', class: 'teams-confirm', 'aria-label': t('teamsSignerList') }, ...signers));
   const waiting = Array.isArray(raw?.browser?.confirm) ? raw.browser.confirm.slice(0, 3) : [];
@@ -487,6 +494,73 @@ function renderBrowserTeams(model, raw) {
       el('span', { class: 'sub' }, t('teamsConfirmHint')), input, go);
   });
   $('list').before(el('ul', { id: 'teams-confirm', class: 'teams-confirm', 'aria-label': t('teamsConfirmList') }, ...rows));
+}
+
+/** What Passyble did to a shared vault's members list by itself, and what is left to do, worded as in the desktop app. */
+function noticeText(n) {
+  const count = Math.max(1, Number(n.count) || 1);
+  switch (n.kind) {
+    case 'reapplied': return tp('teamsNoticeReapplied', count);
+    case 'dropped': return tp('teamsNoticeDropped', count);
+    case 'rotated': return t('teamsNoticeRotated');
+    case 'lost_access': return tp('teamsNoticeLostAccess', count);
+    case 'unsigned_key': return tp('teamsNoticeUnsigned', count);
+    case 'key_failed': return n.left ? t('teamsNoticeKeyFailedNamed', n.left, n.name) : t('teamsNoticeKeyFailed', n.name);
+    case 'key_undone': return t('teamsNoticeKeyUndone', n.name);
+    case 'edits_kept': return t('teamsNoticeEditsKept', n.name);
+    default: return '';
+  }
+}
+
+/** The lines of one notice. */
+function noticeLines(n) {
+  if (n.kind === 'unusable_key') return (n.people || []).map((person) => t('teamsMemberUnusableSub', person));
+  return [noticeText(n)].filter(Boolean);
+}
+
+const warnNotice = (n) => ['dropped', 'lost_access', 'unsigned_key', 'unusable_key', 'key_failed', 'key_undone', 'edits_kept'].includes(n.kind);
+
+/** How a shared vault stands now: an older copy to look at, a key that has to be replaced, changes that stay here. */
+function vaultRows(raw) {
+  const vaults = (Array.isArray(raw?.vaults) ? raw.vaults : []).filter((v) => v && !v.home);
+  const failing = new Set((raw?.browser?.notices || []).filter((n) => n?.kind === 'key_failed').map((n) => n.vault));
+  const row = (v, name, title, lines, button = null) => el('li', { class: 'teams-rule teams-notice', 'data-vault': v.id }, icon(name),
+    el('span', { class: 'grow' }, el('span', { class: 'title' }, title), lines.map((x) => el('span', { class: 'sub' }, x))), button);
+  const rows = [];
+  for (const v of vaults) {
+    const name = vaultName(v);
+    if (v.old_copy) {
+      rows.push(row(v, 'shieldAlert', t('teamsOldCopyTitle', name), v.old_copy === 'open' ? [t('teamsOldCopyOpenSub')] : [t('teamsOldCopySub')],
+        el('button', { class: 'btn small', type: 'button', onclick: () => oldCopy.open(v.id) }, t('teamsOldCopyView'))));
+    }
+    if (v.key_change_due && !failing.has(v.id)) rows.push(row(v, 'alert', t('teamsKeyDueTitle', name), [t('teamsKeyDueSub')]));
+    if (CHANGES_WAIT.includes(v.error?.code)) rows.push(row(v, 'info', name, [t(teamsErrorKey(v.error.code))]));
+  }
+  return rows;
+}
+
+function noticeRows(raw) {
+  const byVault = new Map();
+  for (const n of Array.isArray(raw?.browser?.notices) ? raw.browser.notices : []) {
+    if (!n || !noticeLines(n).length) continue;
+    if (!byVault.has(n.vault)) byVault.set(n.vault, []);
+    byVault.get(n.vault).push(n);
+  }
+  return [...byVault.values()].slice(0, 3).map((list) => {
+    const dismiss = el('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
+      try {
+        await send('teams.dismiss', { ids: list.map((n) => n.id) });
+        renderVaults();
+      } catch (err) {
+        snack(friendlyError(err));
+      }
+    } }, t('commonDismiss'));
+    return el('li', { class: 'teams-rule teams-notice', 'data-vault': list[0].vault },
+      icon(list.some(warnNotice) ? 'alert' : 'key'),
+      el('span', { class: 'grow' }, el('span', { class: 'title' }, t('teamsNoticeTitle', list[0].name)),
+        ...list.flatMap(noticeLines).map((line) => el('span', { class: 'sub' }, line))),
+      dismiss);
+  });
 }
 
 function pinErrorText(err, person) {
@@ -553,7 +627,7 @@ function itemRow(item, { pending = false, lookupUrl = null } = {}) {
     lookupUrl || state?.browser ? null : { icon: 'external', label: t('commonOpenInPassyble'), onSelect: () => showItem(item) },
     // Files attached to a login: the detail view lists them (the Passyble app only; this browser's vault shows the count).
     !lookupUrl && rights.reveal && Number(item.attachments) > 0 && (state?.can_attachments || state?.browser)
-      ? { id: 'row-files', icon: 'note', label: tp('typedAttachments', Number(item.attachments)), onSelect: () => itemViewer.open({ ...item, kind: 'login' }) } : null,
+      ? { id: 'row-files', icon: 'fileText', label: tp('typedAttachments', Number(item.attachments)), onSelect: () => itemViewer.open({ ...item, kind: 'login' }) } : null,
   ].filter(Boolean);
   const actions = [iconButton('user', t('popupCopyUsername'), () => copyField(item, 'username', lookupUrl))];
   if (!lookupUrl && rights.reveal) actions.push(iconButton('key', t('popupCopyPassword'), () => copyField(item, 'password', lookupUrl)));
@@ -1263,7 +1337,8 @@ async function load() {
     $('list').replaceChildren();
     $('search').closest('.search-row').hidden = true;
     if (failure) {
-      setEmpty(friendlyError(failure), { iconName: 'alert', retry: true });
+      const about = titleAndText(friendlyError(failure));
+      setEmpty(about.title, { iconName: 'alert', retry: true, caption: about.text });
       $('empty-retry').focus();
     }
     else {
@@ -1561,6 +1636,17 @@ const quarantineReview = mountQuarantineReview({
   snack,
 });
 $('review-back').addEventListener('click', () => quarantineReview.close());
+
+const oldCopy = mountOldCopy({
+  heading: $('oldcopy-heading'),
+  body: $('oldcopy-body'),
+  call: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
+  showView: () => show('oldcopy'),
+  onClose: () => { show('list'); $('search').focus(); },
+  onChanged: () => { renderVaults(); },
+  snack,
+});
+$('oldcopy-back').addEventListener('click', () => oldCopy.back());
 
 let quickInMenu = false;
 
@@ -2228,8 +2314,8 @@ $('quick-more').addEventListener('click', () => { ext.runtime.openOptionsPage();
 $('menu-btn').addEventListener('click', () => openMenu($('menu-btn'), [
   ...quickMenuItems(),
   { id: 'options', icon: 'gear', label: t('popupSettings'), onSelect: openQuick },
-  { id: 'help', icon: 'info', label: t('popupSetupGuide'), onSelect: () => { openWelcome().catch(() => {}).finally(closePopup); } },
-  { id: 'support', icon: 'link', label: t('popupHelpSupport'), onSelect: () => { send('support.open').catch(() => {}).finally(closePopup); } },
+  { id: 'help', icon: 'help', label: t('popupSetupGuide'), onSelect: () => { openWelcome().catch(() => {}).finally(closePopup); } },
+  { id: 'support', icon: 'lifeBuoy', label: t('popupHelpSupport'), onSelect: () => { send('support.open').catch(() => {}).finally(closePopup); } },
   'sep',
   state?.browser
     ? { id: 'vault', icon: 'cloud', label: t('driveSyncTitle'), onSelect: () => { openWelcome('sync').catch(() => {}).finally(closePopup); } }
@@ -2245,6 +2331,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && currentView === 'note') { e.preventDefault(); noteViewer.close(); }
   if (e.key === 'Escape' && currentView === 'item') { e.preventDefault(); itemViewer.close(); }
   if (e.key === 'Escape' && currentView === 'review') { e.preventDefault(); quarantineReview.close(); }
+  if (e.key === 'Escape' && currentView === 'oldcopy') { e.preventDefault(); oldCopy.back(); }
   if (e.key === 'Escape' && currentView === 'readonly' && !$('ro-back').hidden) { e.preventDefault(); backToUpdate(); }
   if (e.key === 'Escape' && currentView === 'locked' && !$('unlock-cancel').hidden) { e.preventDefault(); cancelUnlock(); }
 });

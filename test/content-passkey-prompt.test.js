@@ -283,7 +283,7 @@ test('fully locked: the card offers "Unlock" with nothing of the vault; once unl
   await pageAsks();
   assert.ok(card(), 'a card, though Passyble knows nothing of the vault yet');
   assert.match(cardText(), /Sign in with a Passyble passkey\?/);
-  assert.match(cardText(), /Passyble is locked\. Unlock it/);
+  assert.match(cardText(), /Passyble is locked. Unlock it/);
   assert.equal(card().querySelectorAll('.acct').length, 0, 'no account');
   assert.doesNotMatch(cardText(), /alice/);
   assert.ok(button('Unlock'));

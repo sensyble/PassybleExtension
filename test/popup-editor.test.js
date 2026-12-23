@@ -279,7 +279,7 @@ test('2FA: Scan QR on this page asks the background to capture the tab', async (
   $('ed-totp-scan').click();
   await flush();
   assert.deepEqual(sent('popup.totp-scan'), [{ type: 'popup.totp-scan', tabId: 1 }]);
-  assert.equal($('snack').textContent, 'No 2FA QR code on this page.');
+  assert.equal($('snack').textContent, 'No 2FA QR code on this page');
   $('ed-totp-scan').click();
   await flush();
   assert.match($('ed-totp').textContent, /GitHub · octo/);
@@ -290,10 +290,10 @@ test('2FA: Scan QR on this page asks the background to capture the tab', async (
 
 test('2FA: Scan QR errors from the background are translated, each with its own text', async () => {
   const errors = [
-    ['cant_read_page', "Can't read this page", "Passyble can't read this page."],
-    ['open_qr_page_first', 'Open the page with the QR code first', 'Open the page with the QR code first.'],
-    ['page_too_large', 'The page is too large to scan', 'The page is too large to scan.'],
-    ['not_found', 'whatever', 'No 2FA QR code on this page.'],
+    ['cant_read_page', "Can't read this page", "Passyble can't read this page"],
+    ['open_qr_page_first', 'Open the page with the QR code first', 'Open the page with the QR code first'],
+    ['page_too_large', 'The page is too large to scan', 'The page is too large to scan'],
+    ['not_found', 'whatever', 'No 2FA QR code on this page'],
     ['invalid_params', 'Bad something', 'Something went wrong. Try again.'],
   ];
   let n = 0;
@@ -336,7 +336,7 @@ test('Delete goes back to the list with an Undo that restores the login', async 
   assert.equal(document.querySelector('.popover'), null, 'menu closed');
   assert.deepEqual(sent('popup.edit-delete'), [{ type: 'popup.edit-delete', tabId: 1, id: 'gh' }]);
   assert.equal($('view-list').hidden, false);
-  assert.match($('snack').textContent, /^Deleted GitHub/);
+  assert.match($('snack').textContent, /^Moved “GitHub” to trash/);
   const undo = $('snack').querySelector('button');
   assert.equal(undo.textContent, 'Undo');
   undo.click();
@@ -364,7 +364,7 @@ test('older desktop app: "Update Passyble" instead of an editor', async () => {
   await flush();
   assert.equal(sent('popup.edit-get').length, 0);
   assert.equal(popup.$('view-edit').hidden, true);
-  assert.equal(popup.$('snack').textContent, 'Update Passyble to edit logins here.');
+  assert.equal(popup.$('snack').textContent, 'Update Passyble to edit logins here');
   // It answers not_supported.
   reply = agent({ 'popup.state': () => ok({ ...STATE, can_edit: undefined }),
     'popup.edit-get': () => fail('not_supported', 'This Passyble desktop app is too old to edit logins') });
@@ -372,7 +372,7 @@ test('older desktop app: "Update Passyble" instead of an editor', async () => {
   editButton(popup.$).click();
   await flush();
   assert.equal(popup.$('view-edit').hidden, true);
-  assert.equal(popup.$('snack').textContent, 'Update Passyble to edit logins here.');
+  assert.equal(popup.$('snack').textContent, 'Update Passyble to edit logins here');
 });
 
 test('errors keep the editor open; Esc and Back close it and clear the form', async () => {
@@ -383,7 +383,7 @@ test('errors keep the editor open; Esc and Back close it and clear the form', as
   $('ed-save').click();
   await flush();
   assert.equal($('view-edit').hidden, false);
-  assert.equal($('snack').textContent, 'Cancelled.');
+  assert.equal($('snack').textContent, 'Cancelled');
   assert.equal($('ed-save').disabled, false);
   document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   await flush();
@@ -437,8 +437,8 @@ test('password check: on open, then again once typing pauses; stale answers are 
   const checks = () => sent('popup.password-check');
   assert.deepEqual(checks(), [{ type: 'popup.password-check', tabId: 1, password: 'hunter2', username: 'octo', title: 'GitHub', id: 'gh' }],
     'the edited login is named: its own password is not "reused"; no `inline`/unlock');
-  assert.deepEqual(issueTexts($), ['This password is easy to guess.', 'You use this password for 1 other login.',
-    'This password contains your username.']);
+  assert.deepEqual(issueTexts($), ['This password is easy to guess', 'You use this password for 1 other login',
+    'This password contains your username']);
   assert.ok($('ed-use-strong'), 'the fix is offered');
 
   // Typing: one check after the pause, for the last value only.
@@ -479,7 +479,7 @@ test('password check: "Use a strong password instead" fills a generated one and 
   const { $ } = await openPopup();
   editButton($).click();
   await flush(6);
-  assert.deepEqual(issueTexts($), ['This is one of the most common passwords.']);
+  assert.deepEqual(issueTexts($), ['This is one of the most common passwords']);
   $('ed-use-strong').click();
   await flush(6);
   assert.equal($('ed-password').value, 'Gen-Erated-Strong-Pass-20');
@@ -490,7 +490,7 @@ test('password check: "Use a strong password instead" fills a generated one and 
   typeInto($('ed-password'), 'Xk9#mQ2!vL');
   await wait(450);
   await flush();
-  assert.deepEqual(issueTexts($), ['Short: use at least 12 characters.']);
+  assert.deepEqual(issueTexts($), ['Short: use at least 12 characters']);
   assert.equal($('ed-use-strong'), null, 'a low-severity hint only: no fix button');
   // Saving is never blocked.
   $('ed-save').click();

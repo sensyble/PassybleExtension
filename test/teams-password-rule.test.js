@@ -233,8 +233,8 @@ test('the report goes to PUT /v1/me/second-password of the account service', asy
 });
 
 test('app mode: vaults.list password_policy shows while the rule is not met; older apps and met rules show nothing', () => {
-  const policy = { mode: 'second_password', action_needed: true, title: ' Your team requires a second password ', message: 'Give My vault its own password.' };
-  assert.deepEqual(passwordPolicy({ password_policy: policy }), { title: 'Your team requires a second password', message: 'Give My vault its own password.' });
+  const policy = { mode: 'second_password', action_needed: true, title: ' Your Team requires a second password ', message: 'Give My vault its own password.' };
+  assert.deepEqual(passwordPolicy({ password_policy: policy }), { title: 'Your Team requires a second password', message: 'Give My vault its own password.' });
   assert.equal(passwordPolicy({ password_policy: { ...policy, action_needed: false } }), null, 'met on this PC');
   assert.equal(passwordPolicy({ password_policy: null }), null, 'choice, or no Team');
   assert.equal(passwordPolicy({ vaults: [] }), null, 'an older desktop app');

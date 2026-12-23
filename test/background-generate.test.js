@@ -142,14 +142,14 @@ test('generate.* popup handlers are not reachable from content scripts', async (
   assert.equal(await send({ type: 'popup.generate-email', tabId: 1, kind: 'alias' }, content()), undefined);
 });
 
-test('context menu: "Generate username" / "Generate e-mail alias" follow the right-clicked field and the desktop app', async () => {
+test('context menu: "Generate username" / "Generate email alias" follow the right-clicked field and the desktop app', async () => {
   agent = desktop();
   for (const f of chrome.runtime.onInstalled.fns) await f({ reason: 'update' });
   await tick();
   const user = created.find((c) => c.id === 'pass-generate-username');
   const alias = created.find((c) => c.id === 'pass-generate-alias');
   assert.equal(user.title, 'Generate username');
-  assert.equal(alias.title, 'Generate e-mail alias');
+  assert.equal(alias.title, 'Generate email alias');
   for (const c of [user, alias]) {
     assert.deepEqual(c.contexts, ['editable']);
     assert.equal(c.visible, false, 'hidden until a username field is right-clicked');
@@ -182,7 +182,7 @@ test('context menu: no alias service set up, or an older desktop app: those item
   }
 });
 
-test('context menu click: the frame fills the field; generate.email only right after "Generate e-mail alias" in that frame', async () => {
+test('context menu click: the frame fills the field; generate.email only right after "Generate email alias" in that frame', async () => {
   agent = desktop();
   tabMessages.length = 0;
   for (const f of chrome.contextMenus.onClicked.fns) f({ menuItemId: 'pass-generate-username', frameId: 2 }, { id: 1 });

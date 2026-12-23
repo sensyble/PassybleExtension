@@ -19,20 +19,20 @@ const FEEDBACK_MS = 1500;
 
 const CSS = `
 .reveal { position: absolute; left: 0; top: 0; width: max-content; max-width: min(480px, calc(100vw - 16px));
-  padding: 12px 14px 14px; border-radius: var(--r-lg); pointer-events: none; user-select: none; -webkit-user-select: none;
+  padding: 12px; border-radius: var(--r-lg); pointer-events: none; user-select: none; -webkit-user-select: none;
   animation: in .12s ease-out; }
 @keyframes in { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
 .cap { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 600; line-height: 16px; color: var(--text-2); }
 .cap .pass-note { width: 13px; height: 15px; color: var(--lime-mark); }
 .cap .text { margin-inline-end: 10px; }
-.copy { margin-inline-start: auto; min-height: 26px; padding: 0 10px; gap: 4px; border-radius: 999px; font-size: var(--fs-sm);
+.copy { margin-inline-start: auto; min-height: 28px; padding: 0 10px; gap: 4px; border-radius: var(--r-pill); font-size: var(--fs-sm);
   pointer-events: auto; }
 .pw { margin-top: 8px; font-family: var(--mono); font-variant-numeric: tabular-nums; line-height: 1.35; color: var(--text); white-space: pre-wrap;
   overflow-wrap: anywhere; word-break: break-all; letter-spacing: .02em; }
-.pw .d { color: var(--lime-ink); }
+.pw .d { font-weight: 700; }
 .pw .y { color: var(--text-2); }
 .pw .s { color: var(--text-3); }
-.tip { position: absolute; left: 14px; top: -5px; width: 8px; height: 8px; background: var(--surface-raised);
+.tip { position: absolute; left: 16px; top: -5px; width: 8px; height: 8px; background: var(--surface-raised);
   transform: rotate(45deg); }
 .reveal.above .tip { top: auto; bottom: -5px; transform: rotate(225deg); }
 `;

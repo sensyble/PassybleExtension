@@ -107,7 +107,7 @@ test('options: a plain server address goes to the desktop app; Check connection 
   assert.ok(window.document.querySelector('.row-icon svg[data-icon="monitor"]'), 'row icons');
   $('check').click();
   await flush();
-  assert.equal($('agent-status').textContent, "Passyble isn't running.");
+  assert.equal($('agent-status').textContent, "Passyble isn't running");
   assert.equal($('start').hidden, false);
   $('start').click();
   await flush();

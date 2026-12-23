@@ -48,7 +48,8 @@ export function mountNoteViewer({ body, setHeading, call, showView, onClose, sna
     setHeading(res?.title || note.title || t('popupUntitled'));
     const content = text
       ? el('pre', { class: 'note-text', id: 'note-text', tabindex: 0, 'aria-label': t('popupNoteText') }, text)
-      : el('p', { class: 'muted note-empty', id: 'note-text' }, t('popupNoteEmpty'));
+      : el('div', { class: 'empty note-empty', id: 'note-text' }, el('div', { class: 'state-icon', 'aria-hidden': 'true' }, icon('note', { size: 22 })),
+        el('p', { class: 'empty-title' }, t('popupNoteEmpty')));
     const closeBtn = el('button', { class: 'btn', type: 'button', id: 'note-close', onclick: () => close() }, t('commonClose'));
     const copyBtn = el('button', { class: 'btn primary', type: 'button', id: 'note-copy', disabled: !text,
       onclick: () => copyNote(note) }, icon('copy'), t('popupCopyNote'));

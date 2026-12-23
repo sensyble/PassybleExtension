@@ -167,7 +167,7 @@ test('browser mode, nothing syncs: the notice offers Set up sync (the setup guid
   const { $ } = await openPopup();
   $('sync-btn').click();
   await flush();
-  assert.match($('snack').textContent, /^No vault syncs yet: this vault is only in this browser\. Set up sync$/);
+  assert.match($('snack').textContent, /^No vault syncs yet: this vault is only in this browser Set up sync$/);
   $('snack').querySelector('button').click();
   await flush();
   assert.deepEqual(opened, ['chrome-extension://pass-ext/src/welcome/welcome.html#sync']);

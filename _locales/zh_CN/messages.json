@@ -36,19 +36,19 @@
     "message": "立即同步你的密码库"
   },
   "cmdUseToolbar": {
-    "message": "要继续，请点击浏览器工具栏中的 Passyble。"
+    "message": "要继续，请点击浏览器工具栏中的 Passyble"
   },
   "cmdGeneratedCopied": {
-    "message": "已复制强密码（45 秒后清除）"
+    "message": "已复制强密码，45 秒后清除"
   },
   "cmdGeneratedCopiedByApp": {
-    "message": "Passyble 已复制强密码（45 秒后清除）"
+    "message": "Passyble 已复制强密码，45 秒后清除"
   },
   "cmdGenerateCopyFailed": {
-    "message": "无法复制密码，请重试。"
+    "message": "无法复制密码，请重试"
   },
   "cmdLocked": {
-    "message": "Passyble 已锁定。"
+    "message": "Passyble 已锁定"
   },
   "syncNow": {
     "message": "立即同步"
@@ -139,7 +139,7 @@
     "message": "还没有密码库在同步。请在 Passyble 应用中设置。"
   },
   "syncNoneBrowser": {
-    "message": "还没有密码库在同步：此密码库仅在此浏览器中。"
+    "message": "还没有密码库在同步：此密码库仅在此浏览器中"
   },
   "commonCancel": {
     "message": "取消"
@@ -151,7 +151,7 @@
     "message": "撤销"
   },
   "commonDismiss": {
-    "message": "关闭"
+    "message": "忽略"
   },
   "commonClose": {
     "message": "关闭"
@@ -166,7 +166,7 @@
     "message": "密码"
   },
   "commonNoUsername": {
-    "message": "（无用户名）"
+    "message": "无用户名"
   },
   "commonPasskey": {
     "message": "通行密钥"
@@ -193,10 +193,10 @@
     "message": "在 Passyble 应用中解锁"
   },
   "commonConfirmHello": {
-    "message": "请使用 Windows Hello 确认…"
+    "message": "使用 Windows Hello 确认…"
   },
   "commonNoLoginForm": {
-    "message": "此页面上没有找到登录表单。"
+    "message": "此页面上没有找到登录表单"
   },
   "commonIdentity": {
     "message": "身份信息"
@@ -208,7 +208,7 @@
     "message": "由 Sensyble 打造"
   },
   "errAgentUnavailable": {
-    "message": "Passyble 未运行。"
+    "message": "Passyble 未运行"
   },
   "errTimeout": {
     "message": "Passyble 没有响应。请查看是否有打开的 Passyble 窗口。"
@@ -226,28 +226,28 @@
     "message": "Passyble 已锁定。请解锁后继续。"
   },
   "errUrlMismatch": {
-    "message": "该登录信息保存的是另一个网站。"
+    "message": "该登录信息保存的是另一个网站"
   },
   "errCancelled": {
-    "message": "已取消。"
+    "message": "已取消"
   },
   "errNotFound": {
-    "message": "还没有为此网站保存任何内容。"
+    "message": "还没有为此网站保存任何内容"
   },
   "errNotSupported": {
     "message": "此操作需要更新版本的 Passyble 应用。请更新 Passyble，然后重试。"
   },
   "errBadServerInput": {
-    "message": "这不是服务器地址或 pass+server:// 链接。"
+    "message": "这不是服务器地址或 pass+server:// 链接"
   },
   "errAddressNeedsUpdate": {
-    "message": "请更新 Passyble 桌面应用以通过地址添加服务器，或改为粘贴 pass+server:// 链接。"
+    "message": "请更新 Passyble 桌面应用以通过地址添加服务器，或改为粘贴 pass+server:// 链接"
   },
   "errStartFailed": {
-    "message": "请从“开始”菜单打开 Passyble。"
+    "message": "请从“开始”菜单打开 Passyble"
   },
   "errEditNeedsUpdate": {
-    "message": "请更新 Passyble 以在此处编辑登录信息。"
+    "message": "请更新 Passyble 以在此处编辑登录信息"
   },
   "errRateLimited": {
     "message": "更改过于频繁。请等待一分钟。"
@@ -259,7 +259,7 @@
     "message": "尝试次数过多。请等待一分钟后重试。"
   },
   "errUnlockNeedsUpdate": {
-    "message": "请更新 Passyble 桌面应用以在此处解锁，或在 Passyble 中解锁。"
+    "message": "请更新 Passyble 桌面应用以在此处解锁，或在 Passyble 中解锁"
   },
   "errUnlockFailed": {
     "message": "Passyble 无法解锁。请重试，或在 Passyble 应用中解锁。"
@@ -268,22 +268,22 @@
     "message": "此 Passyble 应用无法创建电子邮件别名。请选择其他选项。"
   },
   "errFormsOff": {
-    "message": "请在设置中开启“提供银行卡和地址”。"
+    "message": "请在设置中开启“提供银行卡和地址”"
   },
   "errWebPagesOnly": {
-    "message": "Passyble 只能在普通网页上使用。"
+    "message": "Passyble 只能在普通网页上使用"
   },
   "errPickInPopup": {
-    "message": "请先在 Passyble 弹出窗口中选择登录信息。"
+    "message": "请先在 Passyble 弹出窗口中选择登录信息"
   },
   "errNothingToSave": {
     "message": "此保存提示已过期。请重新登录以保存登录信息。"
   },
   "errNothingToUndo": {
-    "message": "已没有可撤销的操作。"
+    "message": "已没有可撤销的操作"
   },
   "errGenerateNotSetUp": {
-    "message": "请先在 Passyble 桌面应用中设置：打开 Passyble → 设置。"
+    "message": "请先在 Passyble 桌面应用中设置：打开 Passyble → 设置"
   },
   "errAliasRateLimited": {
     "message": "新建别名过于频繁。请等待一分钟。"
@@ -361,10 +361,10 @@
     "message": "正在加载"
   },
   "popupConnecting": {
-    "message": "正在连接 Passyble，可能需要几秒钟。"
+    "message": "正在连接 Passyble，可能需要几秒钟"
   },
   "popupStatusLocked": {
-    "message": "已锁定。点击解锁"
+    "message": "已锁定。点击解锁。"
   },
   "popupLockedTitle": {
     "message": "Passyble 已锁定"
@@ -376,16 +376,16 @@
     "message": "解锁"
   },
   "popupUseHello": {
-    "message": "使用 Windows Hello"
+    "message": "使用 Windows Hello 解锁"
   },
   "popupHelloOrPassword": {
-    "message": "请使用 Windows Hello 确认，或输入你的主密码。"
+    "message": "请使用 Windows Hello 确认，或输入你的主密码"
   },
   "popupHelloHidden": {
     "message": "没看到 Windows Hello？请查看此窗口后面，或输入你的主密码。"
   },
   "popupUnlockEmpty": {
-    "message": "请输入主密码。"
+    "message": "请输入你的主密码"
   },
   "popupUnlocking": {
     "message": "正在解锁…"
@@ -394,7 +394,7 @@
     "message": "正在等待 Passyble 窗口…"
   },
   "popupWindowOrPassword": {
-    "message": "请在 Passyble 窗口中解锁，或在此处输入你的主密码。"
+    "message": "请在 Passyble 窗口中解锁，或在此处输入你的主密码"
   },
   "popupOfflineTitle": {
     "message": "Passyble 未运行"
@@ -409,7 +409,7 @@
     "message": "正在启动 Passyble…"
   },
   "popupStartWait": {
-    "message": "这可能需要几秒钟。"
+    "message": "这可能需要几秒钟"
   },
   "popupRetry": {
     "message": "重试"
@@ -502,22 +502,22 @@
     "message": "密码库中的登录信息"
   },
   "popupCardsAndAddresses": {
-    "message": "银行卡和地址"
+    "message": "银行卡和身份信息"
   },
   "popupNothingHere": {
     "message": "这里没有可填充的内容"
   },
   "popupNoSiteMatches": {
-    "message": "此网站上没有匹配项。"
+    "message": "此网站上没有匹配项"
   },
   "popupNoSiteLogins": {
-    "message": "此网站还没有登录信息。"
+    "message": "此网站还没有登录信息"
   },
   "popupNoOtherMatches": {
-    "message": "没有其他匹配的登录信息。"
+    "message": "没有其他匹配的登录信息"
   },
   "popupSearchNeedsUpdate": {
-    "message": "请更新 Passyble 桌面应用以搜索整个密码库。"
+    "message": "请更新 Passyble 桌面应用以搜索整个密码库"
   },
   "popupLookUp": {
     "message": "查找 $SITE$",
@@ -541,7 +541,7 @@
     "message": "正在查找…"
   },
   "popupNothingForSite": {
-    "message": "没有为该网站保存任何内容。"
+    "message": "没有为该网站保存任何内容"
   },
   "popupSearchKeywordsCard": {
     "message": "card 银行卡 信用卡 卡"
@@ -550,7 +550,7 @@
     "message": "address identity 地址 身份 身份信息"
   },
   "popupUntitled": {
-    "message": "（无标题）"
+    "message": "无标题"
   },
   "popupUntitledLogin": {
     "message": "登录信息"
@@ -610,7 +610,7 @@
     }
   },
   "popupConfirmFill": {
-    "message": "请在 Passyble 应用中确认以填充。"
+    "message": "请在 Passyble 应用中确认以填充"
   },
   "popupOtpCode": {
     "message": "2FA 验证码"
@@ -628,7 +628,7 @@
     "message": "解锁后复制 2FA 验证码"
   },
   "popupOtpLockedLabel": {
-    "message": "2FA 验证码，已锁定。点击解锁并复制"
+    "message": "2FA 验证码，已锁定。点击解锁并复制。"
   },
   "popupCopyFailed": {
     "message": "无法复制"
@@ -640,31 +640,31 @@
     "message": "密码已复制"
   },
   "popupCopiedPasswordClears": {
-    "message": "密码已复制（45 秒后清除）"
+    "message": "密码已复制，45 秒后清除"
   },
   "popupCopiedOtp": {
     "message": "2FA 验证码已复制"
   },
   "popupCopiedOtpClears": {
-    "message": "2FA 验证码已复制（45 秒后清除）"
+    "message": "2FA 验证码已复制，45 秒后清除"
   },
   "popupCopiedExpiry": {
     "message": "有效期已复制"
   },
   "popupCopiedExpiryClears": {
-    "message": "有效期已复制（45 秒后清除）"
+    "message": "有效期已复制，45 秒后清除"
   },
   "popupCopiedCardNumber": {
     "message": "卡号已复制"
   },
   "popupCopiedCardNumberClears": {
-    "message": "卡号已复制（45 秒后清除）"
+    "message": "卡号已复制，45 秒后清除"
   },
   "popupCopiedSecurityCode": {
     "message": "安全码已复制"
   },
   "popupCopiedSecurityCodeClears": {
-    "message": "安全码已复制（45 秒后清除）"
+    "message": "安全码已复制，45 秒后清除"
   },
   "popupCopiedName": {
     "message": "姓名已复制"
@@ -679,10 +679,10 @@
     "message": "地址已复制"
   },
   "popupCopiedByAppPassword": {
-    "message": "Passyble 已复制密码（45 秒后清除）"
+    "message": "Passyble 已复制密码，45 秒后清除"
   },
   "popupCopiedByAppOtp": {
-    "message": "Passyble 已复制 2FA 验证码（45 秒后清除）"
+    "message": "Passyble 已复制 2FA 验证码，45 秒后清除"
   },
   "popupNotCopiedUsername": {
     "message": "用户名未复制"
@@ -700,7 +700,7 @@
     "message": "安全码未复制"
   },
   "popupCopyNeedsUpdate": {
-    "message": "请更新 Passyble 桌面应用以从搜索结果中复制。"
+    "message": "请更新 Passyble 桌面应用以从搜索结果中复制"
   },
   "popupCopyCardNumber": {
     "message": "复制卡号"
@@ -721,13 +721,13 @@
     "message": "复制安全码"
   },
   "popupCardNoNumber": {
-    "message": "这张银行卡没有卡号。"
+    "message": "这张银行卡没有卡号"
   },
   "popupCardNoSecurityCode": {
-    "message": "这张银行卡没有安全码。"
+    "message": "这张银行卡没有安全码"
   },
   "popupCardsNeedUpdate": {
-    "message": "请更新 Passyble 桌面应用以复制银行卡信息。"
+    "message": "请更新 Passyble 桌面应用以复制银行卡信息"
   },
   "popupCopyName": {
     "message": "复制姓名"
@@ -760,19 +760,19 @@
     }
   },
   "popupNoNameSaved": {
-    "message": "未保存姓名。"
+    "message": "未保存姓名"
   },
   "popupNoEmailSaved": {
-    "message": "未保存电子邮件。"
+    "message": "未保存电子邮件"
   },
   "popupNoPhoneSaved": {
-    "message": "未保存电话。"
+    "message": "未保存电话"
   },
   "popupNoAddressSaved": {
-    "message": "未保存地址。"
+    "message": "未保存地址"
   },
   "popupDeleted": {
-    "message": "已删除 $NAME$",
+    "message": "已将“$NAME$”移到回收站",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -802,7 +802,7 @@
     "message": "网站"
   },
   "editorMoreDetails": {
-    "message": "更多详情",
+    "message": "更多详细信息",
     "description": "Popup editor: the button that shows or hides a login's other websites, 2FA, notes and vault (closed for a new login)."
   },
   "editorAddWebsite": {
@@ -861,7 +861,7 @@
     "message": "登录信息操作"
   },
   "editorDelete": {
-    "message": "删除登录信息"
+    "message": "移到回收站"
   },
   "editorSaved": {
     "message": "已保存"
@@ -918,13 +918,13 @@
     "message": "添加"
   },
   "editorNoQr": {
-    "message": "此页面上没有 2FA 二维码。"
+    "message": "此页面上没有 2FA 二维码"
   },
   "editorCantReadPage": {
-    "message": "Passyble 无法读取此页面。"
+    "message": "Passyble 无法读取此页面"
   },
   "editorOpenQrPageFirst": {
-    "message": "请先打开包含二维码的页面。"
+    "message": "请先打开包含二维码的页面"
   },
   "editorTotpInvalid": {
     "message": "此 2FA 密钥无效。请检查后重试。"
@@ -951,7 +951,7 @@
     "message": "不会自动建议或填充。仍可在搜索中找到。"
   },
   "editorRuleSuggested": {
-    "message": "推荐"
+    "message": "建议"
   },
   "editorRuleBadgeHost": {
     "message": "同一主机"
@@ -1008,7 +1008,7 @@
     "message": "设备"
   },
   "serverDeviceUnnamed": {
-    "message": "（未命名）"
+    "message": "未命名"
   },
   "serverRowCertificate": {
     "message": "证书"
@@ -1057,34 +1057,34 @@
     "message": "此链接已损坏。请重新复制完整链接并粘贴到这里。"
   },
   "pairAddressEmpty": {
-    "message": "请输入你的 Passyble Server 地址，例如 pass.example.com。"
+    "message": "请输入你的 Passyble Server 地址，例如 pass.example.com"
   },
   "pairAddressTooLong": {
-    "message": "内容太长，不可能是服务器地址。"
+    "message": "内容太长，不可能是服务器地址"
   },
   "pairAddressSpaces": {
     "message": "服务器地址中没有空格。请只粘贴地址，例如 pass.example.com。"
   },
   "pairAddressScheme": {
-    "message": "服务器地址以 https:// 开头（或不带前缀），例如 https://pass.example.com。"
+    "message": "服务器地址以 https:// 开头（或不带前缀），例如 https://pass.example.com"
   },
   "pairAddressCredentials": {
-    "message": "服务器地址不能包含用户名或密码。"
+    "message": "服务器地址不能包含用户名或密码"
   },
   "pairAddressEmail": {
     "message": "这看起来像电子邮件地址。请改为粘贴服务器地址（例如 pass.example.com）。"
   },
   "pairAddressQuery": {
-    "message": "请只粘贴服务器地址，例如 pass.example.com，不要包含网址的其余部分。"
+    "message": "请只粘贴服务器地址，例如 pass.example.com，不要包含网址的其余部分"
   },
   "pairAddressInvalid": {
     "message": "这不是有效的服务器地址。请使用类似 pass.example.com 或 https://pass.example.com:8443 的地址。"
   },
   "pairInputEmpty": {
-    "message": "请粘贴你的 Passyble Server 地址或 pass+server:// 链接。"
+    "message": "请粘贴你的 Passyble Server 地址或 pass+server:// 链接"
   },
   "pairLinkEmpty": {
-    "message": "请先粘贴配对链接。"
+    "message": "请先粘贴配对链接"
   },
   "pairLinkTooLong": {
     "message": "内容太长，不可能是 Passyble Server 链接。请只复制链接，然后重试。"
@@ -1237,13 +1237,13 @@
     "message": "点击“更改”，然后按下新的按键。按 Esc 取消，按 Backspace 删除快捷键。"
   },
   "optionsShortcutNeedsModifier": {
-    "message": "按住 Ctrl 或 Alt（Mac 上为 Command、Option 或 Control），再按一个字母、数字或功能键。"
+    "message": "按住 Ctrl 或 Alt（Mac 上为 Command、Option 或 Control），再按一个字母、数字或功能键"
   },
   "optionsShortcutBadKey": {
     "message": "此键不能用作快捷键。请使用字母、数字或功能键。"
   },
   "optionsShortcutRefused": {
-    "message": "Firefox 未接受该快捷键，它可能已被占用。"
+    "message": "Firefox 未接受该快捷键，它可能已被占用"
   },
   "optionsAbout": {
     "message": "关于"
@@ -1370,13 +1370,13 @@
     "message": "正在加载…"
   },
   "menuNoLogins": {
-    "message": "此网站没有登录信息。"
+    "message": "此网站没有登录信息"
   },
   "menuNoMatches": {
-    "message": "没有匹配的登录信息。"
+    "message": "没有匹配的登录信息"
   },
   "menuLocked": {
-    "message": "Passyble 已锁定。"
+    "message": "Passyble 已锁定"
   },
   "menuUnlock": {
     "message": "解锁 Passyble"
@@ -1388,7 +1388,7 @@
     "message": "输入主密码"
   },
   "menuUnlockToFill": {
-    "message": "请解锁 Passyble 以填充 $NAME$。",
+    "message": "请解锁 Passyble 以填充 $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1397,7 +1397,7 @@
     }
   },
   "menuUnlockToFillOtp": {
-    "message": "请解锁 Passyble 以填充 $NAME$ 的 2FA 验证码。",
+    "message": "请解锁 Passyble 以填充 $NAME$ 的 2FA 验证码",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1406,13 +1406,13 @@
     }
   },
   "menuUnlockToSee": {
-    "message": "请解锁 Passyble 以查看你的登录信息。"
+    "message": "请解锁 Passyble 以查看你的登录信息"
   },
   "menuUnlockingInApp": {
-    "message": "在 Passyble 应用中解锁…"
+    "message": "在 Passyble 应用中解锁"
   },
   "menuHelloCancelled": {
-    "message": "Windows Hello 已取消。"
+    "message": "Windows Hello 已取消"
   },
   "menuUsePassword": {
     "message": "改用主密码"
@@ -1448,13 +1448,13 @@
     "message": "Passyble · 地址 · 已锁定"
   },
   "menuNoCards": {
-    "message": "Passyble 中没有银行卡。"
+    "message": "Passyble 中没有银行卡"
   },
   "menuNoAddresses": {
-    "message": "Passyble 中没有地址。"
+    "message": "Passyble 中没有地址"
   },
   "menuNoOtp": {
-    "message": "此网站没有 2FA 验证码。"
+    "message": "此网站没有 2FA 验证码"
   },
   "menuFillOtp": {
     "message": "填充 2FA 验证码"
@@ -1526,7 +1526,7 @@
     "message": "保存到"
   },
   "passkeySaveNewLogin": {
-    "message": "新登录信息"
+    "message": "新建登录信息"
   },
   "passkeySaveLoginUser": {
     "message": "$TITLE$ · $USERNAME$",
@@ -1590,10 +1590,10 @@
     "message": "Passyble 无法在此处响应"
   },
   "passkeyNeedsVerification": {
-    "message": "此网站要求使用 Windows Hello，但 Passyble 目前无法使用。"
+    "message": "此网站要求使用 Windows Hello，但 Passyble 目前无法使用"
   },
   "menuUnlockToSignIn": {
-    "message": "请解锁 Passyble 以 $ACCOUNT$ 身份登录。",
+    "message": "请解锁 Passyble 以 $ACCOUNT$ 身份登录",
     "placeholders": {
       "account": {
         "content": "$1",
@@ -1692,10 +1692,10 @@
     "message": "完成"
   },
   "genNoteNoSymbols": {
-    "message": "此网站不接受特殊字符。"
+    "message": "此网站不接受特殊字符"
   },
   "genNoteMaxLength_other": {
-    "message": "此网站最多允许 $COUNT$ 个字符。",
+    "message": "此网站最多允许 $COUNT$ 个字符",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1704,7 +1704,7 @@
     }
   },
   "genNoteMinLength_other": {
-    "message": "此网站至少需要 $COUNT$ 个字符。",
+    "message": "此网站至少需要 $COUNT$ 个字符",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1713,10 +1713,10 @@
     }
   },
   "genNotePassphraseTooLong": {
-    "message": "密码短语超出此网站的长度限制，因此生成的是密码。"
+    "message": "密码短语超出此网站的长度限制，因此生成的是密码"
   },
   "genNoteLettersDigits": {
-    "message": "未开启任何字符类型时，将使用字母和数字。"
+    "message": "未开启任何字符类型时，将使用字母和数字"
   },
   "menuPasswordStrength_other": {
     "message": "$STRENGTH$ · $COUNT$ 个字符",
@@ -1732,10 +1732,10 @@
     }
   },
   "menuNotRunningGenerate": {
-    "message": "提交前请启动 Passyble 以保存它。"
+    "message": "提交前请启动 Passyble 以保存它"
   },
   "menuFormsNeedUpdate": {
-    "message": "请更新 Passyble 以填充银行卡和地址。"
+    "message": "请更新 Passyble 以填充银行卡和地址"
   },
   "menuFormChanged": {
     "message": "表单已变化。请重新选择。"
@@ -1753,7 +1753,7 @@
     "message": "弱"
   },
   "noticeNoOtp": {
-    "message": "此网站没有保存 2FA 验证码。"
+    "message": "此网站没有保存 2FA 验证码"
   },
   "toastOtpTitle": {
     "message": "2FA 验证码 · $NAME$",
@@ -1774,7 +1774,7 @@
     "message": "已复制"
   },
   "toastCopyFailed": {
-    "message": "复制失败"
+    "message": "无法复制"
   },
   "toastShowDesktop": {
     "message": "在桌面应用中显示"
@@ -1783,7 +1783,7 @@
     "message": "在 Passyble 桌面应用中显示"
   },
   "toastShownDesktop": {
-    "message": "已在 Passyble 桌面应用中显示。"
+    "message": "已在 Passyble 桌面应用中显示"
   },
   "toastSecondsLeft_other": {
     "message": "剩余 $COUNT$ 秒",
@@ -1822,16 +1822,16 @@
     "message": "已在 Passyble 中更新"
   },
   "toastDraftChangeDetail": {
-    "message": "在你提交更改之前，会保留为单独的登录信息。"
+    "message": "在你提交更改之前，会保留为单独的登录信息"
   },
   "toastDraftRemoved": {
-    "message": "已从 Passyble 中移除。"
+    "message": "已从 Passyble 中移除"
   },
   "toastAutoUpdated": {
     "message": "已在 Passyble 中更新密码"
   },
   "toastAutoRestored": {
-    "message": "已恢复之前的密码。"
+    "message": "已恢复之前的密码"
   },
   "bannerSave": {
     "message": "要将登录信息保存到 Passyble 吗？"
@@ -1877,16 +1877,16 @@
     "message": "正在保存…"
   },
   "bannerSaved": {
-    "message": "已保存到 Passyble。"
+    "message": "已保存到 Passyble"
   },
   "bannerPasswordUpdated": {
-    "message": "密码已更新。"
+    "message": "密码已更新"
   },
   "bannerUsernameUpdated": {
-    "message": "用户名已更新。"
+    "message": "用户名已更新"
   },
   "bannerAlreadySaved": {
-    "message": "已保存过。"
+    "message": "已保存过"
   },
   "bannerSaveFailed": {
     "message": "无法保存。$ERROR$",
@@ -1898,7 +1898,7 @@
     }
   },
   "bannerNeverDone": {
-    "message": "此网站不再提示。"
+    "message": "此网站不再提示"
   },
   "bannerNeverFailed": {
     "message": "无法保存该设置。$ERROR$",
@@ -1913,25 +1913,25 @@
     "message": "银行卡"
   },
   "cardsBadge": {
-    "message": "卡"
+    "message": "银行卡"
   },
   "browserAutofillOff": {
-    "message": "已关闭浏览器自动填充。"
+    "message": "已关闭浏览器自动填充"
   },
   "browserAutofillBack": {
-    "message": "浏览器自动填充已重新开启。"
+    "message": "浏览器自动填充已重新开启"
   },
   "issueListLabel": {
     "message": "密码检查"
   },
   "issueCommon": {
-    "message": "这是最常见的密码之一。"
+    "message": "这是最常见的密码之一"
   },
   "issueWeak": {
-    "message": "此密码容易被猜到。"
+    "message": "此密码很容易被猜到"
   },
   "issueReused_other": {
-    "message": "你在另外 $COUNT$ 个登录信息中使用了此密码。",
+    "message": "你在另外 $COUNT$ 个登录信息中使用了此密码",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1940,16 +1940,16 @@
     }
   },
   "issueUsedBefore": {
-    "message": "你以前在此登录信息中用过这个密码。"
+    "message": "你以前在此登录信息中用过这个密码"
   },
   "issueContainsUsername": {
-    "message": "此密码包含你的用户名。"
+    "message": "此密码包含你的用户名"
   },
   "issueContainsSite": {
-    "message": "此密码包含网站名称。"
+    "message": "此密码包含网站名称"
   },
   "issueShort": {
-    "message": "太短：至少使用 $MIN$ 个字符。",
+    "message": "太短：至少使用 $MIN$ 个字符",
     "placeholders": {
       "min": {
         "content": "$1",
@@ -1964,16 +1964,16 @@
     "message": "强"
   },
   "errNoVault": {
-    "message": "此浏览器中还没有密码库。"
+    "message": "此浏览器中还没有密码库"
   },
   "errVerificationRequired": {
-    "message": "请用主密码确认是你本人，然后重试。"
+    "message": "请用主密码确认是你本人，然后重试"
   },
   "errPasskeysNeedApp": {
-    "message": "目前通行密钥需要 Passyble 应用。"
+    "message": "目前通行密钥需要 Passyble 应用"
   },
   "errBackupFirst": {
-    "message": "请先下载一份副本。"
+    "message": "请先下载一份副本"
   },
   "popupUseBrowserVault": {
     "message": "在此浏览器中保存密码库"
@@ -1991,13 +1991,13 @@
     "message": "填充"
   },
   "popupDismiss": {
-    "message": "关闭"
+    "message": "忽略"
   },
   "popupStatusLockedBrowser": {
-    "message": "已锁定（此浏览器中的密码库）。点击解锁"
+    "message": "已锁定（此浏览器中的密码库）。点击解锁。"
   },
   "popupVerifyTitle": {
-    "message": "确认是你本人"
+    "message": "确认是你本人操作"
   },
   "popupCardConfirmTitle": {
     "message": "填充这张卡？"
@@ -2141,7 +2141,7 @@
     "message": "改为在此浏览器中保存密码库"
   },
   "vaultMasterTooShort": {
-    "message": "至少使用 $MIN$ 个字符。",
+    "message": "至少使用 $MIN$ 个字符",
     "placeholders": {
       "min": {
         "content": "$1",
@@ -2153,16 +2153,16 @@
     "message": "这是最常见的密码之一。请换一个。"
   },
   "vaultMasterContainsName": {
-    "message": "不要包含你的电子邮件地址、用户名和密码库名称。"
+    "message": "不要包含你的电子邮件地址、用户名或密码库名称"
   },
   "vaultMasterPattern": {
-    "message": "避免重复字符、abcd 或 1234 这样的序列，以及 qwerty 这样的键盘连续键。"
+    "message": "避免重复字符、abcd 或 1234 这样的序列以及 qwerty 这样的键盘排列"
   },
   "vaultMasterGuessable": {
-    "message": "太容易被猜到。请添加更多单词或随机字符：四个或更多互不相关的单词效果很好。"
+    "message": "太容易被猜到。请加入更多单词或随机字符：四个或更多互不相关的单词效果很好。"
   },
   "vaultMasterStrongEnough": {
-    "message": "$STRENGTH$：作为主密码已足够强。",
+    "message": "$STRENGTH$：作为主密码已足够强",
     "placeholders": {
       "strength": {
         "content": "$1",
@@ -2177,7 +2177,7 @@
     "message": "强"
   },
   "welcomePasswordsDiffer": {
-    "message": "两次输入的密码不一致，请重新输入。"
+    "message": "两次输入的密码不一致。请重新输入。"
   },
   "welcomeCreating": {
     "message": "正在创建你的密码库…"
@@ -2186,10 +2186,10 @@
     "message": "此浏览器中已有一个密码库。请使用它，或先在设置中删除它。"
   },
   "welcomePickFile": {
-    "message": "请先选择一个密码库文件。"
+    "message": "请先选择一个密码库文件"
   },
   "welcomeNotVaultFile": {
-    "message": "这不是 Passyble 密码库文件。"
+    "message": "这不是 Passyble 密码库文件"
   },
   "optionsVaultModeHeading": {
     "message": "密码库"
@@ -2219,7 +2219,7 @@
     "message": "电脑锁定时锁定"
   },
   "optionsVerifyEachFill": {
-    "message": "每次填充前确认"
+    "message": "每次填充都需确认"
   },
   "optionsVerifyEachFillDetails": {
     "message": "每次都要求输入主密码。"
@@ -2288,10 +2288,10 @@
     }
   },
   "accountSignInFailed": {
-    "message": "无法登录，请重试。"
+    "message": "无法登录，请重试"
   },
   "accountCloudSoon": {
-    "message": "Passyble Cloud 存储即将推出。"
+    "message": "Passyble Cloud 存储即将推出"
   },
   "accountUseDrive": {
     "message": "使用 Google 云端硬盘"
@@ -2334,7 +2334,7 @@
     "message": "下载副本"
   },
   "vaultCopySaved": {
-    "message": "副本已保存。"
+    "message": "副本已保存"
   },
   "popupLockedText": {
     "message": "解锁后即可在此网站上填充你的登录信息。"
@@ -2551,7 +2551,7 @@
     "message": "在你更新之前，Passyble 扩展为只读状态。你仍可查看和复制你的密码。"
   },
   "updateAvailable": {
-    "message": "Passyble 有新版本可用。"
+    "message": "Passyble 有新版本可用"
   },
   "updateChecking": {
     "message": "正在检查更新…"
@@ -2560,13 +2560,13 @@
     "message": "正在安装更新…"
   },
   "updateSearchHint": {
-    "message": "至少输入 2 个字符以查找登录信息。"
+    "message": "至少输入 2 个字符以查找登录信息"
   },
   "errAppUpdateRequired": {
-    "message": "请更新 Passyble 应用以继续填充。"
+    "message": "请更新 Passyble 应用以继续填充"
   },
   "errExtensionUpdateRequired": {
-    "message": "请更新 Passyble 扩展以继续填充。"
+    "message": "请更新 Passyble 扩展以继续填充"
   },
   "driveSyncTitle": {
     "message": "Google Drive 同步"
@@ -2596,10 +2596,10 @@
     "message": "这台电脑上已有 Passyble 应用。请使用它，然后在应用中开启 Google Drive。"
   },
   "driveAppMissing": {
-    "message": "这台电脑上还没有 Passyble 应用。"
+    "message": "这台电脑上还没有 Passyble 应用"
   },
   "driveTurnOnInApp": {
-    "message": "如需 Google Drive 同步，请在 Passyble 应用中打开“设置”，再进入“同步”，然后开启 Google Drive。"
+    "message": "如需 Google Drive 同步，请在 Passyble 应用中打开“设置 → 同步”，然后开启 Google Drive。"
   },
   "welcomeChoiceCreate": {
     "message": "在此浏览器中创建密码库"
@@ -2632,10 +2632,10 @@
     "message": "这是什么意思"
   },
   "errReadOnly": {
-    "message": "你可以使用此密码库中的登录信息，但不能更改。"
+    "message": "你可以使用此密码库中的登录信息，但无法更改"
   },
   "errFillOnly": {
-    "message": "此登录信息可以填写，但不能显示或复制。"
+    "message": "此登录信息可以填充，但无法显示或复制"
   },
   "bannerSaveIn": {
     "message": "保存到"
@@ -2772,13 +2772,13 @@
     }
   },
   "teamsFillOnly": {
-    "message": "仅填写"
+    "message": "仅填充"
   },
   "teamsOpenInPassyble": {
     "message": "在 Passyble 中打开"
   },
   "teamsNeedsUpdate": {
-    "message": "请更新 Passyble 应用，以便从这里打开团队和家庭。"
+    "message": "请更新 Passyble 应用，以便从这里打开团队和家庭"
   },
   "teamsLineErrors_other": {
     "message": "$COUNT$ 个无法打开",
@@ -2817,13 +2817,13 @@
     "message": "可查看"
   },
   "teamsRoleFill": {
-    "message": "可填写"
+    "message": "可填充"
   },
   "teamsErrNoKeyset": {
     "message": "请先在 Passyble 应用中设置共享"
   },
   "teamsErrNotMember": {
-    "message": "你已无权访问"
+    "message": "你已不再拥有访问权限"
   },
   "teamsErrKeysMismatch": {
     "message": "是用你账户的其他密钥共享的"
@@ -2838,19 +2838,19 @@
     "message": "你的角色不允许更改"
   },
   "teamsErrSubscriptionInactive": {
-    "message": "只读：套餐未生效"
+    "message": "只读：套餐未激活"
   },
   "teamsErrAccountSuspended": {
     "message": "你的账户已被停用"
   },
   "teamsErrNetwork": {
-    "message": "无法连接服务器"
+    "message": "无法连接到服务器"
   },
   "teamsErrInternal": {
     "message": "无法打开此密码库"
   },
   "teamsErrVaultLimit": {
-    "message": "你的套餐无法在 Passyble Cloud 上托管更多密码库。可使用 Google Drive、WebDAV 或文件夹来存放更多，或更换套餐。"
+    "message": "你的套餐不能再在 Passyble Cloud 上托管更多密码库。请使用 Google Drive、WebDAV 或文件夹来存放更多，或更换套餐。"
   },
   "teamsOpenConsole": {
     "message": "在网站上管理"
@@ -2913,7 +2913,7 @@
     }
   },
   "teamsLeftOut": {
-    "message": "请先与 $PERSON$ 核对指纹，再授予访问权限。",
+    "message": "请先与 $PERSON$ 核对指纹，再授予访问权限",
     "placeholders": {
       "person": {
         "content": "$1",
@@ -2966,6 +2966,74 @@
       }
     }
   },
+  "teamsNotices": {
+    "message": "共享密码库通知",
+    "description": "Accessible name of the popup's list of notices about shared vaults (browser mode)."
+  },
+  "teamsNoticeTitle": {
+    "message": "$VAULT$ 的更改",
+    "description": "Popup notice title: something changed in a shared vault. $VAULT$ is its name.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeReapplied_other": {
+    "message": "你的 $COUNT$ 项更改已重新应用",
+    "description": "Line under Changes to a shared vault: the user's own member changes, lost to somebody else's change at the same time, were made again. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeDropped_other": {
+    "message": "$COUNT$ 项更改无法应用",
+    "description": "Line under Changes to a shared vault: the user's own member changes no longer made sense after somebody else's, so they were dropped. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeRotated": {
+    "message": "一位管理者离开后，此密码库已更换新密钥",
+    "description": "Line under Changes to a shared vault: a manager left, so the vault's key was replaced."
+  },
+  "teamsNoticeLostAccess_other": {
+    "message": "$COUNT$ 位成员失去了访问权限。请他们打开一次最新版本的 Passyble，之后管理者的 Passyble 会自动授予他们访问权限。",
+    "description": "Line under Changes to a shared vault: members who can't open the vault since it got a new key. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeUnsigned_other": {
+    "message": "$COUNT$ 位成员目前可能仍可打开此密码库，但其新密钥尚未确认。他们需要打开一次 Passyble，否则下次成员变更时将失去访问权限。",
+    "description": "Line under Changes to a shared vault: members whose new key isn't confirmed in the members list yet. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeKeyFailed": {
+    "message": "一位已离开 $VAULT$ 的管理者仍持有其密钥，Passyble 未能更换密钥。每次保存时都会重试。在此之前，对方可能仍能读取你添加的内容。目前请勿添加任何机密内容。如果此密码库还有其他管理者，请他们打开 Passyble。",
+    "description": "Popup notice line: the shared vault $VAULT$ still has the key somebody who left knows. Security text.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
   "teamsLineHeld_other": {
     "message": "$COUNT$ 个已暂停",
     "placeholders": {
@@ -3003,19 +3071,19 @@
     "message": "生成"
   },
   "qaGenerateTitle": {
-    "message": "生成强密码"
+    "message": "生成密码"
   },
   "qaNoQr": {
     "message": "此页面上看不到二维码。请滚动页面让它显示出来，然后重试。"
   },
   "qaNotAuthenticator": {
-    "message": "此二维码不是用于身份验证器应用的。"
+    "message": "此二维码不是用于身份验证器应用的"
   },
   "qaMigration": {
     "message": "此二维码是 Google Authenticator 的导出数据。请在 Passyble 应用中导入。"
   },
   "qaHotp": {
-    "message": "此二维码用于基于计数器的验证码（HOTP），Passyble 不支持。"
+    "message": "此二维码用于基于计数器的验证码（HOTP），Passyble 不支持"
   },
   "qaInvalidQr": {
     "message": "无法读取此 2FA 二维码。请改用密钥添加验证码。"
@@ -3105,10 +3173,10 @@
     "message": "笔记已保存"
   },
   "qaNoteNeedsUpdate": {
-    "message": "请更新 Passyble 以在此处添加笔记。"
+    "message": "请更新 Passyble 以在此处添加笔记"
   },
   "qaGenerateHeading": {
-    "message": "生成密码"
+    "message": "密码生成器"
   },
   "qaGeneratedLabel": {
     "message": "生成的密码"
@@ -3204,16 +3272,16 @@
     "message": "要更新银行卡有效期吗？"
   },
   "cardBannerSaved": {
-    "message": "银行卡已保存到 Passyble。"
+    "message": "银行卡已保存到 Passyble"
   },
   "cardBannerUpdated": {
-    "message": "银行卡有效期已更新。"
+    "message": "银行卡有效期已更新"
   },
   "cardBannerNoCode": {
     "message": "不会保存安全码。你可以在 Passyble 中把它添加到这张卡。"
   },
   "cardBannerNeverDone": {
-    "message": "此网站不再提示保存银行卡。"
+    "message": "此网站不再提示保存银行卡"
   },
   "cardBannerEditFrameTitle": {
     "message": "Passyble 银行卡信息"
@@ -3228,7 +3296,7 @@
     "message": "MM/YY"
   },
   "cardEditExpiryHint": {
-    "message": "请使用 MM/YY 格式，例如 04/29。"
+    "message": "请使用 MM/YY 格式，例如 04/29"
   },
   "cardEditTitle": {
     "message": "标题"
@@ -3246,7 +3314,7 @@
     "message": "Passyble 密码"
   },
   "popupUnlockEmptyAccount": {
-    "message": "请输入你的 Passyble 密码。"
+    "message": "请输入你的 Passyble 密码"
   },
   "accountEmailAddress": {
     "message": "电子邮件地址"
@@ -3255,7 +3323,7 @@
     "message": "秘密密钥"
   },
   "accountSecretKeyPlaceholder": {
-    "message": "秘密密钥（P1-...）"
+    "message": "秘密密钥（P1-XXXXX）"
   },
   "accountSecretKeyHint": {
     "message": "在此浏览器中只需输入一次。它在你的紧急工具包中。"
@@ -3306,7 +3374,7 @@
     "message": "请在你的另一台设备上输入此代码。"
   },
   "accountApproveCheckHint": {
-    "message": "请检查你的另一台设备在“设置”的“Passyble 密码”中是否显示此指纹。"
+    "message": "请检查你的另一台设备在“设置 → Passyble 密码”中是否显示此指纹。"
   },
   "accountApproveFingerprintLabel": {
     "message": "账户密钥指纹"
@@ -3330,7 +3398,7 @@
     "message": "此浏览器已获批准。你的 Passyble 密码现在可以在这里打开你关联的密码库。"
   },
   "accountApproveDoneUnlocked": {
-    "message": "此浏览器已获批准，你在此浏览器中的密码库已解锁。"
+    "message": "此浏览器已获批准，你在此浏览器中的密码库已解锁"
   },
   "accountApproveDenied": {
     "message": "你的另一台设备拒绝了请求。如果这是误操作，请重新开始。"
@@ -3351,13 +3419,13 @@
     "message": "在这里登录，或从另一台设备批准此浏览器。"
   },
   "errWrongAccountPassword": {
-    "message": "Passyble 密码或秘密密钥错误。大写锁定是否已开启？"
+    "message": "Passyble 密码或秘密密钥错误。请检查大写锁定状态后重试。"
   },
   "errPasswordLimited": {
     "message": "密码错误次数过多。请稍等片刻后重试。"
   },
   "errAccountKeysOff": {
-    "message": "Passyble 密码暂不可用。"
+    "message": "Passyble 密码暂不可用"
   },
   "errNoAccountPassword": {
     "message": "此账户还没有 Passyble 密码。请在 Passyble 应用中设置。"
@@ -3369,7 +3437,7 @@
     "message": "无法连接到你的 Passyble 账户。请检查网络连接后重试。"
   },
   "errAccountSignedOut": {
-    "message": "请先登录你的 Passyble 账户。"
+    "message": "请先登录你的 Passyble 账户"
   },
   "errBadSecretKey": {
     "message": "这不是秘密密钥。请从你的紧急工具包中复制：它以 P1 开头。"
@@ -3378,10 +3446,10 @@
     "message": "请在此浏览器中输入一次你的秘密密钥。它在你的紧急工具包中。"
   },
   "errEmailNeeded": {
-    "message": "请输入你账户的电子邮件地址。"
+    "message": "请输入你账户的电子邮件地址"
   },
   "errOtherAccount": {
-    "message": "此密码属于另一个 Passyble 账户，而不是此密码库所关联的账户。"
+    "message": "此密码属于另一个 Passyble 账户，而不是此密码库所关联的账户"
   },
   "errOtherAccountKey": {
     "message": "此密码库关联的是你账户的旧密钥。请在 Passyble 应用中打开它一次。"
@@ -3396,10 +3464,10 @@
     "message": "相关网站"
   },
   "menuSearchPassyble": {
-    "message": "在 Passyble 中搜索…"
+    "message": "在 Passyble 中搜索"
   },
   "menuSearchUseToolbar": {
-    "message": "要搜索密码库，请点击浏览器工具栏中的 Passyble。"
+    "message": "要搜索密码库，请点击浏览器工具栏中的 Passyble"
   },
   "commonNoLoginsFor": {
     "message": "$SITE$ 没有登录信息",
@@ -3450,7 +3518,7 @@
     "message": "添加后，下次会在此处直接填写，无需确认。保存副本则让两者保持独立。"
   },
   "crossAdded": {
-    "message": "已将 $SITE$ 添加到 $TITLE$。",
+    "message": "已将 $SITE$ 添加到 $TITLE$",
     "placeholders": {
       "site": {
         "content": "$1",
@@ -3463,7 +3531,7 @@
     }
   },
   "crossCopied": {
-    "message": "副本已保存到 Passyble。"
+    "message": "副本已保存到 Passyble"
   },
   "crossLookalike": {
     "message": "$HOST$ 不是 $SITE$，只是地址看起来很像。只有在信任此网站时才添加。",
@@ -3529,10 +3597,10 @@
     "message": "另存为新登录信息"
   },
   "changedUpdated": {
-    "message": "已在 Passyble 中更新登录信息。"
+    "message": "已在 Passyble 中更新登录信息"
   },
   "changedSavedNew": {
-    "message": "已另存为新登录信息。"
+    "message": "已另存为新登录信息"
   },
   "popupTypeFilter": {
     "message": "按类型筛选",
@@ -3551,7 +3619,7 @@
     "description": "Popup, type filter chip: only payment cards."
   },
   "popupTypeAddresses": {
-    "message": "地址",
+    "message": "身份信息",
     "description": "Popup, type filter chip: only addresses (identities)."
   },
   "popupTypeFavorites": {
@@ -3603,11 +3671,11 @@
     "description": "Notice after copying a secure note's text."
   },
   "popupCopiedNoteClears": {
-    "message": "笔记已复制（45 秒后清除）",
+    "message": "笔记已复制，45 秒后清除",
     "description": "Notice after copying a secure note's text; the clipboard is cleared after 45 seconds."
   },
   "popupNoteEmpty": {
-    "message": "此笔记为空。",
+    "message": "此笔记为空",
     "description": "Popup: a secure note without text (in its viewer, or after Copy)."
   },
   "popupNoteText": {
@@ -3615,7 +3683,7 @@
     "description": "Popup: accessible name of a secure note's text in its viewer."
   },
   "popupNoFilterMatches": {
-    "message": "这里没有此类内容。",
+    "message": "这里没有此类内容",
     "description": "Popup: empty state when the type filter chosen leaves nothing to show."
   },
   "ctxSaveSelection": {
@@ -3658,7 +3726,7 @@
     "message": "还没有笔记。请将其保存为新笔记。"
   },
   "clipNoMatch": {
-    "message": "没有匹配的笔记。"
+    "message": "没有匹配的笔记"
   },
   "clipViewOnly": {
     "message": "你无法更改此笔记"
@@ -3667,16 +3735,16 @@
     "message": "解锁后即可将所选内容添加到笔记。"
   },
   "clipAppendNeedsUpdate": {
-    "message": "请更新 Passyble 应用以添加到笔记。"
+    "message": "请更新 Passyble 应用以添加到笔记"
   },
   "clipNeedsUpdate": {
-    "message": "请更新 Passyble 应用以从浏览器保存笔记。"
+    "message": "请更新 Passyble 应用以从浏览器保存笔记"
   },
   "clipGone": {
     "message": "此所选内容已不存在。请重新选择文本并右键点击。"
   },
   "clipTooLong": {
-    "message": "所选内容太长，无法放入笔记。"
+    "message": "所选内容太长，无法放入笔记"
   },
   "clipNoteFull": {
     "message": "该笔记已满。请将所选内容保存为新笔记。"
@@ -3691,7 +3759,7 @@
     "message": "保留此副本"
   },
   "quarantineDelete": {
-    "message": "删除"
+    "message": "移到回收站"
   },
   "quarantineChanged": {
     "message": "此副本已更改。保留之前请再检查一遍。"
@@ -3700,7 +3768,7 @@
     "message": "已保留副本"
   },
   "quarantineDeleted": {
-    "message": "已删除副本"
+    "message": "副本已移至回收站"
   },
   "quarantineReviewInApp": {
     "message": "在 Passyble 中检查"
@@ -3709,7 +3777,7 @@
     "message": "检查"
   },
   "quarantineGone": {
-    "message": "此副本已不再等待检查。"
+    "message": "此副本已不再等待检查"
   },
   "httpAuthHeading": {
     "message": "登录此网站"
@@ -4063,7 +4131,7 @@
     "message": "此密钥受密码短语保护。输入密码短语以导入密钥。"
   },
   "typedSshWrongPassphrase": {
-    "message": "此密码短语无法打开该密钥。"
+    "message": "此密码短语无法打开该密钥"
   },
   "typedSshInvalid": {
     "message": "Passyble 无法读取此 SSH 密钥。请粘贴完整的私钥，从 BEGIN 行到 END 行。"
@@ -4123,7 +4191,7 @@
     }
   },
   "typedCopiedClears": {
-    "message": "已复制$FIELD$(45 秒后清除)",
+    "message": "$FIELD$已复制，45 秒后清除",
     "placeholders": {
       "field": {
         "content": "$1",
@@ -4135,10 +4203,10 @@
     "message": "请在 Passyble 应用中编辑此项目。"
   },
   "typedDelete": {
-    "message": "删除项目"
+    "message": "移到回收站"
   },
   "typedDeleteConfirm": {
-    "message": "删除 $TITLE$？此处无法撤销。",
+    "message": "将“$TITLE$”移至回收站？此处无法撤销。",
     "placeholders": {
       "title": {
         "content": "$1",
@@ -4147,7 +4215,7 @@
     }
   },
   "typedTitleNeeded": {
-    "message": "请输入标题。"
+    "message": "请输入标题"
   },
   "typedAttachments_other": {
     "message": "已附加 $COUNT$ 个文件",
@@ -4237,13 +4305,13 @@
     "message": "无法读取该文件。请重试。"
   },
   "typedFilesNone": {
-    "message": "此项目没有文件。"
+    "message": "此项目没有文件"
   },
   "typedFilesBrowserNote": {
-    "message": "文件可从 Passyble 应用下载。此浏览器中的保管库只显示数量。"
+    "message": "文件可从 Passyble 应用下载。此浏览器中的密码库只显示数量。"
   },
   "typedFilesOldApp": {
-    "message": "请更新 Passyble 应用,以便在此处打开文件。"
+    "message": "请更新 Passyble 应用,以便在此处打开文件"
   },
   "accountApproveOlder": {
     "message": "由旧版 Passyble 批准。请更新它以获得抗量子保护。"
@@ -4269,6 +4337,396 @@
       "person": {
         "content": "$1",
         "example": "alex@example.com"
+      }
+    }
+  },
+  "teamsNoticeKeyFailedNamed": {
+    "message": "$PERSON$ 已离开 $VAULT$，但仍持有其密钥，Passyble 未能更换密钥。每次保存时都会重试。在此之前，$PERSON$ 可能仍能读取你添加的内容。目前请勿添加任何机密内容。如果此密码库还有其他管理者，请他们打开 Passyble。",
+    "description": "As teamsNoticeKeyFailed, with the e-mail address of who left.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyTitle": {
+    "message": "收到 $VAULT$ 的较旧副本",
+    "description": "Popup notice title: the server offered an older copy of a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopySub": {
+    "message": "在你检查之前不会打开",
+    "description": "Under teamsOldCopyTitle."
+  },
+  "teamsOldCopyOpenTitle": {
+    "message": "$VAULT$ 的较旧副本",
+    "description": "Title of the view about the older copy.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyText": {
+    "message": "此副本比此浏览器上已有的更旧。原因可能是恢复了备份，也可能是有人在隐藏更改。",
+    "description": "First text of that view."
+  },
+  "teamsOldCopyBehind_other": {
+    "message": "比此浏览器所知的状态旧 $COUNT$ 次更改",
+    "description": "How much older the copy is.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsOldCopyBehindUnknown": {
+    "message": "此浏览器无法判断它旧了多少",
+    "description": "Instead of teamsOldCopyBehind."
+  },
+  "teamsOldCopyWritten": {
+    "message": "文件显示保存于 $DATE$。此日期未经任何人确认。",
+    "description": "When the copy was saved, by its own word.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 1, 2026"
+      }
+    }
+  },
+  "teamsOldCopyNotAccepted": {
+    "message": "你的任何设备此前都未接受过此成员列表。继续之前，请通过电话或当面与 $PERSON$ 核对指纹。",
+    "description": "Security warning: $PERSON$ signed the list of members.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyKeyReplaced": {
+    "message": "此副本生成后，密码库已更换新密钥。已离开但仍持有旧密钥的人可能更改了此副本中的内容，例如密码或网站。使用其中任何内容前，请先向其他成员核实。",
+    "description": "Security warning about the items in the older copy."
+  },
+  "teamsOldCopySignedBy": {
+    "message": "成员列表由 $PERSON$ 签署，指纹",
+    "description": "Label over a fingerprint.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyOpen": {
+    "message": "以只读方式打开",
+    "description": "Button of that view."
+  },
+  "teamsOldCopyOpenSub": {
+    "message": "你可以查看内容。其中内容无法更改，也不会上传任何内容。",
+    "description": "What teamsOldCopyOpen does."
+  },
+  "teamsOldCopyMakeSub": {
+    "message": "由你决定谁保留访问权限。之后，密码库将以此副本的内容重新供所有人使用。",
+    "description": "What teamsNewKeyMake does with an older copy."
+  },
+  "teamsOldCopyOpened": {
+    "message": "$VAULT$ 已以只读方式打开",
+    "description": "Shown after teamsOldCopyOpen.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyMembers": {
+    "message": "请逐一决定。此浏览器无法判断此副本生成后谁被移除，因此列表中可能有人已失去访问权限。被你排除的人永远不会获得新密钥。",
+    "description": "Over the members to decide about."
+  },
+  "teamsOldCopyChoose": {
+    "message": "选择",
+    "description": "Empty choice for a member."
+  },
+  "teamsOldCopyKeep": {
+    "message": "保留访问权限",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyRemove": {
+    "message": "失去访问权限",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyAccessOf": {
+    "message": "$PERSON$ 的访问权限",
+    "description": "Accessible name of that choice.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyChange": {
+    "message": "你的更改将一并应用：$CHANGE$",
+    "description": "A change to the members this person made earlier.",
+    "placeholders": {
+      "change": {
+        "content": "$1",
+        "example": "Remove bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyUndecided": {
+    "message": "请先对每个人做出决定",
+    "description": "Said when a member has no choice yet."
+  },
+  "teamsOldCopyCompareFirst": {
+    "message": "请先核对 $PERSON$ 的指纹",
+    "description": "Said when the fingerprint is not ticked as compared.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyManagerUnknown": {
+    "message": "此浏览器无法判断你是否仍是此密码库的管理者。如果已不是，其他成员的设备不会采用你的新密钥。",
+    "description": "Warning in the view that makes a new key."
+  },
+  "teamsOldCopyItemsAgree": {
+    "message": "我知道此副本中的内容可能已被更改",
+    "description": "Checkbox in the view that makes a new key."
+  },
+  "teamsOldCopyItemsFirst": {
+    "message": "请先勾选确认此副本中的内容可能已被更改",
+    "description": "Said when teamsOldCopyItemsAgree is not ticked."
+  },
+  "teamsMemberUnusable": {
+    "message": "密钥无法使用",
+    "description": "Tag of a member."
+  },
+  "teamsMemberUnusableSub": {
+    "message": "$PERSON$ 需要重新登录 Passyble，然后由管理者确认新密钥",
+    "description": "What that member has to do.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsMemberWaiting": {
+    "message": "等待更新",
+    "description": "Tag of a member on an older Passyble."
+  },
+  "teamsNewKeyTitle": {
+    "message": "要为 $VAULT$ 创建新密钥吗？",
+    "description": "Title of the view that makes a new key for a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNewKeyMake": {
+    "message": "创建密钥",
+    "description": "Button of that view."
+  },
+  "teamsNewKeyDone": {
+    "message": "$TARGET$ 已更换新密钥",
+    "description": "Shown after teamsNewKeyMake. $TARGET$ is the vault.",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueTitle": {
+    "message": "$VAULT$ 的密钥需要更换",
+    "description": "Popup notice title.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueSub": {
+    "message": "已离开的人仍持有该密钥，可能仍能读取新添加的内容。在管理者打开 Passyble 之前，请勿添加任何机密内容。",
+    "description": "Under teamsKeyDueTitle. Security text."
+  },
+  "teamsWhoHasAccess": {
+    "message": "谁有访问权限",
+    "description": "Heading over a list of members."
+  },
+  "teamsYou": {
+    "message": "你",
+    "description": "Tag of the person's own entry."
+  },
+  "teamsCompared": {
+    "message": "我已核对",
+    "description": "Checkbox under a fingerprint."
+  },
+  "teamsNoFingerprint": {
+    "message": "没有可核对的指纹。请让管理者重新签名成员列表。",
+    "description": "Instead of a fingerprint."
+  },
+  "teamsKeysChangedWarning": {
+    "message": "注意：这些不是你之前与 $PERSON$ 核对过的密钥。可能有人在冒充对方。继续之前，请通过电话或当面与 $PERSON$ 核对新的指纹。",
+    "description": "Security warning.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsNoUpload": {
+    "message": "此共享密码库目前无法上传，因此访问权限保持不变。没有添加或移除任何人。",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "teamsChangeAdd": {
+    "message": "已添加 $ACCOUNT$（$ROLE$）",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeRole": {
+    "message": "$ACCOUNT$ 的角色现为 $ROLE$",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeGroup": {
+    "message": "$ACCOUNT$ 已移至 $GROUP$",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Sales"
+      }
+    }
+  },
+  "teamsChangeGroupNone": {
+    "message": "$ACCOUNT$ 已移出其部门",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeKeys": {
+    "message": "$ACCOUNT$ 的新密钥",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeRemove": {
+    "message": "已移除 $ACCOUNT$",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyReadOnly": {
+    "message": "这是此共享密码库的旧副本，只能查看。需要管理者确认后才能进行更改。",
+    "description": "Error: something was to be changed or filled from an older copy of a shared vault."
+  },
+  "teamsOldCopyChanged": {
+    "message": "你检查之后，此共享密码库或你的设备对它的记录已更改，因此未做任何更改。请重新检查谁有访问权限。",
+    "description": "Error: the older copy that was shown is no longer the one here."
+  },
+  "teamsOldCopyNotNeeded": {
+    "message": "此共享密码库的副本并不是旧副本。请照常打开。",
+    "description": "Shown when the shared vault opens as usual again."
+  },
+  "teamsOldCopyView": {
+    "message": "查看较旧副本",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsMembersManagerOnly": {
+    "message": "在管理者的应用同步之前，更改仅保留在此浏览器中",
+    "description": "Popup line about a shared vault, and after Sync now: nothing is lost, the changes wait in this browser."
+  },
+  "teamsNoticeKeyUndone": {
+    "message": "你已不再是此密码库的管理者，因此你对 $VAULT$ 的密钥更改已撤销",
+    "description": "Popup notice line: the new key the user made for the shared vault $VAULT$ was given up.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeEditsKept": {
+    "message": "在此浏览器中所做的部分更改无法添加到 $VAULT$。已保留一份副本。",
+    "description": "Popup notice line: changes to a shared vault that exist only in this browser. The file with them stays here.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsMembersNotAllowed": {
+    "message": "服务器显示你不是此共享密码库的管理者，因此访问权限保持不变。没有添加或移除任何人。",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "syncWaiting": {
+    "message": "$VAULT$: $REASON$",
+    "description": "Short notice after Sync now: the changes to a shared vault (its name) wait in this browser, and why. Not an error.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "Changes stay in this browser until a manager's app has synced"
       }
     }
   }

@@ -51,7 +51,7 @@ test('http links get a warning; links without pins say publicly trusted', () => 
   type('pass+server://pass.example.com/dav/alice/personal.vault?v=1&user=alice&token=pst_t');
   assert.equal(q('.sp-warn').hidden, true);
   assert.match(q('.sp-preview').textContent, /Publicly trusted certificate/);
-  assert.match(q('.sp-preview').textContent, /\(not named\)/);
+  assert.match(q('.sp-preview').textContent, /Not named/);
 });
 
 test('invalid links show why and cannot be sent', async () => {
@@ -96,10 +96,10 @@ test('Enter sends too', async () => {
 });
 
 for (const [code, message, expected] of [
-  ['agent_unavailable', 'Passyble desktop app is not running', /^Passyble isn't running\.$/],
+  ['agent_unavailable', 'Passyble desktop app is not running', /^Passyble isn't running$/],
   ['agent_unavailable', 'Specified native messaging host not found.', /^Can't connect to Passyble\. Check Passyble → Settings → Autofill/],
   ['not_supported', "this Passyble app can't connect to Passyble Server", /This needs a newer Passyble app\. Update Passyble/],
-  ['invalid_params', 'link has no vault path', /^That isn't a server address or pass\+server:\/\/ link\./],
+  ['invalid_params', 'link has no vault path', /^That isn't a server address or pass\+server:\/\/ link/],
   ['internal', 'boom', /^Something went wrong\. Try again\.$/],
 ]) {
   test(`errors: ${code} (${message}) is explained and the field is still cleared`, async () => {
@@ -117,7 +117,7 @@ for (const [code, message, expected] of [
 test('pairErrorText: unknown errors fall back to a generic message; addresses explain old desktop apps', () => {
   assert.equal(pairErrorText(undefined), 'Something went wrong. Try again.');
   assert.equal(pairErrorText({ code: 'invalid_params', message: 'not a pass+server link' }, { address: true }),
-    'Update the Passyble desktop app to add a server by address, or paste the pass+server:// link instead.');
+    'Update the Passyble desktop app to add a server by address, or paste the pass+server:// link instead');
 });
 
 test('dropping text with a link fills the field and validates it', () => {
@@ -214,8 +214,8 @@ for (const [typed, address, host] of [
 }
 
 for (const [typed, expected] of [
-  ['alice@example.com', /e-mail address/],
-  ['https://alice:pw@pass.example.com', /user name or password/],
+  ['alice@example.com', /email address/],
+  ['https://alice:pw@pass.example.com', /username or password/],
   ['pass.example.com/?x=1', /without the rest of the web address/],
   ['ftp://pass.example.com', /https:\/\//],
   ['pass example com', /no spaces/],
@@ -252,7 +252,7 @@ test('an old desktop app that only takes links: explained, with the link as the 
   q('.sp-send').click();
   await flush();
   assert.equal(q('.sp-result').dataset.kind, 'error');
-  assert.equal(q('.sp-result').textContent, 'Update the Passyble desktop app to add a server by address, or paste the pass+server:// link instead.');
+  assert.equal(q('.sp-result').textContent, 'Update the Passyble desktop app to add a server by address, or paste the pass+server:// link instead');
 });
 
 test('a link wrapped in text, angle brackets and punctuation is picked out', async () => {

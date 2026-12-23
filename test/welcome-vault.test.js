@@ -138,7 +138,7 @@ test('Google Drive sync: "needs the Passyble app on this computer", Download (pa
   assert.equal($('drive-use-app').hidden, true);
   await click('drive-check');
   assert.deepEqual(sent('vault.check-app'), [{ type: 'vault.check-app' }]);
-  assert.equal($('drive-check-msg').textContent, "The Passyble app isn't on this computer yet.");
+  assert.equal($('drive-check-msg').textContent, "The Passyble app isn't on this computer yet");
   assert.equal($('drive-use-app').hidden, true);
   assert.equal(messages.some((m) => m.type.startsWith('drive.')), false);
   document.querySelector('#vault-drive [data-back]').click();
@@ -156,7 +156,7 @@ test('Check again finds the Passyble app: "Use the app" switches to it, then the
   assert.deepEqual(sent('vault.set-mode'), [{ type: 'vault.set-mode', mode: 'app' }]);
   assert.equal($('vault').hidden, true);
   assert.equal($('setup').hidden, false);
-  assert.equal($('drive-in-app').textContent, 'For Google Drive sync, open Settings in the Passyble app, then Sync, and turn on Google Drive.');
+  assert.equal($('drive-in-app').textContent, 'For Google Drive sync, open Settings → Sync in the Passyble app and turn on Google Drive.');
 });
 
 test('older links (#drive, #move) open "Google Drive sync needs the Passyble app" too', async () => {
@@ -173,10 +173,10 @@ const hint = (el) => {
   const items = [...el.querySelectorAll('.master-issues li')].map((li) => li.textContent);
   return items.length ? items : el.textContent;
 };
-const TOO_SHORT = 'Use at least 12 characters.';
+const TOO_SHORT = 'Use at least 12 characters';
 const COMMON = 'This is one of the most common passwords. Choose something else.';
-const NAME = "Leave out your e-mail address, username and the vault's name.";
-const PATTERN = 'Avoid repeated characters, sequences like abcd or 1234 and keyboard rows like qwerty.';
+const NAME = "Leave out your email address, username and the vault's name";
+const PATTERN = 'Avoid repeated characters, sequences like abcd or 1234 and keyboard rows like qwerty';
 const GUESSABLE = 'Too easy to guess. Add more words or random characters: four or more unrelated words work well.';
 
 test('create a vault in this browser: the "only on this device" notice on the step with Set up sync; the master password rule live, the repeat; the password is created once', async () => {
@@ -211,7 +211,7 @@ test('create a vault in this browser: the "only on this device" notice on the st
   assert.deepEqual(hint(strength), [PATTERN, GUESSABLE]);
   type('Longer Password 2026!');
   await paused();
-  assert.equal(hint(strength), 'Strong: strong enough for a master password.');
+  assert.equal(hint(strength), 'Strong: strong enough for a master password');
   assert.equal(strength.dataset.state, 'ok');
   $('create-pw2').value = 'something else';
   await submit('vault-create');
@@ -301,10 +301,10 @@ test('open a vault file: needs the file and its master password; a wrong passwor
   await click('choose-open');
   assert.equal($('vault-open').hidden, false);
   await submit('vault-open');
-  assert.equal($('open-msg').textContent, 'Choose a vault file first.');
+  assert.equal($('open-msg').textContent, 'Choose a vault file first');
   Object.defineProperty($('open-file'), 'files', { value: [{ arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer }], configurable: true });
   await submit('vault-open');
-  assert.equal($('open-msg').textContent, 'Enter your master password.');
+  assert.equal($('open-msg').textContent, 'Enter your master password');
   assert.equal(sent('vault.open-file').length, 0);
   $('open-pw').value = 'nope';
   await submit('vault-open');
@@ -324,7 +324,7 @@ test('open a vault file: needs the file and its master password; a wrong passwor
   Object.defineProperty(again.$('open-file'), 'files', { value: [{ arrayBuffer: async () => new ArrayBuffer(4) }], configurable: true });
   again.$('open-pw').value = PW;
   await again.submit('vault-open');
-  assert.equal(again.$('open-msg').textContent, "This isn't a Passyble vault file.");
+  assert.equal(again.$('open-msg').textContent, "This isn't a Passyble vault file");
   assert.equal(again.$('vault-open').hidden, false);
 });
 

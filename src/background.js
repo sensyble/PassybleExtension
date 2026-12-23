@@ -47,7 +47,7 @@ import { createCloudFiles } from './background/teams/cloud-files.js';
 import { CLOUD_SYNC_ALARM, CLOUD_SYNC_PERIOD_MIN } from './background/teams/cloud-cadence.js';
 import { createSendClient } from './background/teams/send-client.js';
 import { defaultKnownKeysStore } from './background/teams/known-keys.js';
-import { defaultTeamsStore } from './background/teams/teams-store.js';
+import { defaultKeptStore, defaultTeamsStore } from './background/teams/teams-store.js';
 import {
   APP_GONE_KEY, DEFAULT_VAULT_SETTINGS, DELETE_BACKUP_MS, HOST_MISSES_KEY, HOST_SEEN_KEY, LOCAL_REMINDER_KEY, VAULT_MODE_KEY,
   MOVE_KEY, MoveState, browserModeOffered, hostOutcome, moveAfterImport, moveOfferDue, nextHostState, sanitizeMove,
@@ -3184,6 +3184,7 @@ function browserTeams() {
     sends: createSendClient({ account }),
     store: defaultTeamsStore(),
     keyStore: defaultKnownKeysStore(),
+    keptStore: defaultKeptStore(),
     seen: {
       get: async () => (await ext.storage.local.get(TEAMS_SEEN_KEY).catch(() => ({})))?.[TEAMS_SEEN_KEY] || {},
       set: (v) => ext.storage.local.set({ [TEAMS_SEEN_KEY]: v }),
@@ -3220,6 +3221,11 @@ function cloudPull(reason) {
   })().catch((err) => console.debug?.('[Passyble] cloud check', err?.code || err));
 }
 
+async function teamsHere() {
+  if (!(await inBrowserMode())) throw new PassError(ErrorCode.NOT_SUPPORTED, 'Use the Passyble app');
+  return browserTeams();
+}
+
 Object.assign(pageHandlers, {
   async 'teams.model'(msg) {
     if (!(await inBrowserMode())) return null;
@@ -3232,6 +3238,25 @@ Object.assign(pageHandlers, {
   async 'teams.confirm'(msg) {
     if (!(await inBrowserMode())) throw new PassError(ErrorCode.NOT_SUPPORTED, 'Confirm people in the Passyble app');
     return browserTeams().confirm(String(msg.org || ''), String(msg.account || ''), String(msg.fingerprint || ''));
+  },
+  /** Notices of shared vaults the user has read (`ids`, from `teams.model`). */
+  async 'teams.dismiss'(msg) {
+    if (!(await inBrowserMode())) return null;
+    return browserTeams().dismiss((Array.isArray(msg.ids) ? msg.ids : []).slice(0, 50).map(String));
+  },
+  /** What is known about the older copy of a shared vault, before anything is opened. */
+  async 'teams.old-copy'(msg) {
+    return (await teamsHere()).oldCopy(String(msg.vault || ''));
+  },
+  /** Opens that copy (`confirm`, as shown) to read only. */
+  async 'teams.old-copy-open'(msg) {
+    return (await teamsHere()).openOldCopy(String(msg.vault || ''), String(msg.confirm || ''));
+  },
+  /** A manager makes a new key from that copy, without the accounts in `remove`. */
+  async 'teams.old-copy-confirm'(msg) {
+    return (await teamsHere()).confirmOldCopy(String(msg.vault || ''), { confirm: String(msg.confirm || ''),
+      itemsMayBeChanged: msg.itemsMayBeChanged === true, compared: msg.compared === true,
+      remove: (Array.isArray(msg.remove) ? msg.remove : []).map(String) });
   },
   /** The manager who signed a shared vault's members list, verified after the user compared the fingerprint with them. */
   async 'teams.verify-signer'(msg) {
@@ -3270,7 +3295,8 @@ const vaultSync = createSync({
     if (info.locked) throw new PassError(ErrorCode.LOCKED, 'Vault is locked');
     const res = await browserTeams().syncNow();
     return { synced: res.synced, no_sync: res.none,
-      failed: res.failed.map((f) => ({ vault: f.vault, reason: t(teamsErrorKey(f.code)) })) };
+      failed: res.failed.map((f) => ({ vault: f.vault, reason: t(teamsErrorKey(f.code)) })),
+      waiting: (res.waiting || []).map((f) => ({ vault: f.vault, reason: t(teamsErrorKey(f.code)) })) };
   },
 });
 
@@ -3321,7 +3347,7 @@ Object.assign(pageHandlers, {
       if (unsent) return { ...(await account.status()), unsent };
     }
     const out = await account.signOut({ alsoApp: msg?.also_app === true });
-    await teamsInstance?.signedOut().catch(() => {});
+    await teamsInstance?.signedOut({ dropKept: true }).catch(() => {});
     return out;
   },
   async 'account.use-app-account'() {
@@ -4023,6 +4049,8 @@ async function countIcon(n, otp) {
   if (iconCache.has(key)) return iconCache.get(key);
   baseIcon ??= fetch(ext.runtime.getURL('icons/icon-128.png')).then((r) => r.blob()).then((b) => createImageBitmap(b));
   const logo = await baseIcon;
+  // At a 2FA step the mark is inverted: the app has no colours of its own for it.
+  const [ink, paper] = otp ? ['#ffffff', '#111111'] : ['#111111', '#ffffff'];
   const out = {};
   for (const size of ICON_SIZES) {
     const canvas = new OffscreenCanvas(size, size);
@@ -4036,13 +4064,13 @@ async function countIcon(n, otp) {
       const cy = r;
       g.beginPath();
       g.arc(cx, cy, r + Math.max(1, size / 16), 0, Math.PI * 2);
-      g.fillStyle = '#ffffff';
+      g.fillStyle = paper;
       g.fill();
       g.beginPath();
       g.arc(cx, cy, r, 0, Math.PI * 2);
-      g.fillStyle = otp ? '#b45309' : '#111111';
+      g.fillStyle = ink;
       g.fill();
-      g.strokeStyle = '#ffffff';
+      g.strokeStyle = paper;
       g.lineWidth = Math.max(1, size / 14);
       g.lineCap = 'round';
       g.lineJoin = 'round';
@@ -4063,7 +4091,7 @@ async function showCount(action, tabId, n, otp) {
     } catch { /* fall back to the badge */ }
   }
   action.setBadgeText({ tabId, text: n ? String(n) : '' }).catch(() => {});
-  action.setBadgeBackgroundColor?.({ tabId, color: otp ? '#b45309' : '#111111' })?.catch?.(() => {});
+  action.setBadgeBackgroundColor?.({ tabId, color: '#111111' })?.catch?.(() => {});
 }
 
 async function updateBadge(tabId, url) {

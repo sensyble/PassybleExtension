@@ -525,7 +525,7 @@ test('Copy says so when no way of copying worked', async () => {
     await generateAndWait();
     await trustedClick(copyButton());
     await tick(5);
-    assert.equal(copyButton().textContent, 'Copy failed');
+    assert.equal(copyButton().textContent, "Couldn't copy");
     assert.ok(revealHost(), 'the callout stays');
     assert.equal(doc.activeElement, $('new2'), 'the focus is back in the field');
     assert.equal(lastSent('clipboard.copied'), undefined);

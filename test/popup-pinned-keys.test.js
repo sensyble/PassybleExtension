@@ -121,10 +121,122 @@ test('confirm: changed keys are a loud warning; left out and refused confirmatio
   carol.querySelector('button').click();
   await flush();
   assert.deepEqual(sent('teams.confirm').at(-1), { type: 'teams.confirm', org: 'org-team', account: 'acc-carol', fingerprint: 'CCCC-1111' });
-  assert.equal($('snack').textContent, 'Compare the fingerprint with carol@example.com to give access.');
+  assert.equal($('snack').textContent, 'Compare the fingerprint with carol@example.com to give access');
 
   answer = { ok: false, error: { code: 'fingerprint_mismatch', message: 'the fingerprint changed' } };
   bob.querySelector('button').click();
   await flush();
   assert.equal($('snack').textContent, "That fingerprint doesn't match. Compare it again with the person.");
+});
+
+test('notices: what happened to a shared vault\'s members list, in one row per vault, dismissed together', async () => {
+  const n = (kind, vaultId, name, count) => ({ id: `${kind}:${vaultId}`, kind, vault: vaultId, name, ...(count ? { count } : {}) });
+  const teams = model({ vaults: [vault('v-team', 'Demo Team', SIGNER('pinned', 'AAAA-5555'))] });
+  teams.browser.notices = [n('shared', 'v-new', 'Demo New'), n('rotated', 'v-team', 'Demo Team'), n('lost_access', 'v-team', 'Demo Team', 1),
+    n('unsigned_key', 'v-team', 'Demo Team', 2), n('key_failed', 'v-ops', 'Demo Ops')];
+  reply = agent(teams, { 'teams.dismiss': () => { teams.browser.notices = []; return ok(teams); } });
+  const $ = await openPopup();
+  const rows = [...$('teams-notices').querySelectorAll('li')];
+  assert.deepEqual(rows.map((r) => r.querySelector('.title').textContent), ['Changes to Demo Team', 'Changes to Demo Ops']);
+  const lines = [...rows[0].querySelectorAll('.sub')].map((x) => x.textContent);
+  assert.equal(lines[0], 'The vault got a new key after a manager left');
+  assert.match(lines[1], /^1 member lost access\. Ask them to open an up-to-date Passyble once\./);
+  assert.match(lines[2], /^2 members may still be able to open this vault, but their new keys aren't confirmed yet\./);
+  assert.match(rows[1].querySelector('.sub').textContent, /^A manager who left Demo Ops still has its key, and Passyble couldn't replace it\./);
+  rows[0].querySelector('button').click();
+  await flush();
+  assert.deepEqual(sent('teams.dismiss').map((m) => m.ids), [['rotated:v-team', 'lost_access:v-team', 'unsigned_key:v-team']]);
+  assert.equal($('teams-notices'), null);
+});
+
+test('notices: a key change that was undone and changes that were kept in a file are said by vault, with a warning', async () => {
+  const teams = model({ vaults: [vault('v-team', 'Demo Team', SIGNER('pinned', 'AAAA-5555')), vault('v-ops', 'Demo Ops', SIGNER('pinned', 'AAAA-5555'))] });
+  teams.browser.notices = [{ id: 'a', kind: 'key_undone', vault: 'v-team', name: 'Demo Team' }, { id: 'b', kind: 'dropped', vault: 'v-team', name: 'Demo Team', count: 1 },
+    { id: 'c', kind: 'edits_kept', vault: 'v-ops', name: 'Demo Ops' }, { id: 'u', kind: 'unusable_key', vault: 'v-ops', name: 'Demo Ops', people: ['bob@example.com'] }];
+  reply = agent(teams);
+  const $ = await openPopup();
+  const lines = [...$('teams-notices').querySelectorAll('li')].map((r) => [...r.querySelectorAll('.sub')].map((x) => x.textContent));
+  assert.deepEqual(lines, [
+    ['Your key change for Demo Team was undone, because you no longer manage this vault', "1 change couldn't be applied"],
+    ["Some changes made in this browser couldn't be added to Demo Ops. A copy was kept.",
+      'bob@example.com has to sign in to Passyble again, and a manager then confirms the new key']]);
+});
+
+test('changes that wait for a manager, and a key that has to be replaced, are said; waiting is no error', async () => {
+  const teams = model({ vaults: [{ ...vault('v-team', 'Demo Team', SIGNER('pinned', 'AAAA-5555')), error: { code: 'members_manager_only', message: '' }, key_change_due: true }] });
+  reply = agent(teams);
+  const $ = await openPopup();
+  const text = [...$('teams-notices').querySelectorAll('li')].map((r) => r.textContent);
+  assert.match(text[0], /^The key of Demo Team has to be replacedSomebody who left still has it/);
+  assert.equal(text[1], "Demo TeamChanges stay in this browser until a manager's app has synced");
+  assert.equal($('teams-line'), null, 'not counted as a vault that can\'t be opened');
+});
+
+const COPY = { vault: 'v-team', name: 'Demo Team', confirm: 'stamp-1', signed_by: 'ada@example.com', signer_fingerprint: 'AAAA-5555', signer_status: 'pinned',
+  accepted_before: false, lists_behind: 0, written_at: 0, can_confirm: 'unknown', compare: true, items_may_be_changed: true, changes: [{ op: 'remove', person: 'dan@example.com' }],
+  members: [{ account: 'me', name: 'me@example.com', you: true, role: 'manage' }, { account: 'acc-bob', name: 'bob@example.com', you: false, role: 'edit' },
+    { account: 'acc-eve', name: 'eve@example.com', you: false, role: 'view', unusable_key: true, waiting: true }] };
+
+async function openCopy(copy, over = {}) {
+  const teams = model({ vaults: [{ ...vault('v-team', 'Demo Team', null), open: false, error: { code: 'rollback' }, old_copy: 'offered' }] });
+  reply = agent(teams, { 'teams.old-copy': () => ok(copy), 'teams.old-copy-open': () => ok(teams), ...over });
+  const $ = await openPopup();
+  const view = $('teams-notices').querySelector('button');
+  assert.equal(view.textContent, 'View older copy');
+  view.click();
+  await flush();
+  return $;
+}
+
+test('an older copy: what is known, everybody in it, and open read-only; without the role nothing else is offered', async () => {
+  const $ = await openCopy({ ...COPY, can_confirm: 'no' });
+  assert.equal($('view-oldcopy').hidden, false);
+  assert.equal($('oldcopy-heading').textContent, 'Older copy of Demo Team');
+  assert.equal(globalThis.document.activeElement, $('oldcopy-body'), 'it starts at the top, with the warnings');
+  const text = $('oldcopy-body').textContent;
+  for (const x of [/None of your devices has accepted this list/, /Somebody who left and still has the old key could have changed items/, /can't tell how much older/, /AAAA-5555/]) assert.match(text, x);
+  assert.equal($('oldcopy-body').querySelectorAll('.oc-members li').length, 3);
+  assert.equal($('oc-make'), null);
+  $('oc-open').click();
+  await flush();
+  assert.deepEqual(sent('teams.old-copy-open').map((m) => [m.vault, m.confirm]), [['v-team', 'stamp-1']]);
+  assert.equal($('snack').textContent, 'Demo Team is open to read');
+  assert.equal($('view-oldcopy').hidden, true);
+});
+
+test('a new key from an older copy: nothing is chosen beforehand, every question is asked, and a refusal is no success', async () => {
+  let answer = { ok: false, error: { code: 'no_upload', message: 'x' } };
+  const $ = await openCopy(COPY, { 'teams.old-copy-confirm': () => answer });
+  $('oc-make').click();
+  assert.match($('oldcopy-body').textContent, /This browser can't tell whether you still manage this vault/);
+  assert.match($('oldcopy-body').textContent, /dan@example\.com removed/);
+  const selects = [...$('oldcopy-body').querySelectorAll('select')];
+  assert.deepEqual(selects.map((s) => [s.dataset.account, s.value]), [['acc-bob', ''], ['acc-eve', '']]);
+  assert.deepEqual([$('oc-compared').checked, $('oc-items').checked], [false, false]);
+  const said = () => { $('oc-confirm').click(); return $('oc-error').textContent; };
+  const choose = (s, value) => { s.value = value; s.dispatchEvent(new globalThis.Event('change')); };
+  choose(selects[0], 'keep');
+  assert.equal(said(), 'Decide about each person first');
+  choose(selects[1], 'remove');
+  assert.equal(said(), 'Compare the fingerprint of ada@example.com first');
+  $('oc-compared').checked = true;
+  assert.equal(said(), 'Tick first that items in this copy may have been changed');
+  assert.deepEqual(sent('teams.old-copy-confirm'), []);
+  $('oc-items').checked = true;
+  said();
+  await flush();
+  assert.match($('oc-error').textContent, /Nobody was added or removed\.$/);
+  assert.equal($('view-oldcopy').hidden, false);
+  answer = ok({ uploaded: false, code: 'network' });
+  said();
+  await flush();
+  assert.match($('snack').textContent, /^Demo Team didn't sync/);
+  const { vault: v, confirm, remove, itemsMayBeChanged, compared } = sent('teams.old-copy-confirm').at(-1);
+  assert.deepEqual([v, confirm, remove, itemsMayBeChanged, compared], ['v-team', 'stamp-1', ['acc-eve'], true, true]);
+});
+
+test('a new key from an older copy needs a fingerprint to compare when the list was never accepted', async () => {
+  const $ = await openCopy({ ...COPY, can_confirm: 'yes', signer_fingerprint: '' });
+  assert.equal($('oc-make'), null);
+  assert.match($('oldcopy-body').textContent, /No fingerprint to compare/);
 });

@@ -202,7 +202,7 @@ test('the field\'s rules: special characters off and disabled, the length capped
   assert.equal(chip('symbols').checked, false);
   assert.equal(chip('symbols').disabled, true);
   const notes = [...card().querySelectorAll('.note')].map((n) => n.textContent);
-  assert.deepEqual(notes, ['This site doesn\'t take special characters.', 'This site takes at most 16 characters.']);
+  assert.deepEqual(notes, ['This site doesn\'t take special characters', 'This site takes at most 16 characters']);
   assert.equal(card().querySelector('#g-length').max, '16');
   await change(card().querySelector('input[value=passphrase]'), true);
   assert.match(pw.value, /^[A-Za-z0-9]{16}$/, 'no passphrase fits 16 characters: still a password');

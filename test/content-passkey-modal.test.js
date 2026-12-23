@@ -551,7 +551,7 @@ test('Windows Hello cancelled or not offered: the master password frame in the c
   const el = frame();
   assert.ok(el, 'the master password frame, in the card');
   assert.equal(el.getAttribute('src'), `${ORIGIN}/src/unlock/frame.html?focus=1`);
-  assert.match(cardText(), /Windows Hello was cancelled\. Enter your master password\./);
+  assert.match(cardText(), /Windows Hello was cancelled\. Enter your master password/);
   assert.ok(button('Unlock with Windows Hello'), 'Windows Hello one click away');
   assert.equal(card().querySelector('input'), null, 'no password field of our own in the page');
   // Someone else's message does nothing.

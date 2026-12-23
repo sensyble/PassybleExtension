@@ -93,9 +93,9 @@ test('the banner lists the problems of the captured password, short and plain, i
   assert.equal(list.hidden, false);
   assert.equal(list.getAttribute('aria-label'), 'Password check');
   assert.deepEqual(texts(root), [
-    'This is one of the most common passwords.',
-    'You use this password for 3 other logins.',
-    "This password contains the site's name.",
+    'This is one of the most common passwords',
+    'You use this password for 3 other logins',
+    "This password contains the site's name",
   ], 'unknown codes are left out');
   assert.equal(root.querySelectorAll('.issues li.high').length, 2);
   assert.ok(![...root.querySelectorAll('button')].some((b) => /strong password/i.test(b.textContent)),
@@ -153,7 +153,7 @@ test('Edit: the extension\'s frame does the editing; the token goes to the exten
   post({ passybleSave: 'flushed', seq: flush[0].seq, ok: true }, { source });
   await waitFor(() => checks().length === 1);
   assert.deepEqual(checks()[0], { type: 'save.check', token: 'tok-1' }, 'the token only, no values');
-  await waitFor(() => texts(root)[0] === 'Short: use at least 12 characters.');
+  await waitFor(() => texts(root)[0] === 'Short: use at least 12 characters');
   assert.equal(root.querySelector('.issues').hidden, false);
 
   assert.deepEqual(pageSaw, [], 'the page heard no key and no input');

@@ -108,7 +108,7 @@ test('copying a card number or security code fetches it then; it is cleared from
   assert.deepEqual(messages.find((m) => m.type === 'popup.card-copy'), { type: 'popup.card-copy', tabId: 1, id: 'visa', field: 'number' });
   assert.deepEqual(clipboard, ['4242424242424242']);
   assert.deepEqual(messages.find((m) => m.type === 'clipboard.copied'), { type: 'clipboard.copied', value: '4242424242424242' });
-  assert.match($('snack').textContent, /Card number copied \(clears in 45 s\)/);
+  assert.match($('snack').textContent, /Card number copied, clears in 45 s/);
 
   button('Copy security code').click();
   await wait(10);

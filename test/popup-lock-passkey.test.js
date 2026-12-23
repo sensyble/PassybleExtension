@@ -106,8 +106,8 @@ test('soft-locked: the same lock button shows a closed lock that unlocks', async
   reply = (msg) => (msg.type === 'popup.state' ? ok({ ...UNLOCKED, locked: true, soft_locked: true }) : ok(null));
   const { $ } = await openPopup();
   assert.equal($('lock-btn').hidden, false);
-  assert.equal($('lock-btn').title, 'Locked. Click to unlock');
-  assert.equal($('lock-btn').getAttribute('aria-label'), 'Locked. Click to unlock');
+  assert.equal($('lock-btn').title, 'Locked. Click to unlock.');
+  assert.equal($('lock-btn').getAttribute('aria-label'), 'Locked. Click to unlock.');
   assert.ok($('lock-btn').querySelector('svg[data-icon="lock"]'), 'a closed lock');
   assert.equal($('status'), null, 'no separate state dot');
   $('lock-btn').click();

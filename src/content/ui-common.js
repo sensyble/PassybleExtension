@@ -477,22 +477,20 @@ const BASE_CSS = `
 }
 .pass-ui {
   --surface: #ffffff; --surface-2: #f0f0f0; --surface-3: #e6e6e6; --border: #e4e4e4; --border-strong: #cfcfcf;
-  --surface-raised: #ffffff; --fill-hover: rgba(17, 17, 17, .05); --fill-selected: rgba(17, 17, 17, .10);
+  --surface-raised: #ffffff; --fill-hover: rgba(17, 17, 17, .04); --fill-selected: rgba(17, 17, 17, .10);
   --text: #111111; --text-2: #555555; --text-3: #6b6b6b;
-  --accent: #111111; --accent-hover: #2a2a2a; --accent-text: #ffffff; --accent-soft: #ececec; --tile: #f0f0f0;
+  --accent: #111111; --accent-hover: #2a2a2a; --accent-text: #ffffff; --accent-soft: #ececec;
   --lime: #c6f432; --lime-mark: #6e9a00; --lime-ink: #4f6b00; --lime-soft: #f1f9d9;
-  --focus-ring: #111111; --ring: transparent;
-  --focus: 0 0 0 0 transparent; /* focus is an outline now: 2px var(--focus-ring), 2px offset */
-  --field-focus: #111111; --field-ring: rgba(17, 17, 17, .13); --focus-field: 0 0 0 1px var(--field-focus), 0 0 0 4px var(--field-ring);
-  --danger: #b42318; --danger-soft: #fdecea; --ok: #4f6b00; --ok-soft: #f1f9d9; --warn: #555555; --warn-soft: #f0f0f0;
-  --inset: #f0f0f0; --chip: #f0f0f0; --chip-text: #555555; --input-bg: #f0f0f0; --disabled-bg: #e6e6e6; --disabled-text: #6b6b6b;
+  --focus-ring: #111111; --focus-field: 2px solid var(--accent);
+  --danger: #b42318; --danger-soft: #fdecea; --danger-text: #ffffff; --ok: #4f6b00; --ok-soft: #f1f9d9; --warn: #555555; --warn-soft: #ececec;
+  --inset: #ececec; --chip: #ececec; --chip-text: #555555; --disabled-bg: #e6e6e6; --disabled-text: #6b6b6b;
   --shadow: 0 8px 24px rgba(0, 0, 0, .10), 0 1px 2px rgba(0, 0, 0, .06);
-  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --r-sm: 6px; --r: 10px; --r-lg: 14px;
-  --fs-xs: 11px; --fs-sm: 12px; --fs-body: 13px; --fs-md: 14px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --r-sm: 6px; --r: 10px; --r-lg: 14px; --r-pill: 999px; --r-avatar: 30%;
+  --fs-xs: 11px; --fs-sm: 12px; --fs-body: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-title: 20px; --fs-code: 16px;
   --mono: "Cascadia Mono", ui-monospace, Consolas, "SF Mono", Menlo, monospace;
   /* The UI font (loadUiFont), then an installed Space Grotesk, then the system font. */
   --font: "${UI_FONT}", "Space Grotesk", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari", "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans", "Yu Gothic UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK SC", sans-serif;
-  font: 13px/1.4 var(--font);
+  font: var(--fs-body)/1.4 var(--font);
   color: var(--text); -webkit-font-smoothing: antialiased; letter-spacing: normal; text-align: start;
   color-scheme: light dark; /* native controls (the passkey card's select) follow the theme */
 }
@@ -505,15 +503,15 @@ const BASE_CSS = `
 @media (prefers-color-scheme: dark) {
   .pass-ui {
     --surface: #18181a; --surface-2: #212124; --surface-3: #2a2a2e; --border: #2a2a2d; --border-strong: #3a3a3e;
-    --surface-raised: #222225; --fill-hover: rgba(237, 237, 237, .06); --fill-selected: rgba(237, 237, 237, .10);
+    --surface-raised: #222225; --fill-hover: rgba(237, 237, 237, .05); --fill-selected: rgba(237, 237, 237, .11);
     --text: #ededed; --text-2: #b4b4b8; --text-3: #8e8e93;
-    --accent: #ededed; --accent-hover: #ffffff; --accent-text: #111111; --accent-soft: #2a2a2e; --tile: #212124;
+    --accent: #ededed; --accent-hover: #ffffff; --accent-text: #111111; --accent-soft: #2a2a2e;
     --lime: #c6f432; --lime-mark: #c6f432; --lime-ink: #c6f432; --lime-soft: rgba(198, 244, 50, .12);
-    --focus-ring: #ededed; --ring: transparent; --field-focus: #ededed; --field-ring: rgba(237, 237, 237, .14);
-    --danger: #ff8a80; --danger-soft: #3a1d1b; --ok: #c6f432; --ok-soft: rgba(198, 244, 50, .12); --warn: #b4b4b8; --warn-soft: #2a2a2e;
-    --inset: #2a2a2e; --chip: #2a2a2e; --chip-text: #b4b4b8; --input-bg: #212124; --disabled-bg: #2a2a2e; --disabled-text: #8e8e93;
-    /* Floating panels on dark pages: a faint 1px ring inside the shadow. */
-    --shadow: 0 0 0 1px #3a3a3e, 0 12px 32px rgba(0, 0, 0, .55);
+    --focus-ring: #ededed;
+    --danger: #ff8a80; --danger-soft: #3a1d1b; --danger-text: #2b0b0e; --ok: #c6f432; --ok-soft: rgba(198, 244, 50, .12); --warn: #b4b4b8; --warn-soft: #2a2a2e;
+    --inset: #2a2a2e; --chip: #2a2a2e; --chip-text: #b4b4b8; --disabled-bg: #2a2a2e; --disabled-text: #8e8e93;
+    /* The only value that differs from tokens.css: over a dark page a faint edge keeps the card apart from it. */
+    --shadow: 0 0 0 1px #3a3a3e, 0 8px 24px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .4);
   }
 }
 /* Page CSS can't reach into the closed shadow root, but the browser's own form control styles can: reset them. */
@@ -524,35 +522,32 @@ svg.pass-icon { display: block; flex: none; }
 .card { background: var(--surface-raised); color: var(--text); border: 0; border-radius: var(--r-lg); box-shadow: var(--shadow); }
 /* Pill buttons: one filled primary, the rest outlined. */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; border: 1px solid var(--border-strong);
-  border-radius: 999px; padding: 2px 16px; background: transparent; color: var(--text); font-weight: 600; font-size: var(--fs-body);
+  border-radius: var(--r-pill); padding: 4px 16px; background: transparent; color: var(--text); font-weight: 600; font-size: var(--fs-body);
   line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
 .btn:hover { background: var(--fill-hover); }
 .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
 .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-@media (prefers-color-scheme: dark) {
-  .btn.primary { font-weight: 650; }
-}
-.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
 /* The first moment of a click guard (createClickGuard): these don't take a click yet, so they don't look or feel ready. */
 [data-waiting] :is(.item, .btn.primary, .btn.guarded, button.acct) { opacity: .5; cursor: default; transition: none; }
 :is(.btn, .item) { transition: opacity .12s, background-color .12s, border-color .12s; }
 .btn.primary:disabled { opacity: 1; background: var(--disabled-bg); border-color: transparent; color: var(--disabled-text); }
 /* The one tertiary link style: 600, underlined, ink. */
-.text-link, .link { display: inline-flex; align-items: center; min-height: 30px; padding: 0 4px; border: 0; border-radius: 4px; background: none;
+.text-link, .link { display: inline-flex; align-items: center; min-height: 30px; padding: 0 4px; border: 0; border-radius: var(--r-sm); background: none;
   color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; cursor: pointer; }
 .text-link:hover, .link:hover { text-decoration-thickness: 2px; }
 .text-link:focus-visible, .link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .text-link:disabled, .link:disabled { opacity: .5; cursor: default; }
-.icon-btn { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 0; background: none; color: var(--text-2); padding: 0;
-  margin: 0; border-radius: 999px; flex: none; transition: background-color .12s, color .12s; }
+.icon-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 0; background: none; color: var(--text-2); padding: 0;
+  margin: 0; border-radius: var(--r-pill); flex: none; transition: background-color .12s, color .12s; }
 .icon-btn:hover { background: var(--fill-selected); color: var(--text); }
 .btn:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* A small tonal chip after a title (2FA, Passkey). */
-.badge { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--chip); color: var(--chip-text);
+.badge { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: var(--r-pill); background: var(--chip); color: var(--chip-text);
   font-size: var(--fs-xs); font-weight: 600; line-height: 17px; vertical-align: 1px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* The wordmark: ink letters, the lime note (the same in both themes, the mark colour of each). */
-.wordmark { display: inline-flex; align-items: center; flex: none; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1;
+.wordmark { display: inline-flex; align-items: center; flex: none; font-size: var(--fs-title); font-weight: 700; letter-spacing: -0.02em; line-height: 1;
   color: var(--text); white-space: nowrap; }
 .wordmark::before { content: "Pass"; }
 .wordmark::after { content: "ble"; }

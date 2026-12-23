@@ -104,7 +104,7 @@ test('the menu: random username, plus, catch-all, aliases (default first), then 
   const ids = await openGenMenu($, document);
   assert.deepEqual(ids, ['ed-gen-username', 'ed-gen-plus', 'ed-gen-catchall', 'ed-gen-alias-simplelogin', 'ed-gen-alias-addy', 'ed-gen-website']);
   assert.deepEqual(sent('popup.generate-options'), [{ type: 'popup.generate-options', tabId: 1 }]);
-  assert.equal($('ed-gen-alias-simplelogin').textContent, 'E-mail alias (SimpleLogin)');
+  assert.equal($('ed-gen-alias-simplelogin').textContent, 'Email alias (SimpleLogin)');
   assert.equal($('ed-gen-website').getAttribute('role'), 'menuitemcheckbox');
   assert.equal($('ed-gen-website').getAttribute('aria-checked'), 'false', 'off by default');
 
@@ -192,7 +192,7 @@ test('busy while the alias is created: the button is disabled and spins; the fie
   assert.equal(gen.disabled, true);
   assert.equal(gen.getAttribute('aria-busy'), 'true');
   assert.ok(gen.classList.contains('busy'));
-  assert.equal($('snack').textContent, 'Creating the e-mail alias…');
+  assert.equal($('snack').textContent, 'Creating the email alias…');
   assert.equal($('ed-username').value, 'octo', 'unchanged while waiting');
   finish();
   await flush();
@@ -203,14 +203,14 @@ test('busy while the alias is created: the button is disabled and spins; the fie
 
 test('errors: shown in the snackbar, the username stays as it was', async () => {
   const cases = [
-    [fail('not_found', 'Set up the e-mail generator in Passyble: Settings, Generator.'), 'Set this up in the Passyble desktop app first: open Passyble → Settings.'],
-    [fail('internal', "SimpleLogin didn't accept the API token: check it in Settings"), "SimpleLogin didn't accept the API token: check it in Settings."],
-    [fail('invalid_params', 'The catch-all domain in Settings is not valid.'), 'The catch-all domain in Settings is not valid.'],
+    [fail('not_found', 'Set up the e-mail generator in Passyble: Settings, Generator.'), 'Set this up in the Passyble desktop app first: open Passyble → Settings'],
+    [fail('internal', "SimpleLogin didn't accept the API token: check it in Settings"), "SimpleLogin didn't accept the API token: check it in Settings"],
+    [fail('invalid_params', 'The catch-all domain in Settings is not valid'), 'The catch-all domain in Settings is not valid'],
     [fail('rate_limited', 'Too many new aliases. Wait a minute.'), 'Too many new aliases. Wait a minute.'],
     // An older desktop app (the background's "unknown method" with reason needs_update), and a build
     // without alias services (its English text is not shown).
     [{ ok: false, error: { code: 'not_supported', message: 'unknown method', reason: 'needs_update' } }, 'This needs a newer Passyble app. Update Passyble, then try again.'],
-    [fail('not_supported', 'This build has no e-mail alias services.'), "This Passyble app can't create e-mail aliases. Pick another option."],
+    [fail('not_supported', 'This build has no e-mail alias services.'), "This Passyble app can't create email aliases. Pick another option."],
     // The desktop app's own English answers to requests the extension shouldn't send: a generic text.
     [fail('invalid_params', 'unknown service nosuch'), 'Something went wrong. Try again.'],
     // An exception in the background: never its text.
@@ -225,7 +225,7 @@ test('errors: shown in the snackbar, the username stays as it was', async () => 
     $('ed-gen-alias-simplelogin').click();
     await flush();
     if (text) assert.equal($('snack').textContent, text, answer.error.code);
-    else assert.ok($('snack').textContent && $('snack').textContent !== 'Creating the e-mail alias…', answer.error.code);
+    else assert.ok($('snack').textContent && $('snack').textContent !== 'Creating the email alias…', answer.error.code);
     assert.equal($('ed-username').value, 'octo');
     assert.equal($('ed-username-generate').disabled, false);
   }

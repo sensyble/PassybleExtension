@@ -128,7 +128,7 @@ test('card.offer shows "Save card to Passyble?" with the last four digits; Save 
   await click(save);
   const commit = await waitFor(() => sent.find((m) => m.type === 'card.commit'));
   assert.deepEqual(commit, { type: 'card.commit', token: 'card-tok' });
-  assert.ok(await waitFor(() => bannerRoot()?.textContent.includes('Card saved to Passyble.')));
+  assert.ok(await waitFor(() => bannerRoot()?.textContent.includes('Card saved to Passyble')));
 });
 
 test('an answer without a card shows nothing; { close } removes a banner shown while locked', async () => {

@@ -176,7 +176,7 @@ test('save banner: "Update username" mode', async () => {
   await click(update);
   await tick(10);
   assert.equal(saves, 1);
-  assert.equal(root.querySelector('.status').textContent, 'Username updated.');
+  assert.equal(root.querySelector('.status').textContent, 'Username updated');
 });
 
 test('save banner: a red note on a lookalike of a saved site, a quiet one on an international address', async () => {

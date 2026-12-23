@@ -31,7 +31,7 @@
 
     <form class="card pad vault-form" id="pw-form" hidden novalidate>
       <h3 data-i18n="accountPasswordSignIn">Sign in with your Passyble password</h3>
-      <label class="field-label" for="pw-email" data-i18n="accountEmailAddress">E-mail address</label>
+      <label class="field-label" for="pw-email" data-i18n="accountEmailAddress">Email address</label>
       <input class="input" id="pw-email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="254">
       <label class="field-label" for="pw-password" data-i18n="popupPassyblePassword">Passyble password</label>
       <input class="input" id="pw-password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128">
@@ -50,9 +50,9 @@
 
     <form class="card pad vault-form" id="approve" hidden novalidate>
       <h3 data-i18n="accountApproveFromDevice">Approve from another device</h3>
-      <p class="muted small" data-i18n="accountApproveLead">Use a phone or computer where you're signed in to Passyble. Nothing to type but your e-mail address.</p>
+      <p class="muted small" data-i18n="accountApproveLead">Use a phone or computer where you're signed in to Passyble. Nothing to type but your email address.</p>
       <div id="ap-ask">
-        <label class="field-label" for="ap-email" data-i18n="accountEmailAddress">E-mail address</label>
+        <label class="field-label" for="ap-email" data-i18n="accountEmailAddress">Email address</label>
         <input class="input" id="ap-email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="254">
         <label class="check"><input type="checkbox" id="ap-shared"> <span data-i18n="accountSharedComputer">This is a shared computer: don't keep my Secret Key</span></label>
       </div>
@@ -65,7 +65,7 @@
         <p class="ap-digits" id="ap-code"></p>
       </div>
       <div class="ap-code" id="ap-check-part" hidden>
-        <p class="muted small" data-i18n="accountApproveCheckHint">Check that your other device shows this fingerprint in Settings, Passyble password.</p>
+        <p class="muted small" data-i18n="accountApproveCheckHint">Check that your other device shows this fingerprint in Settings → Passyble password.</p>
         <p class="ap-fingerprint" id="ap-fingerprint" aria-label="Account key fingerprint" data-i18n-aria-label="accountApproveFingerprintLabel"></p>
         <p class="muted small" id="ap-older" hidden data-i18n="accountApproveOlder">Approved by an older Passyble. Update it for quantum protection.</p>
         <div class="step-actions">

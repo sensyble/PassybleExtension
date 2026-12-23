@@ -17,7 +17,7 @@ const STATE = { url: 'https://github.com/login', supported: true, locked: false,
   can_edit: true, can_notes: true, can_search: true, can_vaults: true, vaults: [HOME, TEAM_VAULT] };
 const LIST = { vaults: [{ ...HOME, items: 2, open: true, error: null }, { ...TEAM_VAULT, items: 1, open: true, error: null }],
   teams: { invites: 0, to_confirm: 0, notices: 0 } };
-const POLICY = { mode: 'second_password', action_needed: true, title: 'Your team requires a second password',
+const POLICY = { mode: 'second_password', action_needed: true, title: 'Your Team requires a second password',
   message: 'Give My vault its own password, separate from your Passyble password.' };
 
 function agent(state, teams) {
@@ -104,13 +104,13 @@ test('browser mode: what this browser can\'t do for the rule, and where it can b
   const model = (rule) => ({ ...LIST, browser: { status: 'ready', orgs: [], held: [], confirm: [], password_rule: rule } });
   reply = agent(browser, model('second_password'));
   let $ = await openPopup();
-  assert.equal($('teams-rule').querySelector('.title').textContent, 'Your team requires a second password');
-  assert.match($('teams-rule').querySelector('.sub').textContent, /can't give its vault a second password.*not change them.*Windows or Android.*team admin/);
+  assert.equal($('teams-rule').querySelector('.title').textContent, 'Your Team requires a second password');
+  assert.match($('teams-rule').querySelector('.sub').textContent, /can't give its vault a second password.*not change them.*Windows or Android.*Team admin/);
   assert.equal($('teams-rule').querySelector('button'), null);
 
   reply = agent(browser, model('one_password'));
   $ = await openPopup();
-  assert.equal($('teams-rule').querySelector('.title').textContent, 'Your team uses one password');
+  assert.equal($('teams-rule').querySelector('.title').textContent, 'Your Team uses one password');
   assert.match($('teams-rule').querySelector('.sub').textContent, /^Personal still has its own password, and this browser can't switch it/);
 
   reply = agent(browser, model(null));

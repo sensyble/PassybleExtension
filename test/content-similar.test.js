@@ -113,7 +113,7 @@ async function openFromIcon() {
   return field;
 }
 
-test('a site without logins: "No logins for <site>", up to 3 similar sites and "Search Passyble…", nothing preselected', async () => {
+test('a site without logins: "No logins for <site>", up to 3 similar sites and "Search Passyble", nothing preselected', async () => {
   reset(SIGNIN);
   await tick(300);
   const field = await openFromIcon();
@@ -157,7 +157,7 @@ test('picking a similar site is a cross fill (the desktop app asks); Cancel ther
   assert.equal(doc.querySelector('pass-notice'), null, 'declined: nothing to say');
 });
 
-test('"Search Passyble…" opens the popup; where it can\'t, a notice says to use the toolbar button', async () => {
+test('"Search Passyble" opens the popup; where it can\'t, a notice says to use the toolbar button', async () => {
   reset(SIGNIN);
   await tick(300);
   responses['menu.search'] = () => ok({ opened: false });

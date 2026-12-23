@@ -17,14 +17,14 @@ const ICON_CSS = `
 .pass-ui.on-dark { --surface: #18181a; --border-strong: #3a3a3e; --text-3: #8e8e93; --lime-mark: #c6f432; --surface-2: #212124; --surface-3: #2a2a2e; --text-2: #b4b4b8; }
 /* The wordmark's note, lime: the compact Passyble mark in a login field. */
 .icon .pass-note { width: 10px; height: 12px; margin-top: 1px; color: var(--lime-mark); }
-.gen { position: absolute; width: 18px; height: 18px; padding: 0; margin: 0; border: 0; border-radius: 5px;
+.gen { position: absolute; width: 18px; height: 18px; padding: 0; margin: 0; border: 0; border-radius: var(--r-sm);
   background: var(--surface-2); color: var(--text-2); cursor: pointer; display: grid; place-items: center;
   box-shadow: inset 0 0 0 1px var(--border-strong); outline: none; }
 .gen:hover { color: var(--accent); background: var(--surface-3); }
 .gen[hidden] { display: none; }
 /* With the options chevron: one split button, the dice on the left, the chevron on the right. */
 .gen.split { border-start-end-radius: 0; border-end-end-radius: 0; }
-.gen-more { position: absolute; width: 11px; padding: 0; margin: 0; border: 0; border-radius: 0 5px 5px 0; background: var(--surface-2);
+.gen-more { position: absolute; width: 11px; padding: 0; margin: 0; border: 0; border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--surface-2);
   color: var(--text-2); cursor: pointer; display: grid; place-items: center; outline: none;
   box-shadow: inset 0 0 0 1px var(--border-strong); }
 .gen-more:hover, .gen-more[aria-expanded="true"] { color: var(--accent); background: var(--surface-3); }
@@ -33,41 +33,38 @@ const ICON_CSS = `
 
 // Entries never take focus: the page's field keeps it and the keyboard moves the highlight.
 const MENU_CSS = `
-.menu { position: absolute; min-width: 260px; max-width: 360px; max-height: 312px; border-top-left-radius: 8px !important; overflow: auto; overscroll-behavior: contain;
+.menu { position: absolute; min-width: 260px; max-width: 360px; max-height: 312px; overflow: auto; overscroll-behavior: contain;
   background: var(--surface-raised); border: 0; border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 6px;
   outline: none; -webkit-tap-highlight-color: transparent; scrollbar-width: thin; }
 .head { display: flex; align-items: center; gap: 8px; height: 32px; padding: 2px 10px 0; color: var(--text-2);
   font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0; }
-.head .wordmark { font-size: 17px; }
-.head-label { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: var(--chip);
+.head .wordmark { font-size: var(--fs-lg); }
+.head-label { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--r-pill); background: var(--chip);
   color: var(--chip-text); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
 /* Rows divided by hairlines inset from the edges; hover and the keyboard highlight hide the lines next to them. */
 .item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; margin: 0; border: 0; background: none;
-  color: var(--text); padding: 7px 10px; border-radius: var(--r); text-align: start; outline: none; box-shadow: none; }
+  color: var(--text); padding: 8px 10px; border-radius: var(--r); text-align: start; outline: none; box-shadow: none; }
 .item + .item::before { content: ""; position: absolute; top: 0; left: 10px; right: 10px; height: 1px; background: var(--border); }
 .item:is(:hover, .active)::before, .item:is(:hover, .active) + .item::before { opacity: 0; }
 .item:hover { background: var(--fill-hover); }
 .menu[data-waiting] .item:hover:not(.active) { background: none; }
-/* The keyboard's entry: about 9% and bold; under the pointer it is only a hover (about 5%). */
+/* The keyboard's entry; under the pointer it is only a hover. */
 .item.active { background: var(--fill-selected); }
-.item.active .title { font-weight: 700; }
 .menu.pointer .item.active { background: var(--fill-hover); }
-.menu.pointer .item.active .title { font-weight: 600; }
 .item:focus-visible { outline: 1px solid var(--border-strong); outline-offset: -1px; }
-.avatar { flex: none; width: 32px; height: 32px; border-radius: var(--r); background: var(--fill-selected);
-  color: var(--text-2); display: grid; place-items: center; font-weight: 700; font-size: var(--fs-md); }
-.avatar.brand { font-size: 9px; font-weight: 700; letter-spacing: .02em; }
+.avatar { flex: none; width: 32px; height: 32px; border-radius: var(--r-avatar); background: var(--fill-selected);
+  color: var(--text-2); display: grid; place-items: center; font-weight: 600; font-size: var(--fs-md); }
+.avatar.brand { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0; }
 .text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
 .title { font-weight: 600; font-size: var(--fs-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sub { color: var(--text-2); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .msg { padding: 6px 10px 8px; color: var(--text-2); }
 /* Locked, with the master password field: a title (it replaces the small head) and the line under it. */
 .menu:has(.unlock-frame) { max-height: 460px; }
-.menu.up { border-top-left-radius: var(--r-lg) !important; border-bottom-left-radius: 8px; }
 .menu:has(.unlock-frame) .head-label { display: none; }
 .menu:has(.unlock-frame) .msg { padding: 6px 10px 6px; color: var(--text); font-size: var(--fs-md); font-weight: 600; }
 /* Windows Hello first: the one filled pill, then "or" and the password field. */
-.item.hello-cta { justify-content: center; gap: 8px; width: calc(100% - 20px); min-height: 40px; margin: 4px 10px 0; padding: 0 16px; border-radius: 999px;
+.item.hello-cta { justify-content: center; gap: 8px; width: calc(100% - 20px); min-height: 40px; margin: 4px 10px 0; padding: 0 16px; border-radius: var(--r-pill);
   background: var(--accent); color: var(--accent-text); font-size: var(--fs-md); font-weight: 600; }
 .item.hello-cta:hover, .item.hello-cta.active, .menu.pointer .item.hello-cta.active { background: var(--accent-hover); }
 .item.hello-cta::before, .item.hello-cta + .or + .unlock-frame + .item::before { display: none; }
@@ -83,11 +80,11 @@ const MENU_CSS = `
 .pw { display: flex; align-items: center; gap: 6px; min-width: 0; height: 18px; }
 .pw-val { font: var(--fs-sm)/1 var(--mono); font-variant-numeric: tabular-nums; min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pw-val.masked { display: none; }
-.strength { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; font-size: var(--fs-sm); color: var(--text-2); white-space: nowrap; }
+.strength { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; overflow: hidden; font-size: var(--fs-sm); color: var(--text-2); white-space: nowrap; }
 .pw-val:not(.masked) + .strength { display: none; }
-.meter { flex: none; width: 32px; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
-.meter i { display: block; height: 100%; background: var(--ok); }
-.meter i.fair { background: var(--text); } .meter i.weak { background: var(--danger); }
+.meter { flex: none; width: 32px; height: 4px; border-radius: var(--r-sm); background: var(--border); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--text); }
+.meter i.fair { background: var(--text-3); } .meter i.weak { background: var(--danger); }
 .reveal { width: 24px; height: 24px; margin-right: -2px; }
 /* The master password field (src/unlock/frame.html), an extension page the page can't read. */
 .unlock-frame { display: block; width: 100%; height: 112px; border: 0; margin: 0; padding: 0; background: transparent; color-scheme: normal; }

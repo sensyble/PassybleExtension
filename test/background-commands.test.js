@@ -158,7 +158,7 @@ test('sync-now: a vault that did not sync, an older desktop app, no vault that s
 
   const browser = setup({ sync: async () => ({ synced: 0, failed: [], no_sync: true, browser: true }) });
   await browser.commands.handle('sync-now', WEB_TAB);
-  assert.deepEqual(browser.log.notices, [[7, 'No vault syncs yet: this vault is only in this browser.']]);
+  assert.deepEqual(browser.log.notices, [[7, 'No vault syncs yet: this vault is only in this browser']]);
 
   const offline = setup({ sync: async () => { throw Object.assign(new Error('x'), { code: 'agent_unavailable' }); } });
   assert.deepEqual(await offline.commands.handle('sync-now', WEB_TAB), { done: false });

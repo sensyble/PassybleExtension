@@ -77,7 +77,7 @@ test('setup: "Google Drive sync" first, "Sign in" last (titles only); signed in,
   assert.equal($('signed-in').hidden, false);
   assert.equal($('signed-in-as').textContent, 'Signed in as ada@example.com');
   assert.equal($('cloud-soon').hidden, false);
-  assert.equal($('cloud-soon').querySelector('p').textContent, 'Passyble Cloud storage is coming soon.');
+  assert.equal($('cloud-soon').querySelector('p').textContent, 'Passyble Cloud storage is coming soon');
   assert.equal($('cloud-use-drive').textContent.trim(), 'Use Google Drive');
   assert.equal($('vault-choice').hidden, false, 'the vault choice stays: the account is not a vault');
   assert.ok(!JSON.stringify(messages).includes('token'), 'the page sends no token');

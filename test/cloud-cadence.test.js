@@ -90,6 +90,32 @@ test('cloud files: 429 is busy with its Retry-After; the other answers as before
   assert.deepEqual(await same.download(device, '/dav/demo/team.vault', 'e1'), { unchanged: true, etag: 'e1' });
 });
 
+test('cloud files: whoami asks the vault server with the device, and a refused members list has a code of its own', async () => {
+  const device = { server_url: 'https://cloud.example.test', user: 'demo', token: 'demo-token' };
+  const asked = [];
+  const files = createCloudFiles({ fetch: async (url, init) => {
+    asked.push([init.method, url, init.headers.Accept, init.credentials]);
+    return { status: 200, ok: true, headers: { get: () => null }, json: async () => ({ vaults: [{ path: '/dav/demo/team.vault', manage: false }] }) };
+  } });
+  assert.equal((await files.whoami(device)).vaults[0].manage, false);
+  assert.deepEqual(asked, [['GET', 'https://cloud.example.test/api/v1/whoami', 'application/json', 'omit']]);
+  assert.equal(fileErrorCode(403, 'members_manager_only'), 'members_manager_only');
+  assert.notEqual(teamsErrorKey('members_manager_only'), teamsErrorKey('internal'));
+  const refusing = createCloudFiles({ fetch: async () => ({ status: 403, ok: false, headers: { get: (k) => (k === 'X-Pass-Error' ? 'members_manager_only' : null) } }) });
+  await assert.rejects(refusing.upload(device, '/dav/demo/team.vault', new Uint8Array([1]), '"e1"'), { code: 'members_manager_only' });
+});
+
+test('cloud files: every upload has exactly one condition, the version it was made from or that there is no file yet', async () => {
+  const puts = [];
+  const files = createCloudFiles({ fetch: async (url, init) => {
+    puts.push([init.method, init.headers['If-Match'], init.headers['If-None-Match']]);
+    return { status: 204, ok: true, headers: { get: () => '"e2"' } };
+  } });
+  const device = { server_url: 'https://cloud.example.test', user: 'demo', token: 'demo-token' };
+  for (const etag of ['"e1"', null, undefined, '']) await files.upload(device, '/dav/demo/team.vault', new Uint8Array([1]), etag);
+  assert.deepEqual(puts, [['PUT', '"e1"', undefined], ...Array(3).fill(['PUT', undefined, '*'])]);
+});
+
 // browser-teams pull ---------------------------------------------------------------------------------------------
 
 const ok = (result) => JSON.stringify({ result });

@@ -224,7 +224,7 @@ test('a message the background did not get (service worker starting) is sent aga
 
 test('cmd.notice: the outcome of a copy the popup asked for shows as a notice on the page (the popup may be gone)', async () => {
   const before = w.document.querySelectorAll('pass-notice').length;
-  const res = await command({ type: 'cmd.notice', text: 'Password copied by Passyble (clears in 45 s)' });
+  const res = await command({ type: 'cmd.notice', text: 'Password copied by Passyble, clears in 45 s' });
   assert.equal(res.ok, true);
   assert.equal(w.document.querySelectorAll('pass-notice').length, before + 1, 'a notice host on the page');
   const empty = await command({ type: 'cmd.notice', text: '' });

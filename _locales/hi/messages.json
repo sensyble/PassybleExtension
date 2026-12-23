@@ -36,19 +36,19 @@
     "message": "अपने वॉल्ट अभी सिंक करें"
   },
   "cmdUseToolbar": {
-    "message": "आगे बढ़ने के लिए, ब्राउज़र टूलबार में Passyble पर क्लिक करें।"
+    "message": "आगे बढ़ने के लिए, ब्राउज़र टूलबार में Passyble पर क्लिक करें"
   },
   "cmdGeneratedCopied": {
-    "message": "मज़बूत पासवर्ड कॉपी किया गया (45 सेकंड में साफ़ हो जाएगा)"
+    "message": "मज़बूत पासवर्ड कॉपी किया गया, 45 सेकंड में साफ़ हो जाएगा"
   },
   "cmdGeneratedCopiedByApp": {
-    "message": "Passyble ने मज़बूत पासवर्ड कॉपी किया (45 सेकंड में साफ़ हो जाएगा)"
+    "message": "Passyble ने मज़बूत पासवर्ड कॉपी किया, 45 सेकंड में साफ़ हो जाएगा"
   },
   "cmdGenerateCopyFailed": {
     "message": "पासवर्ड कॉपी नहीं हो सका। फिर से कोशिश करें।"
   },
   "cmdLocked": {
-    "message": "Passyble लॉक हो गया है।"
+    "message": "Passyble लॉक हो गया है"
   },
   "syncNow": {
     "message": "अभी सिंक करें"
@@ -169,7 +169,7 @@
     "message": "अभी कोई वॉल्ट सिंक नहीं होता। इसे Passyble ऐप में सेट अप करें।"
   },
   "syncNoneBrowser": {
-    "message": "अभी कोई वॉल्ट सिंक नहीं होता: यह वॉल्ट सिर्फ़ इसी ब्राउज़र में है।"
+    "message": "अभी कोई वॉल्ट सिंक नहीं होता: यह वॉल्ट सिर्फ़ इसी ब्राउज़र में है"
   },
   "commonCancel": {
     "message": "रद्द करें"
@@ -196,7 +196,7 @@
     "message": "पासवर्ड"
   },
   "commonNoUsername": {
-    "message": "(कोई उपयोगकर्ता नाम नहीं)"
+    "message": "कोई उपयोगकर्ता नाम नहीं"
   },
   "commonPasskey": {
     "message": "पासकी"
@@ -226,7 +226,7 @@
     "message": "Windows Hello से पुष्टि करें…"
   },
   "commonNoLoginForm": {
-    "message": "इस पेज पर कोई लॉगिन फ़ॉर्म नहीं मिला।"
+    "message": "इस पेज पर कोई लॉगिन फ़ॉर्म नहीं मिला"
   },
   "commonIdentity": {
     "message": "पहचान"
@@ -238,7 +238,7 @@
     "message": "Sensyble द्वारा बनाया गया"
   },
   "errAgentUnavailable": {
-    "message": "Passyble चल नहीं रहा है।"
+    "message": "Passyble चल नहीं रहा है"
   },
   "errTimeout": {
     "message": "Passyble ने जवाब नहीं दिया। कोई खुली Passyble विंडो देखें।"
@@ -256,28 +256,28 @@
     "message": "Passyble लॉक है। आगे बढ़ने के लिए इसे अनलॉक करें।"
   },
   "errUrlMismatch": {
-    "message": "वह लॉगिन किसी दूसरी साइट के लिए सेव किया गया है।"
+    "message": "वह लॉगिन किसी दूसरी साइट के लिए सेव किया गया है"
   },
   "errCancelled": {
-    "message": "रद्द किया गया।"
+    "message": "रद्द किया गया"
   },
   "errNotFound": {
-    "message": "इस साइट के लिए अभी कुछ सेव नहीं किया गया है।"
+    "message": "इस साइट के लिए अभी कुछ सेव नहीं किया गया है"
   },
   "errNotSupported": {
     "message": "इसके लिए Passyble ऐप का नया वर्शन चाहिए। Passyble अपडेट करें, फिर दोबारा कोशिश करें।"
   },
   "errBadServerInput": {
-    "message": "यह सर्वर पता या pass+server:// लिंक नहीं है।"
+    "message": "यह सर्वर पता या pass+server:// लिंक नहीं है"
   },
   "errAddressNeedsUpdate": {
-    "message": "पते से सर्वर जोड़ने के लिए Passyble डेस्कटॉप ऐप अपडेट करें, या इसके बजाय pass+server:// लिंक पेस्ट करें।"
+    "message": "पते से सर्वर जोड़ने के लिए Passyble डेस्कटॉप ऐप अपडेट करें, या इसके बजाय pass+server:// लिंक पेस्ट करें"
   },
   "errStartFailed": {
-    "message": "Start मेन्यू से Passyble खोलें।"
+    "message": "Start मेन्यू से Passyble खोलें"
   },
   "errEditNeedsUpdate": {
-    "message": "यहां लॉगिन बदलने के लिए Passyble अपडेट करें।"
+    "message": "यहां लॉगिन बदलने के लिए Passyble अपडेट करें"
   },
   "errRateLimited": {
     "message": "बहुत ज़्यादा बदलाव हुए। एक मिनट रुकें।"
@@ -286,10 +286,10 @@
     "message": "मास्टर पासवर्ड गलत है। Caps Lock जांचें और फिर कोशिश करें।"
   },
   "errTooManyAttempts": {
-    "message": "बहुत ज़्यादा कोशिशें हो गईं। एक मिनट रुकें, फिर कोशिश करें।"
+    "message": "बहुत ज़्यादा कोशिशें हो गईं। एक मिनट रुकें, फिर दोबारा कोशिश करें।"
   },
   "errUnlockNeedsUpdate": {
-    "message": "यहां अनलॉक करने के लिए Passyble डेस्कटॉप ऐप अपडेट करें, या Passyble में अनलॉक करें।"
+    "message": "यहां अनलॉक करने के लिए Passyble डेस्कटॉप ऐप अपडेट करें, या Passyble में अनलॉक करें"
   },
   "errUnlockFailed": {
     "message": "Passyble अनलॉक नहीं हो सका। दोबारा कोशिश करें, या Passyble ऐप में अनलॉक करें।"
@@ -298,22 +298,22 @@
     "message": "यह Passyble ऐप ईमेल उपनाम नहीं बना सकता। कोई दूसरा विकल्प चुनें।"
   },
   "errFormsOff": {
-    "message": "सेटिंग में \"कार्ड और पते सुझाएं\" चालू करें।"
+    "message": "सेटिंग में “कार्ड और पते सुझाएं” चालू करें"
   },
   "errWebPagesOnly": {
-    "message": "Passyble सिर्फ़ सामान्य वेब पेजों पर काम करता है।"
+    "message": "Passyble सिर्फ़ सामान्य वेब पेजों पर काम करता है"
   },
   "errPickInPopup": {
-    "message": "पहले Passyble पॉपअप में लॉगिन चुनें।"
+    "message": "पहले Passyble पॉपअप में लॉगिन चुनें"
   },
   "errNothingToSave": {
     "message": "सेव करने का यह सुझाव अब मान्य नहीं है। लॉगिन सेव करने के लिए फिर से साइन इन करें।"
   },
   "errNothingToUndo": {
-    "message": "अब पहले जैसा करने के लिए कुछ नहीं बचा।"
+    "message": "अब पहले जैसा करने के लिए कुछ नहीं बचा"
   },
   "errGenerateNotSetUp": {
-    "message": "पहले इसे Passyble डेस्कटॉप ऐप में सेट अप करें: Passyble → सेटिंग खोलें।"
+    "message": "पहले इसे Passyble डेस्कटॉप ऐप में सेट अप करें: Passyble → सेटिंग खोलें"
   },
   "errAliasRateLimited": {
     "message": "बहुत ज़्यादा नए उपनाम बनाए गए। एक मिनट रुकें।"
@@ -412,7 +412,7 @@
     "message": "Passyble से कनेक्ट हो रहा है। इसमें कुछ सेकंड लग सकते हैं।"
   },
   "popupStatusLocked": {
-    "message": "लॉक है। अनलॉक करने के लिए क्लिक करें"
+    "message": "लॉक है। अनलॉक करने के लिए क्लिक करें।"
   },
   "popupLockedTitle": {
     "message": "Passyble लॉक है"
@@ -424,16 +424,16 @@
     "message": "अनलॉक करें"
   },
   "popupUseHello": {
-    "message": "Windows Hello इस्तेमाल करें"
+    "message": "Windows Hello से अनलॉक करें"
   },
   "popupHelloOrPassword": {
-    "message": "Windows Hello से पुष्टि करें, या अपना मास्टर पासवर्ड टाइप करें।"
+    "message": "Windows Hello से पुष्टि करें, या अपना मास्टर पासवर्ड टाइप करें"
   },
   "popupHelloHidden": {
     "message": "Windows Hello नहीं दिख रहा? इस विंडो के पीछे देखें, या अपना मास्टर पासवर्ड टाइप करें।"
   },
   "popupUnlockEmpty": {
-    "message": "अपना मास्टर पासवर्ड दर्ज करें।"
+    "message": "अपना मास्टर पासवर्ड दर्ज करें"
   },
   "popupUnlocking": {
     "message": "अनलॉक हो रहा है…"
@@ -442,7 +442,7 @@
     "message": "Passyble विंडो का इंतज़ार है…"
   },
   "popupWindowOrPassword": {
-    "message": "Passyble विंडो में अनलॉक करें, या अपना मास्टर पासवर्ड यहां टाइप करें।"
+    "message": "Passyble विंडो में अनलॉक करें, या अपना मास्टर पासवर्ड यहां टाइप करें"
   },
   "popupOfflineTitle": {
     "message": "Passyble चल नहीं रहा है"
@@ -457,7 +457,7 @@
     "message": "Passyble शुरू हो रहा है…"
   },
   "popupStartWait": {
-    "message": "इसमें कुछ सेकंड लग सकते हैं।"
+    "message": "इसमें कुछ सेकंड लग सकते हैं"
   },
   "popupRetry": {
     "message": "दोबारा कोशिश करें"
@@ -466,7 +466,7 @@
     "message": "सेटअप गाइड"
   },
   "popupBack": {
-    "message": "वापस जाएं"
+    "message": "वापस"
   },
   "popupBackEsc": {
     "message": "वापस जाएं (Esc)"
@@ -550,22 +550,22 @@
     "message": "आपके वॉल्ट के लॉगिन"
   },
   "popupCardsAndAddresses": {
-    "message": "कार्ड और पते"
+    "message": "कार्ड और पहचान"
   },
   "popupNothingHere": {
     "message": "यहां भरने के लिए कुछ नहीं है"
   },
   "popupNoSiteMatches": {
-    "message": "इस साइट के लिए कोई नतीजा नहीं मिला।"
+    "message": "इस साइट के लिए कोई नतीजा नहीं मिला"
   },
   "popupNoSiteLogins": {
-    "message": "इस साइट के लिए अभी कोई लॉगिन नहीं है।"
+    "message": "इस साइट के लिए अभी कोई लॉगिन नहीं है"
   },
   "popupNoOtherMatches": {
-    "message": "कोई और लॉगिन मेल नहीं खाता।"
+    "message": "कोई और लॉगिन मेल नहीं खाता"
   },
   "popupSearchNeedsUpdate": {
-    "message": "पूरे वॉल्ट में खोजने के लिए Passyble डेस्कटॉप ऐप अपडेट करें।"
+    "message": "पूरे वॉल्ट में खोजने के लिए Passyble डेस्कटॉप ऐप अपडेट करें"
   },
   "popupLookUp": {
     "message": "$SITE$ खोजें",
@@ -589,7 +589,7 @@
     "message": "खोजा जा रहा है…"
   },
   "popupNothingForSite": {
-    "message": "उस साइट के लिए कुछ सेव नहीं किया गया है।"
+    "message": "उस साइट के लिए कुछ सेव नहीं किया गया है"
   },
   "popupSearchKeywordsCard": {
     "message": "कार्ड"
@@ -598,7 +598,7 @@
     "message": "पता पहचान"
   },
   "popupUntitled": {
-    "message": "(बिना शीर्षक)"
+    "message": "बिना शीर्षक"
   },
   "popupUntitledLogin": {
     "message": "लॉगिन"
@@ -658,7 +658,7 @@
     }
   },
   "popupConfirmFill": {
-    "message": "भरने के लिए Passyble ऐप में पुष्टि करें।"
+    "message": "भरने के लिए Passyble ऐप में पुष्टि करें"
   },
   "popupOtpCode": {
     "message": "2FA कोड"
@@ -676,7 +676,7 @@
     "message": "2FA कोड कॉपी करने के लिए अनलॉक करें"
   },
   "popupOtpLockedLabel": {
-    "message": "2FA कोड, लॉक है। अनलॉक करके कॉपी करने के लिए क्लिक करें"
+    "message": "2FA कोड, लॉक है। अनलॉक करके कॉपी करने के लिए क्लिक करें।"
   },
   "popupCopyFailed": {
     "message": "कॉपी नहीं हो सका"
@@ -688,31 +688,31 @@
     "message": "पासवर्ड कॉपी हो गया"
   },
   "popupCopiedPasswordClears": {
-    "message": "पासवर्ड कॉपी हो गया (45 सेकंड में साफ़ हो जाएगा)"
+    "message": "पासवर्ड कॉपी हो गया, 45 सेकंड में साफ़ हो जाएगा"
   },
   "popupCopiedOtp": {
     "message": "2FA कोड कॉपी हो गया"
   },
   "popupCopiedOtpClears": {
-    "message": "2FA कोड कॉपी हो गया (45 सेकंड में साफ़ हो जाएगा)"
+    "message": "2FA कोड कॉपी हो गया, 45 सेकंड में साफ़ हो जाएगा"
   },
   "popupCopiedExpiry": {
     "message": "समाप्ति तिथि कॉपी हो गई"
   },
   "popupCopiedExpiryClears": {
-    "message": "समाप्ति तिथि कॉपी हो गई (45 सेकंड में साफ़ हो जाएगी)"
+    "message": "समाप्ति तिथि कॉपी हो गई, 45 सेकंड में साफ़ हो जाएगी"
   },
   "popupCopiedCardNumber": {
     "message": "कार्ड नंबर कॉपी हो गया"
   },
   "popupCopiedCardNumberClears": {
-    "message": "कार्ड नंबर कॉपी हो गया (45 सेकंड में साफ़ हो जाएगा)"
+    "message": "कार्ड नंबर कॉपी हो गया, 45 सेकंड में साफ़ हो जाएगा"
   },
   "popupCopiedSecurityCode": {
     "message": "सुरक्षा कोड कॉपी हो गया"
   },
   "popupCopiedSecurityCodeClears": {
-    "message": "सुरक्षा कोड कॉपी हो गया (45 सेकंड में साफ़ हो जाएगा)"
+    "message": "सुरक्षा कोड कॉपी हो गया, 45 सेकंड में साफ़ हो जाएगा"
   },
   "popupCopiedName": {
     "message": "नाम कॉपी हो गया"
@@ -727,10 +727,10 @@
     "message": "पता कॉपी हो गया"
   },
   "popupCopiedByAppPassword": {
-    "message": "Passyble ने पासवर्ड कॉपी किया (45 सेकंड में साफ़ हो जाएगा)"
+    "message": "Passyble ने पासवर्ड कॉपी किया, 45 सेकंड में साफ़ हो जाएगा"
   },
   "popupCopiedByAppOtp": {
-    "message": "Passyble ने 2FA कोड कॉपी किया (45 सेकंड में साफ़ हो जाएगा)"
+    "message": "Passyble ने 2FA कोड कॉपी किया, 45 सेकंड में साफ़ हो जाएगा"
   },
   "popupNotCopiedUsername": {
     "message": "उपयोगकर्ता नाम कॉपी नहीं हुआ"
@@ -748,7 +748,7 @@
     "message": "सुरक्षा कोड कॉपी नहीं हुआ"
   },
   "popupCopyNeedsUpdate": {
-    "message": "खोज से कॉपी करने के लिए Passyble डेस्कटॉप ऐप अपडेट करें।"
+    "message": "खोज से कॉपी करने के लिए Passyble डेस्कटॉप ऐप अपडेट करें"
   },
   "popupCopyCardNumber": {
     "message": "कार्ड नंबर कॉपी करें"
@@ -769,13 +769,13 @@
     "message": "सुरक्षा कोड कॉपी करें"
   },
   "popupCardNoNumber": {
-    "message": "इस कार्ड में कार्ड नंबर नहीं है।"
+    "message": "इस कार्ड में कार्ड नंबर नहीं है"
   },
   "popupCardNoSecurityCode": {
-    "message": "इस कार्ड में सुरक्षा कोड नहीं है।"
+    "message": "इस कार्ड में सुरक्षा कोड नहीं है"
   },
   "popupCardsNeedUpdate": {
-    "message": "कार्ड की जानकारी कॉपी करने के लिए Passyble डेस्कटॉप ऐप अपडेट करें।"
+    "message": "कार्ड की जानकारी कॉपी करने के लिए Passyble डेस्कटॉप ऐप अपडेट करें"
   },
   "popupCopyName": {
     "message": "नाम कॉपी करें"
@@ -808,19 +808,19 @@
     }
   },
   "popupNoNameSaved": {
-    "message": "कोई नाम सेव नहीं किया गया है।"
+    "message": "कोई नाम सेव नहीं किया गया है"
   },
   "popupNoEmailSaved": {
-    "message": "कोई ईमेल सेव नहीं किया गया है।"
+    "message": "कोई ईमेल सेव नहीं किया गया है"
   },
   "popupNoPhoneSaved": {
-    "message": "कोई फ़ोन नंबर सेव नहीं किया गया है।"
+    "message": "कोई फ़ोन नंबर सेव नहीं किया गया है"
   },
   "popupNoAddressSaved": {
-    "message": "कोई पता सेव नहीं किया गया है।"
+    "message": "कोई पता सेव नहीं किया गया है"
   },
   "popupDeleted": {
-    "message": "$NAME$ हटा दिया गया",
+    "message": "“$NAME$” ट्रैश में भेजा गया",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -857,7 +857,7 @@
     "message": "वेबसाइट जोड़ें"
   },
   "editorRemoveWebsite": {
-    "message": "वेबसाइट हटाएं"
+    "message": "वेबसाइट हटाएँ"
   },
   "editorNotes": {
     "message": "नोट"
@@ -909,7 +909,7 @@
     "message": "लॉगिन की कार्रवाइयां"
   },
   "editorDelete": {
-    "message": "लॉगिन हटाएं"
+    "message": "ट्रैश में भेजें"
   },
   "editorSaved": {
     "message": "सेव हो गया"
@@ -933,10 +933,10 @@
     "message": "2FA चालू"
   },
   "editorTotpNew": {
-    "message": "नया · \"सेव करें\" पर सेव होगा"
+    "message": "नया · “सेव करें” पर सेव होगा"
   },
   "editorTotpNewNamed": {
-    "message": "नया: $NAME$ · \"सेव करें\" पर सेव होगा",
+    "message": "नया: $NAME$ · “सेव करें” पर सेव होगा",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -951,7 +951,7 @@
     "message": "2FA जोड़ें"
   },
   "editorTotpRemoved": {
-    "message": "\"सेव करें\" पर 2FA हट जाएगा"
+    "message": "“सेव करें” पर 2FA हट जाएगा"
   },
   "editorSecretPlaceholder": {
     "message": "सीक्रेट या otpauth:// लिंक"
@@ -966,13 +966,13 @@
     "message": "जोड़ें"
   },
   "editorNoQr": {
-    "message": "इस पेज पर कोई 2FA QR कोड नहीं है।"
+    "message": "इस पेज पर कोई 2FA QR कोड नहीं है"
   },
   "editorCantReadPage": {
-    "message": "Passyble इस पेज को पढ़ नहीं सकता।"
+    "message": "Passyble इस पेज को पढ़ नहीं सकता"
   },
   "editorOpenQrPageFirst": {
-    "message": "पहले QR कोड वाला पेज खोलें।"
+    "message": "पहले QR कोड वाला पेज खोलें"
   },
   "editorTotpInvalid": {
     "message": "यह 2FA सीक्रेट मान्य नहीं है। जांचकर दोबारा कोशिश करें।"
@@ -993,7 +993,7 @@
     "message": "सिर्फ़ यही पता, इसके दूसरे सबडोमेन नहीं।"
   },
   "editorRuleNever": {
-    "message": "कभी न दिखाएं"
+    "message": "कभी न दिखाएँ"
   },
   "editorRuleNeverDetail": {
     "message": "अपने आप कभी सुझाया या भरा नहीं जाता। खोज में फिर भी मिलता है।"
@@ -1056,7 +1056,7 @@
     "message": "डिवाइस"
   },
   "serverDeviceUnnamed": {
-    "message": "(नाम नहीं दिया गया)"
+    "message": "नाम नहीं दिया गया"
   },
   "serverRowCertificate": {
     "message": "सर्टिफ़िकेट"
@@ -1105,34 +1105,34 @@
     "message": "यह लिंक खराब है। पूरा लिंक फिर से कॉपी करें और यहां पेस्ट करें।"
   },
   "pairAddressEmpty": {
-    "message": "अपने Passyble Server का पता दर्ज करें, जैसे pass.example.com।"
+    "message": "अपने Passyble Server का पता दर्ज करें, जैसे pass.example.com"
   },
   "pairAddressTooLong": {
-    "message": "यह सर्वर का पता होने के लिए बहुत लंबा है।"
+    "message": "यह सर्वर का पता होने के लिए बहुत लंबा है"
   },
   "pairAddressSpaces": {
     "message": "सर्वर के पते में स्पेस नहीं होते। सिर्फ़ पता पेस्ट करें, जैसे pass.example.com।"
   },
   "pairAddressScheme": {
-    "message": "सर्वर का पता https:// से शुरू होता है (या किसी से भी नहीं), जैसे https://pass.example.com।"
+    "message": "सर्वर का पता https:// से शुरू होता है (या किसी से भी नहीं), जैसे https://pass.example.com"
   },
   "pairAddressCredentials": {
-    "message": "सर्वर के पते में उपयोगकर्ता नाम या पासवर्ड नहीं हो सकता।"
+    "message": "सर्वर के पते में उपयोगकर्ता नाम या पासवर्ड नहीं हो सकता"
   },
   "pairAddressEmail": {
     "message": "यह ईमेल पते जैसा लगता है। इसके बजाय सर्वर का पता (जैसे pass.example.com) पेस्ट करें।"
   },
   "pairAddressQuery": {
-    "message": "सिर्फ़ सर्वर का पता पेस्ट करें, जैसे pass.example.com, बाकी वेब पते के बिना।"
+    "message": "सिर्फ़ सर्वर का पता पेस्ट करें, जैसे pass.example.com, बाकी वेब पते के बिना"
   },
   "pairAddressInvalid": {
     "message": "यह सर्वर का मान्य पता नहीं है। pass.example.com या https://pass.example.com:8443 जैसा पता इस्तेमाल करें।"
   },
   "pairInputEmpty": {
-    "message": "अपने Passyble Server का पता या pass+server:// लिंक पेस्ट करें।"
+    "message": "अपने Passyble Server का पता या pass+server:// लिंक पेस्ट करें"
   },
   "pairLinkEmpty": {
-    "message": "पहले पेयरिंग लिंक पेस्ट करें।"
+    "message": "पहले पेयरिंग लिंक पेस्ट करें"
   },
   "pairLinkTooLong": {
     "message": "Passyble Server लिंक होने के लिए यह बहुत लंबा है। सिर्फ़ लिंक कॉपी करें और दोबारा कोशिश करें।"
@@ -1183,7 +1183,7 @@
     "message": "बिना सेव प्रॉम्प्ट वाली साइटें"
   },
   "optionsNeverSaveEmpty": {
-    "message": "अभी कोई साइट नहीं। जब Passyble लॉगिन सेव करने को पूछे, तो \"इस साइट के लिए कभी नहीं\" चुनें।"
+    "message": "अभी कोई साइट नहीं। जब Passyble लॉगिन सेव करने को पूछे, तो “इस साइट के लिए कभी नहीं” चुनें।"
   },
   "optionsRemove": {
     "message": "हटाएं"
@@ -1237,7 +1237,7 @@
     "message": "सेट नहीं है"
   },
   "optionsShortcutHelpFirefox": {
-    "message": "इन्हें about:addons → गियर मेन्यू → \"Manage Extension Shortcuts\" में बदलें।"
+    "message": "इन्हें about:addons → गियर मेन्यू → “Manage Extension Shortcuts” में बदलें।"
   },
   "optionsShortcutScanQr": {
     "message": "QR कोड स्कैन करें"
@@ -1285,7 +1285,7 @@
     "message": "बदलें पर क्लिक करें, फिर नई कुंजियाँ दबाएं। Esc रद्द करता है, Backspace शॉर्टकट हटा देता है।"
   },
   "optionsShortcutNeedsModifier": {
-    "message": "Ctrl या Alt (Mac पर: Command, Option या Control) दबाए रखें और कोई अक्षर, अंक या फ़ंक्शन कुंजी दबाएं।"
+    "message": "Ctrl या Alt (Mac पर: Command, Option या Control) दबाए रखें और कोई अक्षर, अंक या फ़ंक्शन कुंजी दबाएं"
   },
   "optionsShortcutBadKey": {
     "message": "यह कुंजी शॉर्टकट में इस्तेमाल नहीं हो सकती। कोई अक्षर, अंक या फ़ंक्शन कुंजी चुनें।"
@@ -1300,7 +1300,7 @@
     "message": "Passyble डेस्कटॉप ऐप"
   },
   "optionsNotChecked": {
-    "message": "अभी जांचा नहीं गया"
+    "message": "अभी तक जांचा नहीं गया"
   },
   "optionsChecking": {
     "message": "जांच हो रही है…"
@@ -1418,13 +1418,13 @@
     "message": "लोड हो रहा है…"
   },
   "menuNoLogins": {
-    "message": "इस साइट के लिए कोई लॉगिन नहीं है।"
+    "message": "इस साइट के लिए कोई लॉगिन नहीं है"
   },
   "menuNoMatches": {
-    "message": "कोई लॉगिन मेल नहीं खाता।"
+    "message": "कोई लॉगिन मेल नहीं खाता"
   },
   "menuLocked": {
-    "message": "Passyble लॉक है।"
+    "message": "Passyble लॉक है"
   },
   "menuUnlock": {
     "message": "Passyble अनलॉक करें"
@@ -1436,7 +1436,7 @@
     "message": "मास्टर पासवर्ड दर्ज करें"
   },
   "menuUnlockToFill": {
-    "message": "$NAME$ भरने के लिए Passyble अनलॉक करें।",
+    "message": "$NAME$ भरने के लिए Passyble अनलॉक करें",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1445,7 +1445,7 @@
     }
   },
   "menuUnlockToFillOtp": {
-    "message": "$NAME$ का 2FA कोड भरने के लिए Passyble अनलॉक करें।",
+    "message": "$NAME$ का 2FA कोड भरने के लिए Passyble अनलॉक करें",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1454,13 +1454,13 @@
     }
   },
   "menuUnlockToSee": {
-    "message": "अपने लॉगिन देखने के लिए Passyble अनलॉक करें।"
+    "message": "अपने लॉगिन देखने के लिए Passyble अनलॉक करें"
   },
   "menuUnlockingInApp": {
-    "message": "Passyble ऐप में अनलॉक करें…"
+    "message": "Passyble ऐप में अनलॉक करें"
   },
   "menuHelloCancelled": {
-    "message": "Windows Hello रद्द कर दिया गया।"
+    "message": "Windows Hello रद्द कर दिया गया"
   },
   "menuUsePassword": {
     "message": "इसके बजाय मास्टर पासवर्ड इस्तेमाल करें"
@@ -1496,13 +1496,13 @@
     "message": "Passyble · पते · लॉक"
   },
   "menuNoCards": {
-    "message": "Passyble में कोई कार्ड नहीं है।"
+    "message": "Passyble में कोई कार्ड नहीं है"
   },
   "menuNoAddresses": {
-    "message": "Passyble में कोई पता नहीं है।"
+    "message": "Passyble में कोई पता नहीं है"
   },
   "menuNoOtp": {
-    "message": "इस साइट के लिए कोई 2FA कोड नहीं है।"
+    "message": "इस साइट के लिए कोई 2FA कोड नहीं है"
   },
   "menuFillOtp": {
     "message": "2FA कोड भरें"
@@ -1638,10 +1638,10 @@
     "message": "Passyble यहाँ जवाब नहीं दे सकता"
   },
   "passkeyNeedsVerification": {
-    "message": "इस साइट को Windows Hello चाहिए, जिसे Passyble अभी इस्तेमाल नहीं कर सकता।"
+    "message": "इस साइट को Windows Hello चाहिए, जिसे Passyble अभी इस्तेमाल नहीं कर सकता"
   },
   "menuUnlockToSignIn": {
-    "message": "$ACCOUNT$ के रूप में साइन इन करने के लिए Passyble अनलॉक करें।",
+    "message": "$ACCOUNT$ के रूप में साइन इन करने के लिए Passyble अनलॉक करें",
     "placeholders": {
       "account": {
         "content": "$1",
@@ -1704,7 +1704,7 @@
     "message": "आसान PIN न रखें"
   },
   "genPinEntry": {
-    "message": "PIN बनाएँ"
+    "message": "PIN बनाएं"
   },
   "genLength": {
     "message": "लंबाई"
@@ -1740,10 +1740,10 @@
     "message": "हो गया"
   },
   "genNoteNoSymbols": {
-    "message": "यह साइट विशेष वर्ण स्वीकार नहीं करती।"
+    "message": "यह साइट विशेष वर्ण स्वीकार नहीं करती"
   },
   "genNoteMaxLength_one": {
-    "message": "यह साइट अधिकतम $COUNT$ वर्ण स्वीकार करती है।",
+    "message": "यह साइट अधिकतम $COUNT$ वर्ण स्वीकार करती है",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1752,7 +1752,7 @@
     }
   },
   "genNoteMaxLength_other": {
-    "message": "यह साइट अधिकतम $COUNT$ वर्ण स्वीकार करती है।",
+    "message": "यह साइट अधिकतम $COUNT$ वर्ण स्वीकार करती है",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1761,7 +1761,7 @@
     }
   },
   "genNoteMinLength_one": {
-    "message": "इस साइट को कम से कम $COUNT$ वर्ण चाहिए।",
+    "message": "इस साइट को कम से कम $COUNT$ वर्ण चाहिए",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1770,7 +1770,7 @@
     }
   },
   "genNoteMinLength_other": {
-    "message": "इस साइट को कम से कम $COUNT$ वर्ण चाहिए।",
+    "message": "इस साइट को कम से कम $COUNT$ वर्ण चाहिए",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1779,10 +1779,10 @@
     }
   },
   "genNotePassphraseTooLong": {
-    "message": "पासफ़्रेज़ इस साइट की लंबाई सीमा में नहीं समाता, इसलिए यह एक पासवर्ड है।"
+    "message": "पासफ़्रेज़ इस साइट की लंबाई सीमा में नहीं समाता, इसलिए यह एक पासवर्ड है"
   },
   "genNoteLettersDigits": {
-    "message": "कोई वर्ण प्रकार चालू न होने पर अक्षर और अंक इस्तेमाल होते हैं।"
+    "message": "कोई वर्ण प्रकार चालू न होने पर अक्षर और अंक इस्तेमाल होते हैं"
   },
   "menuPasswordStrength_one": {
     "message": "$STRENGTH$ · $COUNT$ वर्ण",
@@ -1811,10 +1811,10 @@
     }
   },
   "menuNotRunningGenerate": {
-    "message": "इसे सेव करने के लिए सबमिट से पहले Passyble शुरू करें।"
+    "message": "इसे सेव करने के लिए सबमिट से पहले Passyble शुरू करें"
   },
   "menuFormsNeedUpdate": {
-    "message": "कार्ड और पते भरने के लिए Passyble अपडेट करें।"
+    "message": "कार्ड और पते भरने के लिए Passyble अपडेट करें"
   },
   "menuFormChanged": {
     "message": "फ़ॉर्म बदल गया। उसे फिर से चुनें।"
@@ -1832,7 +1832,7 @@
     "message": "कमज़ोर"
   },
   "noticeNoOtp": {
-    "message": "इस साइट के लिए कोई 2FA कोड सेव नहीं किया गया है।"
+    "message": "इस साइट के लिए कोई 2FA कोड सेव नहीं किया गया है"
   },
   "toastOtpTitle": {
     "message": "2FA कोड · $NAME$",
@@ -1862,7 +1862,7 @@
     "message": "डेस्कटॉप पर दिखाएं (Passyble ऐप में)"
   },
   "toastShownDesktop": {
-    "message": "Passyble डेस्कटॉप ऐप में दिखाया गया।"
+    "message": "Passyble डेस्कटॉप ऐप में दिखाया गया"
   },
   "toastSecondsLeft_one": {
     "message": "$COUNT$ सेकंड बाकी",
@@ -1910,16 +1910,16 @@
     "message": "Passyble में अपडेट किया गया"
   },
   "toastDraftChangeDetail": {
-    "message": "बदलाव सबमिट करने तक अलग लॉगिन के रूप में रखा गया।"
+    "message": "बदलाव सबमिट करने तक अलग लॉगिन के रूप में रखा गया"
   },
   "toastDraftRemoved": {
-    "message": "Passyble से हटा दिया गया।"
+    "message": "Passyble से हटा दिया गया"
   },
   "toastAutoUpdated": {
     "message": "Passyble में पासवर्ड अपडेट किया गया"
   },
   "toastAutoRestored": {
-    "message": "पिछला पासवर्ड वापस आ गया।"
+    "message": "पिछला पासवर्ड वापस आ गया"
   },
   "bannerSave": {
     "message": "लॉगिन Passyble में सेव करें?"
@@ -1965,16 +1965,16 @@
     "message": "सेव किया जा रहा है…"
   },
   "bannerSaved": {
-    "message": "Passyble में सेव किया गया।"
+    "message": "Passyble में सेव किया गया"
   },
   "bannerPasswordUpdated": {
-    "message": "पासवर्ड अपडेट हो गया।"
+    "message": "पासवर्ड अपडेट हो गया"
   },
   "bannerUsernameUpdated": {
-    "message": "उपयोगकर्ता नाम अपडेट हो गया।"
+    "message": "उपयोगकर्ता नाम अपडेट हो गया"
   },
   "bannerAlreadySaved": {
-    "message": "पहले से सेव किया हुआ है।"
+    "message": "पहले से सेव किया हुआ है"
   },
   "bannerSaveFailed": {
     "message": "सेव नहीं हो सका। $ERROR$",
@@ -1986,7 +1986,7 @@
     }
   },
   "bannerNeverDone": {
-    "message": "इस साइट पर दोबारा नहीं पूछेगा।"
+    "message": "इस साइट पर दोबारा नहीं पूछेगा"
   },
   "bannerNeverFailed": {
     "message": "यह सेव नहीं हो सका। $ERROR$",
@@ -2004,22 +2004,22 @@
     "message": "कार्ड"
   },
   "browserAutofillOff": {
-    "message": "ब्राउज़र का ऑटोफ़िल बंद किया गया।"
+    "message": "ब्राउज़र का ऑटोफ़िल बंद किया गया"
   },
   "browserAutofillBack": {
-    "message": "ब्राउज़र का ऑटोफ़िल फिर से चालू है।"
+    "message": "ब्राउज़र का ऑटोफ़िल फिर से चालू है"
   },
   "issueListLabel": {
     "message": "पासवर्ड जांच"
   },
   "issueCommon": {
-    "message": "यह सबसे आम पासवर्ड में से एक है।"
+    "message": "यह सबसे आम पासवर्ड में से एक है"
   },
   "issueWeak": {
-    "message": "इस पासवर्ड का आसानी से अनुमान लगाया जा सकता है।"
+    "message": "इस पासवर्ड का अनुमान लगाना आसान है"
   },
   "issueReused_one": {
-    "message": "आप यह पासवर्ड $COUNT$ दूसरे लॉगिन के लिए भी इस्तेमाल करते हैं।",
+    "message": "आप यह पासवर्ड $COUNT$ दूसरे लॉगिन के लिए भी इस्तेमाल करते हैं",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -2028,7 +2028,7 @@
     }
   },
   "issueReused_other": {
-    "message": "आप यह पासवर्ड $COUNT$ दूसरे लॉगिन के लिए भी इस्तेमाल करते हैं।",
+    "message": "आप यह पासवर्ड $COUNT$ दूसरे लॉगिन के लिए भी इस्तेमाल करते हैं",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -2037,16 +2037,16 @@
     }
   },
   "issueUsedBefore": {
-    "message": "आप इस लॉगिन के लिए यह पासवर्ड पहले इस्तेमाल कर चुके हैं।"
+    "message": "आप इस लॉगिन के लिए यह पासवर्ड पहले भी इस्तेमाल कर चुके हैं"
   },
   "issueContainsUsername": {
-    "message": "इस पासवर्ड में आपका उपयोगकर्ता नाम है।"
+    "message": "इस पासवर्ड में आपका उपयोगकर्ता नाम है"
   },
   "issueContainsSite": {
-    "message": "इस पासवर्ड में साइट का नाम है।"
+    "message": "इस पासवर्ड में साइट का नाम है"
   },
   "issueShort": {
-    "message": "छोटा: कम से कम $MIN$ अक्षर इस्तेमाल करें।",
+    "message": "छोटा: कम से कम $MIN$ अक्षर इस्तेमाल करें",
     "placeholders": {
       "min": {
         "content": "$1",
@@ -2055,22 +2055,22 @@
     }
   },
   "issueUseStrong": {
-    "message": "मज़बूत पासवर्ड इस्तेमाल करें"
+    "message": "इसकी जगह मज़बूत पासवर्ड इस्तेमाल करें"
   },
   "issueStrong": {
     "message": "मज़बूत"
   },
   "errNoVault": {
-    "message": "इस ब्राउज़र में अभी कोई वॉल्ट नहीं है।"
+    "message": "इस ब्राउज़र में अभी कोई वॉल्ट नहीं है"
   },
   "errVerificationRequired": {
-    "message": "अपने मास्टर पासवर्ड से पुष्टि करें कि यह आप हैं, फिर दोबारा कोशिश करें।"
+    "message": "अपने मास्टर पासवर्ड से पुष्टि करें कि यह आप हैं, फिर दोबारा कोशिश करें"
   },
   "errPasskeysNeedApp": {
-    "message": "फ़िलहाल पासकी के लिए Passyble ऐप चाहिए।"
+    "message": "फ़िलहाल पासकी के लिए Passyble ऐप चाहिए"
   },
   "errBackupFirst": {
-    "message": "पहले एक कॉपी डाउनलोड करें।"
+    "message": "पहले एक कॉपी डाउनलोड करें"
   },
   "popupUseBrowserVault": {
     "message": "इस ब्राउज़र में वॉल्ट रखें"
@@ -2088,10 +2088,10 @@
     "message": "भरें"
   },
   "popupDismiss": {
-    "message": "हटाएं"
+    "message": "खारिज करें"
   },
   "popupStatusLockedBrowser": {
-    "message": "लॉक है (इस ब्राउज़र का वॉल्ट)। अनलॉक करने के लिए क्लिक करें"
+    "message": "लॉक है (इस ब्राउज़र का वॉल्ट)। अनलॉक करने के लिए क्लिक करें।"
   },
   "popupVerifyTitle": {
     "message": "पुष्टि करें कि यह आप हैं"
@@ -2238,7 +2238,7 @@
     "message": "इसके बजाय इस ब्राउज़र में वॉल्ट रखें"
   },
   "vaultMasterTooShort": {
-    "message": "कम से कम $MIN$ अक्षर इस्तेमाल करें।",
+    "message": "कम से कम $MIN$ अक्षर इस्तेमाल करें",
     "placeholders": {
       "min": {
         "content": "$1",
@@ -2250,16 +2250,16 @@
     "message": "यह सबसे आम पासवर्ड में से एक है। कुछ और चुनें।"
   },
   "vaultMasterContainsName": {
-    "message": "अपना ईमेल पता, उपयोगकर्ता नाम और वॉल्ट का नाम इसमें न रखें।"
+    "message": "अपना ईमेल पता, उपयोगकर्ता नाम और वॉल्ट का नाम इसमें न डालें"
   },
   "vaultMasterPattern": {
-    "message": "दोहराए गए अक्षरों, abcd या 1234 जैसे क्रमों और qwerty जैसी कीबोर्ड पंक्तियों से बचें।"
+    "message": "दोहराए गए वर्ण, abcd या 1234 जैसे क्रम और qwerty जैसी कीबोर्ड पंक्तियों से बचें"
   },
   "vaultMasterGuessable": {
-    "message": "अनुमान लगाना बहुत आसान है। और शब्द या रैंडम अक्षर जोड़ें: चार या उससे ज़्यादा असंबंधित शब्द अच्छे रहते हैं।"
+    "message": "अनुमान लगाना बहुत आसान है। और शब्द या रैंडम वर्ण जोड़ें: चार या ज़्यादा आपस में असंबंधित शब्द अच्छे रहते हैं।"
   },
   "vaultMasterStrongEnough": {
-    "message": "$STRENGTH$: मास्टर पासवर्ड के लिए काफ़ी मज़बूत।",
+    "message": "$STRENGTH$: मास्टर पासवर्ड के लिए काफ़ी मज़बूत",
     "placeholders": {
       "strength": {
         "content": "$1",
@@ -2274,7 +2274,7 @@
     "message": "मज़बूत"
   },
   "welcomePasswordsDiffer": {
-    "message": "पासवर्ड मेल नहीं खाते। उन्हें फिर से लिखें।"
+    "message": "पासवर्ड मेल नहीं खाते। उन्हें फिर से टाइप करें।"
   },
   "welcomeCreating": {
     "message": "आपका वॉल्ट बन रहा है…"
@@ -2283,10 +2283,10 @@
     "message": "इस ब्राउज़र में पहले से एक वॉल्ट है। उसे इस्तेमाल करें, या पहले सेटिंग में हटाएं।"
   },
   "welcomePickFile": {
-    "message": "पहले कोई वॉल्ट फ़ाइल चुनें।"
+    "message": "पहले कोई वॉल्ट फ़ाइल चुनें"
   },
   "welcomeNotVaultFile": {
-    "message": "यह Passyble वॉल्ट फ़ाइल नहीं है।"
+    "message": "यह Passyble वॉल्ट फ़ाइल नहीं है"
   },
   "optionsVaultModeHeading": {
     "message": "वॉल्ट"
@@ -2388,7 +2388,7 @@
     "message": "साइन इन नहीं हो सका। फिर कोशिश करें।"
   },
   "accountCloudSoon": {
-    "message": "Passyble Cloud स्टोरेज जल्द आ रहा है।"
+    "message": "Passyble Cloud स्टोरेज जल्द आ रहा है"
   },
   "accountUseDrive": {
     "message": "Google Drive इस्तेमाल करें"
@@ -2440,7 +2440,7 @@
     "message": "कॉपी डाउनलोड करें"
   },
   "vaultCopySaved": {
-    "message": "कॉपी सहेजी गई।"
+    "message": "कॉपी सहेजी गई"
   },
   "popupLockedText": {
     "message": "इस साइट पर अपने लॉगिन भरने के लिए अनलॉक करें।"
@@ -2657,7 +2657,7 @@
     "message": "अपडेट करने तक Passyble एक्सटेंशन सिर्फ़ देखने के लिए है। आप अब भी अपने पासवर्ड देख और कॉपी कर सकते हैं।"
   },
   "updateAvailable": {
-    "message": "Passyble का नया वर्शन उपलब्ध है।"
+    "message": "Passyble का नया वर्शन उपलब्ध है"
   },
   "updateChecking": {
     "message": "अपडेट की जांच हो रही है…"
@@ -2666,13 +2666,13 @@
     "message": "अपडेट इंस्टॉल हो रहा है…"
   },
   "updateSearchHint": {
-    "message": "लॉगिन खोजने के लिए कम से कम 2 अक्षर टाइप करें।"
+    "message": "लॉगिन खोजने के लिए कम से कम 2 अक्षर टाइप करें"
   },
   "errAppUpdateRequired": {
-    "message": "भरना जारी रखने के लिए Passyble ऐप अपडेट करें।"
+    "message": "भरना जारी रखने के लिए Passyble ऐप अपडेट करें"
   },
   "errExtensionUpdateRequired": {
-    "message": "भरना जारी रखने के लिए Passyble एक्सटेंशन अपडेट करें।"
+    "message": "भरना जारी रखने के लिए Passyble एक्सटेंशन अपडेट करें"
   },
   "driveSyncTitle": {
     "message": "Google Drive सिंक"
@@ -2702,10 +2702,10 @@
     "message": "Passyble ऐप इस कंप्यूटर पर है। उसे इस्तेमाल करें, फिर ऐप में Google Drive चालू करें।"
   },
   "driveAppMissing": {
-    "message": "Passyble ऐप अभी इस कंप्यूटर पर नहीं है।"
+    "message": "Passyble ऐप अभी इस कंप्यूटर पर नहीं है"
   },
   "driveTurnOnInApp": {
-    "message": "Google Drive सिंक के लिए Passyble ऐप में सेटिंग खोलें, फिर सिंक, और Google Drive चालू करें।"
+    "message": "Google Drive सिंक के लिए Passyble ऐप में सेटिंग → सिंक खोलें और Google Drive चालू करें।"
   },
   "welcomeChoiceCreate": {
     "message": "इस ब्राउज़र में वॉल्ट बनाएं"
@@ -2738,13 +2738,13 @@
     "message": "इसका क्या मतलब है"
   },
   "errReadOnly": {
-    "message": "आप इस वॉल्ट के लॉगिन इस्तेमाल कर सकते हैं, पर बदल नहीं सकते।"
+    "message": "आप इस वॉल्ट के लॉगिन इस्तेमाल कर सकते हैं, लेकिन उन्हें बदल नहीं सकते"
   },
   "errFillOnly": {
-    "message": "यह लॉगिन भरा जा सकता है, पर दिखाया या कॉपी नहीं किया जा सकता।"
+    "message": "यह लॉगिन भरा जा सकता है, लेकिन दिखाया या कॉपी नहीं किया जा सकता"
   },
   "bannerSaveIn": {
-    "message": "यहाँ सहेजें"
+    "message": "इसमें सेव करें"
   },
   "bannerMyVault": {
     "message": "निजी"
@@ -2878,13 +2878,13 @@
     }
   },
   "teamsFillOnly": {
-    "message": "केवल भरना"
+    "message": "सिर्फ़ भरना"
   },
   "teamsOpenInPassyble": {
     "message": "Passyble में खोलें"
   },
   "teamsNeedsUpdate": {
-    "message": "यहाँ से टीमें और परिवार खोलने के लिए Passyble ऐप अपडेट करें।"
+    "message": "यहाँ से टीमें और परिवार खोलने के लिए Passyble ऐप अपडेट करें"
   },
   "teamsLineErrors_one": {
     "message": "$COUNT$ नहीं खुल सकता",
@@ -2941,10 +2941,10 @@
     }
   },
   "teamsRoleManage": {
-    "message": "प्रबंधित कर सकते हैं"
+    "message": "मैनेज कर सकते हैं"
   },
   "teamsRoleEdit": {
-    "message": "संपादित कर सकते हैं"
+    "message": "बदल सकते हैं"
   },
   "teamsRoleView": {
     "message": "देख सकते हैं"
@@ -2956,7 +2956,7 @@
     "message": "पहले Passyble ऐप में साझा करना सेट करें"
   },
   "teamsErrNotMember": {
-    "message": "अब आपके पास पहुँच नहीं है"
+    "message": "अब आपके पास एक्सेस नहीं है"
   },
   "teamsErrKeysMismatch": {
     "message": "आपके खाते की दूसरी कुंजियों के साथ साझा किया गया"
@@ -2968,10 +2968,10 @@
     "message": "इस डिवाइस पर पहले से मौजूद कॉपी से पुरानी"
   },
   "teamsErrReadOnlyMember": {
-    "message": "आपकी भूमिका बदलाव की अनुमति नहीं देती"
+    "message": "आपकी भूमिका बदलाव करने की अनुमति नहीं देती"
   },
   "teamsErrSubscriptionInactive": {
-    "message": "केवल पढ़ने के लिए: प्लान सक्रिय नहीं है"
+    "message": "सिर्फ़ पढ़ने के लिए: प्लान सक्रिय नहीं है"
   },
   "teamsErrAccountSuspended": {
     "message": "आपका खाता निलंबित है"
@@ -2980,10 +2980,10 @@
     "message": "सर्वर से कनेक्ट नहीं हो सका"
   },
   "teamsErrInternal": {
-    "message": "यह वॉल्ट नहीं खुल सका"
+    "message": "यह वॉल्ट खोला नहीं जा सका"
   },
   "teamsErrVaultLimit": {
-    "message": "आपका प्लान Passyble Cloud पर इससे ज़्यादा वॉल्ट होस्ट नहीं करता। और वॉल्ट के लिए Google Drive, WebDAV या फ़ोल्डर इस्तेमाल करें, या प्लान बदलें।"
+    "message": "आपका प्लान Passyble Cloud पर इससे ज़्यादा वॉल्ट होस्ट नहीं करता। और के लिए Google Drive, WebDAV या फ़ोल्डर इस्तेमाल करें, या प्लान बदलें।"
   },
   "teamsOpenConsole": {
     "message": "वेबसाइट पर प्रबंधित करें"
@@ -3046,7 +3046,7 @@
     }
   },
   "teamsLeftOut": {
-    "message": "पहुँच देने के लिए फ़िंगरप्रिंट $PERSON$ से मिलाएँ।",
+    "message": "पहुँच देने के लिए फ़िंगरप्रिंट $PERSON$ से मिलाएँ",
     "placeholders": {
       "person": {
         "content": "$1",
@@ -3099,6 +3099,114 @@
       }
     }
   },
+  "teamsNotices": {
+    "message": "शेयर किए गए वॉल्ट की सूचनाएं",
+    "description": "Accessible name of the popup's list of notices about shared vaults (browser mode)."
+  },
+  "teamsNoticeTitle": {
+    "message": "$VAULT$ में बदलाव",
+    "description": "Popup notice title: something changed in a shared vault. $VAULT$ is its name.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeReapplied_one": {
+    "message": "आपका $COUNT$ बदलाव फिर से लागू किया गया",
+    "description": "Line under Changes to a shared vault: the user's own member changes, lost to somebody else's change at the same time, were made again. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "teamsNoticeReapplied_other": {
+    "message": "आपके $COUNT$ बदलाव फिर से लागू किए गए",
+    "description": "Line under Changes to a shared vault: the user's own member changes, lost to somebody else's change at the same time, were made again. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeDropped_one": {
+    "message": "$COUNT$ बदलाव लागू नहीं हो सका",
+    "description": "Line under Changes to a shared vault: the user's own member changes no longer made sense after somebody else's, so they were dropped. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeDropped_other": {
+    "message": "$COUNT$ बदलाव लागू नहीं हो सके",
+    "description": "Line under Changes to a shared vault: the user's own member changes no longer made sense after somebody else's, so they were dropped. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeRotated": {
+    "message": "एक मैनेजर के जाने के बाद वॉल्ट को नई कुंजी मिली",
+    "description": "Line under Changes to a shared vault: a manager left, so the vault's key was replaced."
+  },
+  "teamsNoticeLostAccess_one": {
+    "message": "$COUNT$ सदस्य का एक्सेस चला गया। उनसे कहें कि वे अपडेट किया हुआ Passyble एक बार खोलें। फिर किसी मैनेजर का Passyble उन्हें अपने आप एक्सेस दे देता है।",
+    "description": "Line under Changes to a shared vault: members who can't open the vault since it got a new key. Passyble is the product name: keep it in English. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeLostAccess_other": {
+    "message": "$COUNT$ सदस्यों का एक्सेस चला गया। उनसे कहें कि वे अपडेट किया हुआ Passyble एक बार खोलें। फिर किसी मैनेजर का Passyble उन्हें अपने आप एक्सेस दे देता है।",
+    "description": "Line under Changes to a shared vault: members who can't open the vault since it got a new key. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeUnsigned_one": {
+    "message": "$COUNT$ सदस्य शायद अभी भी यह वॉल्ट खोल सकते हैं, लेकिन उनकी नई कुंजी की पुष्टि अभी नहीं हुई है। उन्हें एक बार Passyble खोलना चाहिए, वरना सदस्यों में अगले बदलाव पर उनका एक्सेस चला जाएगा।",
+    "description": "Line under Changes to a shared vault: members whose new key isn't confirmed in the members list yet. Passyble is the product name: keep it in English. $COUNT$ is a number. Singular form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeUnsigned_other": {
+    "message": "$COUNT$ सदस्य शायद अभी भी यह वॉल्ट खोल सकते हैं, लेकिन उनकी नई कुंजियों की पुष्टि अभी नहीं हुई है। उन्हें एक बार Passyble खोलना चाहिए, वरना सदस्यों में अगले बदलाव पर उनका एक्सेस चला जाएगा।",
+    "description": "Line under Changes to a shared vault: members whose new key isn't confirmed in the members list yet. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeKeyFailed": {
+    "message": "$VAULT$ छोड़ चुके एक मैनेजर के पास इसकी कुंजी अब भी है और Passyble उसे बदल नहीं सका। हर बार सेव करने पर यह फिर कोशिश करता है। तब तक वे शायद वह पढ़ सकते हैं जो आप जोड़ते हैं। अभी कुछ भी गोपनीय न जोड़ें। अगर वॉल्ट का कोई और मैनेजर है, तो उनसे Passyble खोलने को कहें।",
+    "description": "Popup notice line: the shared vault $VAULT$ still has the key somebody who left knows. Security text.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
   "teamsLineHeld_one": {
     "message": "$COUNT$ रोका गया",
     "placeholders": {
@@ -3121,10 +3229,10 @@
     "message": "यह ब्राउज़र किसी दूसरे डिवाइस पर मंज़ूरी का इंतज़ार कर रहा है"
   },
   "optionsHelpSupport": {
-    "message": "सहायता और सपोर्ट"
+    "message": "मदद और सहायता"
   },
   "popupHelpSupport": {
-    "message": "सहायता और सपोर्ट"
+    "message": "मदद और सहायता"
   },
   "qaGroupLabel": {
     "message": "त्वरित कार्य"
@@ -3145,19 +3253,19 @@
     "message": "बनाएं"
   },
   "qaGenerateTitle": {
-    "message": "एक मज़बूत पासवर्ड बनाएं"
+    "message": "पासवर्ड बनाएं"
   },
   "qaNoQr": {
     "message": "इस पेज पर कोई QR कोड नहीं दिख रहा। स्क्रॉल करके उसे सामने लाएं और फिर से कोशिश करें।"
   },
   "qaNotAuthenticator": {
-    "message": "यह QR कोड किसी ऑथेंटिकेटर ऐप के लिए नहीं है।"
+    "message": "यह QR कोड किसी ऑथेंटिकेटर ऐप के लिए नहीं है"
   },
   "qaMigration": {
     "message": "यह QR कोड Google Authenticator का एक्सपोर्ट है। इसे Passyble ऐप में इंपोर्ट करें।"
   },
   "qaHotp": {
-    "message": "यह QR कोड काउंटर-आधारित कोड (HOTP) के लिए है, जिन्हें Passyble सपोर्ट नहीं करता।"
+    "message": "यह QR कोड काउंटर-आधारित कोड (HOTP) के लिए है, जिन्हें Passyble सपोर्ट नहीं करता"
   },
   "qaInvalidQr": {
     "message": "यह 2FA QR कोड पढ़ा नहीं जा सका। इसकी जगह सीक्रेट की से कोड जोड़ें।"
@@ -3247,10 +3355,10 @@
     "message": "नोट सेव हो गया"
   },
   "qaNoteNeedsUpdate": {
-    "message": "यहां नोट जोड़ने के लिए Passyble अपडेट करें।"
+    "message": "यहां नोट जोड़ने के लिए Passyble अपडेट करें"
   },
   "qaGenerateHeading": {
-    "message": "पासवर्ड बनाएं"
+    "message": "पासवर्ड जनरेटर"
   },
   "qaGeneratedLabel": {
     "message": "बनाया गया पासवर्ड"
@@ -3355,16 +3463,16 @@
     "message": "कार्ड की समाप्ति तिथि अपडेट करें?"
   },
   "cardBannerSaved": {
-    "message": "कार्ड Passyble में सेव किया गया।"
+    "message": "कार्ड Passyble में सेव किया गया"
   },
   "cardBannerUpdated": {
-    "message": "कार्ड की समाप्ति तिथि अपडेट की गई।"
+    "message": "कार्ड की समाप्ति तिथि अपडेट की गई"
   },
   "cardBannerNoCode": {
     "message": "सुरक्षा कोड सेव नहीं होता। आप इसे Passyble में कार्ड में जोड़ सकते हैं।"
   },
   "cardBannerNeverDone": {
-    "message": "इस साइट पर कार्ड सेव करने का सुझाव दोबारा नहीं देगा।"
+    "message": "इस साइट पर कार्ड सेव करने का सुझाव दोबारा नहीं देगा"
   },
   "cardBannerEditFrameTitle": {
     "message": "Passyble कार्ड विवरण"
@@ -3379,7 +3487,7 @@
     "message": "MM/YY"
   },
   "cardEditExpiryHint": {
-    "message": "MM/YY इस्तेमाल करें, जैसे 04/29।"
+    "message": "MM/YY इस्तेमाल करें, जैसे 04/29"
   },
   "cardEditTitle": {
     "message": "शीर्षक"
@@ -3397,7 +3505,7 @@
     "message": "Passyble पासवर्ड"
   },
   "popupUnlockEmptyAccount": {
-    "message": "अपना Passyble पासवर्ड दर्ज करें।"
+    "message": "अपना Passyble पासवर्ड दर्ज करें"
   },
   "accountEmailAddress": {
     "message": "ईमेल पता"
@@ -3406,7 +3514,7 @@
     "message": "गुप्त कुंजी"
   },
   "accountSecretKeyPlaceholder": {
-    "message": "गुप्त कुंजी (P1-...)"
+    "message": "गुप्त कुंजी (P1-XXXXX)"
   },
   "accountSecretKeyHint": {
     "message": "इस ब्राउज़र में सिर्फ़ एक बार। यह आपकी आपातकालीन किट में है।"
@@ -3457,7 +3565,7 @@
     "message": "यह कोड अपने दूसरे डिवाइस पर लिखें।"
   },
   "accountApproveCheckHint": {
-    "message": "जांचें कि आपका दूसरा डिवाइस सेटिंग्स, Passyble पासवर्ड में यही फ़िंगरप्रिंट दिखा रहा है।"
+    "message": "जांचें कि आपका दूसरा डिवाइस सेटिंग्स → Passyble पासवर्ड में यही फ़िंगरप्रिंट दिखा रहा है।"
   },
   "accountApproveFingerprintLabel": {
     "message": "खाता कुंजी का फ़िंगरप्रिंट"
@@ -3481,7 +3589,7 @@
     "message": "यह ब्राउज़र मंज़ूर हो गया। आपका Passyble पासवर्ड यहां आपके लिंक किए गए वॉल्ट खोलता है।"
   },
   "accountApproveDoneUnlocked": {
-    "message": "यह ब्राउज़र मंज़ूर हो गया, और इस ब्राउज़र में आपका वॉल्ट अनलॉक है।"
+    "message": "यह ब्राउज़र मंज़ूर हो गया, और इस ब्राउज़र में आपका वॉल्ट अनलॉक है"
   },
   "accountApproveDenied": {
     "message": "आपके दूसरे डिवाइस ने मना कर दिया। अगर यह गलती थी, तो फिर से शुरू करें।"
@@ -3502,13 +3610,13 @@
     "message": "यहां साइन इन करें, या इस ब्राउज़र को दूसरे डिवाइस से मंज़ूर करें।"
   },
   "errWrongAccountPassword": {
-    "message": "Passyble पासवर्ड या गुप्त कुंजी गलत है। क्या Caps Lock चालू है?"
+    "message": "Passyble पासवर्ड या गुप्त कुंजी गलत है। Caps Lock जांचें और फिर कोशिश करें।"
   },
   "errPasswordLimited": {
     "message": "बहुत सारे गलत पासवर्ड। कुछ देर रुकें, फिर दोबारा कोशिश करें।"
   },
   "errAccountKeysOff": {
-    "message": "Passyble पासवर्ड अभी उपलब्ध नहीं है।"
+    "message": "Passyble पासवर्ड अभी उपलब्ध नहीं है"
   },
   "errNoAccountPassword": {
     "message": "इस खाते में अभी कोई Passyble पासवर्ड नहीं है। Passyble ऐप में एक सेट करें।"
@@ -3520,7 +3628,7 @@
     "message": "आपके Passyble खाते तक नहीं पहुंचा जा सका। अपना इंटरनेट कनेक्शन जांचें और दोबारा कोशिश करें।"
   },
   "errAccountSignedOut": {
-    "message": "पहले अपने Passyble खाते में साइन इन करें।"
+    "message": "पहले अपने Passyble खाते में साइन इन करें"
   },
   "errBadSecretKey": {
     "message": "यह गुप्त कुंजी नहीं है। इसे अपनी आपातकालीन किट से कॉपी करें: यह P1 से शुरू होती है।"
@@ -3529,10 +3637,10 @@
     "message": "इस ब्राउज़र में एक बार अपनी गुप्त कुंजी दर्ज करें। यह आपकी आपातकालीन किट में है।"
   },
   "errEmailNeeded": {
-    "message": "अपने खाते का ईमेल पता दर्ज करें।"
+    "message": "अपने खाते का ईमेल पता दर्ज करें"
   },
   "errOtherAccount": {
-    "message": "यह पासवर्ड इस वॉल्ट वाले खाते का नहीं, किसी दूसरे Passyble खाते का है।"
+    "message": "यह पासवर्ड इस वॉल्ट वाले खाते का नहीं, किसी दूसरे Passyble खाते का है"
   },
   "errOtherAccountKey": {
     "message": "यह वॉल्ट आपके खाते की किसी पुरानी कुंजी से लिंक है। इसे एक बार Passyble ऐप में खोलें।"
@@ -3547,10 +3655,10 @@
     "message": "संबंधित साइटें"
   },
   "menuSearchPassyble": {
-    "message": "Passyble में खोजें…"
+    "message": "Passyble में खोजें"
   },
   "menuSearchUseToolbar": {
-    "message": "अपने वॉल्ट में खोजने के लिए, ब्राउज़र टूलबार में Passyble पर क्लिक करें।"
+    "message": "अपने वॉल्ट में खोजने के लिए, ब्राउज़र टूलबार में Passyble पर क्लिक करें"
   },
   "commonNoLoginsFor": {
     "message": "$SITE$ के लिए कोई लॉगिन नहीं",
@@ -3601,7 +3709,7 @@
     "message": "जोड़ने पर अगली बार यह लॉगिन यहाँ बिना पूछे भर जाएगा। कॉपी दोनों को अलग रखती है।"
   },
   "crossAdded": {
-    "message": "$SITE$ को $TITLE$ में जोड़ दिया गया।",
+    "message": "$SITE$ को $TITLE$ में जोड़ दिया गया",
     "placeholders": {
       "site": {
         "content": "$1",
@@ -3614,7 +3722,7 @@
     }
   },
   "crossCopied": {
-    "message": "कॉपी Passyble में सेव हो गई।"
+    "message": "कॉपी Passyble में सेव हो गई"
   },
   "crossLookalike": {
     "message": "$HOST$, $SITE$ नहीं है, हालाँकि इसका पता उसी जैसा दिखता है। तभी जोड़ें जब आपको इस साइट पर भरोसा हो।",
@@ -3680,10 +3788,10 @@
     "message": "नए लॉगिन के रूप में सेव करें"
   },
   "changedUpdated": {
-    "message": "Passyble में लॉगिन अपडेट हो गया।"
+    "message": "Passyble में लॉगिन अपडेट हो गया"
   },
   "changedSavedNew": {
-    "message": "नए लॉगिन के रूप में सेव हो गया।"
+    "message": "नए लॉगिन के रूप में सेव हो गया"
   },
   "popupTypeFilter": {
     "message": "प्रकार से फ़िल्टर करें",
@@ -3702,7 +3810,7 @@
     "description": "Popup, type filter chip: only payment cards."
   },
   "popupTypeAddresses": {
-    "message": "पते",
+    "message": "पहचान",
     "description": "Popup, type filter chip: only addresses (identities)."
   },
   "popupTypeFavorites": {
@@ -3754,11 +3862,11 @@
     "description": "Notice after copying a secure note's text."
   },
   "popupCopiedNoteClears": {
-    "message": "नोट कॉपी हो गया (45 सेकंड में साफ़ हो जाएगा)",
+    "message": "नोट कॉपी हो गया, 45 सेकंड में साफ़ हो जाएगा",
     "description": "Notice after copying a secure note's text; the clipboard is cleared after 45 seconds."
   },
   "popupNoteEmpty": {
-    "message": "यह नोट खाली है।",
+    "message": "यह नोट खाली है",
     "description": "Popup: a secure note without text (in its viewer, or after Copy)."
   },
   "popupNoteText": {
@@ -3766,7 +3874,7 @@
     "description": "Popup: accessible name of a secure note's text in its viewer."
   },
   "popupNoFilterMatches": {
-    "message": "इस प्रकार का कुछ भी यहाँ नहीं है।",
+    "message": "इस प्रकार का कुछ भी यहाँ नहीं है",
     "description": "Popup: empty state when the type filter chosen leaves nothing to show."
   },
   "ctxSaveSelection": {
@@ -3809,7 +3917,7 @@
     "message": "अभी कोई नोट नहीं है। इसे नए नोट के रूप में सेव करें।"
   },
   "clipNoMatch": {
-    "message": "कोई नोट मेल नहीं खाता।"
+    "message": "कोई नोट मेल नहीं खाता"
   },
   "clipViewOnly": {
     "message": "आप इस नोट को बदल नहीं सकते"
@@ -3818,16 +3926,16 @@
     "message": "चुना हुआ टेक्स्ट नोट में जोड़ने के लिए अनलॉक करें।"
   },
   "clipAppendNeedsUpdate": {
-    "message": "नोट में जोड़ने के लिए Passyble ऐप अपडेट करें।"
+    "message": "नोट में जोड़ने के लिए Passyble ऐप अपडेट करें"
   },
   "clipNeedsUpdate": {
-    "message": "ब्राउज़र से नोट सेव करने के लिए Passyble ऐप अपडेट करें।"
+    "message": "ब्राउज़र से नोट सेव करने के लिए Passyble ऐप अपडेट करें"
   },
   "clipGone": {
     "message": "यह चुना हुआ टेक्स्ट अब उपलब्ध नहीं है। टेक्स्ट फिर से चुनें और उस पर राइट-क्लिक करें।"
   },
   "clipTooLong": {
-    "message": "चुना हुआ टेक्स्ट नोट के लिए बहुत लंबा है।"
+    "message": "चुना हुआ टेक्स्ट नोट के लिए बहुत लंबा है"
   },
   "clipNoteFull": {
     "message": "वह नोट भर गया है। चुने हुए टेक्स्ट को नए नोट के रूप में सेव करें।"
@@ -3842,16 +3950,16 @@
     "message": "यह कॉपी रखें"
   },
   "quarantineDelete": {
-    "message": "हटाएं"
+    "message": "ट्रैश में भेजें"
   },
   "quarantineChanged": {
-    "message": "यह कॉपी बदल गई है। रखने से पहले इसे फिर से जाँचें।"
+    "message": "यह कॉपी बदल गई है। रखने से पहले इसे फिर से जांचें।"
   },
   "quarantineKept": {
     "message": "कॉपी रखी गई"
   },
   "quarantineDeleted": {
-    "message": "कॉपी हटा दी गई"
+    "message": "कॉपी ट्रैश में ले जाई गई"
   },
   "quarantineReviewInApp": {
     "message": "Passyble में जाँचें"
@@ -3860,7 +3968,7 @@
     "message": "जाँचें"
   },
   "quarantineGone": {
-    "message": "यह कॉपी अब जाँच की प्रतीक्षा में नहीं है।"
+    "message": "यह कॉपी अब जाँच की प्रतीक्षा में नहीं है"
   },
   "httpAuthHeading": {
     "message": "इस साइट में साइन इन करें"
@@ -4214,7 +4322,7 @@
     "message": "यह कुंजी पासफ़्रेज़ से सुरक्षित है। कुंजी इंपोर्ट करने के लिए पासफ़्रेज़ डालें।"
   },
   "typedSshWrongPassphrase": {
-    "message": "यह पासफ़्रेज़ इस कुंजी को नहीं खोलता।"
+    "message": "यह पासफ़्रेज़ इस कुंजी को नहीं खोलता"
   },
   "typedSshInvalid": {
     "message": "Passyble यह SSH कुंजी नहीं पढ़ सकता। पूरी प्राइवेट कुंजी चिपकाएं, BEGIN लाइन से END लाइन तक।"
@@ -4274,7 +4382,7 @@
     }
   },
   "typedCopiedClears": {
-    "message": "$FIELD$ कॉपी किया गया (45 सेकंड में साफ़ होगा)",
+    "message": "$FIELD$ कॉपी किया गया, 45 सेकंड में साफ़ हो जाएगा",
     "placeholders": {
       "field": {
         "content": "$1",
@@ -4286,10 +4394,10 @@
     "message": "इस आइटम को Passyble ऐप में संपादित करें।"
   },
   "typedDelete": {
-    "message": "आइटम हटाएँ"
+    "message": "ट्रैश में भेजें"
   },
   "typedDeleteConfirm": {
-    "message": "$TITLE$ हटाएं? इसे यहां वापस नहीं लाया जा सकता।",
+    "message": "“$TITLE$” को ट्रैश में ले जाएं? इसे यहां वापस नहीं लाया जा सकता।",
     "placeholders": {
       "title": {
         "content": "$1",
@@ -4298,7 +4406,7 @@
     }
   },
   "typedTitleNeeded": {
-    "message": "शीर्षक दर्ज करें।"
+    "message": "शीर्षक दर्ज करें"
   },
   "typedAttachments_one": {
     "message": "$COUNT$ फ़ाइल संलग्न",
@@ -4400,19 +4508,19 @@
     "message": "फ़ाइल अभी उपलब्ध नहीं है"
   },
   "typedFileRetry": {
-    "message": "फिर कोशिश करें"
+    "message": "दोबारा कोशिश करें"
   },
   "typedFileBad": {
     "message": "फ़ाइल पढ़ी नहीं जा सकी। फिर कोशिश करें।"
   },
   "typedFilesNone": {
-    "message": "इस आइटम में कोई फ़ाइल नहीं है।"
+    "message": "इस आइटम में कोई फ़ाइल नहीं है"
   },
   "typedFilesBrowserNote": {
     "message": "फ़ाइलें Passyble ऐप से डाउनलोड की जा सकती हैं। इस ब्राउज़र का वॉल्ट केवल गिनती दिखाता है।"
   },
   "typedFilesOldApp": {
-    "message": "यहाँ से फ़ाइलें खोलने के लिए Passyble ऐप अपडेट करें।"
+    "message": "यहाँ से फ़ाइलें खोलने के लिए Passyble ऐप अपडेट करें"
   },
   "accountApproveOlder": {
     "message": "Passyble के पुराने संस्करण ने स्वीकृति दी। क्वांटम सुरक्षा के लिए उसे अपडेट करें।"
@@ -4447,6 +4555,406 @@
       "person": {
         "content": "$1",
         "example": "alex@example.com"
+      }
+    }
+  },
+  "teamsNoticeKeyFailedNamed": {
+    "message": "$PERSON$ ने $VAULT$ छोड़ दिया है, लेकिन उनके पास इसकी कुंजी अब भी है और Passyble उसे बदल नहीं सका। हर बार सेव करने पर यह फिर कोशिश करता है। तब तक $PERSON$ शायद वह पढ़ सकते हैं जो आप जोड़ते हैं। अभी कुछ भी गोपनीय न जोड़ें। अगर वॉल्ट का कोई और मैनेजर है, तो उनसे Passyble खोलने को कहें।",
+    "description": "As teamsNoticeKeyFailed, with the e-mail address of who left.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyTitle": {
+    "message": "$VAULT$ की एक पुरानी कॉपी मिली",
+    "description": "Popup notice title: the server offered an older copy of a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopySub": {
+    "message": "आपके जाँचने तक यह बंद रहेगी",
+    "description": "Under teamsOldCopyTitle."
+  },
+  "teamsOldCopyOpenTitle": {
+    "message": "$VAULT$ की पुरानी कॉपी",
+    "description": "Title of the view about the older copy.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyText": {
+    "message": "यह कॉपी इस ब्राउज़र में पहले से मौजूद कॉपी से पुरानी है। वजह रिस्टोर किया गया बैकअप हो सकता है, या कोई बदलाव छिपा रहा है।",
+    "description": "First text of that view."
+  },
+  "teamsOldCopyBehind_one": {
+    "message": "इस ब्राउज़र की जानकारी से $COUNT$ बदलाव पुरानी",
+    "description": "How much older the copy is.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsOldCopyBehind_other": {
+    "message": "इस ब्राउज़र की जानकारी से $COUNT$ बदलाव पुरानी",
+    "description": "How much older the copy is.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsOldCopyBehindUnknown": {
+    "message": "यह ब्राउज़र नहीं बता सकता कि यह कितनी पुरानी है",
+    "description": "Instead of teamsOldCopyBehind."
+  },
+  "teamsOldCopyWritten": {
+    "message": "फ़ाइल के अनुसार $DATE$ को सेव की गई। इस तारीख की पुष्टि कोई नहीं करता।",
+    "description": "When the copy was saved, by its own word.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 1, 2026"
+      }
+    }
+  },
+  "teamsOldCopyNotAccepted": {
+    "message": "आपके किसी भी डिवाइस ने यह सदस्य सूची पहले स्वीकार नहीं की है। आगे बढ़ने से पहले $PERSON$ का फ़िंगरप्रिंट कॉल पर या मिलकर मिलाएं।",
+    "description": "Security warning: $PERSON$ signed the list of members.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyKeyReplaced": {
+    "message": "इस कॉपी के बाद वॉल्ट को नई कुंजी मिल चुकी है। छोड़कर जा चुका कोई व्यक्ति, जिसके पास पुरानी कुंजी अब भी है, इस कॉपी के आइटम बदल सकता था, जैसे पासवर्ड या वेबसाइट। इसमें से कुछ भी इस्तेमाल करने से पहले किसी दूसरे सदस्य से पूछें।",
+    "description": "Security warning about the items in the older copy."
+  },
+  "teamsOldCopySignedBy": {
+    "message": "सदस्य सूची $PERSON$ ने साइन की, फ़िंगरप्रिंट",
+    "description": "Label over a fingerprint.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyOpen": {
+    "message": "सिर्फ़ पढ़ने के लिए खोलें",
+    "description": "Button of that view."
+  },
+  "teamsOldCopyOpenSub": {
+    "message": "आप इसे पढ़ सकते हैं। इसमें कुछ बदला नहीं जा सकता और कुछ अपलोड नहीं होता।",
+    "description": "What teamsOldCopyOpen does."
+  },
+  "teamsOldCopyMakeSub": {
+    "message": "आप तय करते हैं कि किसका एक्सेस बना रहे। फिर वॉल्ट इस कॉपी की सामग्री के साथ सबके लिए दोबारा काम करता है।",
+    "description": "What teamsNewKeyMake does with an older copy."
+  },
+  "teamsOldCopyOpened": {
+    "message": "$VAULT$ पढ़ने के लिए खुला है",
+    "description": "Shown after teamsOldCopyOpen.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyMembers": {
+    "message": "हर व्यक्ति के बारे में तय करें। यह ब्राउज़र नहीं बता सकता कि इस कॉपी के बाद किसे हटाया गया, इसलिए इस सूची में किसी का एक्सेस पहले ही जा चुका हो सकता है। जिसे आप छोड़ देंगे, उसे नई कुंजी कभी नहीं मिलेगी।",
+    "description": "Over the members to decide about."
+  },
+  "teamsOldCopyChoose": {
+    "message": "चुनें",
+    "description": "Empty choice for a member."
+  },
+  "teamsOldCopyKeep": {
+    "message": "एक्सेस बना रहेगा",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyRemove": {
+    "message": "एक्सेस हट जाएगा",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyAccessOf": {
+    "message": "$PERSON$ का एक्सेस",
+    "description": "Accessible name of that choice.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyChange": {
+    "message": "आपका बदलाव इसके साथ लागू होगा: $CHANGE$",
+    "description": "A change to the members this person made earlier.",
+    "placeholders": {
+      "change": {
+        "content": "$1",
+        "example": "Remove bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyUndecided": {
+    "message": "पहले हर व्यक्ति के बारे में तय करें",
+    "description": "Said when a member has no choice yet."
+  },
+  "teamsOldCopyCompareFirst": {
+    "message": "पहले $PERSON$ का फ़िंगरप्रिंट मिलाएं",
+    "description": "Said when the fingerprint is not ticked as compared.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyManagerUnknown": {
+    "message": "यह ब्राउज़र नहीं बता सकता कि आप अब भी इस वॉल्ट के मैनेजर हैं या नहीं। अगर नहीं हैं, तो दूसरे सदस्यों के डिवाइस आपकी नई कुंजी नहीं अपनाएंगे।",
+    "description": "Warning in the view that makes a new key."
+  },
+  "teamsOldCopyItemsAgree": {
+    "message": "मुझे पता है कि इस कॉपी के आइटम बदले गए हो सकते हैं",
+    "description": "Checkbox in the view that makes a new key."
+  },
+  "teamsOldCopyItemsFirst": {
+    "message": "पहले टिक करें कि इस कॉपी के आइटम बदले गए हो सकते हैं",
+    "description": "Said when teamsOldCopyItemsAgree is not ticked."
+  },
+  "teamsMemberUnusable": {
+    "message": "कुंजी इस्तेमाल नहीं हो सकती",
+    "description": "Tag of a member."
+  },
+  "teamsMemberUnusableSub": {
+    "message": "$PERSON$ को Passyble में दोबारा साइन इन करना होगा, फिर कोई मैनेजर नई कुंजी की पुष्टि करेगा",
+    "description": "What that member has to do.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsMemberWaiting": {
+    "message": "अपडेट का इंतज़ार",
+    "description": "Tag of a member on an older Passyble."
+  },
+  "teamsNewKeyTitle": {
+    "message": "$VAULT$ के लिए नई कुंजी बनाएं?",
+    "description": "Title of the view that makes a new key for a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNewKeyMake": {
+    "message": "कुंजी बनाएं",
+    "description": "Button of that view."
+  },
+  "teamsNewKeyDone": {
+    "message": "$TARGET$ को नई कुंजी मिली",
+    "description": "Shown after teamsNewKeyMake. $TARGET$ is the vault.",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueTitle": {
+    "message": "$VAULT$ की कुंजी बदलनी होगी",
+    "description": "Popup notice title.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueSub": {
+    "message": "छोड़कर जा चुके किसी व्यक्ति के पास यह अब भी है और वह शायद जोड़ी गई चीज़ें पढ़ सकता है। जब तक कोई मैनेजर Passyble न खोले, कुछ भी गोपनीय न जोड़ें।",
+    "description": "Under teamsKeyDueTitle. Security text."
+  },
+  "teamsWhoHasAccess": {
+    "message": "किसके पास एक्सेस है",
+    "description": "Heading over a list of members."
+  },
+  "teamsYou": {
+    "message": "आप",
+    "description": "Tag of the person's own entry."
+  },
+  "teamsCompared": {
+    "message": "मैंने मिला लिया",
+    "description": "Checkbox under a fingerprint."
+  },
+  "teamsNoFingerprint": {
+    "message": "मिलाने के लिए कोई फ़िंगरप्रिंट नहीं है। किसी मैनेजर से सदस्य सूची पर दोबारा हस्ताक्षर करने को कहें।",
+    "description": "Instead of a fingerprint."
+  },
+  "teamsKeysChangedWarning": {
+    "message": "सावधान: ये वे कुंजियाँ नहीं हैं जिन्हें आपने $PERSON$ के साथ मिलाया था। हो सकता है कोई उनका रूप धरकर आया हो। आगे बढ़ने से पहले नया फ़िंगरप्रिंट $PERSON$ के साथ फ़ोन पर या आमने-सामने मिलाएं।",
+    "description": "Security warning.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsNoUpload": {
+    "message": "यह साझा वॉल्ट अभी अपलोड नहीं हो सकता, इसलिए एक्सेस जैसा था वैसा ही है। न किसी को जोड़ा गया, न हटाया गया।",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "teamsChangeAdd": {
+    "message": "$ACCOUNT$ जोड़े गए ($ROLE$)",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeRole": {
+    "message": "$ACCOUNT$ की भूमिका अब: $ROLE$",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeGroup": {
+    "message": "$ACCOUNT$ को $GROUP$ में ले जाया गया",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Sales"
+      }
+    }
+  },
+  "teamsChangeGroupNone": {
+    "message": "$ACCOUNT$ को उनके विभाग से निकाला गया",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeKeys": {
+    "message": "$ACCOUNT$ के लिए नई कुंजियां",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeRemove": {
+    "message": "$ACCOUNT$ हटाए गए",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyReadOnly": {
+    "message": "यह साझा वॉल्ट की पुरानी कॉपी है, जिसे सिर्फ़ देखा जा सकता है। कुछ भी बदलने से पहले किसी मैनेजर को इसकी पुष्टि करनी होगी।",
+    "description": "Error: something was to be changed or filled from an older copy of a shared vault."
+  },
+  "teamsOldCopyChanged": {
+    "message": "आपके देखने के बाद यह साझा वॉल्ट या इसके बारे में आपके डिवाइस की जानकारी बदल गई है, इसलिए कुछ भी नहीं बदला गया। फिर से देखें कि किसके पास एक्सेस है।",
+    "description": "Error: the older copy that was shown is no longer the one here."
+  },
+  "teamsOldCopyNotNeeded": {
+    "message": "साझा वॉल्ट की यह कॉपी पुरानी नहीं है। इसे हमेशा की तरह खोलें।",
+    "description": "Shown when the shared vault opens as usual again."
+  },
+  "teamsOldCopyView": {
+    "message": "पुरानी कॉपी देखें",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsMembersManagerOnly": {
+    "message": "किसी मैनेजर का ऐप सिंक होने तक बदलाव इसी ब्राउज़र में रहेंगे",
+    "description": "Popup line about a shared vault, and after Sync now: nothing is lost, the changes wait in this browser."
+  },
+  "teamsNoticeKeyUndone": {
+    "message": "$VAULT$ के लिए आपका कुंजी बदलाव वापस ले लिया गया, क्योंकि आप अब इस वॉल्ट के मैनेजर नहीं हैं",
+    "description": "Popup notice line: the new key the user made for the shared vault $VAULT$ was given up.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeEditsKept": {
+    "message": "इस ब्राउज़र में किए गए कुछ बदलाव $VAULT$ में जोड़े नहीं जा सके। एक कॉपी रख ली गई है।",
+    "description": "Popup notice line: changes to a shared vault that exist only in this browser. The file with them stays here.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsMembersNotAllowed": {
+    "message": "सर्वर के अनुसार आप इस साझा वॉल्ट के मैनेजर नहीं हैं, इसलिए एक्सेस जैसा था वैसा ही है। न किसी को जोड़ा गया, न हटाया गया।",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "syncWaiting": {
+    "message": "$VAULT$: $REASON$",
+    "description": "Short notice after Sync now: the changes to a shared vault (its name) wait in this browser, and why. Not an error.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "Changes stay in this browser until a manager's app has synced"
       }
     }
   }

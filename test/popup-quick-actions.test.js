@@ -114,7 +114,7 @@ test('on the list: Scan QR, New note and Generate are in the More menu, no row o
   assert.match($('menu-scan').textContent, /^Scan QR/);
   assert.match($('menu-scan').textContent, /Add the 2FA QR code shown on this page/);
   assert.equal($('menu-note').textContent, 'New note');
-  assert.equal($('menu-generate').textContent, 'Generate a strong password');
+  assert.equal($('menu-generate').textContent, 'Generate password');
   assert.equal(items[3].id, 'options', 'then the usual entries');
   $('menu-btn').click();
 
@@ -148,9 +148,9 @@ test('Scan QR without a QR code in view: the clear message; one screenshot, read
 
   // Not an authenticator code; a Google Authenticator export; HOTP; a page the browser won't capture.
   for (const [texts, text] of [
-    [['https://example.com/'], "This QR code isn't for an authenticator app."],
+    [['https://example.com/'], "This QR code isn't for an authenticator app"],
     [['otpauth-migration://offline?data=CjEK'], 'This QR code is a Google Authenticator export. Import it in the Passyble app.'],
-    [['otpauth://hotp/x?secret=JBSWY3DPEHPK3PXP'], "This QR code is for counter-based codes (HOTP), which Passyble doesn't support."],
+    [['otpauth://hotp/x?secret=JBSWY3DPEHPK3PXP'], "This QR code is for counter-based codes (HOTP), which Passyble doesn't support"],
   ]) {
     qrTexts = texts;
     fromMenu($, 'menu-scan');
@@ -160,7 +160,7 @@ test('Scan QR without a QR code in view: the clear message; one screenshot, read
   captureFails = true;
   fromMenu($, 'menu-scan');
   await flush();
-  assert.equal($('snack').textContent, "Passyble can't read this page.");
+  assert.equal($('snack').textContent, "Passyble can't read this page");
   assert.equal(sent('popup.totp-attach').length + sent('popup.edit-save').length, 0);
 });
 
@@ -251,7 +251,7 @@ test('New note: the recovery codes suggestion, monospace text, Save only with te
   assert.equal($('view-qa').hidden, false);
   assert.equal($('qa-heading').textContent, 'New note');
   assert.equal($('qa-note-text').tagName, 'TEXTAREA');
-  assert.ok($('qa-note-text').classList.contains('qa-mono'));
+  assert.ok(!$('qa-note-text').classList.contains('qa-mono'), 'a note is normal text, as in the desktop app');
   assert.equal($('qa-note-text').getAttribute('spellcheck'), 'false');
   assert.equal($('qa-note-save').disabled, true, 'nothing to save yet');
   $('qa-note-recovery').click();
@@ -267,7 +267,7 @@ test('New note: the recovery codes suggestion, monospace text, Save only with te
   assert.equal($('qa-body').childElementCount, 0, 'the note is gone from the popup');
   assert.ok(!JSON.stringify(storageWrites).includes('abcd-efgh'), 'never in extension storage');
 
-  // No title: "Secure note". An older desktop app: "Update Passyble to add notes here."
+  // No title: "Secure note". An older desktop app: "Update Passyble to add notes here"
   reply = agent({ 'popup.note-create': () => fail('not_supported', 'This Passyble desktop app is too old to edit logins') });
   const old = await openPopup();
   fromMenu(old.$, 'menu-note');
@@ -277,7 +277,7 @@ test('New note: the recovery codes suggestion, monospace text, Save only with te
   old.$('qa-note-save').click();
   await flush();
   assert.equal(sent('popup.note-create')[0].fields.title, 'Secure note');
-  assert.equal(old.$('snack').textContent, 'Update Passyble to add notes here.');
+  assert.equal(old.$('snack').textContent, 'Update Passyble to add notes here');
   assert.equal(old.$('view-qa').hidden, false, 'the text stays for another try');
 });
 
@@ -325,7 +325,7 @@ test('Generate: the desktop app\'s password, New password, Copy by the desktop a
   fromMenu($, 'menu-generate');
   await flush();
   assert.equal($('view-qa').hidden, false);
-  assert.equal($('qa-heading').textContent, 'Generate password');
+  assert.equal($('qa-heading').textContent, 'Password generator');
   assert.equal($('qa-password').textContent, 'Generated-Pw-1');
   assert.deepEqual(sent('popup.generate'), [{ type: 'popup.generate', length: 20 }]);
   $('qa-regenerate').click();
@@ -334,7 +334,7 @@ test('Generate: the desktop app\'s password, New password, Copy by the desktop a
   $('qa-copy').click();
   await flush();
   assert.deepEqual(sent('popup.generate-copy'), [{ type: 'popup.generate-copy', password: 'Generated-Pw-2' }]);
-  assert.equal($('snack').textContent, 'Password copied by Passyble (clears in 45 s)');
+  assert.equal($('snack').textContent, 'Password copied by Passyble, clears in 45 s');
   assert.deepEqual(clipboard, [], 'the desktop app copied it, not the popup');
   $('qa-back').click();
   await flush();
@@ -353,7 +353,7 @@ test('Generate: the desktop app\'s password, New password, Copy by the desktop a
   assert.deepEqual(clipboard, [made]);
   assert.equal(sent('popup.generate-copy').length, 0);
   assert.deepEqual(sent('clipboard.copied'), [{ type: 'clipboard.copied', value: made }]);
-  assert.equal(here.$('snack').textContent, 'Password copied (clears in 45 s)');
+  assert.equal(here.$('snack').textContent, 'Password copied, clears in 45 s');
   assert.ok(!JSON.stringify(storageWrites).includes(made), 'never in extension storage');
 });
 
@@ -440,7 +440,7 @@ test('shortcut Scan QR where it can\'t work: a page Passyble can\'t read, or a d
   const page = await openPopup();
   await flush();
   assert.equal(captures.length, 0);
-  assert.equal(page.$('snack').textContent, 'Passyble can\'t read this page.');
+  assert.equal(page.$('snack').textContent, 'Passyble can\'t read this page');
 
   reply = agent({}, { ...STATE, can_edit: false, quick_action: 'scan' });
   const older = await openPopup();

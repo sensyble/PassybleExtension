@@ -268,7 +268,7 @@ test('no login for this site: "No logins for <site>", its similar sites above th
   type($, '');
 });
 
-test('"Search Passyble…" in the page\'s menu: the popup opens with that search', async () => {
+test('"Search Passyble" in the page\'s menu: the popup opens with that search', async () => {
   reply = (msg) => (msg.type === 'popup.state' ? state({ url: 'https://www.amazon.co.uk/', items: [], search: 'amazon' }) : searchReply()(msg));
   const { $ } = await openPopup();
   assert.equal($('search').value, 'amazon');

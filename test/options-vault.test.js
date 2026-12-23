@@ -173,7 +173,7 @@ test('a vault kept only in this browser: Download a copy; Delete needs a copy fr
   $('delete-start').click();
   assert.equal($('delete-form').hidden, false);
   assert.equal($('delete-confirm').disabled, true, 'no copy in the last hour');
-  assert.equal($('delete-msg').textContent, 'Download a copy first.');
+  assert.equal($('delete-msg').textContent, 'Download a copy first');
   $('delete-cancel').click();
   assert.equal($('delete-form').hidden, true);
 
@@ -181,7 +181,7 @@ test('a vault kept only in this browser: Download a copy; Delete needs a copy fr
   await settle();
   assert.deepEqual(sent('vault.export'), [{ type: 'vault.export' }]);
   assert.deepEqual(downloads, ['Passyble-2026-11-06.vault']);
-  assert.equal($('saved').textContent, 'Copy saved.');
+  assert.equal($('saved').textContent, 'Copy saved');
 
   $('delete-start').click();
   assert.equal($('delete-confirm').disabled, false);
@@ -319,8 +319,8 @@ test('the move card after a partial move: what could not move, listed; Try again
   background({ ...APP, app_installed: true, has_vault: true,
     move: { ...MOVE, state: 'partial', total: 23, added: 18, skipped: 3, failed_count: 2, failed: ['Bank', 'Wi-Fi'] } });
   const { $ } = await openOptions();
-  assert.equal($('move-title').textContent, 'Some items could not move');
-  assert.equal($('move-text').textContent, 'Added: 18. Already in the app: 3. Could not move: 2. Those are still in this browser.');
+  assert.equal($('move-title').textContent, "Some items couldn't be moved");
+  assert.equal($('move-text').textContent, "Added: 18. Already in the app: 3. Couldn't move: 2. Those are still in this browser.");
   assert.deepEqual([...$('move-failed').querySelectorAll('li')].map((li) => li.textContent), ['Bank', 'Wi-Fi']);
   assert.equal($('move-start').textContent.trim(), 'Try again');
   assert.equal($('move-delete-start').hidden, true);

@@ -23,7 +23,7 @@ import { isPlainPassword, wordsOf } from '../shared/generator.js';
 import { prefersNoSymbols, generatorOptions } from '../shared/generate-prefs.js';
 import { passwordRulesOf, passwordLimitsOf } from './password-rules.js';
 import { planFor, agentCanMake, makeLocally, strengthOf } from './generate-plan.js';
-import { friendlyError, isAppStuck, isHostMissing } from '../shared/messages.js';
+import { friendlyError, isAppStuck, isHostMissing, withStop } from '../shared/messages.js';
 import { matchLogins } from './suggest.js';
 import { t } from '../shared/i18n.js';
 import { canReveal, vaultLabel, vaultTable } from '../shared/vaults.js';
@@ -1061,7 +1061,7 @@ async function startHello(field, opts, prompt = '') {
   const m = ensureMenu();
   menuModel = { ...(menuModel || {}), field, view: 'unlock', opts, prompt };
   m.update({ status: 'message', heading: t('menuHeadingLocked'), preselect: false,
-    message: [prompt || t('menuUnlockToSee'), t('commonConfirmHello')].join(' '),
+    message: [withStop(prompt || t('menuUnlockToSee')), t('commonConfirmHello')].join(' '),
     entries: [{ kind: 'unlock-use-password', title: t('menuUsePassword'), icon: 'lock' }] });
   try {
     await bg('unlock.hello');
@@ -1621,7 +1621,7 @@ async function saveDraft(password, group) {
   } catch (err) {
     if (err.code === 'cancelled') return null;
     const later = t('toastFilledSaveLater');
-    showNotice(err.code === 'not_supported' || err.code === 'agent_unavailable' ? later : t('toastFilledNotSaved', errorMessage(err)));
+    showNotice(err.code === 'not_supported' || err.code === 'agent_unavailable' ? later : t('toastFilledNotSaved', withStop(errorMessage(err))));
     return null;
   }
   draft = { id: res.id };

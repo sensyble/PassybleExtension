@@ -36,28 +36,28 @@
     "message": "지금 보관함 동기화"
   },
   "cmdUseToolbar": {
-    "message": "계속하려면 브라우저 도구 모음에서 Passyble을 클릭하세요."
+    "message": "계속하려면 브라우저 도구 모음에서 Passyble을 클릭하세요"
   },
   "cmdGeneratedCopied": {
-    "message": "강력한 비밀번호를 복사했어요(45초 후 지워짐)"
+    "message": "강력한 비밀번호를 복사했어요, 45초 후 지워짐"
   },
   "cmdGeneratedCopiedByApp": {
-    "message": "Passyble이 강력한 비밀번호를 복사했어요(45초 후 지워짐)"
+    "message": "Passyble이 강력한 비밀번호를 복사했어요, 45초 후 지워짐"
   },
   "cmdGenerateCopyFailed": {
     "message": "비밀번호를 복사하지 못했어요. 다시 시도하세요."
   },
   "cmdLocked": {
-    "message": "Passyble이 잠겼어요."
+    "message": "Passyble이 잠겼어요"
   },
   "syncNow": {
     "message": "지금 동기화"
   },
   "syncSyncing": {
-    "message": "동기화 중…"
+    "message": "동기화하는 중…"
   },
   "syncDone": {
-    "message": "방금 동기화됨"
+    "message": "방금 동기화했어요"
   },
   "syncFailed": {
     "message": "$VAULT$ 동기화 실패: $REASON$",
@@ -166,7 +166,7 @@
     "message": "비밀번호"
   },
   "commonNoUsername": {
-    "message": "(사용자 이름 없음)"
+    "message": "사용자 이름 없음"
   },
   "commonPasskey": {
     "message": "패스키"
@@ -193,10 +193,10 @@
     "message": "Passyble 앱에서 잠금 해제"
   },
   "commonConfirmHello": {
-    "message": "Windows Hello로 확인하세요…"
+    "message": "Windows Hello로 확인…"
   },
   "commonNoLoginForm": {
-    "message": "이 페이지에서 로그인 양식을 찾을 수 없어요."
+    "message": "이 페이지에서 로그인 양식을 찾을 수 없어요"
   },
   "commonIdentity": {
     "message": "신원 정보"
@@ -208,7 +208,7 @@
     "message": "Sensyble 제작"
   },
   "errAgentUnavailable": {
-    "message": "Passyble이 실행 중이 아니에요."
+    "message": "Passyble이 실행 중이 아니에요"
   },
   "errTimeout": {
     "message": "Passyble이 응답하지 않았어요. 열려 있는 Passyble 창을 확인하세요."
@@ -226,40 +226,40 @@
     "message": "Passyble이 잠겨 있어요. 계속하려면 잠금을 해제하세요."
   },
   "errUrlMismatch": {
-    "message": "이 로그인 정보는 다른 사이트용으로 저장되어 있어요."
+    "message": "이 로그인 정보는 다른 사이트용으로 저장되어 있어요"
   },
   "errCancelled": {
-    "message": "취소되었어요."
+    "message": "취소되었어요"
   },
   "errNotFound": {
-    "message": "이 사이트에 저장된 항목이 아직 없어요."
+    "message": "이 사이트에 저장된 항목이 아직 없어요"
   },
   "errNotSupported": {
     "message": "이 작업에는 최신 Passyble 앱이 필요해요. Passyble을 업데이트한 뒤 다시 시도하세요."
   },
   "errBadServerInput": {
-    "message": "서버 주소나 pass+server:// 링크가 아니에요."
+    "message": "서버 주소나 pass+server:// 링크가 아니에요"
   },
   "errAddressNeedsUpdate": {
-    "message": "주소로 서버를 추가하려면 Passyble 데스크톱 앱을 업데이트하거나, 대신 pass+server:// 링크를 붙여넣으세요."
+    "message": "주소로 서버를 추가하려면 Passyble 데스크톱 앱을 업데이트하거나, 대신 pass+server:// 링크를 붙여넣으세요"
   },
   "errStartFailed": {
-    "message": "시작 메뉴에서 Passyble을 여세요."
+    "message": "시작 메뉴에서 Passyble을 여세요"
   },
   "errEditNeedsUpdate": {
-    "message": "여기서 로그인 정보를 편집하려면 Passyble을 업데이트하세요."
+    "message": "여기서 로그인 정보를 편집하려면 Passyble을 업데이트하세요"
   },
   "errRateLimited": {
     "message": "변경 횟수가 너무 많아요. 1분 후에 다시 시도하세요."
   },
   "errWrongPassword": {
-    "message": "마스터 비밀번호가 올바르지 않아요. Caps Lock을 확인하고 다시 시도하세요."
+    "message": "마스터 비밀번호가 맞지 않아요. Caps Lock 상태를 확인하고 다시 시도하세요."
   },
   "errTooManyAttempts": {
-    "message": "시도 횟수가 너무 많아요. 1분 후에 다시 시도하세요."
+    "message": "시도 횟수가 너무 많아요. 1분 뒤에 다시 시도하세요."
   },
   "errUnlockNeedsUpdate": {
-    "message": "여기서 잠금을 해제하려면 Passyble 데스크톱 앱을 업데이트하거나, Passyble에서 잠금을 해제하세요."
+    "message": "여기서 잠금을 해제하려면 Passyble 데스크톱 앱을 업데이트하거나, Passyble에서 잠금을 해제하세요"
   },
   "errUnlockFailed": {
     "message": "Passyble 잠금을 해제하지 못했어요. 다시 시도하거나 Passyble 앱에서 잠금을 해제하세요."
@@ -268,22 +268,22 @@
     "message": "이 Passyble 앱에서는 이메일 별칭을 만들 수 없어요. 다른 옵션을 선택하세요."
   },
   "errFormsOff": {
-    "message": "설정에서 \"카드 및 주소 제안\"을 켜세요."
+    "message": "설정에서 “카드 및 주소 제안”을 켜세요"
   },
   "errWebPagesOnly": {
-    "message": "Passyble은 일반 웹페이지에서만 작동해요."
+    "message": "Passyble은 일반 웹페이지에서만 작동해요"
   },
   "errPickInPopup": {
-    "message": "먼저 Passyble 팝업에서 로그인 정보를 선택하세요."
+    "message": "먼저 Passyble 팝업에서 로그인 정보를 선택하세요"
   },
   "errNothingToSave": {
     "message": "저장 요청이 만료되었어요. 로그인 정보를 저장하려면 다시 로그인하세요."
   },
   "errNothingToUndo": {
-    "message": "더 이상 실행 취소할 항목이 없어요."
+    "message": "더 이상 실행 취소할 항목이 없어요"
   },
   "errGenerateNotSetUp": {
-    "message": "먼저 Passyble 데스크톱 앱의 Passyble → 설정에서 설정하세요."
+    "message": "먼저 Passyble 데스크톱 앱의 Passyble → 설정에서 설정하세요"
   },
   "errAliasRateLimited": {
     "message": "새 별칭이 너무 많아요. 1분 후에 다시 시도하세요."
@@ -364,7 +364,7 @@
     "message": "Passyble에 연결하는 중이에요. 몇 초 걸릴 수 있어요."
   },
   "popupStatusLocked": {
-    "message": "잠김. 클릭하여 잠금 해제"
+    "message": "잠김. 클릭하여 잠금 해제."
   },
   "popupLockedTitle": {
     "message": "Passyble이 잠겨 있어요"
@@ -376,25 +376,25 @@
     "message": "잠금 해제"
   },
   "popupUseHello": {
-    "message": "Windows Hello 사용"
+    "message": "Windows Hello로 잠금 해제"
   },
   "popupHelloOrPassword": {
-    "message": "Windows Hello로 확인하거나 마스터 비밀번호를 입력하세요."
+    "message": "Windows Hello로 확인하거나 마스터 비밀번호를 입력하세요"
   },
   "popupHelloHidden": {
     "message": "Windows Hello가 보이지 않나요? 이 창 뒤를 확인하거나 마스터 비밀번호를 입력하세요."
   },
   "popupUnlockEmpty": {
-    "message": "마스터 비밀번호를 입력하세요."
+    "message": "마스터 비밀번호를 입력하세요"
   },
   "popupUnlocking": {
-    "message": "잠금 해제 중…"
+    "message": "잠금 해제하는 중…"
   },
   "popupWaitingWindow": {
     "message": "Passyble 창을 기다리는 중…"
   },
   "popupWindowOrPassword": {
-    "message": "Passyble 창에서 잠금 해제하거나 여기에 마스터 비밀번호를 입력하세요."
+    "message": "Passyble 창에서 잠금 해제하거나 여기에 마스터 비밀번호를 입력하세요"
   },
   "popupOfflineTitle": {
     "message": "Passyble이 실행 중이 아니에요"
@@ -409,7 +409,7 @@
     "message": "Passyble 시작 중…"
   },
   "popupStartWait": {
-    "message": "몇 초 걸릴 수 있어요."
+    "message": "몇 초 걸릴 수 있어요"
   },
   "popupRetry": {
     "message": "다시 시도"
@@ -445,7 +445,7 @@
     "message": "추천 자동 열기"
   },
   "settingAutoSuggestDetails": {
-    "message": "로그인 입력란을 클릭하면 로그인 목록을 열어요."
+    "message": "로그인 입력란을 클릭하면 로그인 정보 목록을 열어요."
   },
   "settingAutoGenerate": {
     "message": "강력한 비밀번호 추천"
@@ -502,22 +502,22 @@
     "message": "보관함의 로그인 정보"
   },
   "popupCardsAndAddresses": {
-    "message": "카드 및 주소"
+    "message": "카드 및 신원 정보"
   },
   "popupNothingHere": {
     "message": "여기에는 입력할 항목이 없어요"
   },
   "popupNoSiteMatches": {
-    "message": "이 사이트와 일치하는 항목이 없어요."
+    "message": "이 사이트와 일치하는 항목이 없어요"
   },
   "popupNoSiteLogins": {
-    "message": "이 사이트의 로그인 정보가 아직 없어요."
+    "message": "이 사이트의 로그인 정보가 아직 없어요"
   },
   "popupNoOtherMatches": {
-    "message": "일치하는 다른 로그인 정보가 없어요."
+    "message": "일치하는 다른 로그인 정보가 없어요"
   },
   "popupSearchNeedsUpdate": {
-    "message": "전체 보관함을 검색하려면 Passyble 데스크톱 앱을 업데이트하세요."
+    "message": "전체 보관함을 검색하려면 Passyble 데스크톱 앱을 업데이트하세요"
   },
   "popupLookUp": {
     "message": "$SITE$ 찾아보기",
@@ -541,7 +541,7 @@
     "message": "찾는 중…"
   },
   "popupNothingForSite": {
-    "message": "해당 사이트에 저장된 항목이 없어요."
+    "message": "해당 사이트에 저장된 항목이 없어요"
   },
   "popupSearchKeywordsCard": {
     "message": "card 카드"
@@ -550,7 +550,7 @@
     "message": "address identity 주소 신원"
   },
   "popupUntitled": {
-    "message": "(제목 없음)"
+    "message": "제목 없음"
   },
   "popupUntitledLogin": {
     "message": "로그인 정보"
@@ -610,7 +610,7 @@
     }
   },
   "popupConfirmFill": {
-    "message": "입력하려면 Passyble 앱에서 확인하세요."
+    "message": "입력하려면 Passyble 앱에서 확인하세요"
   },
   "popupOtpCode": {
     "message": "2FA 코드"
@@ -628,7 +628,7 @@
     "message": "잠금을 해제하고 2FA 코드 복사"
   },
   "popupOtpLockedLabel": {
-    "message": "2FA 코드, 잠김. 클릭하여 잠금을 해제하고 복사"
+    "message": "2FA 코드, 잠김. 클릭하여 잠금을 해제하고 복사."
   },
   "popupCopyFailed": {
     "message": "복사하지 못했어요"
@@ -640,31 +640,31 @@
     "message": "비밀번호를 복사했어요"
   },
   "popupCopiedPasswordClears": {
-    "message": "비밀번호를 복사했어요(45초 후 지워짐)"
+    "message": "비밀번호를 복사했어요, 45초 후 지워짐"
   },
   "popupCopiedOtp": {
     "message": "2FA 코드를 복사했어요"
   },
   "popupCopiedOtpClears": {
-    "message": "2FA 코드를 복사했어요(45초 후 지워짐)"
+    "message": "2FA 코드를 복사했어요, 45초 후 지워짐"
   },
   "popupCopiedExpiry": {
     "message": "만료일을 복사했어요"
   },
   "popupCopiedExpiryClears": {
-    "message": "만료일을 복사했어요(45초 후 지워짐)"
+    "message": "만료일을 복사했어요, 45초 후 지워짐"
   },
   "popupCopiedCardNumber": {
     "message": "카드 번호를 복사했어요"
   },
   "popupCopiedCardNumberClears": {
-    "message": "카드 번호를 복사했어요(45초 후 지워짐)"
+    "message": "카드 번호를 복사했어요, 45초 후 지워짐"
   },
   "popupCopiedSecurityCode": {
     "message": "보안 코드를 복사했어요"
   },
   "popupCopiedSecurityCodeClears": {
-    "message": "보안 코드를 복사했어요(45초 후 지워짐)"
+    "message": "보안 코드를 복사했어요, 45초 후 지워짐"
   },
   "popupCopiedName": {
     "message": "이름을 복사했어요"
@@ -679,10 +679,10 @@
     "message": "주소를 복사했어요"
   },
   "popupCopiedByAppPassword": {
-    "message": "Passyble이 비밀번호를 복사했어요(45초 후 지워짐)"
+    "message": "Passyble이 비밀번호를 복사했어요, 45초 후 지워짐"
   },
   "popupCopiedByAppOtp": {
-    "message": "Passyble이 2FA 코드를 복사했어요(45초 후 지워짐)"
+    "message": "Passyble이 2FA 코드를 복사했어요, 45초 후 지워짐"
   },
   "popupNotCopiedUsername": {
     "message": "사용자 이름을 복사하지 않았어요"
@@ -700,7 +700,7 @@
     "message": "보안 코드를 복사하지 않았어요"
   },
   "popupCopyNeedsUpdate": {
-    "message": "검색에서 복사하려면 Passyble 데스크톱 앱을 업데이트하세요."
+    "message": "검색에서 복사하려면 Passyble 데스크톱 앱을 업데이트하세요"
   },
   "popupCopyCardNumber": {
     "message": "카드 번호 복사"
@@ -721,13 +721,13 @@
     "message": "보안 코드 복사"
   },
   "popupCardNoNumber": {
-    "message": "이 카드에는 카드 번호가 없어요."
+    "message": "이 카드에는 카드 번호가 없어요"
   },
   "popupCardNoSecurityCode": {
-    "message": "이 카드에는 보안 코드가 없어요."
+    "message": "이 카드에는 보안 코드가 없어요"
   },
   "popupCardsNeedUpdate": {
-    "message": "카드 정보를 복사하려면 Passyble 데스크톱 앱을 업데이트하세요."
+    "message": "카드 정보를 복사하려면 Passyble 데스크톱 앱을 업데이트하세요"
   },
   "popupCopyName": {
     "message": "이름 복사"
@@ -760,19 +760,19 @@
     }
   },
   "popupNoNameSaved": {
-    "message": "저장된 이름이 없어요."
+    "message": "저장된 이름이 없어요"
   },
   "popupNoEmailSaved": {
-    "message": "저장된 이메일이 없어요."
+    "message": "저장된 이메일이 없어요"
   },
   "popupNoPhoneSaved": {
-    "message": "저장된 전화번호가 없어요."
+    "message": "저장된 전화번호가 없어요"
   },
   "popupNoAddressSaved": {
-    "message": "저장된 주소가 없어요."
+    "message": "저장된 주소가 없어요"
   },
   "popupDeleted": {
-    "message": "$NAME$ 삭제됨",
+    "message": "“$NAME$”을(를) 휴지통으로 이동했어요",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -802,7 +802,7 @@
     "message": "웹사이트"
   },
   "editorMoreDetails": {
-    "message": "추가 정보",
+    "message": "세부 정보 더보기",
     "description": "Popup editor: the button that shows or hides a login's other websites, 2FA, notes and vault (closed for a new login)."
   },
   "editorAddWebsite": {
@@ -861,7 +861,7 @@
     "message": "로그인 정보 작업"
   },
   "editorDelete": {
-    "message": "로그인 정보 삭제"
+    "message": "휴지통으로 이동"
   },
   "editorSaved": {
     "message": "저장됨"
@@ -918,13 +918,13 @@
     "message": "추가"
   },
   "editorNoQr": {
-    "message": "이 페이지에 2FA QR 코드가 없어요."
+    "message": "이 페이지에 2FA QR 코드가 없어요"
   },
   "editorCantReadPage": {
-    "message": "Passyble이 이 페이지를 읽을 수 없어요."
+    "message": "Passyble이 이 페이지를 읽을 수 없어요"
   },
   "editorOpenQrPageFirst": {
-    "message": "먼저 QR 코드가 있는 페이지를 여세요."
+    "message": "먼저 QR 코드가 있는 페이지를 여세요"
   },
   "editorTotpInvalid": {
     "message": "이 2FA 비밀 키가 올바르지 않아요. 확인하고 다시 시도하세요."
@@ -933,7 +933,7 @@
     "message": "이 웹사이트에서 자동 채우기"
   },
   "editorRuleSubdomains": {
-    "message": "하위 도메인"
+    "message": "하위 도메인 포함"
   },
   "editorRuleSubdomainsDetail": {
     "message": "이 사이트와 모든 하위 도메인이에요. 기본값이에요."
@@ -1008,7 +1008,7 @@
     "message": "기기"
   },
   "serverDeviceUnnamed": {
-    "message": "(이름 없음)"
+    "message": "이름 없음"
   },
   "serverRowCertificate": {
     "message": "인증서"
@@ -1057,19 +1057,19 @@
     "message": "이 링크가 손상되었어요. 링크 전체를 다시 복사해 여기에 붙여넣으세요."
   },
   "pairAddressEmpty": {
-    "message": "Passyble Server 주소를 입력하세요(예: pass.example.com)."
+    "message": "Passyble Server 주소를 입력하세요(예: pass.example.com)"
   },
   "pairAddressTooLong": {
-    "message": "서버 주소로 쓰기에는 너무 길어요."
+    "message": "서버 주소로 쓰기에는 너무 길어요"
   },
   "pairAddressSpaces": {
     "message": "서버 주소에는 공백이 없어요. pass.example.com처럼 주소만 붙여넣으세요."
   },
   "pairAddressScheme": {
-    "message": "서버 주소는 https://로 시작하거나 앞에 아무것도 붙이지 않아요(예: https://pass.example.com)."
+    "message": "서버 주소는 https://로 시작하거나 앞에 아무것도 붙이지 않아요(예: https://pass.example.com)"
   },
   "pairAddressCredentials": {
-    "message": "서버 주소에는 사용자 이름이나 비밀번호를 넣을 수 없어요."
+    "message": "서버 주소에는 사용자 이름이나 비밀번호를 넣을 수 없어요"
   },
   "pairAddressEmail": {
     "message": "이메일 주소처럼 보여요. 대신 서버 주소(예: pass.example.com)를 붙여넣으세요."
@@ -1081,10 +1081,10 @@
     "message": "올바른 서버 주소가 아니에요. pass.example.com 또는 https://pass.example.com:8443 형식을 사용하세요."
   },
   "pairInputEmpty": {
-    "message": "Passyble Server 주소 또는 pass+server:// 링크를 붙여넣으세요."
+    "message": "Passyble Server 주소 또는 pass+server:// 링크를 붙여넣으세요"
   },
   "pairLinkEmpty": {
-    "message": "먼저 페어링 링크를 붙여넣으세요."
+    "message": "먼저 페어링 링크를 붙여넣으세요"
   },
   "pairLinkTooLong": {
     "message": "Passyble Server 링크로 보기에는 너무 길어요. 링크만 복사해 다시 시도하세요."
@@ -1135,7 +1135,7 @@
     "message": "저장 제안을 하지 않는 사이트"
   },
   "optionsNeverSaveEmpty": {
-    "message": "아직 사이트가 없어요. Passyble이 로그인 저장을 제안할 때 \"이 사이트에서는 저장 안 함\"을 선택하세요."
+    "message": "아직 사이트가 없어요. Passyble이 로그인 정보 저장을 제안할 때 “이 사이트에서는 저장 안 함”을 선택하세요."
   },
   "optionsRemove": {
     "message": "삭제"
@@ -1237,7 +1237,7 @@
     "message": "변경을 클릭한 다음 새 키를 누르세요. Esc는 취소, Backspace는 단축키를 지웁니다."
   },
   "optionsShortcutNeedsModifier": {
-    "message": "Ctrl 또는 Alt(Mac에서는 Command, Option, Control)를 누른 채 문자, 숫자 또는 기능 키를 누르세요."
+    "message": "Ctrl 또는 Alt(Mac에서는 Command, Option, Control)를 누른 채 문자, 숫자 또는 기능 키를 누르세요"
   },
   "optionsShortcutBadKey": {
     "message": "이 키는 단축키에 쓸 수 없어요. 문자, 숫자 또는 기능 키를 사용하세요."
@@ -1255,7 +1255,7 @@
     "message": "아직 확인하지 않음"
   },
   "optionsChecking": {
-    "message": "확인 중…"
+    "message": "확인하는 중…"
   },
   "optionsConnected": {
     "message": "연결됨 · $APP$ · $STATE$",
@@ -1370,13 +1370,13 @@
     "message": "불러오는 중…"
   },
   "menuNoLogins": {
-    "message": "이 사이트의 로그인 정보가 없어요."
+    "message": "이 사이트의 로그인 정보가 없어요"
   },
   "menuNoMatches": {
-    "message": "일치하는 로그인 정보가 없어요."
+    "message": "일치하는 로그인 정보가 없어요"
   },
   "menuLocked": {
-    "message": "Passyble이 잠겨 있어요."
+    "message": "Passyble이 잠겨 있어요"
   },
   "menuUnlock": {
     "message": "Passyble 잠금 해제"
@@ -1388,7 +1388,7 @@
     "message": "마스터 비밀번호 입력"
   },
   "menuUnlockToFill": {
-    "message": "$NAME$ 항목을 입력하려면 Passyble의 잠금을 해제하세요.",
+    "message": "$NAME$ 항목을 입력하려면 Passyble의 잠금을 해제하세요",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1397,7 +1397,7 @@
     }
   },
   "menuUnlockToFillOtp": {
-    "message": "$NAME$의 2FA 코드를 입력하려면 Passyble의 잠금을 해제하세요.",
+    "message": "$NAME$의 2FA 코드를 입력하려면 Passyble의 잠금을 해제하세요",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1406,13 +1406,13 @@
     }
   },
   "menuUnlockToSee": {
-    "message": "로그인 정보를 보려면 Passyble의 잠금을 해제하세요."
+    "message": "로그인 정보를 보려면 Passyble의 잠금을 해제하세요"
   },
   "menuUnlockingInApp": {
-    "message": "Passyble 앱에서 잠금 해제 중…"
+    "message": "Passyble 앱에서 잠금 해제하세요"
   },
   "menuHelloCancelled": {
-    "message": "Windows Hello가 취소되었어요."
+    "message": "Windows Hello가 취소되었어요"
   },
   "menuUsePassword": {
     "message": "대신 마스터 비밀번호 사용"
@@ -1448,13 +1448,13 @@
     "message": "Passyble · 주소 · 잠김"
   },
   "menuNoCards": {
-    "message": "Passyble에 카드가 없어요."
+    "message": "Passyble에 카드가 없어요"
   },
   "menuNoAddresses": {
-    "message": "Passyble에 주소가 없어요."
+    "message": "Passyble에 주소가 없어요"
   },
   "menuNoOtp": {
-    "message": "이 사이트의 2FA 코드가 없어요."
+    "message": "이 사이트의 2FA 코드가 없어요"
   },
   "menuFillOtp": {
     "message": "2FA 코드 입력"
@@ -1590,10 +1590,10 @@
     "message": "Passyble이 여기서는 응답할 수 없어요"
   },
   "passkeyNeedsVerification": {
-    "message": "이 사이트는 Windows Hello가 필요한데, Passyble이 지금은 사용할 수 없어요."
+    "message": "이 사이트는 Windows Hello가 필요한데, Passyble이 지금은 사용할 수 없어요"
   },
   "menuUnlockToSignIn": {
-    "message": "$ACCOUNT$(으)로 로그인하려면 Passyble의 잠금을 해제하세요.",
+    "message": "$ACCOUNT$(으)로 로그인하려면 Passyble의 잠금을 해제하세요",
     "placeholders": {
       "account": {
         "content": "$1",
@@ -1692,10 +1692,10 @@
     "message": "완료"
   },
   "genNoteNoSymbols": {
-    "message": "이 사이트는 특수 문자를 지원하지 않습니다."
+    "message": "이 사이트는 특수 문자를 지원하지 않습니다"
   },
   "genNoteMaxLength_other": {
-    "message": "이 사이트는 최대 $COUNT$자까지 허용합니다.",
+    "message": "이 사이트는 최대 $COUNT$자까지 허용합니다",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1704,7 +1704,7 @@
     }
   },
   "genNoteMinLength_other": {
-    "message": "이 사이트는 최소 $COUNT$자가 필요합니다.",
+    "message": "이 사이트는 최소 $COUNT$자가 필요합니다",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1713,10 +1713,10 @@
     }
   },
   "genNotePassphraseTooLong": {
-    "message": "암호 문구가 이 사이트의 길이 제한에 맞지 않아 비밀번호로 생성했습니다."
+    "message": "암호 문구가 이 사이트의 길이 제한에 맞지 않아 비밀번호로 생성했습니다"
   },
   "genNoteLettersDigits": {
-    "message": "문자 종류를 모두 끄면 영문자와 숫자가 사용됩니다."
+    "message": "문자 종류를 모두 끄면 영문자와 숫자가 사용됩니다"
   },
   "menuPasswordStrength_other": {
     "message": "$STRENGTH$ · $COUNT$자",
@@ -1732,10 +1732,10 @@
     }
   },
   "menuNotRunningGenerate": {
-    "message": "저장하려면 제출하기 전에 Passyble을 시작하세요."
+    "message": "저장하려면 제출하기 전에 Passyble을 시작하세요"
   },
   "menuFormsNeedUpdate": {
-    "message": "카드와 주소를 입력하려면 Passyble을 업데이트하세요."
+    "message": "카드와 주소를 입력하려면 Passyble을 업데이트하세요"
   },
   "menuFormChanged": {
     "message": "양식이 바뀌었어요. 다시 선택하세요."
@@ -1753,7 +1753,7 @@
     "message": "약함"
   },
   "noticeNoOtp": {
-    "message": "이 사이트에 저장된 2FA 코드가 없어요."
+    "message": "이 사이트에 저장된 2FA 코드가 없어요"
   },
   "toastOtpTitle": {
     "message": "2FA 코드 · $NAME$",
@@ -1774,7 +1774,7 @@
     "message": "복사됨"
   },
   "toastCopyFailed": {
-    "message": "복사 실패"
+    "message": "복사하지 못했어요"
   },
   "toastShowDesktop": {
     "message": "데스크톱에서 표시"
@@ -1783,7 +1783,7 @@
     "message": "데스크톱에서 표시(Passyble 앱)"
   },
   "toastShownDesktop": {
-    "message": "Passyble 데스크톱 앱에 표시했어요."
+    "message": "Passyble 데스크톱 앱에 표시했어요"
   },
   "toastSecondsLeft_other": {
     "message": "$COUNT$초 남음",
@@ -1822,16 +1822,16 @@
     "message": "Passyble에서 업데이트했어요"
   },
   "toastDraftChangeDetail": {
-    "message": "변경 내용을 제출할 때까지 별도의 로그인 정보로 보관돼요."
+    "message": "변경 내용을 제출할 때까지 별도의 로그인 정보로 보관돼요"
   },
   "toastDraftRemoved": {
-    "message": "Passyble에서 삭제했어요."
+    "message": "Passyble에서 삭제했어요"
   },
   "toastAutoUpdated": {
     "message": "Passyble에서 비밀번호를 업데이트했어요"
   },
   "toastAutoRestored": {
-    "message": "이전 비밀번호로 되돌렸어요."
+    "message": "이전 비밀번호로 되돌렸어요"
   },
   "bannerSave": {
     "message": "Passyble에 로그인 정보를 저장할까요?"
@@ -1877,16 +1877,16 @@
     "message": "저장 중…"
   },
   "bannerSaved": {
-    "message": "Passyble에 저장했어요."
+    "message": "Passyble에 저장했어요"
   },
   "bannerPasswordUpdated": {
-    "message": "비밀번호를 업데이트했어요."
+    "message": "비밀번호를 업데이트했어요"
   },
   "bannerUsernameUpdated": {
-    "message": "사용자 이름을 업데이트했어요."
+    "message": "사용자 이름을 업데이트했어요"
   },
   "bannerAlreadySaved": {
-    "message": "이미 저장되어 있어요."
+    "message": "이미 저장되어 있어요"
   },
   "bannerSaveFailed": {
     "message": "저장하지 못했어요. $ERROR$",
@@ -1898,7 +1898,7 @@
     }
   },
   "bannerNeverDone": {
-    "message": "이 사이트에서는 다시 묻지 않아요."
+    "message": "이 사이트에서는 다시 묻지 않아요"
   },
   "bannerNeverFailed": {
     "message": "저장하지 못했어요. $ERROR$",
@@ -1916,22 +1916,22 @@
     "message": "카드"
   },
   "browserAutofillOff": {
-    "message": "브라우저 자동 완성을 껐어요."
+    "message": "브라우저 자동 완성을 껐어요"
   },
   "browserAutofillBack": {
-    "message": "브라우저 자동 완성을 다시 켰어요."
+    "message": "브라우저 자동 완성을 다시 켰어요"
   },
   "issueListLabel": {
     "message": "비밀번호 점검"
   },
   "issueCommon": {
-    "message": "가장 흔한 비밀번호 중 하나예요."
+    "message": "가장 흔한 비밀번호 중 하나예요"
   },
   "issueWeak": {
-    "message": "추측하기 쉬운 비밀번호예요."
+    "message": "추측하기 쉬운 비밀번호예요"
   },
   "issueReused_other": {
-    "message": "다른 로그인 정보 $COUNT$개에도 이 비밀번호를 사용하고 있어요.",
+    "message": "다른 로그인 정보 $COUNT$개에도 이 비밀번호를 사용하고 있어요",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1940,16 +1940,16 @@
     }
   },
   "issueUsedBefore": {
-    "message": "이 로그인 정보에 예전에 사용한 비밀번호예요."
+    "message": "이 로그인 정보에 예전에 사용했던 비밀번호예요"
   },
   "issueContainsUsername": {
-    "message": "비밀번호에 사용자 이름이 들어 있어요."
+    "message": "비밀번호에 사용자 이름이 들어 있어요"
   },
   "issueContainsSite": {
-    "message": "비밀번호에 사이트 이름이 들어 있어요."
+    "message": "비밀번호에 사이트 이름이 들어 있어요"
   },
   "issueShort": {
-    "message": "너무 짧아요: $MIN$자 이상 사용하세요.",
+    "message": "너무 짧아요: $MIN$자 이상 사용하세요",
     "placeholders": {
       "min": {
         "content": "$1",
@@ -1964,16 +1964,16 @@
     "message": "강함"
   },
   "errNoVault": {
-    "message": "이 브라우저에는 아직 보관함이 없어요."
+    "message": "이 브라우저에는 아직 보관함이 없어요"
   },
   "errVerificationRequired": {
-    "message": "마스터 비밀번호로 본인임을 확인한 다음 다시 시도하세요."
+    "message": "마스터 비밀번호로 본인임을 확인한 다음 다시 시도하세요"
   },
   "errPasskeysNeedApp": {
-    "message": "지금은 패스키에 Passyble 앱이 필요해요."
+    "message": "지금은 패스키에 Passyble 앱이 필요해요"
   },
   "errBackupFirst": {
-    "message": "먼저 사본을 다운로드하세요."
+    "message": "먼저 사본을 다운로드하세요"
   },
   "popupUseBrowserVault": {
     "message": "이 브라우저에 보관함 두기"
@@ -1994,7 +1994,7 @@
     "message": "닫기"
   },
   "popupStatusLockedBrowser": {
-    "message": "잠김 (이 브라우저의 보관함). 클릭하여 잠금 해제"
+    "message": "잠김 (이 브라우저의 보관함). 클릭하여 잠금 해제."
   },
   "popupVerifyTitle": {
     "message": "본인 확인"
@@ -2141,7 +2141,7 @@
     "message": "대신 이 브라우저에 보관함 두기"
   },
   "vaultMasterTooShort": {
-    "message": "$MIN$자 이상 사용하세요.",
+    "message": "$MIN$자 이상 사용하세요",
     "placeholders": {
       "min": {
         "content": "$1",
@@ -2150,19 +2150,19 @@
     }
   },
   "vaultMasterCommon": {
-    "message": "가장 흔한 비밀번호 중 하나예요. 다른 비밀번호를 고르세요."
+    "message": "가장 흔한 비밀번호 중 하나예요. 다른 것을 고르세요."
   },
   "vaultMasterContainsName": {
-    "message": "이메일 주소, 사용자 이름, 보관함 이름은 넣지 마세요."
+    "message": "이메일 주소, 사용자 이름, 보관함 이름은 넣지 마세요"
   },
   "vaultMasterPattern": {
-    "message": "반복되는 문자, abcd나 1234 같은 연속된 문자, qwerty 같은 키보드 배열은 피하세요."
+    "message": "반복되는 문자, abcd나 1234 같은 연속된 문자, qwerty 같은 키보드 배열은 피하세요"
   },
   "vaultMasterGuessable": {
-    "message": "너무 추측하기 쉬워요. 단어나 무작위 문자를 더 추가하세요. 서로 관계없는 단어 4개 이상이면 좋아요."
+    "message": "너무 쉽게 추측할 수 있어요. 단어나 무작위 문자를 더 넣으세요. 서로 관계없는 단어 4개 이상이면 좋아요."
   },
   "vaultMasterStrongEnough": {
-    "message": "$STRENGTH$: 마스터 비밀번호로 충분히 강력해요.",
+    "message": "$STRENGTH$: 마스터 비밀번호로 충분히 강력해요",
     "placeholders": {
       "strength": {
         "content": "$1",
@@ -2186,10 +2186,10 @@
     "message": "이 브라우저에 이미 보관함이 있어요. 그것을 쓰거나 먼저 설정에서 삭제하세요."
   },
   "welcomePickFile": {
-    "message": "먼저 보관함 파일을 선택하세요."
+    "message": "먼저 보관함 파일을 선택하세요"
   },
   "welcomeNotVaultFile": {
-    "message": "Passyble 보관함 파일이 아니에요."
+    "message": "Passyble 보관함 파일이 아니에요"
   },
   "optionsVaultModeHeading": {
     "message": "보관함"
@@ -2291,7 +2291,7 @@
     "message": "로그인하지 못했어요. 다시 시도하세요."
   },
   "accountCloudSoon": {
-    "message": "Passyble Cloud 저장소가 곧 제공됩니다."
+    "message": "Passyble Cloud 저장소가 곧 제공됩니다"
   },
   "accountUseDrive": {
     "message": "Google 드라이브 사용"
@@ -2334,7 +2334,7 @@
     "message": "사본 다운로드"
   },
   "vaultCopySaved": {
-    "message": "사본을 저장했습니다."
+    "message": "사본을 저장했습니다"
   },
   "popupLockedText": {
     "message": "잠금을 해제하면 이 사이트에서 로그인 정보를 입력할 수 있어요."
@@ -2352,7 +2352,7 @@
     "message": "여기에서는 마스터 비밀번호로 계속 잠금을 해제할 수 있어요. 앱 창을 다시 사용하려면 Passyble을 종료한 뒤 다시 여세요."
   },
   "stuckOpenText": {
-    "message": "로그인은 여기에서 계속 사용할 수 있어요. 앱 창을 다시 사용하려면 Passyble을 종료한 뒤 다시 여세요."
+    "message": "로그인 정보는 여기에서 계속 사용할 수 있어요. 앱 창을 다시 사용하려면 Passyble을 종료한 뒤 다시 여세요."
   },
   "popupNoVaultText": {
     "message": "이 브라우저에 보관함을 만들거나, Google Drive로 동기화하려면 Passyble 앱을 사용하세요."
@@ -2551,7 +2551,7 @@
     "message": "업데이트하기 전까지 Passyble 확장 프로그램은 읽기 전용이에요. 비밀번호를 보고 복사하는 것은 계속할 수 있어요."
   },
   "updateAvailable": {
-    "message": "새 버전의 Passyble을 사용할 수 있어요."
+    "message": "새 버전의 Passyble을 사용할 수 있어요"
   },
   "updateChecking": {
     "message": "업데이트를 확인하는 중…"
@@ -2560,13 +2560,13 @@
     "message": "업데이트를 설치하는 중…"
   },
   "updateSearchHint": {
-    "message": "로그인 정보를 찾으려면 2자 이상 입력하세요."
+    "message": "로그인 정보를 찾으려면 2자 이상 입력하세요"
   },
   "errAppUpdateRequired": {
-    "message": "계속 입력하려면 Passyble 앱을 업데이트하세요."
+    "message": "계속 입력하려면 Passyble 앱을 업데이트하세요"
   },
   "errExtensionUpdateRequired": {
-    "message": "계속 입력하려면 Passyble 확장 프로그램을 업데이트하세요."
+    "message": "계속 입력하려면 Passyble 확장 프로그램을 업데이트하세요"
   },
   "driveSyncTitle": {
     "message": "Google Drive 동기화"
@@ -2596,10 +2596,10 @@
     "message": "이 컴퓨터에 Passyble 앱이 있어요. 앱을 사용한 다음 앱에서 Google Drive를 켜세요."
   },
   "driveAppMissing": {
-    "message": "이 컴퓨터에 아직 Passyble 앱이 없어요."
+    "message": "이 컴퓨터에 아직 Passyble 앱이 없어요"
   },
   "driveTurnOnInApp": {
-    "message": "Google Drive로 동기화하려면 Passyble 앱에서 설정을 열고, 동기화에서 Google Drive를 켜세요."
+    "message": "Google Drive로 동기화하려면 Passyble 앱에서 설정 → 동기화를 열고 Google Drive를 켜세요."
   },
   "welcomeChoiceCreate": {
     "message": "이 브라우저에 보관함 만들기"
@@ -2632,10 +2632,10 @@
     "message": "이게 무슨 뜻인가요"
   },
   "errReadOnly": {
-    "message": "이 보관함의 로그인은 쓸 수 있지만 바꿀 수는 없어요."
+    "message": "이 보관함의 로그인 정보를 사용할 수는 있지만 변경할 수는 없어요"
   },
   "errFillOnly": {
-    "message": "이 로그인은 채울 수는 있지만 보거나 복사할 수는 없어요."
+    "message": "이 로그인 정보는 입력할 수 있지만 표시하거나 복사할 수는 없어요"
   },
   "bannerSaveIn": {
     "message": "저장 위치"
@@ -2756,7 +2756,7 @@
     "message": "보관함"
   },
   "editorMove": {
-    "message": "옮기기"
+    "message": "이동"
   },
   "editorMoveConfirm": {
     "message": "$TITLE$을(를) $VAULT$(으)로 옮길까요? $VAULT$에 접근할 수 있는 모든 사람이 볼 수 있어요.",
@@ -2772,13 +2772,13 @@
     }
   },
   "teamsFillOnly": {
-    "message": "채우기 전용"
+    "message": "입력 전용"
   },
   "teamsOpenInPassyble": {
     "message": "Passyble에서 열기"
   },
   "teamsNeedsUpdate": {
-    "message": "여기서 팀 및 가족을 열려면 Passyble 앱을 업데이트하세요."
+    "message": "여기서 팀 및 가족을 열려면 Passyble 앱을 업데이트하세요"
   },
   "teamsLineErrors_other": {
     "message": "$COUNT$개를 열 수 없음",
@@ -2817,13 +2817,13 @@
     "message": "보기 가능"
   },
   "teamsRoleFill": {
-    "message": "채우기 가능"
+    "message": "입력 가능"
   },
   "teamsErrNoKeyset": {
     "message": "먼저 Passyble 앱에서 공유를 설정하세요"
   },
   "teamsErrNotMember": {
-    "message": "더 이상 접근할 수 없어요"
+    "message": "더 이상 액세스 권한이 없어요"
   },
   "teamsErrKeysMismatch": {
     "message": "내 계정의 다른 키로 공유되었어요"
@@ -2835,7 +2835,7 @@
     "message": "이 기기에 있던 것보다 오래된 사본이에요"
   },
   "teamsErrReadOnlyMember": {
-    "message": "내 역할로는 바꿀 수 없어요"
+    "message": "내 역할로는 변경할 수 없어요"
   },
   "teamsErrSubscriptionInactive": {
     "message": "읽기 전용: 요금제가 활성 상태가 아니에요"
@@ -2844,13 +2844,13 @@
     "message": "계정이 정지되었어요"
   },
   "teamsErrNetwork": {
-    "message": "서버에 연결할 수 없어요"
+    "message": "서버에 연결하지 못했어요"
   },
   "teamsErrInternal": {
-    "message": "이 보관함을 열 수 없어요"
+    "message": "이 보관함을 열지 못했어요"
   },
   "teamsErrVaultLimit": {
-    "message": "요금제에서 Passyble Cloud에 더 이상 보관함을 둘 수 없어요. 더 쓰려면 Google Drive, WebDAV 또는 폴더를 사용하거나 요금제를 바꿔 주세요."
+    "message": "요금제에서 Passyble Cloud에 호스팅할 수 있는 보관함 수를 넘었어요. 더 쓰려면 Google Drive, WebDAV 또는 폴더를 사용하거나 요금제를 바꾸세요."
   },
   "teamsOpenConsole": {
     "message": "웹사이트에서 관리"
@@ -2862,7 +2862,7 @@
     "message": "이 브라우저에서는 보관함에 두 번째 비밀번호를 설정할 수 없어서, 여기서는 이 팀의 항목을 쓸 수 있지만 바꿀 수는 없어요. Windows나 Android의 Passyble 앱을 사용하거나 팀 관리자에게 문의하세요."
   },
   "teamsRuleOneTitle": {
-    "message": "팀에서 비밀번호 하나만 사용해요"
+    "message": "팀에서 하나의 비밀번호를 사용해요"
   },
   "teamsRuleOneBrowser": {
     "message": "$VAULT$에 아직 별도 비밀번호가 있고, 이 브라우저에서는 Passyble 비밀번호로 바꿀 수 없어요. Windows나 Android의 Passyble 앱을 사용하거나 팀 관리자에게 문의하세요.",
@@ -2913,7 +2913,7 @@
     }
   },
   "teamsLeftOut": {
-    "message": "접근 권한을 주려면 지문을 $PERSON$와 비교하세요.",
+    "message": "접근 권한을 주려면 지문을 $PERSON$와 비교하세요",
     "placeholders": {
       "person": {
         "content": "$1",
@@ -2955,7 +2955,7 @@
     "message": "확인한 키가 아니에요. 새 지문을 관리자와 비교하기 전에는 이 보관함을 믿지 마세요:"
   },
   "teamsSignerVerify": {
-    "message": "일치해요"
+    "message": "일치함"
   },
   "teamsSignerVerified": {
     "message": "$VAULT$ 확인 완료",
@@ -2963,6 +2963,74 @@
       "vault": {
         "content": "$1",
         "example": "Demo Team"
+      }
+    }
+  },
+  "teamsNotices": {
+    "message": "공유 보관함 알림",
+    "description": "Accessible name of the popup's list of notices about shared vaults (browser mode)."
+  },
+  "teamsNoticeTitle": {
+    "message": "$VAULT$ 변경 사항",
+    "description": "Popup notice title: something changed in a shared vault. $VAULT$ is its name.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeReapplied_other": {
+    "message": "변경 사항 $COUNT$건을 다시 적용했어요",
+    "description": "Line under Changes to a shared vault: the user's own member changes, lost to somebody else's change at the same time, were made again. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeDropped_other": {
+    "message": "변경 사항 $COUNT$건을 적용하지 못했어요",
+    "description": "Line under Changes to a shared vault: the user's own member changes no longer made sense after somebody else's, so they were dropped. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeRotated": {
+    "message": "매니저가 나가서 보관함에 새 키가 적용되었어요",
+    "description": "Line under Changes to a shared vault: a manager left, so the vault's key was replaced."
+  },
+  "teamsNoticeLostAccess_other": {
+    "message": "멤버 $COUNT$명이 액세스 권한을 잃었어요. 최신 버전의 Passyble을 한 번 열어 달라고 요청하세요. 그러면 매니저의 Passyble이 자동으로 액세스 권한을 줘요.",
+    "description": "Line under Changes to a shared vault: members who can't open the vault since it got a new key. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeUnsigned_other": {
+    "message": "멤버 $COUNT$명은 아직 이 보관함을 열 수 있을지도 모르지만 새 키가 확인되지 않았어요. Passyble을 한 번 열어야 하며, 그러지 않으면 다음에 멤버가 변경될 때 액세스 권한을 잃어요.",
+    "description": "Line under Changes to a shared vault: members whose new key isn't confirmed in the members list yet. Passyble is the product name: keep it in English. $COUNT$ is a number. Plural form.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsNoticeKeyFailed": {
+    "message": "$VAULT$에서 나간 매니저가 아직 키를 가지고 있고, Passyble이 키를 바꾸지 못했어요. 저장할 때마다 다시 시도해요. 그때까지는 추가하는 내용을 그 사람이 읽을 수 있을지도 몰라요. 지금은 비밀 정보를 추가하지 마세요. 보관함에 다른 매니저가 있으면 Passyble을 열어 달라고 요청하세요.",
+    "description": "Popup notice line: the shared vault $VAULT$ still has the key somebody who left knows. Security text.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
       }
     }
   },
@@ -3003,19 +3071,19 @@
     "message": "생성"
   },
   "qaGenerateTitle": {
-    "message": "강력한 비밀번호 생성"
+    "message": "비밀번호 생성"
   },
   "qaNoQr": {
     "message": "이 페이지에 보이는 QR 코드가 없어요. QR 코드가 화면에 보이도록 스크롤한 다음 다시 시도하세요."
   },
   "qaNotAuthenticator": {
-    "message": "이 QR 코드는 인증 앱용이 아니에요."
+    "message": "이 QR 코드는 인증 앱용이 아니에요"
   },
   "qaMigration": {
     "message": "이 QR 코드는 Google Authenticator 내보내기예요. Passyble 앱에서 가져오세요."
   },
   "qaHotp": {
-    "message": "이 QR 코드는 Passyble에서 지원하지 않는 카운터 기반 코드(HOTP)용이에요."
+    "message": "이 QR 코드는 Passyble에서 지원하지 않는 카운터 기반 코드(HOTP)용이에요"
   },
   "qaInvalidQr": {
     "message": "이 2FA QR 코드를 읽을 수 없어요. 대신 비밀 키로 코드를 추가하세요."
@@ -3105,10 +3173,10 @@
     "message": "메모를 저장했어요"
   },
   "qaNoteNeedsUpdate": {
-    "message": "여기서 메모를 추가하려면 Passyble을 업데이트하세요."
+    "message": "여기서 메모를 추가하려면 Passyble을 업데이트하세요"
   },
   "qaGenerateHeading": {
-    "message": "비밀번호 생성"
+    "message": "비밀번호 생성기"
   },
   "qaGeneratedLabel": {
     "message": "생성된 비밀번호"
@@ -3147,7 +3215,7 @@
     "message": "항목 옮기기"
   },
   "moveConfirm": {
-    "message": "옮기기"
+    "message": "이동"
   },
   "moveInto": {
     "message": "옮길 보관함"
@@ -3204,16 +3272,16 @@
     "message": "카드 유효기간을 업데이트할까요?"
   },
   "cardBannerSaved": {
-    "message": "Passyble에 카드를 저장했어요."
+    "message": "Passyble에 카드를 저장했어요"
   },
   "cardBannerUpdated": {
-    "message": "카드 유효기간을 업데이트했어요."
+    "message": "카드 유효기간을 업데이트했어요"
   },
   "cardBannerNoCode": {
     "message": "보안 코드는 저장되지 않아요. Passyble에서 카드에 추가할 수 있어요."
   },
   "cardBannerNeverDone": {
-    "message": "이 사이트에서는 다시 카드 저장을 제안하지 않아요."
+    "message": "이 사이트에서는 다시 카드 저장을 제안하지 않아요"
   },
   "cardBannerEditFrameTitle": {
     "message": "Passyble 카드 정보"
@@ -3246,7 +3314,7 @@
     "message": "Passyble 비밀번호"
   },
   "popupUnlockEmptyAccount": {
-    "message": "Passyble 비밀번호를 입력하세요."
+    "message": "Passyble 비밀번호를 입력하세요"
   },
   "accountEmailAddress": {
     "message": "이메일 주소"
@@ -3255,7 +3323,7 @@
     "message": "시크릿 키"
   },
   "accountSecretKeyPlaceholder": {
-    "message": "시크릿 키(P1-...)"
+    "message": "시크릿 키(P1-XXXXX)"
   },
   "accountSecretKeyHint": {
     "message": "이 브라우저에서 한 번만 입력해요. 긴급 키트에 있어요."
@@ -3306,16 +3374,16 @@
     "message": "이 코드를 다른 기기에 입력하세요."
   },
   "accountApproveCheckHint": {
-    "message": "다른 기기의 설정, Passyble 비밀번호에 이 지문이 표시되는지 확인하세요."
+    "message": "다른 기기의 설정 → Passyble 비밀번호에 이 지문이 표시되는지 확인하세요."
   },
   "accountApproveFingerprintLabel": {
     "message": "계정 키 지문"
   },
   "accountApproveMatches": {
-    "message": "일치해요"
+    "message": "일치함"
   },
   "accountApproveNoMatch": {
-    "message": "일치하지 않아요"
+    "message": "일치하지 않음"
   },
   "accountApproveNotKept": {
     "message": "키를 보관하지 않았어요. 지문이 일치하지 않으면 내 계정의 키가 아닐 수 있어요. 다른 기기에서 다시 요청하고, 또 그러면 지원팀에 문의하세요."
@@ -3330,7 +3398,7 @@
     "message": "이 브라우저가 승인되었어요. 이제 여기에서 Passyble 비밀번호로 연결된 보관함을 열 수 있어요."
   },
   "accountApproveDoneUnlocked": {
-    "message": "이 브라우저가 승인되었고, 이 브라우저의 보관함이 잠금 해제되었어요."
+    "message": "이 브라우저가 승인되었고, 이 브라우저의 보관함이 잠금 해제되었어요"
   },
   "accountApproveDenied": {
     "message": "다른 기기에서 거부했어요. 실수였다면 다시 시작하세요."
@@ -3351,13 +3419,13 @@
     "message": "여기에서 로그인하거나 다른 기기에서 이 브라우저를 승인하세요."
   },
   "errWrongAccountPassword": {
-    "message": "Passyble 비밀번호나 시크릿 키가 맞지 않아요. Caps Lock이 켜져 있나요?"
+    "message": "Passyble 비밀번호나 시크릿 키가 맞지 않아요. Caps Lock 상태를 확인하고 다시 시도하세요."
   },
   "errPasswordLimited": {
     "message": "잘못된 비밀번호를 너무 많이 입력했어요. 잠시 기다린 다음 다시 시도하세요."
   },
   "errAccountKeysOff": {
-    "message": "Passyble 비밀번호는 아직 사용할 수 없어요."
+    "message": "Passyble 비밀번호는 아직 사용할 수 없어요"
   },
   "errNoAccountPassword": {
     "message": "이 계정에는 아직 Passyble 비밀번호가 없어요. Passyble 앱에서 설정하세요."
@@ -3369,7 +3437,7 @@
     "message": "Passyble 계정에 연결할 수 없어요. 인터넷 연결을 확인하고 다시 시도하세요."
   },
   "errAccountSignedOut": {
-    "message": "먼저 Passyble 계정에 로그인하세요."
+    "message": "먼저 Passyble 계정에 로그인하세요"
   },
   "errBadSecretKey": {
     "message": "시크릿 키가 아니에요. 긴급 키트에서 복사하세요. 시크릿 키는 P1로 시작해요."
@@ -3378,10 +3446,10 @@
     "message": "이 브라우저에서 시크릿 키를 한 번 입력하세요. 긴급 키트에 있어요."
   },
   "errEmailNeeded": {
-    "message": "계정의 이메일 주소를 입력하세요."
+    "message": "계정의 이메일 주소를 입력하세요"
   },
   "errOtherAccount": {
-    "message": "이 비밀번호는 이 보관함과 다른 Passyble 계정의 비밀번호예요."
+    "message": "이 비밀번호는 이 보관함과 다른 Passyble 계정의 비밀번호예요"
   },
   "errOtherAccountKey": {
     "message": "이 보관함은 계정의 이전 키에 연결되어 있어요. Passyble 앱에서 한 번 여세요."
@@ -3396,10 +3464,10 @@
     "message": "관련 사이트"
   },
   "menuSearchPassyble": {
-    "message": "Passyble에서 검색…"
+    "message": "Passyble에서 검색"
   },
   "menuSearchUseToolbar": {
-    "message": "보관함을 검색하려면 브라우저 도구 모음에서 Passyble을 클릭하세요."
+    "message": "보관함을 검색하려면 브라우저 도구 모음에서 Passyble을 클릭하세요"
   },
   "commonNoLoginsFor": {
     "message": "$SITE$의 로그인 정보가 없어요",
@@ -3450,7 +3518,7 @@
     "message": "추가하면 다음부터 여기서 묻지 않고 입력해요. 사본은 둘을 따로 보관해요."
   },
   "crossAdded": {
-    "message": "$TITLE$에 $SITE$을(를) 추가했어요.",
+    "message": "$TITLE$에 $SITE$을(를) 추가했어요",
     "placeholders": {
       "site": {
         "content": "$1",
@@ -3463,7 +3531,7 @@
     }
   },
   "crossCopied": {
-    "message": "사본을 Passyble에 저장했어요."
+    "message": "사본을 Passyble에 저장했어요"
   },
   "crossLookalike": {
     "message": "$HOST$ 사이트는 $SITE$ 사이트가 아니지만 주소가 비슷해 보여요. 이 사이트를 신뢰할 때만 추가하세요.",
@@ -3529,10 +3597,10 @@
     "message": "새 로그인 정보로 저장"
   },
   "changedUpdated": {
-    "message": "Passyble에서 로그인 정보를 업데이트했어요."
+    "message": "Passyble에서 로그인 정보를 업데이트했어요"
   },
   "changedSavedNew": {
-    "message": "새 로그인 정보로 저장했어요."
+    "message": "새 로그인 정보로 저장했어요"
   },
   "popupTypeFilter": {
     "message": "유형별로 필터링",
@@ -3543,7 +3611,7 @@
     "description": "Popup, type filter chip: every kind of item."
   },
   "popupTypeLogins": {
-    "message": "로그인",
+    "message": "로그인 정보",
     "description": "Popup, type filter chip: only logins (not cards or addresses)."
   },
   "popupTypeCards": {
@@ -3551,7 +3619,7 @@
     "description": "Popup, type filter chip: only payment cards."
   },
   "popupTypeAddresses": {
-    "message": "주소",
+    "message": "신원 정보",
     "description": "Popup, type filter chip: only addresses (identities)."
   },
   "popupTypeFavorites": {
@@ -3603,11 +3671,11 @@
     "description": "Notice after copying a secure note's text."
   },
   "popupCopiedNoteClears": {
-    "message": "메모를 복사했어요(45초 후 지워짐)",
+    "message": "메모를 복사했어요, 45초 후 지워짐",
     "description": "Notice after copying a secure note's text; the clipboard is cleared after 45 seconds."
   },
   "popupNoteEmpty": {
-    "message": "이 메모는 비어 있습니다.",
+    "message": "이 메모는 비어 있습니다",
     "description": "Popup: a secure note without text (in its viewer, or after Copy)."
   },
   "popupNoteText": {
@@ -3615,7 +3683,7 @@
     "description": "Popup: accessible name of a secure note's text in its viewer."
   },
   "popupNoFilterMatches": {
-    "message": "이 유형의 항목이 없습니다.",
+    "message": "이 유형의 항목이 없습니다",
     "description": "Popup: empty state when the type filter chosen leaves nothing to show."
   },
   "ctxSaveSelection": {
@@ -3658,7 +3726,7 @@
     "message": "아직 메모가 없어요. 새 메모로 저장하세요."
   },
   "clipNoMatch": {
-    "message": "일치하는 메모가 없어요."
+    "message": "일치하는 메모가 없어요"
   },
   "clipViewOnly": {
     "message": "이 메모는 변경할 수 없어요"
@@ -3667,16 +3735,16 @@
     "message": "선택한 텍스트를 메모에 추가하려면 잠금을 해제하세요."
   },
   "clipAppendNeedsUpdate": {
-    "message": "메모에 추가하려면 Passyble 앱을 업데이트하세요."
+    "message": "메모에 추가하려면 Passyble 앱을 업데이트하세요"
   },
   "clipNeedsUpdate": {
-    "message": "브라우저에서 메모를 저장하려면 Passyble 앱을 업데이트하세요."
+    "message": "브라우저에서 메모를 저장하려면 Passyble 앱을 업데이트하세요"
   },
   "clipGone": {
     "message": "이 선택 항목은 더 이상 없어요. 텍스트를 다시 선택하고 마우스 오른쪽 버튼으로 클릭하세요."
   },
   "clipTooLong": {
-    "message": "선택한 텍스트가 메모에 넣기에는 너무 길어요."
+    "message": "선택한 텍스트가 메모에 넣기에는 너무 길어요"
   },
   "clipNoteFull": {
     "message": "이 메모는 가득 찼어요. 선택한 텍스트를 새 메모로 저장하세요."
@@ -3691,7 +3759,7 @@
     "message": "이 사본 유지"
   },
   "quarantineDelete": {
-    "message": "삭제"
+    "message": "휴지통으로 이동"
   },
   "quarantineChanged": {
     "message": "이 사본이 바뀌었어요. 유지하기 전에 다시 확인하세요."
@@ -3700,7 +3768,7 @@
     "message": "사본을 유지했어요"
   },
   "quarantineDeleted": {
-    "message": "사본을 삭제했어요"
+    "message": "사본을 휴지통으로 옮겼어요"
   },
   "quarantineReviewInApp": {
     "message": "Passyble에서 검토"
@@ -3709,7 +3777,7 @@
     "message": "검토"
   },
   "quarantineGone": {
-    "message": "이 사본은 더 이상 검토를 기다리지 않아요."
+    "message": "이 사본은 더 이상 검토를 기다리지 않아요"
   },
   "httpAuthHeading": {
     "message": "이 사이트에 로그인"
@@ -4063,7 +4131,7 @@
     "message": "이 키는 암호 문구로 보호돼 있어요. 키를 가져오려면 암호 문구를 입력하세요."
   },
   "typedSshWrongPassphrase": {
-    "message": "이 암호 문구로는 키를 열 수 없어요."
+    "message": "이 암호 문구로는 키를 열 수 없어요"
   },
   "typedSshInvalid": {
     "message": "Passyble에서 이 SSH 키를 읽을 수 없어요. BEGIN 줄부터 END 줄까지 개인 키 전체를 붙여 넣으세요."
@@ -4123,7 +4191,7 @@
     }
   },
   "typedCopiedClears": {
-    "message": "$FIELD$ 복사됨 (45초 후 지워짐)",
+    "message": "$FIELD$을(를) 복사했어요. 45초 뒤에 지워져요",
     "placeholders": {
       "field": {
         "content": "$1",
@@ -4135,10 +4203,10 @@
     "message": "이 항목은 Passyble 앱에서 편집하세요."
   },
   "typedDelete": {
-    "message": "항목 삭제"
+    "message": "휴지통으로 이동"
   },
   "typedDeleteConfirm": {
-    "message": "$TITLE$을(를) 삭제할까요? 여기서는 되돌릴 수 없어요.",
+    "message": "“$TITLE$”을(를) 휴지통으로 옮길까요? 여기서는 되돌릴 수 없어요.",
     "placeholders": {
       "title": {
         "content": "$1",
@@ -4147,7 +4215,7 @@
     }
   },
   "typedTitleNeeded": {
-    "message": "제목을 입력하세요."
+    "message": "제목을 입력하세요"
   },
   "typedAttachments_other": {
     "message": "첨부 파일 $COUNT$개",
@@ -4177,7 +4245,7 @@
     }
   },
   "noticeBreachMany_other": {
-    "message": "로그인 $COUNT$개의 비밀번호가 데이터 유출에서 발견되었습니다. 곧 변경하세요.",
+    "message": "로그인 정보 $COUNT$개의 비밀번호가 데이터 유출에서 발견되었습니다. 곧 변경하세요.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -4237,13 +4305,13 @@
     "message": "파일을 읽을 수 없습니다. 다시 시도하세요."
   },
   "typedFilesNone": {
-    "message": "이 항목에는 파일이 없습니다."
+    "message": "이 항목에는 파일이 없습니다"
   },
   "typedFilesBrowserNote": {
     "message": "파일은 Passyble 앱에서 다운로드할 수 있습니다. 이 브라우저의 보관함에는 개수만 표시됩니다."
   },
   "typedFilesOldApp": {
-    "message": "여기서 파일을 열려면 Passyble 앱을 업데이트하세요."
+    "message": "여기서 파일을 열려면 Passyble 앱을 업데이트하세요"
   },
   "accountApproveOlder": {
     "message": "이전 버전의 Passyble이 승인했어요. 양자 보호를 받으려면 업데이트하세요."
@@ -4269,6 +4337,396 @@
       "person": {
         "content": "$1",
         "example": "alex@example.com"
+      }
+    }
+  },
+  "teamsNoticeKeyFailedNamed": {
+    "message": "$PERSON$ 님은 $VAULT$에서 나갔지만 아직 키를 가지고 있고, Passyble이 키를 바꾸지 못했어요. 저장할 때마다 다시 시도해요. 그때까지는 추가하는 내용을 $PERSON$ 님이 읽을 수 있을지도 몰라요. 지금은 비밀 정보를 추가하지 마세요. 보관함에 다른 매니저가 있으면 Passyble을 열어 달라고 요청하세요.",
+    "description": "As teamsNoticeKeyFailed, with the e-mail address of who left.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyTitle": {
+    "message": "$VAULT$의 오래된 사본이 제공됐어요",
+    "description": "Popup notice title: the server offered an older copy of a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopySub": {
+    "message": "확인할 때까지 열리지 않아요",
+    "description": "Under teamsOldCopyTitle."
+  },
+  "teamsOldCopyOpenTitle": {
+    "message": "$VAULT$의 오래된 사본",
+    "description": "Title of the view about the older copy.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyText": {
+    "message": "이 사본은 이 브라우저에 이미 있던 것보다 오래됐어요. 복원한 백업 때문일 수도 있고, 누군가 변경 사항을 숨기는 것일 수도 있어요.",
+    "description": "First text of that view."
+  },
+  "teamsOldCopyBehind_other": {
+    "message": "이 브라우저가 아는 상태보다 변경 $COUNT$건만큼 오래됐어요",
+    "description": "How much older the copy is.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "teamsOldCopyBehindUnknown": {
+    "message": "이 브라우저에서는 얼마나 오래됐는지 알 수 없어요",
+    "description": "Instead of teamsOldCopyBehind."
+  },
+  "teamsOldCopyWritten": {
+    "message": "파일에 따르면 $DATE$에 저장됐어요. 이 날짜는 아무도 보증하지 않아요.",
+    "description": "When the copy was saved, by its own word.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 1, 2026"
+      }
+    }
+  },
+  "teamsOldCopyNotAccepted": {
+    "message": "내 기기 중 어느 것도 이 구성원 목록을 수락한 적이 없어요. 계속하기 전에 $PERSON$ 님의 지문을 통화로 또는 직접 만나서 비교하세요.",
+    "description": "Security warning: $PERSON$ signed the list of members.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyKeyReplaced": {
+    "message": "이 사본이 만들어진 뒤 보관함에 새 키가 적용됐어요. 나간 뒤에도 이전 키를 가진 사람이 비밀번호나 웹사이트 등 이 사본의 항목을 바꿨을 수 있어요. 여기 있는 내용을 쓰기 전에 다른 구성원에게 확인하세요.",
+    "description": "Security warning about the items in the older copy."
+  },
+  "teamsOldCopySignedBy": {
+    "message": "$PERSON$ 님이 서명한 구성원 목록, 지문",
+    "description": "Label over a fingerprint.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyOpen": {
+    "message": "읽기 전용으로 열기",
+    "description": "Button of that view."
+  },
+  "teamsOldCopyOpenSub": {
+    "message": "읽을 수 있어요. 내용을 바꿀 수 없고, 아무것도 업로드되지 않아요.",
+    "description": "What teamsOldCopyOpen does."
+  },
+  "teamsOldCopyMakeSub": {
+    "message": "누가 액세스 권한을 유지할지 정하세요. 그러면 이 사본의 내용으로 모두가 보관함을 다시 쓸 수 있어요.",
+    "description": "What teamsNewKeyMake does with an older copy."
+  },
+  "teamsOldCopyOpened": {
+    "message": "$VAULT$을(를) 읽기 전용으로 열었어요",
+    "description": "Shown after teamsOldCopyOpen.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsOldCopyMembers": {
+    "message": "한 사람씩 정하세요. 이 사본이 만들어진 뒤 누가 삭제됐는지 이 브라우저에서는 알 수 없어서, 이 목록의 누군가는 이미 액세스 권한을 잃었을 수 있어요. 제외한 사람은 새 키를 받지 못해요.",
+    "description": "Over the members to decide about."
+  },
+  "teamsOldCopyChoose": {
+    "message": "선택",
+    "description": "Empty choice for a member."
+  },
+  "teamsOldCopyKeep": {
+    "message": "액세스 유지",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyRemove": {
+    "message": "액세스 잃음",
+    "description": "Choice for a member."
+  },
+  "teamsOldCopyAccessOf": {
+    "message": "$PERSON$ 님의 액세스 권한",
+    "description": "Accessible name of that choice.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyChange": {
+    "message": "내 변경 사항도 함께 적용돼요: $CHANGE$",
+    "description": "A change to the members this person made earlier.",
+    "placeholders": {
+      "change": {
+        "content": "$1",
+        "example": "Remove bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyUndecided": {
+    "message": "먼저 한 사람씩 모두 정하세요",
+    "description": "Said when a member has no choice yet."
+  },
+  "teamsOldCopyCompareFirst": {
+    "message": "먼저 $PERSON$ 님의 지문을 비교하세요",
+    "description": "Said when the fingerprint is not ticked as compared.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsOldCopyManagerUnknown": {
+    "message": "내가 아직 이 보관함의 매니저인지 이 브라우저에서는 알 수 없어요. 더 이상 매니저가 아니라면 다른 구성원의 기기는 새 키를 따르지 않아요.",
+    "description": "Warning in the view that makes a new key."
+  },
+  "teamsOldCopyItemsAgree": {
+    "message": "이 사본의 항목이 바뀌었을 수 있다는 것을 알고 있어요",
+    "description": "Checkbox in the view that makes a new key."
+  },
+  "teamsOldCopyItemsFirst": {
+    "message": "먼저 이 사본의 항목이 바뀌었을 수 있다는 항목에 체크하세요",
+    "description": "Said when teamsOldCopyItemsAgree is not ticked."
+  },
+  "teamsMemberUnusable": {
+    "message": "키를 쓸 수 없음",
+    "description": "Tag of a member."
+  },
+  "teamsMemberUnusableSub": {
+    "message": "$PERSON$ 님이 Passyble에 다시 로그인한 뒤 매니저가 새 키를 확인해야 해요",
+    "description": "What that member has to do.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsMemberWaiting": {
+    "message": "업데이트 대기 중",
+    "description": "Tag of a member on an older Passyble."
+  },
+  "teamsNewKeyTitle": {
+    "message": "$VAULT$의 새 키를 만들까요?",
+    "description": "Title of the view that makes a new key for a shared vault.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNewKeyMake": {
+    "message": "키 만들기",
+    "description": "Button of that view."
+  },
+  "teamsNewKeyDone": {
+    "message": "$TARGET$에 새 키가 적용됨",
+    "description": "Shown after teamsNewKeyMake. $TARGET$ is the vault.",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueTitle": {
+    "message": "$VAULT$의 키를 바꿔야 해요",
+    "description": "Popup notice title.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsKeyDueSub": {
+    "message": "나간 사람이 아직 키를 가지고 있어서 추가하는 내용을 읽을 수 있을지도 몰라요. 매니저가 Passyble을 열 때까지 비밀 정보를 추가하지 마세요.",
+    "description": "Under teamsKeyDueTitle. Security text."
+  },
+  "teamsWhoHasAccess": {
+    "message": "액세스 권한이 있는 사람",
+    "description": "Heading over a list of members."
+  },
+  "teamsYou": {
+    "message": "나",
+    "description": "Tag of the person's own entry."
+  },
+  "teamsCompared": {
+    "message": "비교했어요",
+    "description": "Checkbox under a fingerprint."
+  },
+  "teamsNoFingerprint": {
+    "message": "비교할 지문이 없어요. 매니저에게 구성원 목록에 다시 서명해 달라고 요청하세요.",
+    "description": "Instead of a fingerprint."
+  },
+  "teamsKeysChangedWarning": {
+    "message": "주의: $PERSON$ 님과 비교했던 키가 아니에요. 누군가 그 사람인 척하고 있을 수 있어요. 계속하기 전에 새 지문을 $PERSON$ 님과 전화나 직접 만나서 비교하세요.",
+    "description": "Security warning.",
+    "placeholders": {
+      "person": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "teamsNoUpload": {
+    "message": "지금은 이 공유 보관함을 업로드할 수 없어서 접근 권한이 그대로 유지돼요. 추가되거나 삭제된 사람은 없어요.",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "teamsChangeAdd": {
+    "message": "$ACCOUNT$ 추가됨($ROLE$)",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeRole": {
+    "message": "$ACCOUNT$의 역할이 $ROLE$(으)로 바뀜",
+    "description": "A change to the members of a shared vault. $ROLE$ is a role as in teamsRoleEdit.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "role": {
+        "content": "$2",
+        "example": "Can edit"
+      }
+    }
+  },
+  "teamsChangeGroup": {
+    "message": "$ACCOUNT$이(가) $GROUP$(으)로 이동됨",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Sales"
+      }
+    }
+  },
+  "teamsChangeGroupNone": {
+    "message": "$ACCOUNT$이(가) 부서에서 제외됨",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeKeys": {
+    "message": "$ACCOUNT$의 새 키",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsChangeRemove": {
+    "message": "$ACCOUNT$ 제외됨",
+    "description": "A change to the members of a shared vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "bob@example.com"
+      }
+    }
+  },
+  "teamsOldCopyReadOnly": {
+    "message": "이 공유 보관함의 이전 사본이라 볼 수만 있어요. 변경하려면 먼저 관리자가 확인해야 해요.",
+    "description": "Error: something was to be changed or filled from an older copy of a shared vault."
+  },
+  "teamsOldCopyChanged": {
+    "message": "확인한 뒤에 이 공유 보관함이나 내 기기가 알고 있는 정보가 바뀌어서 아무것도 변경하지 않았어요. 누가 접근할 수 있는지 다시 확인하세요.",
+    "description": "Error: the older copy that was shown is no longer the one here."
+  },
+  "teamsOldCopyNotNeeded": {
+    "message": "이 공유 보관함 사본은 이전 사본이 아니에요. 평소처럼 여세요.",
+    "description": "Shown when the shared vault opens as usual again."
+  },
+  "teamsOldCopyView": {
+    "message": "오래된 사본 보기",
+    "description": "Button of that notice: shows what is known about the older copy."
+  },
+  "teamsMembersManagerOnly": {
+    "message": "매니저의 앱이 동기화될 때까지 변경 사항은 이 브라우저에 남아 있어요",
+    "description": "Popup line about a shared vault, and after Sync now: nothing is lost, the changes wait in this browser."
+  },
+  "teamsNoticeKeyUndone": {
+    "message": "더 이상 이 보관함의 매니저가 아니어서 $VAULT$의 키 변경이 취소됐어요",
+    "description": "Popup notice line: the new key the user made for the shared vault $VAULT$ was given up.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsNoticeEditsKept": {
+    "message": "이 브라우저에서 변경한 일부 내용을 $VAULT$에 추가하지 못했어요. 사본은 보관해 두었어요.",
+    "description": "Popup notice line: changes to a shared vault that exist only in this browser. The file with them stays here.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "teamsMembersNotAllowed": {
+    "message": "서버에 따르면 내가 이 공유 보관함의 관리자가 아니어서 접근 권한이 그대로 유지돼요. 추가되거나 삭제된 사람은 없어요.",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "syncWaiting": {
+    "message": "$VAULT$: $REASON$",
+    "description": "Short notice after Sync now: the changes to a shared vault (its name) wait in this browser, and why. Not an error.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "Changes stay in this browser until a manager's app has synced"
       }
     }
   }

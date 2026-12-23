@@ -180,7 +180,7 @@ test('Undo when the draft is already gone: "nothing to undo", not "nothing saved
   await tick(VISIBLE);
   await click(toast.querySelector('.btn.primary'));
   await tick(20);
-  assert.equal(toast.querySelector('.title').textContent, "There's nothing to undo anymore.");
+  assert.equal(toast.querySelector('.title').textContent, "There's nothing to undo anymore");
   responses = { ...defaults };
 });
 
@@ -406,8 +406,8 @@ test('a generated password is reported to the background when filled (its submit
 });
 
 for (const [kind, text, undone] of [
-  ['updated', 'Password updated in Passyble', 'Previous password restored.'],
-  ['saved', 'Saved to Passyble', 'Removed from Passyble.'],
+  ['updated', 'Password updated in Passyble', 'Previous password restored'],
+  ['saved', 'Saved to Passyble', 'Removed from Passyble'],
 ]) {
   test(`an auto-saved submit (${kind}): no banner, "${text}" with Undo (save.undo, token only)`, async () => {
     reset('<p>Welcome</p>');
@@ -448,7 +448,7 @@ test('"Fill on this page" for another site\'s login: fills the form; cancelled i
   assert.equal(doc.querySelector('pass-notice'), null);
 });
 
-test('right-click reports username and e-mail fields too ("Generate username" / "Generate e-mail alias")', async () => {
+test('right-click reports username and e-mail fields too ("Generate username" / "Generate email alias")', async () => {
   reset(SIGNUP + '<input type="text" name="nick" autocomplete="username"><input type="text" name="city">');
   await tick(300);
   for (const name of ['email', 'password', 'nick', 'city', 'bio']) await rightClick(doc.querySelector(`[name=${name}]`));
@@ -456,7 +456,7 @@ test('right-click reports username and e-mail fields too ("Generate username" / 
     [[false, true], [true, false], [false, true], [false, false], [false, false]]);
 });
 
-test('context menu "Generate username" / "Generate e-mail alias": fills the right-clicked field, nothing saved', async () => {
+test('context menu "Generate username" / "Generate email alias": fills the right-clicked field, nothing saved', async () => {
   reset(SIGNUP);
   responses['generate.username'] = () => ok({ username: 'Swift-Otter' });
   responses['generate.email'] = () => ok({ email: 'x7k2@aleeas.test' });
@@ -483,7 +483,7 @@ test('context menu "Generate username" / "Generate e-mail alias": fills the righ
   assert.ok(!sent.some((m) => m.type === 'generate.email' || m.type === 'generate.username'));
 });
 
-test('context menu "Generate e-mail alias" errors: a notice with the reason, the field unchanged', async () => {
+test('context menu "Generate email alias" errors: a notice with the reason, the field unchanged', async () => {
   reset(SIGNUP);
   responses['generate.email'] = () => ({ ok: false, error: { code: 'not_found', message: 'no alias service set up' } });
   await tick(300);

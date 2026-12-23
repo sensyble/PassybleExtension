@@ -55,7 +55,7 @@ I have read the CLA Document and I hereby sign the CLA
 
 The CLA check on your pull request asks for it and records your GitHub user name with the comment as your
 signature. You sign once, and it covers your later contributions too (each Passyble repository keeps its own
-record, so another repository may ask once more). If you can't sign on GitHub, e-mail support@passyble.com
+record, so another repository may ask once more). If you can't sign on GitHub, email support@passyble.com
 (CLA.md, section 10 says how). If you contribute for your employer, we need a corporate agreement first: write
 to support@passyble.com.
 

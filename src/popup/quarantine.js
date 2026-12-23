@@ -92,7 +92,7 @@ export function mountQuarantineReview({ body, call, showView, onClose, onChanged
     const note = changed ? el('p', { class: 'quarantine-changed', id: 'qr-changed', role: 'status' }, t('quarantineChanged')) : null;
     const del = el('button', { class: 'btn', type: 'button', id: 'qr-delete', onclick: () => remove() }, icon('trash'), t('quarantineDelete'));
     const keepBtn = el('button', { class: 'btn primary', type: 'button', id: 'qr-keep', onclick: () => keep() }, icon('check'), t('quarantineKeep'));
-    body.replaceChildren(banner, note, details, el('div', { class: 'ed-actions quarantine-actions' }, del, keepBtn));
+    body.replaceChildren(banner, ...(note ? [note] : []), details, el('div', { class: 'ed-actions quarantine-actions' }, del, keepBtn));
   }
 
   async function keep() {

@@ -177,7 +177,7 @@ test('page: Passyble not running (or no vault yet): Start Passyble, the no-vault
   $('start').click();
   assert.equal($('start').disabled, true);
   assert.equal($('start').textContent.trim(), 'Starting Passyble…');
-  assert.equal($('start-msg').textContent, 'This can take a few seconds.');
+  assert.equal($('start-msg').textContent, 'This can take a few seconds');
   await settle();
   assert.ok(messages.some((m) => m.type === 'popup.start'));
   assert.equal($('start').disabled, false);

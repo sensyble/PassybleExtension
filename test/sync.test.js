@@ -23,13 +23,13 @@ test('syncOutcome: synced, one or several vaults that did not sync, none set up 
   assert.deepEqual(syncOutcome({ result: { synced: 1, failed: [{ vault: 'Family', reason: REASON }] } }),
     { text: "Family didn't sync: Couldn't reach the server", kind: 'failed' });
   assert.equal(syncOutcome({ result: { failed: [{ vault: 'Family', reason: REASON }, { vault: 'Work', reason: 'Locked' }] } }).text,
-    "2 vaults didn't sync. Family: Couldn't reach the server");
+    "2 vaults didn't sync. Family: Couldn't reach the server.");
   assert.equal(syncOutcome({ result: { failed: [{ vault: '', reason: REASON }] } }).text, "Couldn't sync: Couldn't reach the server");
   assert.match(syncOutcome({ result: { failed: [{ vault: 'Family', reason: '' }] } }).text, /^Family didn't sync: \S/, 'a generic reason');
   assert.deepEqual(syncOutcome({ result: { synced: 0, failed: [], no_sync: true } }),
     { text: 'No vault syncs yet. Set it up in the Passyble app.', kind: 'none' });
   assert.deepEqual(syncOutcome({ result: { synced: 0, failed: [], no_sync: true, browser: true } }),
-    { text: 'No vault syncs yet: this vault is only in this browser.', kind: 'none' });
+    { text: 'No vault syncs yet: this vault is only in this browser', kind: 'none' });
   assert.deepEqual(syncOutcome({ error: { code: 'not_supported', reason: 'needs_update', message: 'unknown method' } }),
     { text: 'Update the Passyble app to sync from here', kind: 'update' });
   assert.equal(syncOutcome({ error: { code: 'not_supported', message: 'unknown method sync.now' } }).kind, 'update');
@@ -152,4 +152,12 @@ test('attached files that wait: kept from the answer when there are any, and sai
     'Passwords are synced. 1 attached file is waiting. Passyble tries again at the next sync.', 'an unknown reason has words too');
   assert.equal(syncOutcome({ result: { failed: [{ vault: 'Work', reason: REASON }], files_waiting: [{ files: 1, reason: 'offline' }] } }).kind, 'failed',
     'a vault that did not sync comes first');
+});
+
+test('syncOutcome: shared vaults whose changes wait for a manager are said as waiting, after what failed', () => {
+  const waiting = [{ vault: 'Demo Team', reason: "Changes stay in this browser until a manager's app has synced" }];
+  assert.deepEqual(syncOutcome({ result: { synced: 1, waiting, browser: true } }),
+    { text: "Demo Team: Changes stay in this browser until a manager's app has synced", kind: 'waiting' });
+  assert.equal(syncOutcome({ result: { waiting, failed: [{ vault: 'Demo Ops', reason: 'Offline' }] } }).kind, 'failed');
+  assert.equal('waiting' in syncResult({ waiting: [] }), false);
 });

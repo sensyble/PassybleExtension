@@ -23,8 +23,8 @@ function basic(device) {
   return `Basic ${btoa(bin)}`;
 }
 
-function fileRequest(device, { method = 'GET', etag = null, body = null } = {}) {
-  const headers = { Authorization: basic(device), Accept: 'application/octet-stream' };
+function fileRequest(device, { method = 'GET', etag = null, body = null, accept = 'application/octet-stream' } = {}) {
+  const headers = { Authorization: basic(device), Accept: accept };
   const init = { method, headers, credentials: 'omit', cache: 'no-store', redirect: 'error' };
   if (method === 'GET' && etag) headers['If-None-Match'] = etag;
   if (method === 'PUT') {
@@ -40,7 +40,7 @@ export function fileErrorCode(status, serverCode) {
   if (status === 0) return 'network';
   if (status === 429) return 'busy';
   if (serverCode === 'no_vault_access' || status === 404) return 'not_a_member';
-  if (['read_only_member', 'subscription_inactive', 'account_suspended', 'vault_limit'].includes(serverCode)) return serverCode;
+  if (['read_only_member', 'members_manager_only', 'subscription_inactive', 'account_suspended', 'vault_limit'].includes(serverCode)) return serverCode;
   if (status === 401) return 'signed_out';
   if (status >= 500) return 'network';
   return 'internal';
@@ -66,6 +66,12 @@ export function createCloudFiles({ fetch: fetchFn = (...a) => globalThis.fetch(.
   }
 
   return {
+    /** What the server says about this device and its vaults: `{ vaults: [{ path, role, writable, manage }] }`. */
+    async whoami(device) {
+      const res = await send(device, '/api/v1/whoami', { accept: 'application/json' });
+      if (!res.ok) throw refused(res);
+      return res.json();
+    },
     async download(device, path, etag = null) {
       const res = await send(device, path, { method: 'GET', etag });
       if (res.status === 304) return { unchanged: true, etag };

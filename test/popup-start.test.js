@@ -79,7 +79,7 @@ test('Start Passyble that does not get Passyble up shows what to do instead', as
   await flush();
   assert.equal($('view-offline').hidden, false);
   assert.equal($('start-msg').textContent,
-    "Open Passyble from the Start menu.");
+    "Open Passyble from the Start menu");
   assert.equal($('start').disabled, false);
 });
 
@@ -117,7 +117,8 @@ test('a timeout (Passyble busy with a prompt) is not "not running": no offline v
   const { $ } = await openPopup();
   assert.equal($('view-offline').hidden, true);
   assert.equal($('start').hidden || $('view-offline').hidden, true);
-  assert.match($('view-list').textContent, /Passyble didn't answer\. Check for an open Passyble window\./);
+  assert.equal($('empty').textContent, "Passyble didn't answer", 'the first sentence is the title');
+  assert.equal($('empty-text').textContent, 'Check for an open Passyble window.');
   assert.ok(!messages.some((m) => m.type === 'popup.start'));
 });
 
@@ -153,7 +154,7 @@ test('icons: every placeholder is filled with a stroke icon; buttons have toolti
   const items = [...window.document.querySelectorAll('.popover .menu-item')];
   // The quick actions this state allows first (an app without editing or notes: Generate only).
   assert.deepEqual(items.map((b) => [b.textContent, b.querySelector('svg').getAttribute('data-icon')]),
-    [['Generate a strong password', 'dice'], ['Settings', 'gear'], ['Setup guide', 'info'], ['Help and support', 'link'], ['Add Passyble Server', 'server']]);
+    [['Generate password', 'dice'], ['Settings', 'gear'], ['Setup guide', 'help'], ['Help and support', 'lifeBuoy'], ['Add Passyble Server', 'server']]);
   assert.equal(window.document.querySelectorAll('.popover .menu-sep').length, 2);
   $('menu-btn').click();
   assert.equal(window.document.querySelector('.popover'), null, 'the ⋯ button toggles the menu');

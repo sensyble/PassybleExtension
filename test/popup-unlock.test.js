@@ -106,7 +106,7 @@ test('a wrong master password shows the app\'s text; the right one loads the lis
   app();
   const { $, window } = await openPopup();
   await submit($, window, 'nope');
-  assert.equal($('unlock-msg').textContent, 'Wrong master password. Is Caps Lock on?');
+  assert.equal($('unlock-msg').textContent, 'Wrong master password. Check Caps Lock and try again.');
   assert.equal($('master').getAttribute('aria-invalid'), 'true', 'the field shows the error');
   assert.ok($('unlock-msg').classList.contains('error'));
   assert.equal($('master').value, '', 'the field is cleared');
@@ -148,7 +148,7 @@ test('Windows Hello not possible now: the reason, and the password form stays', 
   $('unlock-hello').click();
   await flush();
   await flush();
-  assert.equal($('unlock-msg').textContent, 'Passyble asks for your master password every 7 days.');
+  assert.equal($('unlock-msg').textContent, 'Passyble asks for your master password every 7 days');
   assert.equal($('unlock-hello').hidden, true);
   assert.equal($('unlock-form').hidden, false);
 });
@@ -321,9 +321,9 @@ test('opened on a locked vault with Windows Hello: it starts at once, the passwo
   const hello = holdHello();
   const { $ } = await openPopup();
   assert.equal($('view-locked').hidden, false);
-  assert.equal(sent('popup.unlock-hello').length, 1, 'no click on "Use Windows Hello" needed');
+  assert.equal(sent('popup.unlock-hello').length, 1, 'no click on "Unlock with Windows Hello" needed');
   assert.equal(sent('popup.unlock-hello')[0].then, undefined);
-  assert.equal($('unlock-msg').textContent, 'Confirm with Windows Hello, or type your master password.');
+  assert.equal($('unlock-msg').textContent, 'Confirm with Windows Hello, or type your master password');
   assert.equal($('master').disabled, false, 'the master password is the other way, right there');
   assert.equal($('unlock-hello').disabled, true, 'not a second Windows Hello');
   hello.unlock();
@@ -469,7 +469,7 @@ test('"Open Passyble" whose window never comes: the password field still works, 
   const { $, window } = await openPopup();
   $('unlock-app').click();
   await flush();
-  assert.equal($('unlock-msg').textContent, 'Unlock in the Passyble window, or type your master password here.');
+  assert.equal($('unlock-msg').textContent, 'Unlock in the Passyble window, or type your master password here');
   assert.equal($('master').disabled, false);
   assert.equal($('unlock-submit').disabled, false);
   await submit($, window, 'master');
@@ -490,7 +490,7 @@ test('Windows Hello nobody answers: after a while the form says where to look', 
   try {
     $('unlock-hello').click();
     await flush();
-    assert.equal($('unlock-msg').textContent, 'Confirm with Windows Hello, or type your master password.');
+    assert.equal($('unlock-msg').textContent, 'Confirm with Windows Hello, or type your master password');
     later.forEach((fn) => fn());
     assert.match($('unlock-msg').textContent, /^Can't see Windows Hello\?/);
     assert.equal($('master').disabled, false);

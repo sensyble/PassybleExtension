@@ -158,7 +158,13 @@ const TEAMS_ERROR_KEYS = Object.freeze({
   network: 'teamsErrNetwork',
   busy: 'teamsErrNetwork',
   internal: 'teamsErrInternal',
+  members_manager_only: 'teamsMembersManagerOnly',
+  members_not_allowed: 'teamsMembersNotAllowed',
+  no_upload: 'teamsNoUpload',
 });
+
+/** The vault is open and its changes wait in this browser: said as that, not as an error. */
+export const CHANGES_WAIT = Object.freeze(['members_manager_only', 'no_upload']);
 
 export function teamsErrorKey(code) {
   return TEAMS_ERROR_KEYS[code] || 'teamsErrInternal';
@@ -196,7 +202,7 @@ export function sharedWithMe(list) {
     show: vaults.length > 0 || invites > 0 || toConfirm > 0 || notices > 0,
     vaults,
     open: vaults.filter((v) => v.open).length,
-    errors: vaults.filter((v) => v.errorCode).length,
+    errors: vaults.filter((v) => v.errorCode && !CHANGES_WAIT.includes(v.errorCode)).length,
     pqBehind: vaults.filter((v) => v.pqBehind > 0).length,
     invites,
     toConfirm,
