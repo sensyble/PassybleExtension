@@ -770,9 +770,20 @@ function setEmpty(text, { iconName = 'key', addLogin = false, searchVault = fals
   $('search-vault').hidden = !searchVault;
   $('empty-retry').hidden = !retry;
   const add = $('add-login');
-  add.className = addLogin && text ? 'btn primary add-login' : 'btn ghost add-login';
+  add.className = addLogin && text ? 'btn primary add-login' : 'btn add-login';
+  // One button: big in an empty list's card, else at the top, under the search.
   if (addLogin && text) box.append(add);
-  else $('list').after(add);
+  else $('add-row').append(add);
+  showAddLogin();
+}
+
+/**
+ * "Add login" shows wherever a login can be added: also during a search and under a logins filter, not under
+ * one that shows no logins (Cards, Notes...). A page that is no website needs the background's `can_add`.
+ */
+function showAddLogin() {
+  const can = state?.supported === false ? !!state.can_add : state?.can_edit !== false;
+  $('add-login').hidden = !can || typeFilter.noLogins;
 }
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -1234,10 +1245,10 @@ function applyFilter() {
     else if (q) setEmpty(t('popupNoSiteMatches'), { iconName: 'search' });
     else if (vaultFilter.selected) setEmpty(t('popupNoLoginsInVault', vaultName(vaultFilter.selected)), { addLogin: true, caption: t('popupNoSiteLoginsText') });
     else setEmpty(siteHost() ? t('commonNoLoginsFor', siteHost()) : t('popupNoSiteLogins'), { addLogin: true, caption: t('popupNoSiteLoginsText') });
-    $('add-login').hidden = !!q || typeFilter.active; // a search shows results, not "Add login"
   }
+  showAddLogin();
   $('similar').hidden = vaultOnly || !!q || visible > 0 || !$('similar-list').children.length;
-  $('site-title').hidden = !(q && visible && !vaultOnly && state?.can_search);
+  $('site-title').hidden = !(visible && !vaultOnly);
   const lookup = $('lookup');
   const site = q.replace(/^https?:\/\//, '').split('/')[0];
   // With the vault search, typing a site finds its logins already.

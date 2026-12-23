@@ -65,7 +65,8 @@ main.scrolled::before { box-shadow: 0 1px 0 var(--border); }
 .unlock-form .btn { width: 100%; min-height: 40px; font-size: var(--fs-md); }
 .unlock-alt { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 10px; font-size: var(--fs-body); }
 .empty { margin-top: 12px; padding: var(--sp-5) var(--sp-4) var(--sp-4); border-radius: var(--r-card); background: var(--surface); }
-:is(.search, .search-row)[hidden] ~ .empty { margin-top: 0; }
+.search[hidden] ~ .empty, .list-top:has(> .search-row[hidden]) ~ .empty { margin-top: 0; }
+.list-top:has(> .search-row[hidden]):has(> .add-row > :not([hidden])) ~ .empty { margin-top: 8px; }
 .empty-text { margin: 0; max-width: 280px; color: var(--text-2); font-size: var(--fs-md); line-height: 1.45; }
 .empty-text:empty { display: none; }
 .empty .btn { margin-top: var(--sp-2); align-self: stretch; min-height: 40px; font-size: var(--fs-md); }
@@ -169,8 +170,19 @@ main.scrolled::before { box-shadow: 0 1px 0 var(--border); }
 .ring .bar.low { stroke: var(--text); stroke-width: 3.5; }
 .item.pending .avatar { background: var(--inset); color: var(--text); }
 
-.add-login { margin: 8px 0 0; }
-.add-login.ghost { min-height: 32px; padding: 0 12px 0 8px; border-color: var(--border-strong); color: var(--text); font-size: var(--fs-body); }
+/* The search and "Add login" stay while the lists scroll under them. The negative margins cancel the padding,
+   so nothing moves; above z-index 5 (main::before), and the hairline moves to the block's foot. */
+.list-top { position: sticky; top: 0; z-index: 6; margin: -8px calc(-1 * var(--gutter)); padding: 8px var(--gutter); background: var(--bg); }
+main.scrolled .list-top { box-shadow: 0 1px 0 var(--border); }
+.list-top:has(> .search-row[hidden]):not(:has(> .add-row > :not([hidden]))) { display: none; }
+.add-row { display: flex; align-items: center; gap: var(--sp-2); margin-top: 8px; }
+.add-row:not(:has(> :not([hidden]))) { display: none; }
+.search-row[hidden] + .add-row { margin-top: 0; }
+.add-row > .section-title { flex: 1; min-width: 0; margin: 0 4px; }
+.add-row > .add-login { margin-left: auto; min-height: 32px; padding: 0 12px 0 8px; background: var(--surface); font-size: var(--fs-body); }
+.add-row > .add-login:hover { background: var(--fill-hover); }
+/* A row focused or picked with the arrow keys scrolls clear of that block. */
+#view-list :is(.item, .item-main) { scroll-margin-top: 104px; }
 .empty .add-login { margin: var(--sp-3) 0 0; align-self: stretch; min-height: 40px; font-size: var(--fs-md); }
 .section-title { margin: 16px 4px 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); letter-spacing: 0; }
 .section-title + .list { margin-top: 8px; }
