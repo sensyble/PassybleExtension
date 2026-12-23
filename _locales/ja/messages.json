@@ -1215,6 +1215,21 @@
   "optionsShortcutHelpFirefox": {
     "message": "about:addons の歯車メニュー →「拡張機能のショートカットキーを管理」で変更できます。"
   },
+  "privateWindows": {
+    "message": "プライベートウィンドウ"
+  },
+  "privateWindowsOn": {
+    "message": "Passyble はプライベートウィンドウでも使えます。"
+  },
+  "privateWindowsOff": {
+    "message": "プライベートウィンドウでは、拡張機能のページで許可するまで Passyble は使えません。"
+  },
+  "privateWindowsOffFirefox": {
+    "message": "プライベートウィンドウでは Passyble はオフです。about:addons → Passyble →「プライベートウィンドウでの実行」で許可できます。"
+  },
+  "privateWindowsOpen": {
+    "message": "拡張機能のページを開く"
+  },
   "optionsShortcutScanQr": {
     "message": "QR コードをスキャン"
   },

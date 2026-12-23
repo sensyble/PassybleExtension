@@ -125,6 +125,21 @@ before(() => {
   };
 });
 
+test('the setup guide says that Passyble is off in private windows, only where it is, and opens the extension\'s page', async () => {
+  for (const [allowed, hidden] of [[false, false], [true, true]]) {
+    globalThis.chrome.extension = { isAllowedIncognitoAccess: async () => allowed };
+    created.length = 0;
+    const { $ } = await openWelcome();
+    assert.equal($('private-line').hidden, hidden);
+    if (hidden) continue;
+    assert.match($('private-text').textContent, /off in private windows/);
+    $('private-open').click();
+    await settle();
+    assert.match(created[0].url, /^(chrome|edge):\/\/extensions\/\?id=pass-ext$/);
+  }
+  delete globalThis.chrome.extension;
+});
+
 const answer = (status) => (msg) => {
   if (msg.type === 'popup.status') return status;
   return { ok: true, result: null };

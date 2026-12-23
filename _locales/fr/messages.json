@@ -1298,6 +1298,21 @@
   "optionsShortcutHelpFirefox": {
     "message": "Modifiez-les dans about:addons → menu en forme d’engrenage → Gérer les raccourcis d’extensions."
   },
+  "privateWindows": {
+    "message": "Fenêtres privées"
+  },
+  "privateWindowsOn": {
+    "message": "Passyble fonctionne aussi dans les fenêtres privées."
+  },
+  "privateWindowsOff": {
+    "message": "Passyble est désactivé dans les fenêtres privées tant que vous ne l’autorisez pas sur la page de l’extension."
+  },
+  "privateWindowsOffFirefox": {
+    "message": "Passyble est désactivé dans les fenêtres privées. Autorisez-le dans about:addons → Passyble → Exécution en fenêtre privée."
+  },
+  "privateWindowsOpen": {
+    "message": "Ouvrir la page de l’extension"
+  },
   "optionsShortcutScanQr": {
     "message": "Scanner un code QR"
   },

@@ -1263,6 +1263,21 @@
   "optionsShortcutHelpFirefox": {
     "message": "इन्हें about:addons → गियर मेन्यू → “Manage Extension Shortcuts” में बदलें।"
   },
+  "privateWindows": {
+    "message": "प्राइवेट विंडो"
+  },
+  "privateWindowsOn": {
+    "message": "Passyble प्राइवेट विंडो में भी काम करता है।"
+  },
+  "privateWindowsOff": {
+    "message": "प्राइवेट विंडो में Passyble तब तक बंद रहता है जब तक आप एक्सटेंशन पेज पर इसकी अनुमति न दें।"
+  },
+  "privateWindowsOffFirefox": {
+    "message": "प्राइवेट विंडो में Passyble बंद है। about:addons → Passyble → “Run in Private Windows” में इसकी अनुमति दें।"
+  },
+  "privateWindowsOpen": {
+    "message": "एक्सटेंशन पेज खोलें"
+  },
   "optionsShortcutScanQr": {
     "message": "QR कोड स्कैन करें"
   },

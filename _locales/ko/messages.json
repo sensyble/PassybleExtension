@@ -1215,6 +1215,21 @@
   "optionsShortcutHelpFirefox": {
     "message": "about:addons → 톱니바퀴 메뉴 → 확장 기능 단축키 관리에서 변경하세요."
   },
+  "privateWindows": {
+    "message": "비공개 창"
+  },
+  "privateWindowsOn": {
+    "message": "Passyble은 비공개 창에서도 작동해요."
+  },
+  "privateWindowsOff": {
+    "message": "확장 프로그램 페이지에서 허용하기 전까지 비공개 창에서는 Passyble이 꺼져 있어요."
+  },
+  "privateWindowsOffFirefox": {
+    "message": "비공개 창에서는 Passyble이 꺼져 있어요. about:addons → Passyble → 사생활 보호 창에서 실행에서 허용하세요."
+  },
+  "privateWindowsOpen": {
+    "message": "확장 프로그램 페이지 열기"
+  },
   "optionsShortcutScanQr": {
     "message": "QR 코드 스캔"
   },

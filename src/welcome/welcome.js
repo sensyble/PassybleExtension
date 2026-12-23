@@ -1,6 +1,7 @@
 // Setup guide page: a live checklist for the app, or the vault choice when there is no Passyble app.
 // Master passwords go to the background once and are cleared from the fields right away.
 import { ext, isGecko } from '../shared/api.js';
+import { extensionPageUrl, openExtensionPage, privateWindowsAllowed } from '../shared/private-windows.js';
 import { friendlyError, isAppFrozen, isHostMissing, startError } from '../shared/messages.js';
 import { hydrateIcons, fillWordmark, icon } from '../shared/svg-icon.js';
 import { applyI18n, t } from '../shared/i18n.js';
@@ -609,6 +610,18 @@ $('choose-open').addEventListener('click', () => showVaultPart('open'));
 $('choose-signin').addEventListener('click', signIn);
 $('choose-existing').addEventListener('click', useExisting);
 $('choose-app').addEventListener('click', () => showVaultPart(null, { app: true }));
+/** Browsers keep extensions off in private windows; told here, else Passyble is simply missing there. */
+async function renderPrivateWindows() {
+  const allowed = await privateWindowsAllowed();
+  const canOpen = !!extensionPageUrl();
+  $('private-line').hidden = allowed !== false;
+  $('private-text').textContent = t(canOpen ? 'privateWindowsOff' : 'privateWindowsOffFirefox');
+  $('private-open').hidden = !canOpen;
+}
+$('private-open').addEventListener('click', (e) => { e.preventDefault(); openExtensionPage(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) renderPrivateWindows(); });
+renderPrivateWindows();
+
 $('use-browser').addEventListener('click', (e) => { e.preventDefault(); showVaultPart('choice'); $('choose-drive').focus(); });
 for (const btn of document.querySelectorAll('[data-back]')) btn.addEventListener('click', back);
 $('broken-previous').addEventListener('click', usePrevious);

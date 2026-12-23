@@ -1215,6 +1215,21 @@
   "optionsShortcutHelpFirefox": {
     "message": "请在 about:addons → 齿轮菜单 → “管理扩展快捷键”中更改。"
   },
+  "privateWindows": {
+    "message": "隐私窗口"
+  },
+  "privateWindowsOn": {
+    "message": "Passyble 在隐私窗口中也能使用。"
+  },
+  "privateWindowsOff": {
+    "message": "在扩展程序页面允许之前，Passyble 在隐私窗口中不可用。"
+  },
+  "privateWindowsOffFirefox": {
+    "message": "Passyble 在隐私窗口中不可用。请在 about:addons → Passyble → “在隐私窗口中运行”中允许。"
+  },
+  "privateWindowsOpen": {
+    "message": "打开扩展程序页面"
+  },
   "optionsShortcutScanQr": {
     "message": "扫描二维码"
   },

@@ -1263,6 +1263,21 @@
   "optionsShortcutHelpFirefox": {
     "message": "Ändere sie unter about:addons → Zahnradmenü → Tastenkombinationen für Erweiterungen verwalten."
   },
+  "privateWindows": {
+    "message": "Private Fenster"
+  },
+  "privateWindowsOn": {
+    "message": "Passyble funktioniert auch in privaten Fenstern."
+  },
+  "privateWindowsOff": {
+    "message": "In privaten Fenstern ist Passyble aus, bis du es auf der Erweiterungsseite erlaubst."
+  },
+  "privateWindowsOffFirefox": {
+    "message": "In privaten Fenstern ist Passyble aus. Erlaube es unter about:addons → Passyble → In privaten Fenstern ausführen."
+  },
+  "privateWindowsOpen": {
+    "message": "Erweiterungsseite öffnen"
+  },
   "optionsShortcutScanQr": {
     "message": "QR-Code scannen"
   },

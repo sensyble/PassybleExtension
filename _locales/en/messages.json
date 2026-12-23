@@ -1615,6 +1615,26 @@
     "message": "Change them in about:addons → gear menu → Manage Extension Shortcuts.",
     "description": "Firefox: where to change shortcuts. Use the names Firefox shows in your language; keep about:addons."
   },
+  "privateWindows": {
+    "message": "Private windows",
+    "description": "Settings, name of a row: private browsing windows (Incognito in Chrome, InPrivate in Edge)"
+  },
+  "privateWindowsOn": {
+    "message": "Passyble works in private windows too.",
+    "description": "Settings, under \"Private windows\": the user allowed Passyble there"
+  },
+  "privateWindowsOff": {
+    "message": "Passyble is off in private windows until you allow it on its extension page.",
+    "description": "Settings and setup guide: Passyble is off in private windows (Incognito, InPrivate) until the user allows it on the browser's page of this extension; a button beside it opens that page"
+  },
+  "privateWindowsOffFirefox": {
+    "message": "Passyble is off in private windows. Allow it in about:addons → Passyble → Run in Private Windows.",
+    "description": "Settings and setup guide in Firefox, which has no link to the page: Passyble is off in private windows until the user allows it. \"Run in Private Windows\" is Firefox's own setting name"
+  },
+  "privateWindowsOpen": {
+    "message": "Open extension page",
+    "description": "Button beside \"Private windows\": opens the browser's page of this extension"
+  },
   "optionsShortcutScanQr": {
     "message": "Scan QR code",
     "description": "Keyboard shortcut name in Settings: scan a 2FA QR code on the page (keep it short)."

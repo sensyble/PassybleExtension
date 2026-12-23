@@ -1215,6 +1215,21 @@
   "optionsShortcutHelpFirefox": {
     "message": "Ubah di about:addons → menu roda gigi → Kelola Pintasan Ekstensi."
   },
+  "privateWindows": {
+    "message": "Jendela pribadi"
+  },
+  "privateWindowsOn": {
+    "message": "Passyble juga berfungsi di jendela pribadi."
+  },
+  "privateWindowsOff": {
+    "message": "Passyble nonaktif di jendela pribadi sampai Anda mengizinkannya di halaman ekstensi."
+  },
+  "privateWindowsOffFirefox": {
+    "message": "Passyble nonaktif di jendela pribadi. Izinkan di about:addons → Passyble → Jalankan di Jendela Pribadi."
+  },
+  "privateWindowsOpen": {
+    "message": "Buka halaman ekstensi"
+  },
   "optionsShortcutScanQr": {
     "message": "Pindai kode QR"
   },
