@@ -2494,6 +2494,7 @@ export async function start() {
   passkeyFlow = createPasskeyFlow({
     bg,
     bridge: () => globalThis.__passBridge,
+    notice: (text) => showNotice(text),
     onCardShown: () => {
       if (passkeyOffer?.prompt && !passkeyOffer.busy) {
         passkeyOffer.prompt.close();

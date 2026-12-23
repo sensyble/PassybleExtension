@@ -1631,6 +1631,9 @@
   "passkeySaveSaving": {
     "message": "Passkey wird gespeichert…"
   },
+  "passkeyAlready": {
+    "message": "Für dieses Konto gibt es schon einen Passkey in Passyble"
+  },
   "passkeyUnlock": {
     "message": "Entsperren"
   },

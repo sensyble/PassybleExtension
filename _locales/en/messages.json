@@ -2079,6 +2079,10 @@
     "message": "Saving the passkey…",
     "description": "Status line of the \"Save a passkey?\" card while the passkey is being saved."
   },
+  "passkeyAlready": {
+    "message": "You already have a passkey for this account in Passyble",
+    "description": "Short in-page notice: the site asked to create a passkey, but one for this account is in Passyble already, so nothing is created"
+  },
   "passkeyUnlock": {
     "message": "Unlock",
     "description": "Button of the passkey card while Passyble is fully locked: unlock Passyble; then the card shows its passkeys for the site."

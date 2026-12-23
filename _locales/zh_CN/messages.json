@@ -1583,6 +1583,9 @@
   "passkeySaveSaving": {
     "message": "正在保存通行密钥…"
   },
+  "passkeyAlready": {
+    "message": "Passyble 中已有此账号的通行密钥"
+  },
   "passkeyUnlock": {
     "message": "解锁"
   },

@@ -1666,6 +1666,9 @@
   "passkeySaveSaving": {
     "message": "Enregistrement de la clé d’accès…"
   },
+  "passkeyAlready": {
+    "message": "Vous avez déjà une clé d’accès pour ce compte dans Passyble"
+  },
   "passkeyUnlock": {
     "message": "Déverrouiller"
   },

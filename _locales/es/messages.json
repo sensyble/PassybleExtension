@@ -1666,6 +1666,9 @@
   "passkeySaveSaving": {
     "message": "Guardando la llave de acceso…"
   },
+  "passkeyAlready": {
+    "message": "Ya tienes una llave de acceso para esta cuenta en Passyble"
+  },
   "passkeyUnlock": {
     "message": "Desbloquear"
   },

@@ -1583,6 +1583,9 @@
   "passkeySaveSaving": {
     "message": "パスキーを保存しています…"
   },
+  "passkeyAlready": {
+    "message": "このアカウントのパスキーはすでに Passyble にあります"
+  },
   "passkeyUnlock": {
     "message": "ロック解除"
   },

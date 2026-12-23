@@ -1583,6 +1583,9 @@
   "passkeySaveSaving": {
     "message": "Menyimpan kunci sandi…"
   },
+  "passkeyAlready": {
+    "message": "Anda sudah punya kunci sandi untuk akun ini di Passyble"
+  },
   "passkeyUnlock": {
     "message": "Buka kunci"
   },

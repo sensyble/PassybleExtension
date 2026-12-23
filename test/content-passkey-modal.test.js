@@ -445,6 +445,17 @@ test('a failed sign-in keeps the card with what happened, "Use another device" t
   assert.equal(bridge.ended.at(-1)[1].error.code, 'invalid_state');
 });
 
+test('create for an account whose passkey is in Passyble already: the site gets its answer, the page says why nothing was asked', async () => {
+  reset();
+  createOpts = { ...createOpts, excluded: true };
+  const rid = await pageAsks(CREATE);
+  assert.equal(card(), null);
+  assert.equal(bridge.ended.at(-1)[0], rid);
+  assert.equal(bridge.ended.at(-1)[1].error.code, 'invalid_state');
+  const shown = [...doc.querySelectorAll('*')].map((el) => shadowRoots.get(el)?.textContent || '');
+  assert.ok(shown.some((text) => /You already have a passkey for this account in Passyble/.test(text)));
+});
+
 test('fully locked: "Sign in with a Passyble passkey?", nothing of the vault; "Unlock" unlocks in the card (Windows Hello at once), then signs in', async () => {
   reset();
   locked = true;

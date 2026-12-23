@@ -1583,6 +1583,9 @@
   "passkeySaveSaving": {
     "message": "패스키를 저장하는 중…"
   },
+  "passkeyAlready": {
+    "message": "이 계정의 패스키가 이미 Passyble에 있어요"
+  },
   "passkeyUnlock": {
     "message": "잠금 해제"
   },

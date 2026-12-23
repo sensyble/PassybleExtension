@@ -1631,6 +1631,9 @@
   "passkeySaveSaving": {
     "message": "पासकी सेव हो रही है…"
   },
+  "passkeyAlready": {
+    "message": "इस खाते की पासकी Passyble में पहले से है"
+  },
   "passkeyUnlock": {
     "message": "अनलॉक करें"
   },
