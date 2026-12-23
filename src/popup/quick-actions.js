@@ -144,10 +144,11 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
       return el('li', {}, el('label', { class: 'qa-option' }, input,
         el('span', { class: 'item-text' }, el('span', { class: 'title' }, title, extra), sub ? el('span', { class: 'sub' }, sub) : null)));
     };
+    // "New login" first: it must not sit below a long list of logins.
     const options = [
+      radio(NEW_LOGIN, t('qaNewLoginFor', site || t('qaThisSite')), info.account || null),
       ...candidates.map((i) => radio(i.id, i.title || t('popupUntitledLogin'), i.username || t('commonNoUsername'),
         i.has_totp ? el('span', { class: 'tag' }, t('qaHasTotp')) : null)),
-      radio(NEW_LOGIN, t('qaNewLoginFor', site || t('qaThisSite')), info.account || null),
     ];
     const list = el('ul', { class: 'qa-options', role: 'radiogroup', 'aria-labelledby': 'qa-add-to' }, options);
     const preset = preselect || (candidates.length ? null : NEW_LOGIN);

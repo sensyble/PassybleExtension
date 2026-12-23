@@ -176,7 +176,8 @@ test('Scan QR with the site\'s only login: chosen at once; Add 2FA attaches the 
   assert.equal($('qa-found-account').textContent, 'octo@example.com');
   const radios = [...document.querySelectorAll('input[name="qa-target"]')];
   assert.equal(radios.length, 2, 'the login and "New login for github.com"');
-  assert.equal(radios[0].checked, true, 'the only login is chosen');
+  assert.equal(radios[0].value, 'passyble:new-login', 'New login is listed first');
+  assert.equal(radios[1].checked, true, 'the only login is chosen');
   assert.match(document.querySelector('.qa-options').textContent, /New login for github\.com/);
   assert.equal($('qa-save').disabled, false);
   $('qa-save').click();
@@ -200,12 +201,12 @@ test('Scan QR with several logins: the one with the code\'s account first and ch
   fromMenu($, 'menu-scan');
   await flush();
   const radios = () => [...document.querySelectorAll('input[name="qa-target"]')];
-  assert.deepEqual(radios().map((r) => r.value).slice(0, 2), ['b', 'a']);
-  assert.equal(radios()[0].checked, true);
+  assert.deepEqual(radios().map((r) => r.value).slice(1, 3), ['b', 'a']);
+  assert.equal(radios()[1].checked, true);
   assert.equal($('qa-hint').textContent, 'Its current 2FA code will be replaced.');
-  assert.match(radios()[0].closest('label').textContent, /Has 2FA/);
+  assert.match(radios()[1].closest('label').textContent, /Has 2FA/);
   // A new login instead: the issuer as its title, the account as its username.
-  const fresh = radios().at(-1);
+  const fresh = radios()[0];
   fresh.checked = true;
   fresh.dispatchEvent(new Event('change'));
   assert.equal($('qa-hint').textContent, '');
@@ -420,7 +421,7 @@ test('shortcut Scan QR: the popup scans the visible tab as it opens, the same fl
   assert.deepEqual(captures, [[7, { format: 'png' }]], 'one screenshot of the visible tab');
   assert.equal($('view-qa').hidden, false);
   assert.equal($('qa-heading').textContent, 'Add 2FA code');
-  assert.equal(document.querySelector('input[name="qa-target"]').checked, true, 'the site\'s only login is chosen');
+  assert.equal(document.querySelectorAll('input[name="qa-target"]')[1].checked, true, 'the site\'s only login is chosen');
   assert.ok(!messages.some((m) => JSON.stringify(m).includes('data:image')), 'the image never goes to the background');
   assert.ok(!JSON.stringify(storageWrites).includes('data:image'), 'nor into storage');
 });
