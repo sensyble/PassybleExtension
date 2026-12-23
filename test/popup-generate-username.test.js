@@ -210,7 +210,7 @@ test('errors: shown in the snackbar, the username stays as it was', async () => 
     // An older desktop app (the background's "unknown method" with reason needs_update), and a build
     // without alias services (its English text is not shown).
     [{ ok: false, error: { code: 'not_supported', message: 'unknown method', reason: 'needs_update' } }, 'This needs a newer Passyble app. Update Passyble, then try again.'],
-    [fail('not_supported', 'This build has no e-mail alias services.'), "This Passyble app can't create email aliases. Pick another option."],
+    [fail('not_supported', 'This build has no email alias services.'), "This Passyble app can't create email aliases. Pick another option."],
     // The desktop app's own English answers to requests the extension shouldn't send: a generic text.
     [fail('invalid_params', 'unknown service nosuch'), 'Something went wrong. Try again.'],
     // An exception in the background: never its text.
