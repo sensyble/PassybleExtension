@@ -710,7 +710,9 @@ vaults", EXTENSION_VAULT.md §16). Nothing changes for a user without them.
   last each time, so it never names a list that is nowhere else (`test/teams-members-order.test.js` stops the service
   worker after every step). `setUploadAllowed(false)` keeps the core from changing the members of a vault the server
   takes no uploads of (its plan isn't live, a role that only reads, a Team password rule); such a refusal (`no_upload`)
-  is always shown. While `waiting_for` is set, changes are stored here and nothing is uploaded.
+  is always shown. Whether a plan is live again, or before a new key from an older copy, is read from the account
+  service (`GET /v1/me`, `entitlements.orgs`), never tried with an upload. While `waiting_for` is set, changes are stored
+  here and nothing is uploaded.
   The popup lists what happened under **Changes to** the vault, with **Dismiss**: changes applied again or not applied, a
   new key, a refused members list with who signed it and who was only in it, members who lost access or whose key isn't
   confirmed or can't be used, and a key that couldn't be replaced. The notices are kept in `storage.session` until then.

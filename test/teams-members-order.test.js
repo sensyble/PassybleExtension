@@ -161,6 +161,11 @@ function world({ left = true, resistant = true, unsigned = [], unusable = [], lo
           invites: async () => ({ invites: [] }),
           cloudDevice: async () => ({ server_url: 'https://cloud.example.test', user: 'demo', token: 'demo-token', shared: [{ ...SHARED }] }),
           confirmations: async () => ({ pending: [] }), putKeys: async () => ({}), features: async () => ({ kem_keys: true }), secondPassword: async () => {},
+          me: async () => {
+            if (!b.online) throw failure('network');
+            w.planAsked = (w.planAsked || 0) + 1;
+            return { id: 'acc-demo', entitlements: { orgs: [{ id: 'org-demo', kind: 'team', role: 'member', cloud: w.planLive }] } };
+          },
           members: async () => ({ members: [{ account_id: 'acc-bob', email: 'bob@example.com' }, { account_id: 'acc-victor', email: 'victor@example.com' }] }),
           personKeys: async (org, account) => ({ keys: { account, enc_pub: `fp-${account}`, kem_pub: 'kem', sig2: 's' } }),
         },
@@ -171,6 +176,9 @@ function world({ left = true, resistant = true, unsigned = [], unusable = [], lo
             return etag === `e${w.server.rev}` ? { unchanged: true, etag } : { file: w.server.file, etag: `e${w.server.rev}` };
           },
           upload: async (device, path, file, etag) => {
+            // Only ever a whole vault, for the version it was made from: no upload is a question.
+            assert.ok(unpack(file).items.has('old') && /^e\d+$/.test(etag), `upload with ${etag}`);
+            w.puts = (w.puts || 0) + 1;
             if (!b.online) throw failure('network');
             if (!w.planLive) throw failure('subscription_inactive');
             await b.beforeUpload?.();
@@ -406,7 +414,7 @@ test('a vault this browser can\'t upload to (a plan that isn\'t live, a Team rul
   assert.equal(unpack((await x.me.store.all())[0].file).left, true);
 });
 
-test('a plan that isn\'t live, with nothing here to send: no new key until the server says that it takes uploads again', async () => {
+test('a plan that isn\'t live, with nothing here to send: no new key until the account service says that it is, and no upload to find out', async () => {
   const w = mine();
   w.planLive = false;
   await w.me.store.put({ path: SHARED.vault_path, vault_id: 'v-team', account: 'acc-demo', file: w.server.file, etag: 'e1', dirty: false, entry: SHARED });
@@ -417,10 +425,13 @@ test('a plan that isn\'t live, with nothing here to send: no new key until the s
     assert.deepEqual([v.error?.code, v.can_edit, v.key_change_due], ['subscription_inactive', false, true]);
   }
   assert.equal(unpack((await w.me.store.all())[0].file).left, true);
-  assert.deepEqual(w.uploads, []);
+  assert.deepEqual([w.uploads, w.puts, w.planAsked], [[], undefined, 2]);
   w.planLive = true;
   await settled(w, ['old'], 'live again');
-  assert.deepEqual(w.uploads, ['browser'], 'the question itself stored nothing');
+  assert.deepEqual([w.uploads, w.puts], [['browser'], 1]);
+  const asked = w.planAsked;
+  await w.me.worker().refresh({ force: true });
+  assert.equal(w.planAsked, asked, 'a live plan is not asked for');
 });
 
 test('an account that is no longer suspended: its vault can be changed again, also after a restart', async () => {
@@ -622,7 +633,7 @@ test('a plan that isn\'t live: no new key from an older copy, said as nobody add
   await teams.refresh({ force: true });
   const { confirm } = await teams.oldCopy('v-team');
   await assert.rejects(teams.confirmOldCopy('v-team', { confirm, itemsMayBeChanged: true }), { code: 'no_upload' });
-  assert.deepEqual([w.me.confirmed, w.uploads.length], [undefined, 0]);
+  assert.deepEqual([w.me.confirmed, w.uploads.length, w.puts], [undefined, 0, undefined]);
 }));
 
 test('a vault an earlier version locked out: refused as an older copy, in any language of the core', async () => {

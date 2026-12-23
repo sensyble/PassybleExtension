@@ -90,6 +90,17 @@ test('cloud files: 429 is busy with its Retry-After; the other answers as before
   assert.deepEqual(await same.download(device, '/dav/demo/team.vault', 'e1'), { unchanged: true, etag: 'e1' });
 });
 
+test('cloud files: every upload has exactly one condition, the version it was made from or that there is no file yet', async () => {
+  const puts = [];
+  const files = createCloudFiles({ fetch: async (url, init) => {
+    puts.push([init.method, init.headers['If-Match'], init.headers['If-None-Match']]);
+    return { status: 204, ok: true, headers: { get: () => '"e2"' } };
+  } });
+  const device = { server_url: 'https://cloud.example.test', user: 'demo', token: 'demo-token' };
+  for (const etag of ['"e1"', null, undefined, '']) await files.upload(device, '/dav/demo/team.vault', new Uint8Array([1]), etag);
+  assert.deepEqual(puts, [['PUT', '"e1"', undefined], ...Array(3).fill(['PUT', undefined, '*'])]);
+});
+
 // browser-teams pull ---------------------------------------------------------------------------------------------
 
 const ok = (result) => JSON.stringify({ result });

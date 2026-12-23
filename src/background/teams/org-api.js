@@ -34,7 +34,9 @@ export function apiRequest(method, token, body) {
 
 export const ORG_ROUTES = Object.freeze({
   info: ['GET', '/v1/info'],
+  me: ['GET', '/v1/me'],
   orgs: ['GET', '/v1/orgs'],
+  members: ['GET', '/v1/orgs/<org>/members'],
   keys: ['GET', '/v1/keys'],
   putKeys: ['PUT', '/v1/keys'],
   cloudDevice: ['POST', '/v1/cloud/devices'],
@@ -95,6 +97,8 @@ export function createOrgApi({ account, fetch: fetchFn = (...a) => globalThis.fe
     keys: () => call('GET', '/v1/keys'),
     putKeys: (keys) => call('PUT', '/v1/keys', keys),
     cloudDevice: (deviceName) => call('POST', '/v1/cloud/devices', { device_name: String(deviceName || '').slice(0, 80) }),
+    /** The account; `entitlements.orgs` says for each of its organisations whether the plan is live (`cloud`). */
+    me: () => call('GET', '/v1/me'),
     /** The organisation's people (`account_id`, `email`), for any member. */
     members: (org) => call('GET', `/v1/orgs/${seg(org)}/members`),
     orgVaults: (org) => call('GET', `/v1/orgs/${seg(org)}/vaults`),

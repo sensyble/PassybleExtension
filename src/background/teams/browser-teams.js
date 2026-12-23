@@ -30,8 +30,6 @@ export const PIN_SCOPE = 'personal';
 const PIN_STATUSES = Object.freeze(['pinned', 'not_pinned', 'changed']);
 /** How often a manager's browser asks the account service for one shared vault's members' keys. */
 export const PQ_CHECK_MS = 15 * 60_000;
-/** What `askPlan` sends: the server never stores it. */
-const PLAN_PROBE = new TextEncoder().encode('{"format":"pass-vault"}');
 /** The kinds of what the core did to a members list by itself (`MembersNotice`), as the notices carry them. */
 const MEMBERS_KINDS = Object.freeze(['reapplied', 'dropped', 'rotated', 'lost_access', 'key_failed', 'refused']);
 /** Notices that are said each time, not once per vault. */
@@ -361,7 +359,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     const before = open.get(o.info?.vault_id || entry.vault_id);
     if (before) closeOne(before);
     open.set(o.info?.vault_id || entry.vault_id, o);
-    // Whether the server takes uploads is not known from a file that opens (`askPlan`).
+    // Whether the server takes uploads is not known from a file that opens (`plansLive`).
     if (!planBlocked(entry.vault_id)) errors.delete(entry.vault_id);
     return o;
   }
@@ -834,16 +832,22 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     return PLAN_CODES.includes(errors.get(vaultId));
   }
 
-  /**
-   * Asks the server whether it takes uploads of a vault now: '' or the code it refuses them with. It looks at the plan
-   * before the version, so an `If-Match` that no file has is refused either way and nothing is stored.
-   */
-  async function askPlan(path) {
-    try {
-      const res = await files.upload(device, path, PLAN_PROBE, '"plan-check"');
-      return res.conflict ? '' : 'internal';
-    } catch (err) {
-      return err?.code || 'network';
+  /** Which organisations' plans are live, by id, as the account service says: nothing is sent to the vault server for it. */
+  async function plansLive() {
+    const list = typeof orgApi.me === 'function' ? (await orgApi.me())?.entitlements?.orgs : null;
+    return new Map((Array.isArray(list) ? list : []).filter((x) => typeof x?.cloud === 'boolean').map((x) => [String(x.id), x.cloud]));
+  }
+
+  /** A vault whose uploads were refused for its plan can be changed again once the plan is live. */
+  async function readPlansAgain() {
+    const off = shared.filter((e) => errors.get(e.vault_id) === 'subscription_inactive');
+    if (!off.length) return;
+    const live = await plansLive().catch(() => null);
+    for (const e of off) {
+      if (live?.get(String(e.org || '')) !== true) continue;
+      errors.delete(e.vault_id);
+      const o = open.get(e.vault_id);
+      if (o) placeRef(o);
     }
   }
 
@@ -868,6 +872,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       unsent.delete(path);
       await store.remove(path).catch(() => {});
     }
+    if (!fast) await readPlansAgain();
     const sent = new Set();
     for (const entry of shared) {
       if (fast && planBlocked(entry.vault_id)) continue;
@@ -885,12 +890,6 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         if (code === 'busy') return failed;
         if (code === 'signed_out') { await forgetDevice(); return failed; }
         continue;
-      }
-      // Nothing waits here, so no upload would tell that the plan is live again.
-      if (o && !o.saved && errors.get(entry.vault_id) === 'subscription_inactive' && !['view', 'fill'].includes(entry.role)
-        && !(await askPlan(entry.vault_path))) {
-        errors.delete(entry.vault_id);
-        placeRef(o);
       }
       let dl;
       try {
@@ -1595,9 +1594,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     const entry = shared.find((e) => e.vault_id === shown.vault);
     if (!uploadable(entry)) throw new PassError('no_upload', 'the server takes no uploads of this vault: nobody was added or removed');
     // The members list may only change when the server takes it: the plan is asked for first.
-    const code = device ? await askPlan(entry.vault_path) : deviceError || 'network';
-    if (PLAN_CODES.includes(code) || code === 'read_only_member') throw new PassError('no_upload', `the server takes no uploads: ${code}`);
-    if (code) throw new PassError('network', `the server could not be asked: ${code}`);
+    if (!device) throw new PassError('network', `no device for the server: ${deviceError}`);
+    if ((await plansLive()).get(String(entry.org || '')) === false) throw new PassError('no_upload', 'the plan is not live: nobody was added or removed');
     const stay = shown.members.filter((m) => !m.you && !remove.includes(m.account)).map((m) => m.account);
     const directory = await directoryOf({ entry, info: { members: [] } }, stay);
     const o = await oldCopyOf(vaultId, async (x) => {
