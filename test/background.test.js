@@ -1880,14 +1880,15 @@ test('a locked vault: picking a card unlocks first, then fills', async () => {
   assert.equal(unlocks, 1);
 });
 
-test('popup.state advertises cards and addresses on secure pages only', async () => {
+test('popup.state advertises cards and addresses on secure pages; with an older app only there', async () => {
   agent = (m) => (m === 'status' ? { locked: false, version: '1', features: ['cards', 'identities'] } : { items: [], pending_otp: null });
   const res = await send({ type: 'popup.state', tabId: 1 }, popupSender);
   assert.equal(res.result.can_cards, true);
   assert.equal(res.result.can_identities, true);
   tabsById.set(2, { id: 2, url: 'http://intranet.example/', active: false });
   const insecure = await send({ type: 'popup.state', tabId: 2 }, popupSender);
-  assert.equal(insecure.result.can_cards, false);
+  assert.equal(insecure.result.can_cards, false, 'an older app lists them for a secure page only');
+  assert.equal(insecure.result.forms_copy_only, true);
   tabsById.delete(2);
 });
 
@@ -1909,11 +1910,45 @@ test('popup.forms lists cards and identities for the tab page; popup.card-copy r
   const address = await send({ type: 'popup.identity-copy', tabId: 3, id: 'home', field: 'address' }, popupSender);
   assert.deepEqual(address.result, { value: '12 Square, SW1 London, GB' });
 
-  // Not a secure page: nothing listed, nothing copied.
+  // Not a secure page and an older desktop app: nothing listed, nothing copied.
   tabsById.set(3, { id: 3, url: 'http://shop.example/checkout', active: true });
   assert.deepEqual((await send({ type: 'popup.forms', tabId: 3 }, popupSender)).result, { cards: [], identities: [], locked: false });
   assert.equal((await send({ type: 'popup.card-copy', tabId: 3, id: 'visa', field: 'number' }, popupSender)).ok, false);
   tabsById.delete(3);
+});
+
+test('on a page that isn\'t secure the popup still lists and copies cards and addresses, without naming a page', async () => {
+  const get = chrome.storage.local.get;
+  chrome.storage.local.get = async (...a) => ({ ...(await get(...a)), formFill: false }); // "Offer cards and addresses" is about pages
+  const now = Date.now;
+  Date.now = () => now() + 31_000; // the app's features are asked again
+  tabsById.set(3, { id: 3, url: 'http://shop.example/checkout', active: true });
+  agent = (m, p) => {
+    if (m === 'status') return { locked: false, version: '1', features: ['cards', 'identities', 'items.typed'] };
+    if (m === 'items.list') return { items: [{ id: 'visa', kind: 'card', title: 'Demo card', detail: '•••• 4242', vault_id: 'v' }, { id: 'home', kind: 'identity', title: 'Home', detail: 'Ada Lovelace' }] };
+    if (m === 'items.reveal') return p.field === 'card.number' ? { copied: true } : { __error: { code: 'not_found', message: 'no such field' } };
+    if (m === 'items.get') return { id: 'home', detail: 'Ada Lovelace', fields: [{ name: 'identity.email', value: 'ada@example.org' }, { name: 'identity.address1', value: '12 Square' }, { name: 'identity.city', value: 'London' }] };
+    return { items: [], pending_otp: null };
+  };
+  try {
+    const state = (await send({ type: 'popup.state', tabId: 3 }, popupSender)).result;
+    assert.deepEqual([state.can_cards, state.can_identities, state.forms_copy_only], [true, true, true]);
+    const lists = (await send({ type: 'popup.forms', tabId: 3 }, popupSender)).result;
+    assert.deepEqual(lists.cards.map((c) => [c.id, c.last4, c.vault_id]), [['visa', '4242', 'v']]);
+    assert.deepEqual(lists.identities.map((i) => [i.id, i.full_name]), [['home', 'Ada Lovelace']]);
+    const copy = async (type, id, field) => (await send({ type, tabId: 3, id, field }, popupSender)).result;
+    assert.deepEqual(await copy('popup.card-copy', 'visa', 'number'), { copied: true });
+    assert.deepEqual(lastCall('items.reveal'), { id: 'visa', field: 'card.number', copy: true });
+    assert.deepEqual(await copy('popup.card-copy', 'visa', 'security_code'), { value: '' }, 'a card without one');
+    assert.deepEqual(await copy('popup.identity-copy', 'home', 'full_name'), { value: 'Ada Lovelace' });
+    assert.deepEqual(await copy('popup.identity-copy', 'home', 'address'), { value: '12 Square, London' });
+    // Filling stays blocked there.
+    assert.equal((await send({ type: 'cards.fill', id: 'visa' }, contentSender('http://shop.example/checkout'))).ok, false);
+  } finally {
+    Date.now = now;
+    chrome.storage.local.get = get;
+    tabsById.delete(3);
+  }
 });
 
 test('popup.card-copy: a desktop app that copies the card value itself answers copied; no card value reaches the popup', async () => {

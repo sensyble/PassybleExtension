@@ -1039,6 +1039,7 @@ async function renderForms() {
   if (data.error) rows.push(listErrorRow(data.error, renderForms));
   list.replaceChildren(...rows);
   box.hidden = rows.length === 0;
+  $('forms-why').hidden = !rows.length || !!data.error || !state?.forms_copy_only || !/^http:/i.test(state?.url || '');
   if (typeFilter.formsOnly) setEmpty(rows.length ? '' : t('popupNoFilterMatches'), { iconName: 'search' });
   settleFavoritesEmpty();
 }

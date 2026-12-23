@@ -1152,6 +1152,33 @@ async function formFeatures({ automatic = false } = {}) {
   return { cards: features.includes('cards'), identities: features.includes('identities') };
 }
 
+/**
+ * Whether the popup lists cards and addresses, on any page: `cards.list` answers for a page they may be filled into, else
+ * the item list does (`items.typed`). Not a matter of "Offer cards and addresses", which is about pages.
+ */
+function listsForms(features, url, feature) {
+  return features.includes(feature) && (isSecureFormUrl(url) || features.includes('items.typed'));
+}
+
+/** The tab's page for a copy from a card or address, or '' where it is copied like any other item (no page named). */
+async function formCopyPage(tabId) {
+  const url = await tabUrl(tabId);
+  if (!isSecureFormUrl(url) && (await agentFeatures()).includes('items.typed')) return '';
+  return requireSecureFormUrl(url);
+}
+
+/** The vault's cards and addresses without a page (`items.list`): titles and public lines, as `cards.list` rows. */
+async function formsWithoutPage() {
+  const res = await callNew(() => agent('items.list', { kinds: ['card', 'identity'], limit: TYPED_LIMIT }));
+  const items = Array.isArray(res?.items) ? res.items : [];
+  const common = (i) => ({ id: i.id, title: i.title, favorite: i.favorite, vault_id: i.vault_id });
+  return {
+    cards: items.filter((i) => i.kind === 'card').map((i) => ({ ...common(i), last4: /(\d{4})$/.exec(i.detail || '')?.[1] || '' })),
+    identities: items.filter((i) => i.kind === 'identity').map((i) => ({ ...common(i), full_name: i.detail || '' })),
+    locked: !!res?.locked,
+  };
+}
+
 /** The page a card or address goes to: https (or http on this device) only, as the agent checks too. */
 function requireSecureFormUrl(url) {
   if (!isSecureFormUrl(url)) {
@@ -2510,7 +2537,6 @@ const pageHandlers = {
       if (PassError.from(err).code === ErrorCode.LOCKED) return { url, supported: true, locked: true, ...quick, ...unlock, ...quickAction };
       throw err;
     }
-    const forms = isSecureFormUrl(url) && (await getSettings()).formFill;
     let similar = null;
     if (!(found.items || []).length && features.includes('logins.similar')) {
       try {
@@ -2525,7 +2551,8 @@ const pageHandlers = {
       can_pins: features.includes('vaults.pins'), can_move: features.includes('items.move'),
       can_edit: features.includes('edit'), can_scan: features.includes('totp.from_image'), can_notes: features.includes('notes.create'),
       can_url_rules: features.includes('url_rules'), can_sites: features.includes('sites.suggest'), can_icons: features.includes('icons.get'), can_search: features.includes('logins.search'),
-      can_cards: forms && features.includes('cards'), can_identities: forms && features.includes('identities'),
+      can_cards: listsForms(features, url, 'cards'), can_identities: listsForms(features, url, 'identities'),
+      ...(isSecureFormUrl(url) ? {} : { forms_copy_only: true }),
       can_favorites: features.includes('items.favorite'), can_note_list: features.includes('notes.list'),
       can_typed: features.includes('items.typed'), can_attachments: features.includes('attachments'),
       can_generate_username: features.includes('generate.username'), can_generate_email: features.includes('generate.email'), ...unlock, ...quickAction };
@@ -2533,9 +2560,13 @@ const pageHandlers = {
 
   async 'popup.forms'(msg) {
     const url = await tabUrl(msg.tabId);
-    const none = { cards: [], identities: [], locked: false };
-    if (!isSecureFormUrl(url)) return none;
-    const support = await formFeatures();
+    const features = await agentFeatures();
+    const support = { cards: listsForms(features, url, 'cards'), identities: listsForms(features, url, 'identities') };
+    if (!isSecureFormUrl(url)) {
+      if (!support.cards && !support.identities) return { cards: [], identities: [], locked: false };
+      const all = await formsWithoutPage();
+      return { ...all, cards: support.cards ? all.cards : [], identities: support.identities ? all.identities : [] };
+    }
     const list = async (on, method) => (on ? callNew(() => agent(method, { url })) : { items: [], locked: false });
     const [cards, identities] = await Promise.all([list(support.cards, 'cards.list'), list(support.identities, 'identities.list')]);
     return { cards: cards.items || [], identities: identities.items || [], locked: !!(cards.locked || identities.locked) };
@@ -2547,13 +2578,19 @@ const pageHandlers = {
    */
   async 'popup.card-copy'(msg, sender) {
     if (!['number', 'security_code'].includes(msg.field)) throw badParams('Bad field');
-    const url = requireSecureFormUrl(await tabUrl(msg.tabId));
-    const params = { url, id: itemId(msg.id), purpose: 'copy', field: msg.field };
+    const url = await formCopyPage(msg.tabId);
+    const [method, params] = url
+      ? ['cards.fill', { url, id: itemId(msg.id), purpose: 'copy', field: msg.field }]
+      : ['items.reveal', { id: itemId(msg.id), field: `card.${msg.field}`, copy: true }];
     // The vault in this browser: the pick in the popup is the user's yes (`confirmed`).
     const confirmed = await inBrowserMode();
     const notice = COPY_NOTICE[msg.field];
     const res = await copyWithFeedback(msg, sender,
-      () => callNew(() => withUnlock(() => agent('cards.fill', params, { confirmed }), promptFor(msg))),
+      () => callNew(() => withUnlock(() => agent(method, params, { confirmed }), promptFor(msg))).catch((err) => {
+        // `items.reveal` on a card without a number or code.
+        if (method === 'items.reveal' && PassError.from(err).code === ErrorCode.NOT_FOUND) return {};
+        throw err;
+      }),
       { done: (r) => t(r?.copied === true ? notice.done : notice.notDone), notDone: t(notice.notDone) });
     if (res?.copied === true) return { copied: true };
     return { value: String((msg.field === 'number' ? res?.number : res?.security_code) || '') };
@@ -2651,8 +2688,15 @@ const pageHandlers = {
 
   async 'popup.identity-copy'(msg) {
     if (!['full_name', 'email', 'phone', 'address'].includes(msg.field)) throw badParams('Bad field');
-    const url = requireSecureFormUrl(await tabUrl(msg.tabId));
-    const res = await callNew(() => withUnlock(() => agent('identities.fill', { url, id: itemId(msg.id) }), promptFor(msg)));
+    const url = await formCopyPage(msg.tabId);
+    let res;
+    if (url) {
+      res = await callNew(() => withUnlock(() => agent('identities.fill', { url, id: itemId(msg.id) }), promptFor(msg)));
+    } else {
+      const item = await callNew(() => withUnlock(() => agent('items.get', { id: itemId(msg.id) }), promptFor(msg)));
+      res = Object.fromEntries((Array.isArray(item?.fields) ? item.fields : []).map((f) => [String(f?.name).replace(/^identity\./, ''), f?.value]));
+      res.full_name = item?.detail;
+    }
     if (msg.field !== 'address') return { value: String(res?.[msg.field] || '') };
     const place = [res?.postal_code, res?.city].filter(Boolean).join(' ');
     return { value: [res?.address1, res?.address2, res?.address3, place, res?.region, res?.country].filter(Boolean).join(', ') };
