@@ -109,7 +109,7 @@ test('a copy that finishes after the popup closed: the page says so', async () =
   const res = await send({ type: 'popup.copy-item', tabId: 1, id: 'gh', field: 'password', own: true }, popupSender);
   assert.equal(res.ok, true);
   await tick();
-  assert.deepEqual(notices(), [{ tabId: 1, text: 'Password copied by Passyble (clears in 45 s)', frameId: 0 }]);
+  assert.deepEqual(notices(), [{ tabId: 1, text: 'Password copied by Passyble, clears in 45 s', frameId: 0 }]);
 });
 
 test('the popup that asked is still open: it says it itself, no notice on the page', async () => {
@@ -123,7 +123,7 @@ test('the popup that asked is still open: it says it itself, no notice on the pa
     // Another popup (a new one) is open, not the one that asked: the page says it.
     await send({ type: 'popup.copy-item', tabId: 1, id: 'gh', field: 'totp', own: true }, { ...popupSender, documentId: 'doc-old' });
     await tick();
-    assert.deepEqual(notices().map((n) => n.text), ['2FA code copied by Passyble (clears in 45 s)']);
+    assert.deepEqual(notices().map((n) => n.text), ['2FA code copied by Passyble, clears in 45 s']);
   } finally {
     port.close();
   }
@@ -151,7 +151,7 @@ test('a card value the desktop app copied: the page says so, with when it clears
   const res = await send({ type: 'popup.card-copy', tabId: 2, id: 'card1', field: 'number' }, popupSender);
   assert.deepEqual(res.result, { copied: true });
   await tick();
-  assert.deepEqual(notices().map((n) => n.text), ['Card number copied (clears in 45 s)']);
+  assert.deepEqual(notices().map((n) => n.text), ['Card number copied, clears in 45 s']);
 });
 
 test('no content script on the tab: the next popup that opens shows it, once', async () => {
@@ -162,7 +162,7 @@ test('no content script on the tab: the next popup that opens shows it, once', a
   await tick();
   await tick();
   const port = openPopupPort('doc-2');
-  assert.deepEqual(port.posted, [{ type: 'feedback', text: 'Password copied by Passyble (clears in 45 s)' }]);
+  assert.deepEqual(port.posted, [{ type: 'feedback', text: 'Password copied by Passyble, clears in 45 s' }]);
   port.close();
   const again = openPopupPort('doc-3');
   assert.deepEqual(again.posted, [], 'shown once');
@@ -180,7 +180,7 @@ test('popup.unlock-hello with a pending copy (then.copy): copied here once Windo
   assert.ok(methods.indexOf('unlock.hello') < methods.indexOf('logins.copy'), 'unlocked, then copied');
   assert.deepEqual(calls.find((c) => c[0] === 'logins.copy')[1], { id: 'gh', field: 'password', url: 'https://github.com/login' });
   await tick();
-  assert.deepEqual(notices().map((n) => n.text), ['Password copied by Passyble (clears in 45 s)']);
+  assert.deepEqual(notices().map((n) => n.text), ['Password copied by Passyble, clears in 45 s']);
 });
 
 test('then.copy only finishes the popup\'s copies, and an error comes back in the answer', async () => {

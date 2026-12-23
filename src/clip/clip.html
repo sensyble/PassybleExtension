@@ -20,7 +20,8 @@
 
     <section class="view state" id="view-error" hidden>
       <div class="state-icon" aria-hidden="true" data-icon="alert" data-icon-size="24"></div>
-      <p class="state-lead" id="error-text" role="alert"></p>
+      <h2 id="error-title" role="alert"></h2>
+      <p class="state-lead" id="error-text" hidden></p>
       <button class="btn" id="error-close" type="button" data-i18n="commonClose">Close</button>
     </section>
 
@@ -65,7 +66,7 @@
 
     <section class="view state" id="view-done" hidden>
       <div class="state-icon done" aria-hidden="true" data-icon="check" data-icon-size="24"></div>
-      <p class="state-lead" id="done-text" role="status"></p>
+      <h2 id="done-text" role="status"></h2>
       <button class="btn" id="done-close" type="button" data-i18n="commonClose">Close</button>
     </section>
   </main>

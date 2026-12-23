@@ -36,19 +36,19 @@
     "message": "Tresore jetzt synchronisieren"
   },
   "cmdUseToolbar": {
-    "message": "Klicke zum Fortfahren in der Symbolleiste des Browsers auf Passyble."
+    "message": "Klicke zum Fortfahren in der Symbolleiste des Browsers auf Passyble"
   },
   "cmdGeneratedCopied": {
-    "message": "Starkes Passwort kopiert (wird in 45 s gelöscht)"
+    "message": "Starkes Passwort kopiert, wird in 45 s gelöscht"
   },
   "cmdGeneratedCopiedByApp": {
-    "message": "Starkes Passwort von Passyble kopiert (wird in 45 s gelöscht)"
+    "message": "Starkes Passwort von Passyble kopiert, wird in 45 s gelöscht"
   },
   "cmdGenerateCopyFailed": {
     "message": "Das Passwort konnte nicht kopiert werden. Versuche es erneut."
   },
   "cmdLocked": {
-    "message": "Passyble ist gesperrt."
+    "message": "Passyble ist gesperrt"
   },
   "syncNow": {
     "message": "Jetzt synchronisieren"
@@ -169,7 +169,7 @@
     "message": "Noch kein Tresor wird synchronisiert. Richte es in der Passyble-App ein."
   },
   "syncNoneBrowser": {
-    "message": "Noch kein Tresor wird synchronisiert: Dieser Tresor ist nur in diesem Browser."
+    "message": "Noch kein Tresor wird synchronisiert: Dieser Tresor ist nur in diesem Browser"
   },
   "commonCancel": {
     "message": "Abbrechen"
@@ -196,7 +196,7 @@
     "message": "Passwort"
   },
   "commonNoUsername": {
-    "message": "(kein Benutzername)"
+    "message": "Kein Benutzername"
   },
   "commonPasskey": {
     "message": "Passkey"
@@ -226,7 +226,7 @@
     "message": "Mit Windows Hello bestätigen…"
   },
   "commonNoLoginForm": {
-    "message": "Auf dieser Seite wurde kein Anmeldeformular gefunden."
+    "message": "Auf dieser Seite wurde kein Anmeldeformular gefunden"
   },
   "commonIdentity": {
     "message": "Identität"
@@ -238,7 +238,7 @@
     "message": "Von Sensyble"
   },
   "errAgentUnavailable": {
-    "message": "Passyble läuft nicht."
+    "message": "Passyble läuft nicht"
   },
   "errTimeout": {
     "message": "Passyble hat nicht geantwortet. Sieh nach einem offenen Passyble-Fenster."
@@ -256,28 +256,28 @@
     "message": "Passyble ist gesperrt. Entsperre es, um fortzufahren."
   },
   "errUrlMismatch": {
-    "message": "Dieses Login ist für eine andere Website gespeichert."
+    "message": "Dieses Login ist für eine andere Website gespeichert"
   },
   "errCancelled": {
-    "message": "Abgebrochen."
+    "message": "Abgebrochen"
   },
   "errNotFound": {
-    "message": "Für diese Website ist noch nichts gespeichert."
+    "message": "Für diese Website ist noch nichts gespeichert"
   },
   "errNotSupported": {
     "message": "Dafür brauchst du eine neuere Passyble-App. Aktualisiere Passyble und versuche es dann erneut."
   },
   "errBadServerInput": {
-    "message": "Das ist keine Serveradresse und kein pass+server://-Link."
+    "message": "Das ist keine Serveradresse und kein pass+server://-Link"
   },
   "errAddressNeedsUpdate": {
-    "message": "Aktualisiere die Passyble-Desktop-App, um einen Server per Adresse hinzuzufügen, oder füge stattdessen den pass+server://-Link ein."
+    "message": "Aktualisiere die Passyble-Desktop-App, um einen Server per Adresse hinzuzufügen, oder füge stattdessen den pass+server://-Link ein"
   },
   "errStartFailed": {
-    "message": "Öffne Passyble über das Startmenü."
+    "message": "Öffne Passyble über das Startmenü"
   },
   "errEditNeedsUpdate": {
-    "message": "Aktualisiere Passyble, um Logins hier zu bearbeiten."
+    "message": "Aktualisiere Passyble, um Logins hier zu bearbeiten"
   },
   "errRateLimited": {
     "message": "Zu viele Änderungen. Warte eine Minute."
@@ -289,7 +289,7 @@
     "message": "Zu viele Versuche. Warte eine Minute und versuche es dann erneut."
   },
   "errUnlockNeedsUpdate": {
-    "message": "Aktualisiere die Passyble-Desktop-App, um hier zu entsperren, oder entsperre in Passyble."
+    "message": "Aktualisiere die Passyble-Desktop-App, um hier zu entsperren, oder entsperre in Passyble"
   },
   "errUnlockFailed": {
     "message": "Passyble konnte nicht entsperren. Versuche es erneut oder entsperre in der Passyble-App."
@@ -298,22 +298,22 @@
     "message": "Diese Passyble-App kann keine E-Mail-Aliasse erstellen. Wähle eine andere Option."
   },
   "errFormsOff": {
-    "message": "Schalte „Karten und Adressen anbieten“ in den Einstellungen ein."
+    "message": "Schalte „Karten und Adressen anbieten“ in den Einstellungen ein"
   },
   "errWebPagesOnly": {
-    "message": "Passyble funktioniert nur auf normalen Webseiten."
+    "message": "Passyble funktioniert nur auf normalen Webseiten"
   },
   "errPickInPopup": {
-    "message": "Wähle den Login zuerst im Passyble-Popup aus."
+    "message": "Wähle den Login zuerst im Passyble-Popup aus"
   },
   "errNothingToSave": {
     "message": "Diese Speicheranfrage ist abgelaufen. Melde dich erneut an, um den Login zu speichern."
   },
   "errNothingToUndo": {
-    "message": "Es gibt nichts mehr rückgängig zu machen."
+    "message": "Es gibt nichts mehr rückgängig zu machen"
   },
   "errGenerateNotSetUp": {
-    "message": "Richte das zuerst in der Passyble-Desktop-App ein: Öffne Passyble → Einstellungen."
+    "message": "Richte das zuerst in der Passyble-Desktop-App ein: Öffne Passyble → Einstellungen"
   },
   "errAliasRateLimited": {
     "message": "Zu viele neue Aliasse. Warte eine Minute."
@@ -412,7 +412,7 @@
     "message": "Verbindung mit Passyble wird hergestellt. Das kann ein paar Sekunden dauern."
   },
   "popupStatusLocked": {
-    "message": "Gesperrt. Zum Entsperren klicken"
+    "message": "Gesperrt. Zum Entsperren klicken."
   },
   "popupLockedTitle": {
     "message": "Passyble ist gesperrt"
@@ -424,16 +424,16 @@
     "message": "Entsperren"
   },
   "popupUseHello": {
-    "message": "Windows Hello verwenden"
+    "message": "Mit Windows Hello entsperren"
   },
   "popupHelloOrPassword": {
-    "message": "Bestätige mit Windows Hello oder gib dein Master-Passwort ein."
+    "message": "Bestätige mit Windows Hello oder gib dein Master-Passwort ein"
   },
   "popupHelloHidden": {
     "message": "Windows Hello nicht zu sehen? Sieh hinter diesem Fenster nach oder gib dein Master-Passwort ein."
   },
   "popupUnlockEmpty": {
-    "message": "Gib dein Master-Passwort ein."
+    "message": "Gib dein Master-Passwort ein"
   },
   "popupUnlocking": {
     "message": "Wird entsperrt…"
@@ -442,7 +442,7 @@
     "message": "Warten auf das Passyble-Fenster…"
   },
   "popupWindowOrPassword": {
-    "message": "Entsperre im Passyble-Fenster oder gib dein Master-Passwort hier ein."
+    "message": "Entsperre im Passyble-Fenster oder gib dein Master-Passwort hier ein"
   },
   "popupOfflineTitle": {
     "message": "Passyble läuft nicht"
@@ -457,7 +457,7 @@
     "message": "Passyble wird gestartet…"
   },
   "popupStartWait": {
-    "message": "Das kann einige Sekunden dauern."
+    "message": "Das kann einige Sekunden dauern"
   },
   "popupRetry": {
     "message": "Erneut versuchen"
@@ -550,22 +550,22 @@
     "message": "Logins in deinem Tresor"
   },
   "popupCardsAndAddresses": {
-    "message": "Karten und Adressen"
+    "message": "Karten und Identitäten"
   },
   "popupNothingHere": {
     "message": "Hier gibt es nichts auszufüllen"
   },
   "popupNoSiteMatches": {
-    "message": "Keine Treffer auf dieser Website."
+    "message": "Keine Treffer auf dieser Website"
   },
   "popupNoSiteLogins": {
-    "message": "Für diese Website gibt es noch keine Logins."
+    "message": "Für diese Website gibt es noch keine Logins"
   },
   "popupNoOtherMatches": {
-    "message": "Keine weiteren Logins passen."
+    "message": "Keine weiteren Logins passen"
   },
   "popupSearchNeedsUpdate": {
-    "message": "Aktualisiere die Passyble-Desktop-App, um deinen gesamten Tresor zu durchsuchen."
+    "message": "Aktualisiere die Passyble-Desktop-App, um deinen gesamten Tresor zu durchsuchen"
   },
   "popupLookUp": {
     "message": "$SITE$ nachschlagen",
@@ -589,7 +589,7 @@
     "message": "Wird nachgeschlagen…"
   },
   "popupNothingForSite": {
-    "message": "Für diese Website ist nichts gespeichert."
+    "message": "Für diese Website ist nichts gespeichert"
   },
   "popupSearchKeywordsCard": {
     "message": "card karte"
@@ -598,7 +598,7 @@
     "message": "address identity adresse identität"
   },
   "popupUntitled": {
-    "message": "(ohne Titel)"
+    "message": "Ohne Titel"
   },
   "popupUntitledLogin": {
     "message": "Login"
@@ -658,7 +658,7 @@
     }
   },
   "popupConfirmFill": {
-    "message": "Bestätige in der Passyble-App, um auszufüllen."
+    "message": "Bestätige in der Passyble-App, um auszufüllen"
   },
   "popupOtpCode": {
     "message": "2FA-Code"
@@ -676,7 +676,7 @@
     "message": "Entsperren, um den 2FA-Code zu kopieren"
   },
   "popupOtpLockedLabel": {
-    "message": "2FA-Code, gesperrt. Zum Entsperren und Kopieren klicken"
+    "message": "2FA-Code, gesperrt. Zum Entsperren und Kopieren klicken."
   },
   "popupCopyFailed": {
     "message": "Kopieren nicht möglich"
@@ -688,31 +688,31 @@
     "message": "Passwort kopiert"
   },
   "popupCopiedPasswordClears": {
-    "message": "Passwort kopiert (wird in 45 s gelöscht)"
+    "message": "Passwort kopiert, wird in 45 s gelöscht"
   },
   "popupCopiedOtp": {
     "message": "2FA-Code kopiert"
   },
   "popupCopiedOtpClears": {
-    "message": "2FA-Code kopiert (wird in 45 s gelöscht)"
+    "message": "2FA-Code kopiert, wird in 45 s gelöscht"
   },
   "popupCopiedExpiry": {
     "message": "Ablaufdatum kopiert"
   },
   "popupCopiedExpiryClears": {
-    "message": "Ablaufdatum kopiert (wird in 45 s gelöscht)"
+    "message": "Ablaufdatum kopiert, wird in 45 s gelöscht"
   },
   "popupCopiedCardNumber": {
     "message": "Kartennummer kopiert"
   },
   "popupCopiedCardNumberClears": {
-    "message": "Kartennummer kopiert (wird in 45 s gelöscht)"
+    "message": "Kartennummer kopiert, wird in 45 s gelöscht"
   },
   "popupCopiedSecurityCode": {
     "message": "Sicherheitscode kopiert"
   },
   "popupCopiedSecurityCodeClears": {
-    "message": "Sicherheitscode kopiert (wird in 45 s gelöscht)"
+    "message": "Sicherheitscode kopiert, wird in 45 s gelöscht"
   },
   "popupCopiedName": {
     "message": "Name kopiert"
@@ -727,10 +727,10 @@
     "message": "Adresse kopiert"
   },
   "popupCopiedByAppPassword": {
-    "message": "Passwort von Passyble kopiert (wird in 45 s gelöscht)"
+    "message": "Passwort von Passyble kopiert, wird in 45 s gelöscht"
   },
   "popupCopiedByAppOtp": {
-    "message": "2FA-Code von Passyble kopiert (wird in 45 s gelöscht)"
+    "message": "2FA-Code von Passyble kopiert, wird in 45 s gelöscht"
   },
   "popupNotCopiedUsername": {
     "message": "Benutzername nicht kopiert"
@@ -748,7 +748,7 @@
     "message": "Sicherheitscode nicht kopiert"
   },
   "popupCopyNeedsUpdate": {
-    "message": "Aktualisiere die Passyble-Desktop-App, um aus der Suche zu kopieren."
+    "message": "Aktualisiere die Passyble-Desktop-App, um aus der Suche zu kopieren"
   },
   "popupCopyCardNumber": {
     "message": "Kartennummer kopieren"
@@ -769,13 +769,13 @@
     "message": "Sicherheitscode kopieren"
   },
   "popupCardNoNumber": {
-    "message": "Diese Karte hat keine Kartennummer."
+    "message": "Diese Karte hat keine Kartennummer"
   },
   "popupCardNoSecurityCode": {
-    "message": "Diese Karte hat keinen Sicherheitscode."
+    "message": "Diese Karte hat keinen Sicherheitscode"
   },
   "popupCardsNeedUpdate": {
-    "message": "Aktualisiere die Passyble-Desktop-App, um Kartendaten zu kopieren."
+    "message": "Aktualisiere die Passyble-Desktop-App, um Kartendaten zu kopieren"
   },
   "popupCopyName": {
     "message": "Namen kopieren"
@@ -808,19 +808,19 @@
     }
   },
   "popupNoNameSaved": {
-    "message": "Kein Name gespeichert."
+    "message": "Kein Name gespeichert"
   },
   "popupNoEmailSaved": {
-    "message": "Keine E-Mail-Adresse gespeichert."
+    "message": "Keine E-Mail-Adresse gespeichert"
   },
   "popupNoPhoneSaved": {
-    "message": "Keine Telefonnummer gespeichert."
+    "message": "Keine Telefonnummer gespeichert"
   },
   "popupNoAddressSaved": {
-    "message": "Keine Adresse gespeichert."
+    "message": "Keine Adresse gespeichert"
   },
   "popupDeleted": {
-    "message": "$NAME$ gelöscht",
+    "message": "„$NAME$“ in den Papierkorb verschoben",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -909,7 +909,7 @@
     "message": "Login-Aktionen"
   },
   "editorDelete": {
-    "message": "Login löschen"
+    "message": "In den Papierkorb"
   },
   "editorSaved": {
     "message": "Gespeichert"
@@ -966,13 +966,13 @@
     "message": "Hinzufügen"
   },
   "editorNoQr": {
-    "message": "Auf dieser Seite gibt es keinen 2FA-QR-Code."
+    "message": "Auf dieser Seite gibt es keinen 2FA-QR-Code"
   },
   "editorCantReadPage": {
-    "message": "Passyble kann diese Seite nicht lesen."
+    "message": "Passyble kann diese Seite nicht lesen"
   },
   "editorOpenQrPageFirst": {
-    "message": "Öffne zuerst die Seite mit dem QR-Code."
+    "message": "Öffne zuerst die Seite mit dem QR-Code"
   },
   "editorTotpInvalid": {
     "message": "Dieser 2FA-Schlüssel ist ungültig. Prüfe ihn und versuche es erneut."
@@ -1056,7 +1056,7 @@
     "message": "Gerät"
   },
   "serverDeviceUnnamed": {
-    "message": "(ohne Namen)"
+    "message": "Ohne Namen"
   },
   "serverRowCertificate": {
     "message": "Zertifikat"
@@ -1105,34 +1105,34 @@
     "message": "Dieser Link ist beschädigt. Kopiere den ganzen Link erneut und füge ihn hier ein."
   },
   "pairAddressEmpty": {
-    "message": "Gib die Adresse deines Passyble Servers ein, z. B. pass.example.com."
+    "message": "Gib die Adresse deines Passyble Servers ein, z. B. pass.example.com"
   },
   "pairAddressTooLong": {
-    "message": "Das ist zu lang für eine Serveradresse."
+    "message": "Das ist zu lang für eine Serveradresse"
   },
   "pairAddressSpaces": {
     "message": "Eine Serveradresse enthält keine Leerzeichen. Füge nur die Adresse ein, z. B. pass.example.com."
   },
   "pairAddressScheme": {
-    "message": "Eine Serveradresse beginnt mit https:// (oder mit nichts), z. B. https://pass.example.com."
+    "message": "Eine Serveradresse beginnt mit https:// (oder mit nichts), z. B. https://pass.example.com"
   },
   "pairAddressCredentials": {
-    "message": "Eine Serveradresse darf keinen Benutzernamen und kein Passwort enthalten."
+    "message": "Eine Serveradresse darf keinen Benutzernamen und kein Passwort enthalten"
   },
   "pairAddressEmail": {
     "message": "Das sieht nach einer E-Mail-Adresse aus. Füge stattdessen die Serveradresse (z. B. pass.example.com) ein."
   },
   "pairAddressQuery": {
-    "message": "Füge nur die Serveradresse ein, etwa pass.example.com, ohne den Rest der Webadresse."
+    "message": "Füge nur die Serveradresse ein, etwa pass.example.com, ohne den Rest der Webadresse"
   },
   "pairAddressInvalid": {
     "message": "Das ist keine gültige Serveradresse. Verwende eine wie pass.example.com oder https://pass.example.com:8443."
   },
   "pairInputEmpty": {
-    "message": "Füge die Adresse deines Passyble Servers oder den pass+server://-Link ein."
+    "message": "Füge die Adresse deines Passyble Servers oder den pass+server://-Link ein"
   },
   "pairLinkEmpty": {
-    "message": "Füge zuerst einen Kopplungslink ein."
+    "message": "Füge zuerst einen Kopplungslink ein"
   },
   "pairLinkTooLong": {
     "message": "Das ist zu lang für einen Link von Passyble Server. Kopiere nur den Link und versuche es erneut."
@@ -1285,7 +1285,7 @@
     "message": "Klicke auf Ändern und drücke dann die neuen Tasten. Esc bricht ab, die Rücktaste entfernt die Tastenkombination."
   },
   "optionsShortcutNeedsModifier": {
-    "message": "Halte Strg oder Alt gedrückt (auf dem Mac: Befehl, Wahl oder Control) und drücke einen Buchstaben, eine Ziffer oder eine Funktionstaste."
+    "message": "Halte Strg oder Alt gedrückt (auf dem Mac: Befehl, Wahl oder Control) und drücke einen Buchstaben, eine Ziffer oder eine Funktionstaste"
   },
   "optionsShortcutBadKey": {
     "message": "Diese Taste kann nicht verwendet werden. Nimm einen Buchstaben, eine Ziffer oder eine Funktionstaste."
@@ -1418,13 +1418,13 @@
     "message": "Wird geladen…"
   },
   "menuNoLogins": {
-    "message": "Keine Logins für diese Website."
+    "message": "Keine Logins für diese Website"
   },
   "menuNoMatches": {
-    "message": "Keine passenden Logins."
+    "message": "Keine passenden Logins"
   },
   "menuLocked": {
-    "message": "Passyble ist gesperrt."
+    "message": "Passyble ist gesperrt"
   },
   "menuUnlock": {
     "message": "Passyble entsperren"
@@ -1436,7 +1436,7 @@
     "message": "Master-Passwort eingeben"
   },
   "menuUnlockToFill": {
-    "message": "Entsperre Passyble, um $NAME$ auszufüllen.",
+    "message": "Entsperre Passyble, um $NAME$ auszufüllen",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1445,7 +1445,7 @@
     }
   },
   "menuUnlockToFillOtp": {
-    "message": "Entsperre Passyble, um den 2FA-Code von $NAME$ auszufüllen.",
+    "message": "Entsperre Passyble, um den 2FA-Code von $NAME$ auszufüllen",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1454,13 +1454,13 @@
     }
   },
   "menuUnlockToSee": {
-    "message": "Entsperre Passyble, um deine Logins zu sehen."
+    "message": "Entsperre Passyble, um deine Logins zu sehen"
   },
   "menuUnlockingInApp": {
-    "message": "In der Passyble-App entsperren…"
+    "message": "In der Passyble-App entsperren"
   },
   "menuHelloCancelled": {
-    "message": "Windows Hello wurde abgebrochen."
+    "message": "Windows Hello wurde abgebrochen"
   },
   "menuUsePassword": {
     "message": "Stattdessen Master-Passwort verwenden"
@@ -1496,13 +1496,13 @@
     "message": "Passyble · Adressen · gesperrt"
   },
   "menuNoCards": {
-    "message": "Keine Karten in Passyble."
+    "message": "Keine Karten in Passyble"
   },
   "menuNoAddresses": {
-    "message": "Keine Adressen in Passyble."
+    "message": "Keine Adressen in Passyble"
   },
   "menuNoOtp": {
-    "message": "Keine 2FA-Codes für diese Website."
+    "message": "Keine 2FA-Codes für diese Website"
   },
   "menuFillOtp": {
     "message": "2FA-Code ausfüllen"
@@ -1638,10 +1638,10 @@
     "message": "Passyble kann hier nicht antworten"
   },
   "passkeyNeedsVerification": {
-    "message": "Diese Website verlangt Windows Hello, das Passyble gerade nicht verwenden kann."
+    "message": "Diese Website verlangt Windows Hello, das Passyble gerade nicht verwenden kann"
   },
   "menuUnlockToSignIn": {
-    "message": "Entsperre Passyble, um dich als $ACCOUNT$ anzumelden.",
+    "message": "Entsperre Passyble, um dich als $ACCOUNT$ anzumelden",
     "placeholders": {
       "account": {
         "content": "$1",
@@ -1740,10 +1740,10 @@
     "message": "Fertig"
   },
   "genNoteNoSymbols": {
-    "message": "Diese Website akzeptiert keine Sonderzeichen."
+    "message": "Diese Website akzeptiert keine Sonderzeichen"
   },
   "genNoteMaxLength_one": {
-    "message": "Diese Website erlaubt höchstens $COUNT$ Zeichen.",
+    "message": "Diese Website erlaubt höchstens $COUNT$ Zeichen",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1752,7 +1752,7 @@
     }
   },
   "genNoteMaxLength_other": {
-    "message": "Diese Website erlaubt höchstens $COUNT$ Zeichen.",
+    "message": "Diese Website erlaubt höchstens $COUNT$ Zeichen",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1761,7 +1761,7 @@
     }
   },
   "genNoteMinLength_one": {
-    "message": "Diese Website braucht mindestens $COUNT$ Zeichen.",
+    "message": "Diese Website braucht mindestens $COUNT$ Zeichen",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1770,7 +1770,7 @@
     }
   },
   "genNoteMinLength_other": {
-    "message": "Diese Website braucht mindestens $COUNT$ Zeichen.",
+    "message": "Diese Website braucht mindestens $COUNT$ Zeichen",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1779,10 +1779,10 @@
     }
   },
   "genNotePassphraseTooLong": {
-    "message": "Eine Passphrase passt nicht in die Längenbegrenzung dieser Website, daher ist dies ein Passwort."
+    "message": "Eine Passphrase passt nicht in die Längenbegrenzung dieser Website, daher ist dies ein Passwort"
   },
   "genNoteLettersDigits": {
-    "message": "Ohne ausgewählte Zeichenart werden Buchstaben und Ziffern verwendet."
+    "message": "Ohne ausgewählte Zeichenart werden Buchstaben und Ziffern verwendet"
   },
   "menuPasswordStrength_one": {
     "message": "$STRENGTH$ · $COUNT$ Zeichen",
@@ -1811,10 +1811,10 @@
     }
   },
   "menuNotRunningGenerate": {
-    "message": "Starte Passyble vor dem Absenden, um es zu speichern."
+    "message": "Starte Passyble vor dem Absenden, um es zu speichern"
   },
   "menuFormsNeedUpdate": {
-    "message": "Aktualisiere Passyble, um Karten und Adressen auszufüllen."
+    "message": "Aktualisiere Passyble, um Karten und Adressen auszufüllen"
   },
   "menuFormChanged": {
     "message": "Das Formular hat sich geändert. Wähle es erneut aus."
@@ -1832,7 +1832,7 @@
     "message": "Schwach"
   },
   "noticeNoOtp": {
-    "message": "Für diese Website ist kein 2FA-Code gespeichert."
+    "message": "Für diese Website ist kein 2FA-Code gespeichert"
   },
   "toastOtpTitle": {
     "message": "2FA-Code · $NAME$",
@@ -1853,7 +1853,7 @@
     "message": "Kopiert"
   },
   "toastCopyFailed": {
-    "message": "Kopieren fehlgeschlagen"
+    "message": "Kopieren nicht möglich"
   },
   "toastShowDesktop": {
     "message": "Auf dem Desktop anzeigen"
@@ -1862,7 +1862,7 @@
     "message": "Auf dem Desktop anzeigen (in der Passyble-App)"
   },
   "toastShownDesktop": {
-    "message": "In der Passyble-Desktop-App angezeigt."
+    "message": "In der Passyble-Desktop-App angezeigt"
   },
   "toastSecondsLeft_one": {
     "message": "Noch $COUNT$ s",
@@ -1910,16 +1910,16 @@
     "message": "In Passyble aktualisiert"
   },
   "toastDraftChangeDetail": {
-    "message": "Bleibt ein separates Login, bis du die Änderung absendest."
+    "message": "Bleibt ein separates Login, bis du die Änderung absendest"
   },
   "toastDraftRemoved": {
-    "message": "Aus Passyble entfernt."
+    "message": "Aus Passyble entfernt"
   },
   "toastAutoUpdated": {
     "message": "Passwort in Passyble aktualisiert"
   },
   "toastAutoRestored": {
-    "message": "Vorheriges Passwort wiederhergestellt."
+    "message": "Vorheriges Passwort wiederhergestellt"
   },
   "bannerSave": {
     "message": "Login in Passyble speichern?"
@@ -1965,16 +1965,16 @@
     "message": "Wird gespeichert…"
   },
   "bannerSaved": {
-    "message": "In Passyble gespeichert."
+    "message": "In Passyble gespeichert"
   },
   "bannerPasswordUpdated": {
-    "message": "Passwort aktualisiert."
+    "message": "Passwort aktualisiert"
   },
   "bannerUsernameUpdated": {
-    "message": "Benutzername aktualisiert."
+    "message": "Benutzername aktualisiert"
   },
   "bannerAlreadySaved": {
-    "message": "Bereits gespeichert."
+    "message": "Bereits gespeichert"
   },
   "bannerSaveFailed": {
     "message": "Speichern nicht möglich. $ERROR$",
@@ -1986,7 +1986,7 @@
     }
   },
   "bannerNeverDone": {
-    "message": "Für diese Website wird nicht mehr gefragt."
+    "message": "Für diese Website wird nicht mehr gefragt"
   },
   "bannerNeverFailed": {
     "message": "Das konnte nicht gespeichert werden. $ERROR$",
@@ -2001,25 +2001,25 @@
     "message": "Karte"
   },
   "cardsBadge": {
-    "message": "CARD"
+    "message": "Karte"
   },
   "browserAutofillOff": {
-    "message": "Autofill des Browsers ausgeschaltet."
+    "message": "Autofill des Browsers ausgeschaltet"
   },
   "browserAutofillBack": {
-    "message": "Autofill des Browsers ist wieder an."
+    "message": "Autofill des Browsers ist wieder an"
   },
   "issueListLabel": {
     "message": "Passwort-Check"
   },
   "issueCommon": {
-    "message": "Das ist eines der häufigsten Passwörter."
+    "message": "Das ist eines der häufigsten Passwörter"
   },
   "issueWeak": {
-    "message": "Dieses Passwort ist leicht zu erraten."
+    "message": "Dieses Passwort ist leicht zu erraten"
   },
   "issueReused_one": {
-    "message": "Du verwendest dieses Passwort für $COUNT$ weiteres Login.",
+    "message": "Du verwendest dieses Passwort für $COUNT$ weiteres Login",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -2028,7 +2028,7 @@
     }
   },
   "issueReused_other": {
-    "message": "Du verwendest dieses Passwort für $COUNT$ weitere Logins.",
+    "message": "Du verwendest dieses Passwort für $COUNT$ weitere Logins",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -2037,16 +2037,16 @@
     }
   },
   "issueUsedBefore": {
-    "message": "Du hast dieses Passwort für dieses Login schon einmal verwendet."
+    "message": "Du hast dieses Passwort für dieses Login schon einmal verwendet"
   },
   "issueContainsUsername": {
-    "message": "Dieses Passwort enthält deinen Benutzernamen."
+    "message": "Dieses Passwort enthält deinen Benutzernamen"
   },
   "issueContainsSite": {
-    "message": "Dieses Passwort enthält den Namen der Website."
+    "message": "Dieses Passwort enthält den Namen der Website"
   },
   "issueShort": {
-    "message": "Zu kurz: verwende mindestens $MIN$ Zeichen.",
+    "message": "Zu kurz: verwende mindestens $MIN$ Zeichen",
     "placeholders": {
       "min": {
         "content": "$1",
@@ -2061,16 +2061,16 @@
     "message": "Stark"
   },
   "errNoVault": {
-    "message": "In diesem Browser gibt es noch keinen Tresor."
+    "message": "In diesem Browser gibt es noch keinen Tresor"
   },
   "errVerificationRequired": {
-    "message": "Bestätige mit deinem Master-Passwort, dass du es bist, und versuche es dann erneut."
+    "message": "Bestätige mit deinem Master-Passwort, dass du es bist, und versuche es dann erneut"
   },
   "errPasskeysNeedApp": {
-    "message": "Passkeys brauchen vorerst die Passyble-App."
+    "message": "Passkeys brauchen vorerst die Passyble-App"
   },
   "errBackupFirst": {
-    "message": "Lade zuerst eine Kopie herunter."
+    "message": "Lade zuerst eine Kopie herunter"
   },
   "popupUseBrowserVault": {
     "message": "Tresor in diesem Browser anlegen"
@@ -2091,7 +2091,7 @@
     "message": "Ausblenden"
   },
   "popupStatusLockedBrowser": {
-    "message": "Gesperrt (Tresor in diesem Browser). Zum Entsperren klicken"
+    "message": "Gesperrt (Tresor in diesem Browser). Zum Entsperren klicken."
   },
   "popupVerifyTitle": {
     "message": "Bestätige, dass du es bist"
@@ -2238,7 +2238,7 @@
     "message": "Stattdessen einen Tresor in diesem Browser nutzen"
   },
   "vaultMasterTooShort": {
-    "message": "Verwende mindestens $MIN$ Zeichen.",
+    "message": "Verwende mindestens $MIN$ Zeichen",
     "placeholders": {
       "min": {
         "content": "$1",
@@ -2250,16 +2250,16 @@
     "message": "Das ist eines der häufigsten Passwörter. Wähle etwas anderes."
   },
   "vaultMasterContainsName": {
-    "message": "Lass deine E-Mail-Adresse, deinen Benutzernamen und den Namen des Tresors weg."
+    "message": "Lass deine E-Mail-Adresse, deinen Benutzernamen und den Namen des Tresors weg"
   },
   "vaultMasterPattern": {
-    "message": "Vermeide wiederholte Zeichen, Folgen wie abcd oder 1234 und Tastaturreihen wie qwertz."
+    "message": "Vermeide wiederholte Zeichen, Folgen wie abcd oder 1234 und Tastaturreihen wie qwertz"
   },
   "vaultMasterGuessable": {
     "message": "Zu leicht zu erraten. Füge mehr Wörter oder zufällige Zeichen hinzu: Vier oder mehr Wörter ohne Zusammenhang funktionieren gut."
   },
   "vaultMasterStrongEnough": {
-    "message": "$STRENGTH$: stark genug für ein Master-Passwort.",
+    "message": "$STRENGTH$: stark genug für ein Master-Passwort",
     "placeholders": {
       "strength": {
         "content": "$1",
@@ -2283,10 +2283,10 @@
     "message": "In diesem Browser gibt es schon einen Tresor. Nutze ihn oder lösche ihn zuerst in den Einstellungen."
   },
   "welcomePickFile": {
-    "message": "Wähle zuerst eine Tresordatei."
+    "message": "Wähle zuerst eine Tresordatei"
   },
   "welcomeNotVaultFile": {
-    "message": "Das ist keine Passyble-Tresordatei."
+    "message": "Das ist keine Passyble-Tresordatei"
   },
   "optionsVaultModeHeading": {
     "message": "Tresor"
@@ -2388,7 +2388,7 @@
     "message": "Anmeldung fehlgeschlagen. Versuch es erneut."
   },
   "accountCloudSoon": {
-    "message": "Speicher in der Passyble Cloud kommt bald."
+    "message": "Speicher in der Passyble Cloud kommt bald"
   },
   "accountUseDrive": {
     "message": "Google Drive verwenden"
@@ -2440,7 +2440,7 @@
     "message": "Kopie herunterladen"
   },
   "vaultCopySaved": {
-    "message": "Kopie gespeichert."
+    "message": "Kopie gespeichert"
   },
   "popupLockedText": {
     "message": "Entsperre, um deine Logins auf dieser Website auszufüllen."
@@ -2657,7 +2657,7 @@
     "message": "Die Passyble-Erweiterung ist schreibgeschützt, bis du sie aktualisierst. Du kannst deine Passwörter weiterhin ansehen und kopieren."
   },
   "updateAvailable": {
-    "message": "Eine neue Version von Passyble ist verfügbar."
+    "message": "Eine neue Version von Passyble ist verfügbar"
   },
   "updateChecking": {
     "message": "Suche nach einem Update…"
@@ -2666,13 +2666,13 @@
     "message": "Update wird installiert…"
   },
   "updateSearchHint": {
-    "message": "Gib mindestens 2 Zeichen ein, um ein Login zu finden."
+    "message": "Gib mindestens 2 Zeichen ein, um ein Login zu finden"
   },
   "errAppUpdateRequired": {
-    "message": "Aktualisiere die Passyble-App, um weiterhin auszufüllen."
+    "message": "Aktualisiere die Passyble-App, um weiterhin auszufüllen"
   },
   "errExtensionUpdateRequired": {
-    "message": "Aktualisiere die Passyble-Erweiterung, um weiterhin auszufüllen."
+    "message": "Aktualisiere die Passyble-Erweiterung, um weiterhin auszufüllen"
   },
   "driveSyncTitle": {
     "message": "Mit Google Drive synchronisieren"
@@ -2702,10 +2702,10 @@
     "message": "Die Passyble-App ist auf diesem Computer. Nutze sie und schalte dann in der App Google Drive ein."
   },
   "driveAppMissing": {
-    "message": "Die Passyble-App ist noch nicht auf diesem Computer."
+    "message": "Die Passyble-App ist noch nicht auf diesem Computer"
   },
   "driveTurnOnInApp": {
-    "message": "Für die Synchronisierung mit Google Drive öffne in der Passyble-App die Einstellungen, dann Synchronisierung, und schalte Google Drive ein."
+    "message": "Für die Synchronisierung mit Google Drive öffne in der Passyble-App Einstellungen → Synchronisierung und schalte Google Drive ein."
   },
   "welcomeChoiceCreate": {
     "message": "Tresor in diesem Browser erstellen"
@@ -2738,10 +2738,10 @@
     "message": "Was das bedeutet"
   },
   "errReadOnly": {
-    "message": "Du kannst die Logins dieses Tresors nutzen, aber nicht ändern."
+    "message": "Du kannst die Logins dieses Tresors nutzen, aber nicht ändern"
   },
   "errFillOnly": {
-    "message": "Dieser Login kann ausgefüllt, aber nicht angezeigt oder kopiert werden."
+    "message": "Dieser Login kann ausgefüllt, aber nicht angezeigt oder kopiert werden"
   },
   "bannerSaveIn": {
     "message": "Speichern in"
@@ -2884,7 +2884,7 @@
     "message": "In Passyble öffnen"
   },
   "teamsNeedsUpdate": {
-    "message": "Aktualisiere die Passyble-App, um Teams und Familie von hier zu öffnen."
+    "message": "Aktualisiere die Passyble-App, um Teams und Familie von hier zu öffnen"
   },
   "teamsLineErrors_one": {
     "message": "$COUNT$ lässt sich nicht öffnen",
@@ -3046,7 +3046,7 @@
     }
   },
   "teamsLeftOut": {
-    "message": "Vergleiche den Fingerabdruck mit $PERSON$, um Zugriff zu geben.",
+    "message": "Vergleiche den Fingerabdruck mit $PERSON$, um Zugriff zu geben",
     "placeholders": {
       "person": {
         "content": "$1",
@@ -3145,19 +3145,19 @@
     "message": "Generieren"
   },
   "qaGenerateTitle": {
-    "message": "Ein starkes Passwort generieren"
+    "message": "Passwort generieren"
   },
   "qaNoQr": {
     "message": "Auf dieser Seite ist kein QR-Code zu sehen. Scrolle ihn ins Bild und versuche es noch einmal."
   },
   "qaNotAuthenticator": {
-    "message": "Dieser QR-Code ist nicht für eine Authenticator-App."
+    "message": "Dieser QR-Code ist nicht für eine Authenticator-App"
   },
   "qaMigration": {
     "message": "Dieser QR-Code ist ein Export aus Google Authenticator. Importiere ihn in der Passyble-App."
   },
   "qaHotp": {
-    "message": "Dieser QR-Code ist für zählerbasierte Codes (HOTP), die Passyble nicht unterstützt."
+    "message": "Dieser QR-Code ist für zählerbasierte Codes (HOTP), die Passyble nicht unterstützt"
   },
   "qaInvalidQr": {
     "message": "Dieser 2FA-QR-Code lässt sich nicht lesen. Füge den Code stattdessen mit seinem Schlüssel hinzu."
@@ -3247,10 +3247,10 @@
     "message": "Notiz gespeichert"
   },
   "qaNoteNeedsUpdate": {
-    "message": "Aktualisiere Passyble, um hier Notizen hinzuzufügen."
+    "message": "Aktualisiere Passyble, um hier Notizen hinzuzufügen"
   },
   "qaGenerateHeading": {
-    "message": "Passwort generieren"
+    "message": "Passwortgenerator"
   },
   "qaGeneratedLabel": {
     "message": "Generiertes Passwort"
@@ -3355,16 +3355,16 @@
     "message": "Ablaufdatum der Karte aktualisieren?"
   },
   "cardBannerSaved": {
-    "message": "Karte in Passyble gespeichert."
+    "message": "Karte in Passyble gespeichert"
   },
   "cardBannerUpdated": {
-    "message": "Ablaufdatum der Karte aktualisiert."
+    "message": "Ablaufdatum der Karte aktualisiert"
   },
   "cardBannerNoCode": {
     "message": "Die Prüfnummer wird nicht gespeichert. Du kannst sie in Passyble zur Karte hinzufügen."
   },
   "cardBannerNeverDone": {
-    "message": "Auf dieser Website wird nicht mehr angeboten, Karten zu speichern."
+    "message": "Auf dieser Website wird nicht mehr angeboten, Karten zu speichern"
   },
   "cardBannerEditFrameTitle": {
     "message": "Passyble-Kartendaten"
@@ -3379,7 +3379,7 @@
     "message": "MM/JJ"
   },
   "cardEditExpiryHint": {
-    "message": "Verwende MM/JJ, zum Beispiel 04/29."
+    "message": "Verwende MM/JJ, zum Beispiel 04/29"
   },
   "cardEditTitle": {
     "message": "Titel"
@@ -3397,7 +3397,7 @@
     "message": "Passyble-Passwort"
   },
   "popupUnlockEmptyAccount": {
-    "message": "Gib dein Passyble-Passwort ein."
+    "message": "Gib dein Passyble-Passwort ein"
   },
   "accountEmailAddress": {
     "message": "E-Mail-Adresse"
@@ -3406,7 +3406,7 @@
     "message": "Geheimschlüssel"
   },
   "accountSecretKeyPlaceholder": {
-    "message": "Geheimschlüssel (P1-...)"
+    "message": "Geheimschlüssel (P1-XXXXX)"
   },
   "accountSecretKeyHint": {
     "message": "Nur einmal in diesem Browser. Er steht in deinem Notfall-Kit."
@@ -3457,7 +3457,7 @@
     "message": "Gib diesen Code auf deinem anderen Gerät ein."
   },
   "accountApproveCheckHint": {
-    "message": "Prüfe, ob dein anderes Gerät unter Einstellungen, Passyble-Passwort diesen Fingerabdruck anzeigt."
+    "message": "Prüfe, ob dein anderes Gerät unter Einstellungen → Passyble-Passwort diesen Fingerabdruck anzeigt."
   },
   "accountApproveFingerprintLabel": {
     "message": "Fingerabdruck des Kontoschlüssels"
@@ -3481,7 +3481,7 @@
     "message": "Dieser Browser ist freigegeben. Dein Passyble-Passwort öffnet hier deine verknüpften Tresore."
   },
   "accountApproveDoneUnlocked": {
-    "message": "Dieser Browser ist freigegeben, und dein Tresor in diesem Browser ist entsperrt."
+    "message": "Dieser Browser ist freigegeben, und dein Tresor in diesem Browser ist entsperrt"
   },
   "accountApproveDenied": {
     "message": "Dein anderes Gerät hat abgelehnt. Beginne von vorn, falls das ein Versehen war."
@@ -3502,13 +3502,13 @@
     "message": "Melde dich hier an oder gib diesen Browser von einem anderen Gerät frei."
   },
   "errWrongAccountPassword": {
-    "message": "Falsches Passyble-Passwort oder falscher Geheimschlüssel. Prüfe die Feststelltaste."
+    "message": "Falsches Passyble-Passwort oder falscher Geheimschlüssel. Prüfe die Feststelltaste und versuche es erneut."
   },
   "errPasswordLimited": {
     "message": "Zu viele falsche Passwörter. Warte eine Weile und versuche es dann erneut."
   },
   "errAccountKeysOff": {
-    "message": "Das Passyble-Passwort ist noch nicht verfügbar."
+    "message": "Das Passyble-Passwort ist noch nicht verfügbar"
   },
   "errNoAccountPassword": {
     "message": "Dieses Konto hat noch kein Passyble-Passwort. Lege eines in der Passyble-App fest."
@@ -3520,7 +3520,7 @@
     "message": "Dein Passyble-Konto ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut."
   },
   "errAccountSignedOut": {
-    "message": "Melde dich zuerst bei deinem Passyble-Konto an."
+    "message": "Melde dich zuerst bei deinem Passyble-Konto an"
   },
   "errBadSecretKey": {
     "message": "Das ist kein Geheimschlüssel. Kopiere ihn aus deinem Notfall-Kit: Er beginnt mit P1."
@@ -3529,10 +3529,10 @@
     "message": "Gib deinen Geheimschlüssel einmal in diesem Browser ein. Er steht in deinem Notfall-Kit."
   },
   "errEmailNeeded": {
-    "message": "Gib die E-Mail-Adresse deines Kontos ein."
+    "message": "Gib die E-Mail-Adresse deines Kontos ein"
   },
   "errOtherAccount": {
-    "message": "Dieses Passwort gehört zu einem anderen Passyble-Konto als dieser Tresor."
+    "message": "Dieses Passwort gehört zu einem anderen Passyble-Konto als dieser Tresor"
   },
   "errOtherAccountKey": {
     "message": "Dieser Tresor ist mit einem älteren Schlüssel deines Kontos verknüpft. Öffne ihn einmal in der Passyble-App."
@@ -3547,10 +3547,10 @@
     "message": "Verwandte Websites"
   },
   "menuSearchPassyble": {
-    "message": "In Passyble suchen…"
+    "message": "In Passyble suchen"
   },
   "menuSearchUseToolbar": {
-    "message": "Klicke in der Symbolleiste des Browsers auf Passyble, um deinen Tresor zu durchsuchen."
+    "message": "Klicke in der Symbolleiste des Browsers auf Passyble, um deinen Tresor zu durchsuchen"
   },
   "commonNoLoginsFor": {
     "message": "Keine Logins für $SITE$",
@@ -3601,7 +3601,7 @@
     "message": "Wenn du die Website hinzufügst, wird dieses Login hier künftig ohne Nachfrage ausgefüllt. Eine Kopie hält beide getrennt."
   },
   "crossAdded": {
-    "message": "$SITE$ zu $TITLE$ hinzugefügt.",
+    "message": "$SITE$ zu $TITLE$ hinzugefügt",
     "placeholders": {
       "site": {
         "content": "$1",
@@ -3614,7 +3614,7 @@
     }
   },
   "crossCopied": {
-    "message": "Kopie in Passyble gespeichert."
+    "message": "Kopie in Passyble gespeichert"
   },
   "crossLookalike": {
     "message": "$HOST$ ist nicht $SITE$, die Adresse sieht aber so aus. Füge sie nur hinzu, wenn du dieser Seite vertraust.",
@@ -3680,10 +3680,10 @@
     "message": "Als neues Login speichern"
   },
   "changedUpdated": {
-    "message": "Login in Passyble aktualisiert."
+    "message": "Login in Passyble aktualisiert"
   },
   "changedSavedNew": {
-    "message": "Als neues Login gespeichert."
+    "message": "Als neues Login gespeichert"
   },
   "popupTypeFilter": {
     "message": "Nach Typ filtern",
@@ -3702,7 +3702,7 @@
     "description": "Popup, type filter chip: only payment cards."
   },
   "popupTypeAddresses": {
-    "message": "Adressen",
+    "message": "Identitäten",
     "description": "Popup, type filter chip: only addresses (identities)."
   },
   "popupTypeFavorites": {
@@ -3754,11 +3754,11 @@
     "description": "Notice after copying a secure note's text."
   },
   "popupCopiedNoteClears": {
-    "message": "Notiz kopiert (wird in 45 s gelöscht)",
+    "message": "Notiz kopiert, wird in 45 s gelöscht",
     "description": "Notice after copying a secure note's text; the clipboard is cleared after 45 seconds."
   },
   "popupNoteEmpty": {
-    "message": "Diese Notiz ist leer.",
+    "message": "Diese Notiz ist leer",
     "description": "Popup: a secure note without text (in its viewer, or after Copy)."
   },
   "popupNoteText": {
@@ -3766,7 +3766,7 @@
     "description": "Popup: accessible name of a secure note's text in its viewer."
   },
   "popupNoFilterMatches": {
-    "message": "Hier gibt es nichts dieser Art.",
+    "message": "Hier gibt es nichts dieser Art",
     "description": "Popup: empty state when the type filter chosen leaves nothing to show."
   },
   "ctxSaveSelection": {
@@ -3809,7 +3809,7 @@
     "message": "Noch keine Notizen. Speichere sie als neue Notiz."
   },
   "clipNoMatch": {
-    "message": "Keine Notiz passt."
+    "message": "Keine Notiz passt"
   },
   "clipViewOnly": {
     "message": "Du kannst diese Notiz nicht ändern"
@@ -3818,16 +3818,16 @@
     "message": "Entsperre, um die Auswahl einer Notiz hinzuzufügen."
   },
   "clipAppendNeedsUpdate": {
-    "message": "Aktualisiere die Passyble-App, um etwas zu einer Notiz hinzuzufügen."
+    "message": "Aktualisiere die Passyble-App, um etwas zu einer Notiz hinzuzufügen"
   },
   "clipNeedsUpdate": {
-    "message": "Aktualisiere die Passyble-App, um Notizen aus dem Browser zu speichern."
+    "message": "Aktualisiere die Passyble-App, um Notizen aus dem Browser zu speichern"
   },
   "clipGone": {
     "message": "Diese Auswahl ist nicht mehr da. Markiere den Text erneut und klicke ihn mit der rechten Maustaste an."
   },
   "clipTooLong": {
-    "message": "Die Auswahl ist zu lang für eine Notiz."
+    "message": "Die Auswahl ist zu lang für eine Notiz"
   },
   "clipNoteFull": {
     "message": "Diese Notiz ist voll. Speichere die Auswahl als neue Notiz."
@@ -3842,7 +3842,7 @@
     "message": "Diese Kopie behalten"
   },
   "quarantineDelete": {
-    "message": "Löschen"
+    "message": "In den Papierkorb"
   },
   "quarantineChanged": {
     "message": "Diese Kopie hat sich geändert. Prüfe sie erneut, bevor du sie behältst."
@@ -3851,7 +3851,7 @@
     "message": "Kopie behalten"
   },
   "quarantineDeleted": {
-    "message": "Kopie gelöscht"
+    "message": "Kopie in den Papierkorb verschoben"
   },
   "quarantineReviewInApp": {
     "message": "In Passyble prüfen"
@@ -3860,7 +3860,7 @@
     "message": "Prüfen"
   },
   "quarantineGone": {
-    "message": "Diese Kopie wartet nicht mehr auf eine Prüfung."
+    "message": "Diese Kopie wartet nicht mehr auf eine Prüfung"
   },
   "httpAuthHeading": {
     "message": "Bei dieser Website anmelden"
@@ -4214,7 +4214,7 @@
     "message": "Dieser Schlüssel ist mit einer Passphrase geschützt. Gib sie ein, um ihn zu importieren."
   },
   "typedSshWrongPassphrase": {
-    "message": "Diese Passphrase öffnet den Schlüssel nicht."
+    "message": "Diese Passphrase öffnet den Schlüssel nicht"
   },
   "typedSshInvalid": {
     "message": "Passyble kann diesen SSH-Schlüssel nicht lesen. Füge den ganzen privaten Schlüssel ein, von der BEGIN-Zeile bis zur END-Zeile."
@@ -4274,7 +4274,7 @@
     }
   },
   "typedCopiedClears": {
-    "message": "$FIELD$ kopiert (wird nach 45 s gelöscht)",
+    "message": "$FIELD$ kopiert, wird in 45 s gelöscht",
     "placeholders": {
       "field": {
         "content": "$1",
@@ -4286,10 +4286,10 @@
     "message": "Bearbeite diesen Eintrag in der Passyble-App."
   },
   "typedDelete": {
-    "message": "Eintrag löschen"
+    "message": "In den Papierkorb"
   },
   "typedDeleteConfirm": {
-    "message": "$TITLE$ löschen? Das lässt sich hier nicht rückgängig machen.",
+    "message": "„$TITLE$“ in den Papierkorb verschieben? Das lässt sich hier nicht rückgängig machen.",
     "placeholders": {
       "title": {
         "content": "$1",
@@ -4298,7 +4298,7 @@
     }
   },
   "typedTitleNeeded": {
-    "message": "Gib einen Titel ein."
+    "message": "Gib einen Titel ein"
   },
   "typedAttachments_one": {
     "message": "$COUNT$ Datei angehängt",
@@ -4406,13 +4406,13 @@
     "message": "Die Datei konnte nicht gelesen werden. Versuche es erneut."
   },
   "typedFilesNone": {
-    "message": "Dieser Eintrag hat keine Dateien."
+    "message": "Dieser Eintrag hat keine Dateien"
   },
   "typedFilesBrowserNote": {
     "message": "Dateien lassen sich in der Passyble-App herunterladen. Der Tresor in diesem Browser zeigt nur die Anzahl."
   },
   "typedFilesOldApp": {
-    "message": "Aktualisiere die Passyble-App, um Dateien von hier zu öffnen."
+    "message": "Aktualisiere die Passyble-App, um Dateien von hier zu öffnen"
   },
   "accountApproveOlder": {
     "message": "Von einer älteren Passyble-Version bestätigt. Aktualisiere sie für Quantenschutz."

@@ -121,7 +121,7 @@ test('confirm: changed keys are a loud warning; left out and refused confirmatio
   carol.querySelector('button').click();
   await flush();
   assert.deepEqual(sent('teams.confirm').at(-1), { type: 'teams.confirm', org: 'org-team', account: 'acc-carol', fingerprint: 'CCCC-1111' });
-  assert.equal($('snack').textContent, 'Compare the fingerprint with carol@example.com to give access.');
+  assert.equal($('snack').textContent, 'Compare the fingerprint with carol@example.com to give access');
 
   answer = { ok: false, error: { code: 'fingerprint_mismatch', message: 'the fingerprint changed' } };
   bob.querySelector('button').click();

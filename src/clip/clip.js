@@ -4,7 +4,7 @@
 import { ext } from '../shared/api.js';
 import { applyI18n, t } from '../shared/i18n.js';
 import { fillWordmark, hydrateIcons, icon } from '../shared/svg-icon.js';
-import { friendlyError } from '../shared/messages.js';
+import { friendlyError, titleAndText } from '../shared/messages.js';
 import { MAX_NOTE_CHARS, charCount, clipText, titleMatches } from '../shared/note-clip.js';
 
 export const CLOSE_AFTER_MS = 1600;
@@ -53,7 +53,10 @@ function say(text, error = false) {
 }
 
 function fail(text) {
-  $('error-text').textContent = text;
+  const about = titleAndText(text);
+  $('error-title').textContent = about.title;
+  $('error-text').textContent = about.text;
+  $('error-text').hidden = !about.text;
   show('error');
   $('error-close').focus();
 }

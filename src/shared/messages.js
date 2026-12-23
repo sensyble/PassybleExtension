@@ -8,6 +8,10 @@ const NO_DETAIL_RE = /^(?:internal|no response|undefined|null|\[object \w+\])$/i
 // The desktop app's English answers to requests this extension doesn't send: not the core's translated sentence.
 const AGENT_ENGLISH_RE = /^(?:unknown (?:service|kind|method)\b|no alias requested|not a web page)/i;
 
+// The end of a sentence in Latin, CJK and Devanagari text; "1.2" and "github.com" have none.
+const FIRST_SENTENCE_RE = /^([\s\S]*?(?:[.!?…।](?=\s)|[。！？]))\s*(\S[\s\S]*)$/;
+const ENDS_RE = /[.!?…。！？।:]$/;
+
 export const MSG = Object.freeze({
   agentUnavailable: t('errAgentUnavailable'),
   timeout: t('errTimeout'),
@@ -105,11 +109,24 @@ function cleanMessage(text) {
   return String(text || '').split(/\r?\n/)[0].replace(/^(?:[A-Z]\w*)?Error:\s*/, '').trim();
 }
 
+/** An answer of the desktop app or a label in the form of our own messages: one sentence has no full stop, two have both. */
 function sentence(text) {
   if (!text || NO_DETAIL_RE.test(text)) return '';
   const s = text.charAt(0).toUpperCase() + text.slice(1);
-  // Sentence-final punctuation of Latin, CJK and Devanagari text.
-  return /[.!?…。！？।]$/.test(s) ? s : `${s}.`;
+  return FIRST_SENTENCE_RE.test(s) ? withStop(s) : s.replace(/[.。।]$/, '');
+}
+
+/** For a message that stands before or after another sentence ("Couldn't save. ..."). */
+export function withStop(text) {
+  const s = String(text || '');
+  if (!s || ENDS_RE.test(s)) return s;
+  return `${s}${/[\u3040-\u30ff\u4e00-\u9fff]$/.test(s) ? '。' : /[\u0900-\u097f]$/.test(s) ? '।' : '.'}`;
+}
+
+/** A message on a card of its own: its first sentence is the title, the rest the text under it. */
+export function titleAndText(message) {
+  const m = FIRST_SENTENCE_RE.exec(String(message || ''));
+  return m ? { title: m[1].replace(/[.。।]$/, ''), text: m[2] } : { title: String(message || ''), text: '' };
 }
 
 function ownText(err, code) {

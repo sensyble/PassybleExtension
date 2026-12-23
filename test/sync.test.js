@@ -23,13 +23,13 @@ test('syncOutcome: synced, one or several vaults that did not sync, none set up 
   assert.deepEqual(syncOutcome({ result: { synced: 1, failed: [{ vault: 'Family', reason: REASON }] } }),
     { text: "Family didn't sync: Couldn't reach the server", kind: 'failed' });
   assert.equal(syncOutcome({ result: { failed: [{ vault: 'Family', reason: REASON }, { vault: 'Work', reason: 'Locked' }] } }).text,
-    "2 vaults didn't sync. Family: Couldn't reach the server");
+    "2 vaults didn't sync. Family: Couldn't reach the server.");
   assert.equal(syncOutcome({ result: { failed: [{ vault: '', reason: REASON }] } }).text, "Couldn't sync: Couldn't reach the server");
   assert.match(syncOutcome({ result: { failed: [{ vault: 'Family', reason: '' }] } }).text, /^Family didn't sync: \S/, 'a generic reason');
   assert.deepEqual(syncOutcome({ result: { synced: 0, failed: [], no_sync: true } }),
     { text: 'No vault syncs yet. Set it up in the Passyble app.', kind: 'none' });
   assert.deepEqual(syncOutcome({ result: { synced: 0, failed: [], no_sync: true, browser: true } }),
-    { text: 'No vault syncs yet: this vault is only in this browser.', kind: 'none' });
+    { text: 'No vault syncs yet: this vault is only in this browser', kind: 'none' });
   assert.deepEqual(syncOutcome({ error: { code: 'not_supported', reason: 'needs_update', message: 'unknown method' } }),
     { text: 'Update the Passyble app to sync from here', kind: 'update' });
   assert.equal(syncOutcome({ error: { code: 'not_supported', message: 'unknown method sync.now' } }).kind, 'update');

@@ -36,19 +36,19 @@
     "message": "Sinkronkan brankas Anda sekarang"
   },
   "cmdUseToolbar": {
-    "message": "Untuk melanjutkan, klik Passyble di bilah alat browser."
+    "message": "Untuk melanjutkan, klik Passyble di bilah alat browser"
   },
   "cmdGeneratedCopied": {
-    "message": "Kata sandi kuat disalin (dihapus dalam 45 dtk)"
+    "message": "Kata sandi kuat disalin, dihapus dalam 45 dtk"
   },
   "cmdGeneratedCopiedByApp": {
-    "message": "Kata sandi kuat disalin oleh Passyble (dihapus dalam 45 dtk)"
+    "message": "Kata sandi kuat disalin oleh Passyble, dihapus dalam 45 dtk"
   },
   "cmdGenerateCopyFailed": {
     "message": "Tidak dapat menyalin kata sandi. Coba lagi."
   },
   "cmdLocked": {
-    "message": "Passyble terkunci."
+    "message": "Passyble terkunci"
   },
   "syncNow": {
     "message": "Sinkronkan sekarang"
@@ -139,7 +139,7 @@
     "message": "Belum ada brankas yang disinkronkan. Siapkan di aplikasi Passyble."
   },
   "syncNoneBrowser": {
-    "message": "Belum ada brankas yang disinkronkan: brankas ini hanya ada di browser ini."
+    "message": "Belum ada brankas yang disinkronkan: brankas ini hanya ada di browser ini"
   },
   "commonCancel": {
     "message": "Batal"
@@ -166,7 +166,7 @@
     "message": "Kata sandi"
   },
   "commonNoUsername": {
-    "message": "(tanpa nama pengguna)"
+    "message": "Tanpa nama pengguna"
   },
   "commonPasskey": {
     "message": "Kunci sandi"
@@ -196,7 +196,7 @@
     "message": "Konfirmasi dengan Windows Hello…"
   },
   "commonNoLoginForm": {
-    "message": "Formulir masuk tidak ditemukan di halaman ini."
+    "message": "Formulir masuk tidak ditemukan di halaman ini"
   },
   "commonIdentity": {
     "message": "Identitas"
@@ -208,7 +208,7 @@
     "message": "Dibuat oleh Sensyble"
   },
   "errAgentUnavailable": {
-    "message": "Passyble tidak berjalan."
+    "message": "Passyble tidak berjalan"
   },
   "errTimeout": {
     "message": "Passyble tidak menjawab. Periksa jendela Passyble yang terbuka."
@@ -226,28 +226,28 @@
     "message": "Passyble terkunci. Buka kunci untuk melanjutkan."
   },
   "errUrlMismatch": {
-    "message": "Info masuk itu disimpan untuk situs yang berbeda."
+    "message": "Info masuk itu disimpan untuk situs yang berbeda"
   },
   "errCancelled": {
-    "message": "Dibatalkan."
+    "message": "Dibatalkan"
   },
   "errNotFound": {
-    "message": "Belum ada yang tersimpan untuk situs ini."
+    "message": "Belum ada yang tersimpan untuk situs ini"
   },
   "errNotSupported": {
     "message": "Ini memerlukan aplikasi Passyble yang lebih baru. Perbarui Passyble, lalu coba lagi."
   },
   "errBadServerInput": {
-    "message": "Itu bukan alamat server atau tautan pass+server://."
+    "message": "Itu bukan alamat server atau tautan pass+server://"
   },
   "errAddressNeedsUpdate": {
-    "message": "Perbarui aplikasi desktop Passyble untuk menambahkan server dengan alamat, atau tempel tautan pass+server:// sebagai gantinya."
+    "message": "Perbarui aplikasi desktop Passyble untuk menambahkan server dengan alamat, atau tempel tautan pass+server:// sebagai gantinya"
   },
   "errStartFailed": {
-    "message": "Buka Passyble dari menu Start."
+    "message": "Buka Passyble dari menu Start"
   },
   "errEditNeedsUpdate": {
-    "message": "Perbarui Passyble untuk mengedit info masuk di sini."
+    "message": "Perbarui Passyble untuk mengedit info masuk di sini"
   },
   "errRateLimited": {
     "message": "Terlalu banyak perubahan. Tunggu sebentar."
@@ -259,7 +259,7 @@
     "message": "Terlalu banyak percobaan. Tunggu semenit, lalu coba lagi."
   },
   "errUnlockNeedsUpdate": {
-    "message": "Perbarui aplikasi desktop Passyble untuk membuka kunci di sini, atau buka kunci di Passyble."
+    "message": "Perbarui aplikasi desktop Passyble untuk membuka kunci di sini, atau buka kunci di Passyble"
   },
   "errUnlockFailed": {
     "message": "Passyble tidak dapat membuka kunci. Coba lagi, atau buka kunci di aplikasi Passyble."
@@ -268,22 +268,22 @@
     "message": "Aplikasi Passyble ini tidak dapat membuat alias email. Pilih opsi lain."
   },
   "errFormsOff": {
-    "message": "Aktifkan “Tawarkan kartu dan alamat” di Pengaturan."
+    "message": "Aktifkan “Tawarkan kartu dan alamat” di Pengaturan"
   },
   "errWebPagesOnly": {
-    "message": "Passyble hanya berfungsi di halaman web biasa."
+    "message": "Passyble hanya berfungsi di halaman web biasa"
   },
   "errPickInPopup": {
-    "message": "Pilih info masuk di popup Passyble terlebih dahulu."
+    "message": "Pilih info masuk di popup Passyble terlebih dahulu"
   },
   "errNothingToSave": {
     "message": "Permintaan simpan ini sudah kedaluwarsa. Masuk lagi untuk menyimpan info masuk."
   },
   "errNothingToUndo": {
-    "message": "Tidak ada lagi yang bisa diurungkan."
+    "message": "Tidak ada lagi yang bisa diurungkan"
   },
   "errGenerateNotSetUp": {
-    "message": "Siapkan ini dulu di aplikasi desktop Passyble: buka Passyble → Pengaturan."
+    "message": "Siapkan ini dulu di aplikasi desktop Passyble: buka Passyble → Pengaturan"
   },
   "errAliasRateLimited": {
     "message": "Terlalu banyak alias baru. Tunggu sebentar."
@@ -364,7 +364,7 @@
     "message": "Menghubungkan ke Passyble. Ini bisa memakan waktu beberapa detik."
   },
   "popupStatusLocked": {
-    "message": "Terkunci. Klik untuk membuka kunci"
+    "message": "Terkunci. Klik untuk membuka kunci."
   },
   "popupLockedTitle": {
     "message": "Passyble terkunci"
@@ -376,16 +376,16 @@
     "message": "Buka kunci"
   },
   "popupUseHello": {
-    "message": "Gunakan Windows Hello"
+    "message": "Buka kunci dengan Windows Hello"
   },
   "popupHelloOrPassword": {
-    "message": "Konfirmasi dengan Windows Hello, atau ketik kata sandi utama Anda."
+    "message": "Konfirmasi dengan Windows Hello, atau ketik kata sandi utama Anda"
   },
   "popupHelloHidden": {
     "message": "Windows Hello tidak terlihat? Lihat di belakang jendela ini, atau ketik kata sandi utama Anda."
   },
   "popupUnlockEmpty": {
-    "message": "Masukkan kata sandi utama Anda."
+    "message": "Masukkan kata sandi utama Anda"
   },
   "popupUnlocking": {
     "message": "Membuka kunci…"
@@ -394,7 +394,7 @@
     "message": "Menunggu jendela Passyble…"
   },
   "popupWindowOrPassword": {
-    "message": "Buka kunci di jendela Passyble, atau ketik kata sandi utama Anda di sini."
+    "message": "Buka kunci di jendela Passyble, atau ketik kata sandi utama Anda di sini"
   },
   "popupOfflineTitle": {
     "message": "Passyble tidak berjalan"
@@ -409,7 +409,7 @@
     "message": "Menjalankan Passyble…"
   },
   "popupStartWait": {
-    "message": "Ini dapat memakan waktu beberapa detik."
+    "message": "Ini dapat memakan waktu beberapa detik"
   },
   "popupRetry": {
     "message": "Coba lagi"
@@ -502,22 +502,22 @@
     "message": "Info masuk di brankas Anda"
   },
   "popupCardsAndAddresses": {
-    "message": "Kartu dan alamat"
+    "message": "Kartu dan identitas"
   },
   "popupNothingHere": {
     "message": "Tidak ada yang dapat diisi di sini"
   },
   "popupNoSiteMatches": {
-    "message": "Tidak ada yang cocok di situs ini."
+    "message": "Tidak ada yang cocok di situs ini"
   },
   "popupNoSiteLogins": {
-    "message": "Belum ada info masuk untuk situs ini."
+    "message": "Belum ada info masuk untuk situs ini"
   },
   "popupNoOtherMatches": {
-    "message": "Tidak ada info masuk lain yang cocok."
+    "message": "Tidak ada info masuk lain yang cocok"
   },
   "popupSearchNeedsUpdate": {
-    "message": "Perbarui aplikasi desktop Passyble untuk mencari di seluruh brankas Anda."
+    "message": "Perbarui aplikasi desktop Passyble untuk mencari di seluruh brankas Anda"
   },
   "popupLookUp": {
     "message": "Cari $SITE$",
@@ -541,7 +541,7 @@
     "message": "Mencari…"
   },
   "popupNothingForSite": {
-    "message": "Tidak ada yang tersimpan untuk situs itu."
+    "message": "Tidak ada yang tersimpan untuk situs itu"
   },
   "popupSearchKeywordsCard": {
     "message": "kartu"
@@ -550,7 +550,7 @@
     "message": "alamat identitas"
   },
   "popupUntitled": {
-    "message": "(tanpa judul)"
+    "message": "Tanpa judul"
   },
   "popupUntitledLogin": {
     "message": "info masuk"
@@ -610,7 +610,7 @@
     }
   },
   "popupConfirmFill": {
-    "message": "Konfirmasi di aplikasi Passyble untuk mengisi."
+    "message": "Konfirmasi di aplikasi Passyble untuk mengisi"
   },
   "popupOtpCode": {
     "message": "Kode 2FA"
@@ -628,7 +628,7 @@
     "message": "Buka kunci untuk menyalin kode 2FA"
   },
   "popupOtpLockedLabel": {
-    "message": "Kode 2FA, terkunci. Klik untuk membuka kunci dan menyalin"
+    "message": "Kode 2FA, terkunci. Klik untuk membuka kunci dan menyalin."
   },
   "popupCopyFailed": {
     "message": "Tidak dapat menyalin"
@@ -640,31 +640,31 @@
     "message": "Kata sandi disalin"
   },
   "popupCopiedPasswordClears": {
-    "message": "Kata sandi disalin (dihapus dalam 45 dtk)"
+    "message": "Kata sandi disalin, dihapus dalam 45 dtk"
   },
   "popupCopiedOtp": {
     "message": "Kode 2FA disalin"
   },
   "popupCopiedOtpClears": {
-    "message": "Kode 2FA disalin (dihapus dalam 45 dtk)"
+    "message": "Kode 2FA disalin, dihapus dalam 45 dtk"
   },
   "popupCopiedExpiry": {
     "message": "Tanggal kedaluwarsa disalin"
   },
   "popupCopiedExpiryClears": {
-    "message": "Tanggal kedaluwarsa disalin (dihapus dalam 45 dtk)"
+    "message": "Tanggal kedaluwarsa disalin, dihapus dalam 45 dtk"
   },
   "popupCopiedCardNumber": {
     "message": "Nomor kartu disalin"
   },
   "popupCopiedCardNumberClears": {
-    "message": "Nomor kartu disalin (dihapus dalam 45 dtk)"
+    "message": "Nomor kartu disalin, dihapus dalam 45 dtk"
   },
   "popupCopiedSecurityCode": {
     "message": "Kode keamanan disalin"
   },
   "popupCopiedSecurityCodeClears": {
-    "message": "Kode keamanan disalin (dihapus dalam 45 dtk)"
+    "message": "Kode keamanan disalin, dihapus dalam 45 dtk"
   },
   "popupCopiedName": {
     "message": "Nama disalin"
@@ -679,10 +679,10 @@
     "message": "Alamat disalin"
   },
   "popupCopiedByAppPassword": {
-    "message": "Kata sandi disalin oleh Passyble (dihapus dalam 45 dtk)"
+    "message": "Kata sandi disalin oleh Passyble, dihapus dalam 45 dtk"
   },
   "popupCopiedByAppOtp": {
-    "message": "Kode 2FA disalin oleh Passyble (dihapus dalam 45 dtk)"
+    "message": "Kode 2FA disalin oleh Passyble, dihapus dalam 45 dtk"
   },
   "popupNotCopiedUsername": {
     "message": "Nama pengguna tidak disalin"
@@ -700,7 +700,7 @@
     "message": "Kode keamanan tidak disalin"
   },
   "popupCopyNeedsUpdate": {
-    "message": "Perbarui aplikasi desktop Passyble untuk menyalin dari hasil pencarian."
+    "message": "Perbarui aplikasi desktop Passyble untuk menyalin dari hasil pencarian"
   },
   "popupCopyCardNumber": {
     "message": "Salin nomor kartu"
@@ -721,13 +721,13 @@
     "message": "Salin kode keamanan"
   },
   "popupCardNoNumber": {
-    "message": "Kartu ini tidak memiliki nomor kartu."
+    "message": "Kartu ini tidak memiliki nomor kartu"
   },
   "popupCardNoSecurityCode": {
-    "message": "Kartu ini tidak memiliki kode keamanan."
+    "message": "Kartu ini tidak memiliki kode keamanan"
   },
   "popupCardsNeedUpdate": {
-    "message": "Perbarui aplikasi desktop Passyble untuk menyalin detail kartu."
+    "message": "Perbarui aplikasi desktop Passyble untuk menyalin detail kartu"
   },
   "popupCopyName": {
     "message": "Salin nama"
@@ -760,19 +760,19 @@
     }
   },
   "popupNoNameSaved": {
-    "message": "Tidak ada nama tersimpan."
+    "message": "Tidak ada nama tersimpan"
   },
   "popupNoEmailSaved": {
-    "message": "Tidak ada email tersimpan."
+    "message": "Tidak ada email tersimpan"
   },
   "popupNoPhoneSaved": {
-    "message": "Tidak ada telepon tersimpan."
+    "message": "Tidak ada telepon tersimpan"
   },
   "popupNoAddressSaved": {
-    "message": "Tidak ada alamat tersimpan."
+    "message": "Tidak ada alamat tersimpan"
   },
   "popupDeleted": {
-    "message": "$NAME$ dihapus",
+    "message": "“$NAME$” dipindahkan ke Sampah",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -861,7 +861,7 @@
     "message": "Tindakan info masuk"
   },
   "editorDelete": {
-    "message": "Hapus info masuk"
+    "message": "Pindahkan ke Sampah"
   },
   "editorSaved": {
     "message": "Tersimpan"
@@ -918,13 +918,13 @@
     "message": "Tambahkan"
   },
   "editorNoQr": {
-    "message": "Tidak ada kode QR 2FA di halaman ini."
+    "message": "Tidak ada kode QR 2FA di halaman ini"
   },
   "editorCantReadPage": {
-    "message": "Passyble tidak dapat membaca halaman ini."
+    "message": "Passyble tidak dapat membaca halaman ini"
   },
   "editorOpenQrPageFirst": {
-    "message": "Buka dulu halaman yang berisi kode QR."
+    "message": "Buka dulu halaman yang berisi kode QR"
   },
   "editorTotpInvalid": {
     "message": "Kunci rahasia 2FA itu tidak valid. Periksa lalu coba lagi."
@@ -1008,7 +1008,7 @@
     "message": "Perangkat"
   },
   "serverDeviceUnnamed": {
-    "message": "(tanpa nama)"
+    "message": "Tanpa nama"
   },
   "serverRowCertificate": {
     "message": "Sertifikat"
@@ -1057,34 +1057,34 @@
     "message": "Tautan ini rusak. Salin lagi seluruh tautan dan tempel di sini."
   },
   "pairAddressEmpty": {
-    "message": "Masukkan alamat Passyble Server Anda, seperti pass.example.com."
+    "message": "Masukkan alamat Passyble Server Anda, seperti pass.example.com"
   },
   "pairAddressTooLong": {
-    "message": "Itu terlalu panjang untuk menjadi alamat server."
+    "message": "Itu terlalu panjang untuk menjadi alamat server"
   },
   "pairAddressSpaces": {
     "message": "Alamat server tidak mengandung spasi. Tempel alamatnya saja, seperti pass.example.com."
   },
   "pairAddressScheme": {
-    "message": "Alamat server diawali dengan https:// (atau tanpa awalan), seperti https://pass.example.com."
+    "message": "Alamat server diawali dengan https:// (atau tanpa awalan), seperti https://pass.example.com"
   },
   "pairAddressCredentials": {
-    "message": "Alamat server tidak boleh berisi nama pengguna atau kata sandi."
+    "message": "Alamat server tidak boleh berisi nama pengguna atau kata sandi"
   },
   "pairAddressEmail": {
     "message": "Itu terlihat seperti alamat email. Tempel alamat server (seperti pass.example.com) sebagai gantinya."
   },
   "pairAddressQuery": {
-    "message": "Tempel alamat servernya saja, misalnya pass.example.com, tanpa bagian lain dari alamat web."
+    "message": "Tempel alamat servernya saja, misalnya pass.example.com, tanpa bagian lain dari alamat web"
   },
   "pairAddressInvalid": {
     "message": "Itu bukan alamat server yang valid. Gunakan yang seperti pass.example.com atau https://pass.example.com:8443."
   },
   "pairInputEmpty": {
-    "message": "Tempel alamat Passyble Server Anda atau tautan pass+server://."
+    "message": "Tempel alamat Passyble Server Anda atau tautan pass+server://"
   },
   "pairLinkEmpty": {
-    "message": "Tempel tautan pemasangan terlebih dahulu."
+    "message": "Tempel tautan pemasangan terlebih dahulu"
   },
   "pairLinkTooLong": {
     "message": "Ini terlalu panjang untuk tautan Passyble Server. Salin tautannya saja, lalu coba lagi."
@@ -1135,7 +1135,7 @@
     "message": "Situs tanpa permintaan simpan"
   },
   "optionsNeverSaveEmpty": {
-    "message": "Belum ada situs. Pilih \"Jangan untuk situs ini\" saat Passyble menawarkan untuk menyimpan login."
+    "message": "Belum ada situs. Pilih “Jangan untuk situs ini” saat Passyble menawarkan untuk menyimpan login."
   },
   "optionsRemove": {
     "message": "Hapus"
@@ -1237,7 +1237,7 @@
     "message": "Klik Ubah, lalu tekan tombol baru. Esc membatalkan, Backspace menghapus pintasan."
   },
   "optionsShortcutNeedsModifier": {
-    "message": "Tahan Ctrl atau Alt (di Mac: Command, Option, atau Control) lalu tekan huruf, angka, atau tombol fungsi."
+    "message": "Tahan Ctrl atau Alt (di Mac: Command, Option, atau Control) lalu tekan huruf, angka, atau tombol fungsi"
   },
   "optionsShortcutBadKey": {
     "message": "Tombol itu tidak dapat dipakai untuk pintasan. Gunakan huruf, angka, atau tombol fungsi."
@@ -1370,13 +1370,13 @@
     "message": "Memuat…"
   },
   "menuNoLogins": {
-    "message": "Tidak ada info masuk untuk situs ini."
+    "message": "Tidak ada info masuk untuk situs ini"
   },
   "menuNoMatches": {
-    "message": "Tidak ada info masuk yang cocok."
+    "message": "Tidak ada info masuk yang cocok"
   },
   "menuLocked": {
-    "message": "Passyble terkunci."
+    "message": "Passyble terkunci"
   },
   "menuUnlock": {
     "message": "Buka kunci Passyble"
@@ -1388,7 +1388,7 @@
     "message": "Masukkan kata sandi utama"
   },
   "menuUnlockToFill": {
-    "message": "Buka kunci Passyble untuk mengisi $NAME$.",
+    "message": "Buka kunci Passyble untuk mengisi $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1397,7 +1397,7 @@
     }
   },
   "menuUnlockToFillOtp": {
-    "message": "Buka kunci Passyble untuk mengisi kode 2FA $NAME$.",
+    "message": "Buka kunci Passyble untuk mengisi kode 2FA $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -1406,13 +1406,13 @@
     }
   },
   "menuUnlockToSee": {
-    "message": "Buka kunci Passyble untuk melihat info masuk Anda."
+    "message": "Buka kunci Passyble untuk melihat info masuk Anda"
   },
   "menuUnlockingInApp": {
-    "message": "Buka kunci di aplikasi Passyble…"
+    "message": "Buka kunci di aplikasi Passyble"
   },
   "menuHelloCancelled": {
-    "message": "Windows Hello dibatalkan."
+    "message": "Windows Hello dibatalkan"
   },
   "menuUsePassword": {
     "message": "Gunakan kata sandi utama saja"
@@ -1448,13 +1448,13 @@
     "message": "Passyble · Alamat · terkunci"
   },
   "menuNoCards": {
-    "message": "Tidak ada kartu di Passyble."
+    "message": "Tidak ada kartu di Passyble"
   },
   "menuNoAddresses": {
-    "message": "Tidak ada alamat di Passyble."
+    "message": "Tidak ada alamat di Passyble"
   },
   "menuNoOtp": {
-    "message": "Tidak ada kode 2FA untuk situs ini."
+    "message": "Tidak ada kode 2FA untuk situs ini"
   },
   "menuFillOtp": {
     "message": "Isi kode 2FA"
@@ -1590,10 +1590,10 @@
     "message": "Passyble tidak dapat menjawab di sini"
   },
   "passkeyNeedsVerification": {
-    "message": "Situs ini memerlukan Windows Hello, yang tidak dapat digunakan Passyble saat ini."
+    "message": "Situs ini memerlukan Windows Hello, yang tidak dapat digunakan Passyble saat ini"
   },
   "menuUnlockToSignIn": {
-    "message": "Buka kunci Passyble untuk masuk sebagai $ACCOUNT$.",
+    "message": "Buka kunci Passyble untuk masuk sebagai $ACCOUNT$",
     "placeholders": {
       "account": {
         "content": "$1",
@@ -1692,10 +1692,10 @@
     "message": "Selesai"
   },
   "genNoteNoSymbols": {
-    "message": "Situs ini tidak menerima karakter khusus."
+    "message": "Situs ini tidak menerima karakter khusus"
   },
   "genNoteMaxLength_other": {
-    "message": "Situs ini menerima paling banyak $COUNT$ karakter.",
+    "message": "Situs ini menerima paling banyak $COUNT$ karakter",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1704,7 +1704,7 @@
     }
   },
   "genNoteMinLength_other": {
-    "message": "Situs ini membutuhkan minimal $COUNT$ karakter.",
+    "message": "Situs ini membutuhkan minimal $COUNT$ karakter",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1713,10 +1713,10 @@
     }
   },
   "genNotePassphraseTooLong": {
-    "message": "Frasa sandi tidak muat dalam batas panjang situs ini, jadi yang dibuat adalah kata sandi."
+    "message": "Frasa sandi tidak muat dalam batas panjang situs ini, jadi yang dibuat adalah kata sandi"
   },
   "genNoteLettersDigits": {
-    "message": "Tanpa jenis karakter yang aktif, huruf dan angka akan digunakan."
+    "message": "Tanpa jenis karakter yang aktif, huruf dan angka akan digunakan"
   },
   "menuPasswordStrength_other": {
     "message": "$STRENGTH$ · $COUNT$ karakter",
@@ -1732,10 +1732,10 @@
     }
   },
   "menuNotRunningGenerate": {
-    "message": "Jalankan Passyble sebelum mengirim agar tersimpan."
+    "message": "Jalankan Passyble sebelum mengirim agar tersimpan"
   },
   "menuFormsNeedUpdate": {
-    "message": "Perbarui Passyble untuk mengisi kartu dan alamat."
+    "message": "Perbarui Passyble untuk mengisi kartu dan alamat"
   },
   "menuFormChanged": {
     "message": "Formulir berubah. Pilih lagi."
@@ -1753,7 +1753,7 @@
     "message": "Lemah"
   },
   "noticeNoOtp": {
-    "message": "Tidak ada kode 2FA yang tersimpan untuk situs ini."
+    "message": "Tidak ada kode 2FA yang tersimpan untuk situs ini"
   },
   "toastOtpTitle": {
     "message": "Kode 2FA · $NAME$",
@@ -1774,7 +1774,7 @@
     "message": "Disalin"
   },
   "toastCopyFailed": {
-    "message": "Gagal menyalin"
+    "message": "Tidak dapat menyalin"
   },
   "toastShowDesktop": {
     "message": "Tampilkan di desktop"
@@ -1783,7 +1783,7 @@
     "message": "Tampilkan di desktop (di aplikasi Passyble)"
   },
   "toastShownDesktop": {
-    "message": "Ditampilkan di aplikasi desktop Passyble."
+    "message": "Ditampilkan di aplikasi desktop Passyble"
   },
   "toastSecondsLeft_other": {
     "message": "Sisa $COUNT$ dtk",
@@ -1822,16 +1822,16 @@
     "message": "Diperbarui di Passyble"
   },
   "toastDraftChangeDetail": {
-    "message": "Disimpan sebagai info masuk terpisah sampai Anda mengirim perubahan."
+    "message": "Disimpan sebagai info masuk terpisah sampai Anda mengirim perubahan"
   },
   "toastDraftRemoved": {
-    "message": "Dihapus dari Passyble."
+    "message": "Dihapus dari Passyble"
   },
   "toastAutoUpdated": {
     "message": "Kata sandi diperbarui di Passyble"
   },
   "toastAutoRestored": {
-    "message": "Kata sandi sebelumnya dipulihkan."
+    "message": "Kata sandi sebelumnya dipulihkan"
   },
   "bannerSave": {
     "message": "Simpan info masuk ke Passyble?"
@@ -1877,16 +1877,16 @@
     "message": "Menyimpan…"
   },
   "bannerSaved": {
-    "message": "Disimpan di Passyble."
+    "message": "Disimpan di Passyble"
   },
   "bannerPasswordUpdated": {
-    "message": "Kata sandi diperbarui."
+    "message": "Kata sandi diperbarui"
   },
   "bannerUsernameUpdated": {
-    "message": "Nama pengguna diperbarui."
+    "message": "Nama pengguna diperbarui"
   },
   "bannerAlreadySaved": {
-    "message": "Sudah disimpan."
+    "message": "Sudah disimpan"
   },
   "bannerSaveFailed": {
     "message": "Tidak dapat menyimpan. $ERROR$",
@@ -1898,7 +1898,7 @@
     }
   },
   "bannerNeverDone": {
-    "message": "Tidak akan bertanya lagi di situs ini."
+    "message": "Tidak akan bertanya lagi di situs ini"
   },
   "bannerNeverFailed": {
     "message": "Tidak dapat menyimpan itu. $ERROR$",
@@ -1913,25 +1913,25 @@
     "message": "Kartu"
   },
   "cardsBadge": {
-    "message": "KARTU"
+    "message": "Kartu"
   },
   "browserAutofillOff": {
-    "message": "Isi otomatis browser dimatikan."
+    "message": "Isi otomatis browser dimatikan"
   },
   "browserAutofillBack": {
-    "message": "Isi otomatis browser aktif kembali."
+    "message": "Isi otomatis browser aktif kembali"
   },
   "issueListLabel": {
     "message": "Pemeriksaan kata sandi"
   },
   "issueCommon": {
-    "message": "Ini salah satu kata sandi yang paling umum."
+    "message": "Ini salah satu kata sandi yang paling umum"
   },
   "issueWeak": {
-    "message": "Kata sandi ini mudah ditebak."
+    "message": "Kata sandi ini mudah ditebak"
   },
   "issueReused_other": {
-    "message": "Anda memakai kata sandi ini untuk $COUNT$ info masuk lain.",
+    "message": "Anda memakai kata sandi ini untuk $COUNT$ info masuk lain",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1940,16 +1940,16 @@
     }
   },
   "issueUsedBefore": {
-    "message": "Anda pernah memakai kata sandi ini untuk info masuk ini."
+    "message": "Anda pernah memakai kata sandi ini untuk info masuk ini"
   },
   "issueContainsUsername": {
-    "message": "Kata sandi ini berisi nama pengguna Anda."
+    "message": "Kata sandi ini berisi nama pengguna Anda"
   },
   "issueContainsSite": {
-    "message": "Kata sandi ini berisi nama situs."
+    "message": "Kata sandi ini berisi nama situs"
   },
   "issueShort": {
-    "message": "Pendek: gunakan minimal $MIN$ karakter.",
+    "message": "Pendek: gunakan minimal $MIN$ karakter",
     "placeholders": {
       "min": {
         "content": "$1",
@@ -1964,16 +1964,16 @@
     "message": "Kuat"
   },
   "errNoVault": {
-    "message": "Belum ada brankas di browser ini."
+    "message": "Belum ada brankas di browser ini"
   },
   "errVerificationRequired": {
-    "message": "Konfirmasi bahwa ini Anda dengan kata sandi utama, lalu coba lagi."
+    "message": "Konfirmasi bahwa ini Anda dengan kata sandi utama, lalu coba lagi"
   },
   "errPasskeysNeedApp": {
-    "message": "Untuk saat ini, kunci sandi memerlukan aplikasi Passyble."
+    "message": "Untuk saat ini, kunci sandi memerlukan aplikasi Passyble"
   },
   "errBackupFirst": {
-    "message": "Unduh salinan terlebih dahulu."
+    "message": "Unduh salinan terlebih dahulu"
   },
   "popupUseBrowserVault": {
     "message": "Simpan brankas di browser ini"
@@ -1994,7 +1994,7 @@
     "message": "Tutup"
   },
   "popupStatusLockedBrowser": {
-    "message": "Terkunci (brankas di browser ini). Klik untuk membuka kunci"
+    "message": "Terkunci (brankas di browser ini). Klik untuk membuka kunci."
   },
   "popupVerifyTitle": {
     "message": "Konfirmasi bahwa ini Anda"
@@ -2141,7 +2141,7 @@
     "message": "Simpan brankas di browser ini saja"
   },
   "vaultMasterTooShort": {
-    "message": "Gunakan minimal $MIN$ karakter.",
+    "message": "Gunakan minimal $MIN$ karakter",
     "placeholders": {
       "min": {
         "content": "$1",
@@ -2153,16 +2153,16 @@
     "message": "Ini salah satu kata sandi yang paling umum. Pilih yang lain."
   },
   "vaultMasterContainsName": {
-    "message": "Jangan sertakan alamat email, nama pengguna, dan nama brankas Anda."
+    "message": "Jangan sertakan alamat email, nama pengguna, dan nama brankas Anda"
   },
   "vaultMasterPattern": {
-    "message": "Hindari karakter berulang, urutan seperti abcd atau 1234, dan baris keyboard seperti qwerty."
+    "message": "Hindari karakter berulang, urutan seperti abcd atau 1234, dan baris keyboard seperti qwerty"
   },
   "vaultMasterGuessable": {
     "message": "Terlalu mudah ditebak. Tambahkan lebih banyak kata atau karakter acak: empat kata atau lebih yang tidak saling berhubungan sudah bagus."
   },
   "vaultMasterStrongEnough": {
-    "message": "$STRENGTH$: cukup kuat untuk kata sandi utama.",
+    "message": "$STRENGTH$: cukup kuat untuk kata sandi utama",
     "placeholders": {
       "strength": {
         "content": "$1",
@@ -2186,10 +2186,10 @@
     "message": "Sudah ada brankas di browser ini. Gunakan, atau hapus dulu di Pengaturan."
   },
   "welcomePickFile": {
-    "message": "Pilih file brankas terlebih dahulu."
+    "message": "Pilih file brankas terlebih dahulu"
   },
   "welcomeNotVaultFile": {
-    "message": "Ini bukan file brankas Passyble."
+    "message": "Ini bukan file brankas Passyble"
   },
   "optionsVaultModeHeading": {
     "message": "Brankas"
@@ -2291,7 +2291,7 @@
     "message": "Gagal masuk. Coba lagi."
   },
   "accountCloudSoon": {
-    "message": "Penyimpanan Passyble Cloud segera hadir."
+    "message": "Penyimpanan Passyble Cloud segera hadir"
   },
   "accountUseDrive": {
     "message": "Gunakan Google Drive"
@@ -2334,7 +2334,7 @@
     "message": "Unduh salinan"
   },
   "vaultCopySaved": {
-    "message": "Salinan disimpan."
+    "message": "Salinan disimpan"
   },
   "popupLockedText": {
     "message": "Buka kunci untuk mengisi info masuk Anda di situs ini."
@@ -2551,7 +2551,7 @@
     "message": "Ekstensi Passyble dalam mode hanya baca sampai Anda memperbaruinya. Anda tetap bisa melihat dan menyalin kata sandi Anda."
   },
   "updateAvailable": {
-    "message": "Versi baru Passyble tersedia."
+    "message": "Versi baru Passyble tersedia"
   },
   "updateChecking": {
     "message": "Memeriksa pembaruan…"
@@ -2560,13 +2560,13 @@
     "message": "Memasang pembaruan…"
   },
   "updateSearchHint": {
-    "message": "Ketik minimal 2 karakter untuk menemukan info masuk."
+    "message": "Ketik minimal 2 karakter untuk menemukan info masuk"
   },
   "errAppUpdateRequired": {
-    "message": "Perbarui aplikasi Passyble agar tetap bisa mengisi."
+    "message": "Perbarui aplikasi Passyble agar tetap bisa mengisi"
   },
   "errExtensionUpdateRequired": {
-    "message": "Perbarui ekstensi Passyble agar tetap bisa mengisi."
+    "message": "Perbarui ekstensi Passyble agar tetap bisa mengisi"
   },
   "driveSyncTitle": {
     "message": "Sinkronisasi Google Drive"
@@ -2596,10 +2596,10 @@
     "message": "Aplikasi Passyble ada di komputer ini. Gunakan aplikasinya, lalu aktifkan Google Drive di aplikasi."
   },
   "driveAppMissing": {
-    "message": "Aplikasi Passyble belum ada di komputer ini."
+    "message": "Aplikasi Passyble belum ada di komputer ini"
   },
   "driveTurnOnInApp": {
-    "message": "Untuk sinkronisasi Google Drive, buka Pengaturan di aplikasi Passyble, lalu Sinkronisasi, dan aktifkan Google Drive."
+    "message": "Untuk sinkronisasi Google Drive, buka Pengaturan → Sinkronisasi di aplikasi Passyble dan aktifkan Google Drive."
   },
   "welcomeChoiceCreate": {
     "message": "Buat brankas di browser ini"
@@ -2632,10 +2632,10 @@
     "message": "Apa artinya ini"
   },
   "errReadOnly": {
-    "message": "Anda dapat memakai login di brankas ini, tetapi tidak dapat mengubahnya."
+    "message": "Anda dapat memakai login di brankas ini, tetapi tidak dapat mengubahnya"
   },
   "errFillOnly": {
-    "message": "Login ini dapat diisi, tetapi tidak dapat ditampilkan atau disalin."
+    "message": "Login ini dapat diisi, tetapi tidak dapat ditampilkan atau disalin"
   },
   "bannerSaveIn": {
     "message": "Simpan di"
@@ -2778,7 +2778,7 @@
     "message": "Buka di Passyble"
   },
   "teamsNeedsUpdate": {
-    "message": "Perbarui aplikasi Passyble untuk membuka Tim dan Keluarga dari sini."
+    "message": "Perbarui aplikasi Passyble untuk membuka Tim dan Keluarga dari sini"
   },
   "teamsLineErrors_other": {
     "message": "$COUNT$ tidak dapat dibuka",
@@ -2913,7 +2913,7 @@
     }
   },
   "teamsLeftOut": {
-    "message": "Bandingkan sidik jari dengan $PERSON$ untuk memberi akses.",
+    "message": "Bandingkan sidik jari dengan $PERSON$ untuk memberi akses",
     "placeholders": {
       "person": {
         "content": "$1",
@@ -3003,19 +3003,19 @@
     "message": "Buat"
   },
   "qaGenerateTitle": {
-    "message": "Buat kata sandi yang kuat"
+    "message": "Buat kata sandi"
   },
   "qaNoQr": {
     "message": "Tidak ada kode QR yang terlihat di halaman ini. Gulir hingga kodenya terlihat, lalu coba lagi."
   },
   "qaNotAuthenticator": {
-    "message": "Kode QR ini bukan untuk aplikasi autentikator."
+    "message": "Kode QR ini bukan untuk aplikasi autentikator"
   },
   "qaMigration": {
     "message": "Kode QR ini adalah ekspor Google Authenticator. Impor di aplikasi Passyble."
   },
   "qaHotp": {
-    "message": "Kode QR ini untuk kode berbasis penghitung (HOTP), yang tidak didukung Passyble."
+    "message": "Kode QR ini untuk kode berbasis penghitung (HOTP), yang tidak didukung Passyble"
   },
   "qaInvalidQr": {
     "message": "Kode QR 2FA ini tidak dapat dibaca. Tambahkan kodenya dengan kunci rahasia saja."
@@ -3105,10 +3105,10 @@
     "message": "Catatan disimpan"
   },
   "qaNoteNeedsUpdate": {
-    "message": "Perbarui Passyble untuk menambahkan catatan di sini."
+    "message": "Perbarui Passyble untuk menambahkan catatan di sini"
   },
   "qaGenerateHeading": {
-    "message": "Buat kata sandi"
+    "message": "Pembuat kata sandi"
   },
   "qaGeneratedLabel": {
     "message": "Kata sandi yang dibuat"
@@ -3204,16 +3204,16 @@
     "message": "Perbarui masa berlaku kartu?"
   },
   "cardBannerSaved": {
-    "message": "Kartu disimpan di Passyble."
+    "message": "Kartu disimpan di Passyble"
   },
   "cardBannerUpdated": {
-    "message": "Masa berlaku kartu diperbarui."
+    "message": "Masa berlaku kartu diperbarui"
   },
   "cardBannerNoCode": {
     "message": "Kode keamanan tidak disimpan. Anda bisa menambahkannya ke kartu di Passyble."
   },
   "cardBannerNeverDone": {
-    "message": "Tidak akan menawarkan untuk menyimpan kartu lagi di situs ini."
+    "message": "Tidak akan menawarkan untuk menyimpan kartu lagi di situs ini"
   },
   "cardBannerEditFrameTitle": {
     "message": "Detail kartu Passyble"
@@ -3228,7 +3228,7 @@
     "message": "BB/TT"
   },
   "cardEditExpiryHint": {
-    "message": "Gunakan BB/TT, misalnya 04/29."
+    "message": "Gunakan BB/TT, misalnya 04/29"
   },
   "cardEditTitle": {
     "message": "Judul"
@@ -3246,7 +3246,7 @@
     "message": "Kata sandi Passyble"
   },
   "popupUnlockEmptyAccount": {
-    "message": "Masukkan kata sandi Passyble Anda."
+    "message": "Masukkan kata sandi Passyble Anda"
   },
   "accountEmailAddress": {
     "message": "Alamat email"
@@ -3255,7 +3255,7 @@
     "message": "Kunci Rahasia"
   },
   "accountSecretKeyPlaceholder": {
-    "message": "Kunci Rahasia (P1-...)"
+    "message": "Kunci Rahasia (P1-XXXXX)"
   },
   "accountSecretKeyHint": {
     "message": "Hanya sekali di browser ini. Ada di Kit Darurat Anda."
@@ -3306,7 +3306,7 @@
     "message": "Ketik kode ini di perangkat Anda yang lain."
   },
   "accountApproveCheckHint": {
-    "message": "Pastikan perangkat Anda yang lain menampilkan sidik jari ini di Setelan, Kata sandi Passyble."
+    "message": "Pastikan perangkat Anda yang lain menampilkan sidik jari ini di Setelan → Kata sandi Passyble."
   },
   "accountApproveFingerprintLabel": {
     "message": "Sidik jari kunci akun"
@@ -3330,7 +3330,7 @@
     "message": "Browser ini sudah disetujui. Kata sandi Passyble Anda membuka brankas tertaut Anda di sini."
   },
   "accountApproveDoneUnlocked": {
-    "message": "Browser ini sudah disetujui, dan brankas Anda di browser ini sudah dibuka kuncinya."
+    "message": "Browser ini sudah disetujui, dan brankas Anda di browser ini sudah dibuka kuncinya"
   },
   "accountApproveDenied": {
     "message": "Perangkat Anda yang lain menolak. Mulai lagi jika itu sebuah kesalahan."
@@ -3351,13 +3351,13 @@
     "message": "Masuk di sini, atau setujui browser ini dari perangkat lain."
   },
   "errWrongAccountPassword": {
-    "message": "Kata sandi Passyble atau Kunci Rahasia salah. Apakah Caps Lock aktif?"
+    "message": "Kata sandi Passyble atau Kunci Rahasia salah. Periksa Caps Lock lalu coba lagi."
   },
   "errPasswordLimited": {
     "message": "Terlalu banyak kata sandi yang salah. Tunggu sebentar, lalu coba lagi."
   },
   "errAccountKeysOff": {
-    "message": "Kata sandi Passyble belum tersedia."
+    "message": "Kata sandi Passyble belum tersedia"
   },
   "errNoAccountPassword": {
     "message": "Akun ini belum memiliki kata sandi Passyble. Tetapkan di aplikasi Passyble."
@@ -3369,7 +3369,7 @@
     "message": "Tidak dapat menjangkau akun Passyble Anda. Periksa koneksi internet Anda lalu coba lagi."
   },
   "errAccountSignedOut": {
-    "message": "Masuk ke akun Passyble Anda terlebih dahulu."
+    "message": "Masuk ke akun Passyble Anda terlebih dahulu"
   },
   "errBadSecretKey": {
     "message": "Itu bukan Kunci Rahasia. Salin dari Kit Darurat Anda: Kunci Rahasia diawali P1."
@@ -3378,10 +3378,10 @@
     "message": "Masukkan Kunci Rahasia Anda sekali di browser ini. Ada di Kit Darurat Anda."
   },
   "errEmailNeeded": {
-    "message": "Masukkan alamat email akun Anda."
+    "message": "Masukkan alamat email akun Anda"
   },
   "errOtherAccount": {
-    "message": "Kata sandi ini untuk akun Passyble yang berbeda dari akun brankas ini."
+    "message": "Kata sandi ini untuk akun Passyble yang berbeda dari akun brankas ini"
   },
   "errOtherAccountKey": {
     "message": "Brankas ini ditautkan dengan kunci lama akun Anda. Buka sekali di aplikasi Passyble."
@@ -3396,10 +3396,10 @@
     "message": "Situs terkait"
   },
   "menuSearchPassyble": {
-    "message": "Cari di Passyble…"
+    "message": "Cari di Passyble"
   },
   "menuSearchUseToolbar": {
-    "message": "Untuk mencari di brankas Anda, klik Passyble di bilah alat browser."
+    "message": "Untuk mencari di brankas Anda, klik Passyble di bilah alat browser"
   },
   "commonNoLoginsFor": {
     "message": "Tidak ada info masuk untuk $SITE$",
@@ -3450,7 +3450,7 @@
     "message": "Jika ditambahkan, info masuk ini akan diisi di sini tanpa bertanya lain kali. Salinan membuat keduanya tetap terpisah."
   },
   "crossAdded": {
-    "message": "$SITE$ ditambahkan ke $TITLE$.",
+    "message": "$SITE$ ditambahkan ke $TITLE$",
     "placeholders": {
       "site": {
         "content": "$1",
@@ -3463,7 +3463,7 @@
     }
   },
   "crossCopied": {
-    "message": "Salinan disimpan di Passyble."
+    "message": "Salinan disimpan di Passyble"
   },
   "crossLookalike": {
     "message": "$HOST$ bukan $SITE$, meskipun alamatnya terlihat mirip. Tambahkan hanya jika Anda memercayai situs ini.",
@@ -3529,10 +3529,10 @@
     "message": "Simpan sebagai info masuk baru"
   },
   "changedUpdated": {
-    "message": "Info masuk diperbarui di Passyble."
+    "message": "Info masuk diperbarui di Passyble"
   },
   "changedSavedNew": {
-    "message": "Disimpan sebagai info masuk baru."
+    "message": "Disimpan sebagai info masuk baru"
   },
   "popupTypeFilter": {
     "message": "Saring menurut jenis",
@@ -3551,7 +3551,7 @@
     "description": "Popup, type filter chip: only payment cards."
   },
   "popupTypeAddresses": {
-    "message": "Alamat",
+    "message": "Identitas",
     "description": "Popup, type filter chip: only addresses (identities)."
   },
   "popupTypeFavorites": {
@@ -3603,11 +3603,11 @@
     "description": "Notice after copying a secure note's text."
   },
   "popupCopiedNoteClears": {
-    "message": "Catatan disalin (dihapus dalam 45 dtk)",
+    "message": "Catatan disalin, dihapus dalam 45 dtk",
     "description": "Notice after copying a secure note's text; the clipboard is cleared after 45 seconds."
   },
   "popupNoteEmpty": {
-    "message": "Catatan ini kosong.",
+    "message": "Catatan ini kosong",
     "description": "Popup: a secure note without text (in its viewer, or after Copy)."
   },
   "popupNoteText": {
@@ -3615,7 +3615,7 @@
     "description": "Popup: accessible name of a secure note's text in its viewer."
   },
   "popupNoFilterMatches": {
-    "message": "Tidak ada yang sejenis di sini.",
+    "message": "Tidak ada yang sejenis di sini",
     "description": "Popup: empty state when the type filter chosen leaves nothing to show."
   },
   "ctxSaveSelection": {
@@ -3658,7 +3658,7 @@
     "message": "Belum ada catatan. Simpan sebagai catatan baru."
   },
   "clipNoMatch": {
-    "message": "Tidak ada catatan yang cocok."
+    "message": "Tidak ada catatan yang cocok"
   },
   "clipViewOnly": {
     "message": "Anda tidak dapat mengubah catatan ini"
@@ -3667,16 +3667,16 @@
     "message": "Buka kunci untuk menambahkan pilihan ke catatan."
   },
   "clipAppendNeedsUpdate": {
-    "message": "Perbarui aplikasi Passyble untuk menambahkan ke catatan."
+    "message": "Perbarui aplikasi Passyble untuk menambahkan ke catatan"
   },
   "clipNeedsUpdate": {
-    "message": "Perbarui aplikasi Passyble untuk menyimpan catatan dari browser."
+    "message": "Perbarui aplikasi Passyble untuk menyimpan catatan dari browser"
   },
   "clipGone": {
     "message": "Pilihan ini sudah tidak ada. Pilih teksnya lagi lalu klik kanan."
   },
   "clipTooLong": {
-    "message": "Pilihan terlalu panjang untuk catatan."
+    "message": "Pilihan terlalu panjang untuk catatan"
   },
   "clipNoteFull": {
     "message": "Catatan itu sudah penuh. Simpan pilihan sebagai catatan baru."
@@ -3691,7 +3691,7 @@
     "message": "Simpan salinan ini"
   },
   "quarantineDelete": {
-    "message": "Hapus"
+    "message": "Pindahkan ke Sampah"
   },
   "quarantineChanged": {
     "message": "Salinan ini berubah. Periksa lagi sebelum menyimpannya."
@@ -3700,7 +3700,7 @@
     "message": "Salinan disimpan"
   },
   "quarantineDeleted": {
-    "message": "Salinan dihapus"
+    "message": "Salinan dipindahkan ke sampah"
   },
   "quarantineReviewInApp": {
     "message": "Tinjau di Passyble"
@@ -3709,7 +3709,7 @@
     "message": "Tinjau"
   },
   "quarantineGone": {
-    "message": "Salinan ini tidak lagi menunggu ditinjau."
+    "message": "Salinan ini tidak lagi menunggu ditinjau"
   },
   "httpAuthHeading": {
     "message": "Masuk ke situs ini"
@@ -4063,7 +4063,7 @@
     "message": "Kunci ini dilindungi frasa sandi. Masukkan frasa sandi untuk mengimpor kunci."
   },
   "typedSshWrongPassphrase": {
-    "message": "Frasa sandi itu tidak membuka kunci ini."
+    "message": "Frasa sandi itu tidak membuka kunci ini"
   },
   "typedSshInvalid": {
     "message": "Passyble tidak dapat membaca kunci SSH ini. Tempel seluruh kunci privat, dari baris BEGIN sampai baris END."
@@ -4123,7 +4123,7 @@
     }
   },
   "typedCopiedClears": {
-    "message": "$FIELD$ disalin (dihapus dalam 45 dtk)",
+    "message": "$FIELD$ disalin, dihapus dalam 45 dtk",
     "placeholders": {
       "field": {
         "content": "$1",
@@ -4135,10 +4135,10 @@
     "message": "Edit item ini di aplikasi Passyble."
   },
   "typedDelete": {
-    "message": "Hapus item"
+    "message": "Pindahkan ke Sampah"
   },
   "typedDeleteConfirm": {
-    "message": "Hapus $TITLE$? Ini tidak dapat diurungkan di sini.",
+    "message": "Pindahkan “$TITLE$” ke sampah? Ini tidak dapat diurungkan di sini.",
     "placeholders": {
       "title": {
         "content": "$1",
@@ -4147,7 +4147,7 @@
     }
   },
   "typedTitleNeeded": {
-    "message": "Masukkan judul."
+    "message": "Masukkan judul"
   },
   "typedAttachments_other": {
     "message": "$COUNT$ file terlampir",
@@ -4237,13 +4237,13 @@
     "message": "File tidak dapat dibaca. Coba lagi."
   },
   "typedFilesNone": {
-    "message": "Item ini tidak punya file."
+    "message": "Item ini tidak punya file"
   },
   "typedFilesBrowserNote": {
     "message": "File dapat diunduh dari aplikasi Passyble. Brankas di browser ini hanya menampilkan jumlahnya."
   },
   "typedFilesOldApp": {
-    "message": "Perbarui aplikasi Passyble untuk membuka file dari sini."
+    "message": "Perbarui aplikasi Passyble untuk membuka file dari sini"
   },
   "accountApproveOlder": {
     "message": "Disetujui oleh Passyble versi lama. Perbarui untuk perlindungan kuantum."

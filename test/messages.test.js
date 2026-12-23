@@ -1,17 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { friendlyError, isHostMissing, MSG } from '../src/shared/messages.js';
+import { friendlyError, isHostMissing, MSG, titleAndText, withStop } from '../src/shared/messages.js';
 import { PassError, ErrorCode, Reason } from '../src/shared/errors.js';
 import { t } from '../src/shared/i18n.js';
 
 const e = (code, message) => Object.assign(new Error(message || code), { code });
 
 test('protocol codes get a message with a next step', () => {
-  assert.equal(friendlyError(e('agent_unavailable', 'The Passyble desktop app is not running')), "Passyble isn't running.");
+  assert.equal(friendlyError(e('agent_unavailable', 'The Passyble desktop app is not running')), "Passyble isn't running");
   assert.equal(friendlyError(e('locked')), 'Passyble is locked. Unlock it to continue.');
-  assert.equal(friendlyError(e('url_mismatch', 'item does not match')), 'That login is saved for a different site.');
-  assert.equal(friendlyError(e('cancelled')), 'Cancelled.');
-  assert.equal(friendlyError(e('not_found', 'no item')), 'Nothing saved for this site yet.');
+  assert.equal(friendlyError(e('url_mismatch', 'item does not match')), 'That login is saved for a different site');
+  assert.equal(friendlyError(e('cancelled')), 'Cancelled');
+  assert.equal(friendlyError(e('not_found', 'no item')), 'Nothing saved for this site yet');
   assert.equal(friendlyError(e('not_supported', 'unknown')), 'This needs a newer Passyble app. Update Passyble, then try again.');
   assert.equal(friendlyError(new PassError('locked', 'vault locked')), MSG.locked, 'PassError');
   assert.equal(friendlyError({ code: 'locked', message: 'x' }), MSG.locked, 'plain { code, message } from the background');
@@ -44,11 +44,11 @@ test('a missing native host registration is told apart from Passyble not running
 
 test('"Add Passyble Server" context', () => {
   assert.equal(friendlyError(e('invalid_params', 'bad link'), { context: 'server-pair' }),
-    "That isn't a server address or pass+server:// link.");
+    "That isn't a server address or pass+server:// link");
   // Desktop apps without server.pair answer an address with invalid_params (or not_supported).
   for (const code of ['invalid_params', 'not_supported']) {
     assert.equal(friendlyError(e(code, 'not a pass+server link'), { context: 'server-address' }),
-      'Update the Passyble desktop app to add a server by address, or paste the pass+server:// link instead.');
+      'Update the Passyble desktop app to add a server by address, or paste the pass+server:// link instead');
   }
   assert.equal(friendlyError(e('agent_unavailable'), { context: 'server-address' }), MSG.agentUnavailable);
 });
@@ -107,7 +107,7 @@ test('friendlyError never shows the raw message, for any code, reason or context
 });
 
 test('not_supported in the unlock context shows the desktop app\'s own (translated) reason; other contexts do not', () => {
-  assert.equal(friendlyError(e('not_supported', 'Windows Hello is turned off in Passyble'), { context: 'unlock' }), 'Windows Hello is turned off in Passyble.');
+  assert.equal(friendlyError(e('not_supported', 'Windows Hello is turned off in Passyble'), { context: 'unlock' }), 'Windows Hello is turned off in Passyble');
   assert.equal(friendlyError(e('not_supported', 'unknown method unlock.hello'), { context: 'unlock' }), MSG.unlockNeedsUpdate);
   assert.equal(friendlyError(new PassError('not_supported', 'unknown method', Reason.NEEDS_UPDATE), { context: 'unlock' }), MSG.unlockNeedsUpdate);
   assert.equal(friendlyError(e('not_supported', 'Windows Hello is turned off in Passyble')), MSG.notSupported);
@@ -117,19 +117,19 @@ test('not_supported in the unlock context shows the desktop app\'s own (translat
 test('the unlock context: a failed unlock and an empty password have their own texts, never the desktop app\'s English', (t) => {
   t.mock.method(console, 'debug', () => {});
   assert.equal(friendlyError(e('internal', 'corrupt: header mismatch'), { context: 'unlock' }), "Passyble couldn't unlock. Try again, or unlock in the Passyble app.");
-  assert.equal(friendlyError(e('invalid_params', 'Enter your master password'), { context: 'unlock' }), 'Enter your master password.');
+  assert.equal(friendlyError(e('invalid_params', 'Enter your master password'), { context: 'unlock' }), 'Enter your master password');
   assert.equal(friendlyError(e('wrong_password', 'x'), { context: 'unlock' }), MSG.wrongPassword);
   assert.equal(friendlyError(e('rate_limited', 'x'), { context: 'unlock' }), MSG.tooManyAttempts);
 });
 
 test('reasons set by the background say exactly what happened (the code stays for older callers)', () => {
   for (const [code, reason, text] of [
-    ['not_supported', Reason.FORMS_OFF, 'Turn on "Offer cards and addresses" in Settings.'],
-    ['not_found', Reason.WEB_PAGES_ONLY, 'Passyble works on normal web pages only.'],
-    ['invalid_params', Reason.WEB_PAGES_ONLY, 'Passyble works on normal web pages only.'],
-    ['not_found', Reason.PICK_IN_POPUP, 'Pick the login in the Passyble popup first.'],
+    ['not_supported', Reason.FORMS_OFF, 'Turn on “Offer cards and addresses” in Settings'],
+    ['not_found', Reason.WEB_PAGES_ONLY, 'Passyble works on normal web pages only'],
+    ['invalid_params', Reason.WEB_PAGES_ONLY, 'Passyble works on normal web pages only'],
+    ['not_found', Reason.PICK_IN_POPUP, 'Pick the login in the Passyble popup first'],
     ['not_found', Reason.NOTHING_TO_SAVE, 'This save prompt has expired. Sign in again to save the login.'],
-    ['not_found', Reason.NOTHING_TO_UNDO, "There's nothing to undo anymore."],
+    ['not_found', Reason.NOTHING_TO_UNDO, "There's nothing to undo anymore"],
     ['not_supported', Reason.NEEDS_UPDATE, MSG.notSupported],
   ]) {
     for (const err of [new PassError(code, 'English for logs', reason), new PassError(code, 'English for logs', reason).toJSON()]) {
@@ -148,8 +148,8 @@ test('reasons set by the background say exactly what happened (the code stays fo
 
 test('the generate context: the core\'s translated sentence, else a text chosen by code', (t) => {
   t.mock.method(console, 'debug', () => {});
-  assert.equal(friendlyError(e('internal', "SimpleLogin n'a pas accepté le jeton"), { context: 'generate' }), "SimpleLogin n'a pas accepté le jeton.");
-  assert.equal(friendlyError(e('invalid_params', 'the catch-all domain is not valid'), { context: 'generate' }), 'The catch-all domain is not valid.');
+  assert.equal(friendlyError(e('internal', "SimpleLogin n'a pas accepté le jeton"), { context: 'generate' }), "SimpleLogin n'a pas accepté le jeton");
+  assert.equal(friendlyError(e('invalid_params', 'the catch-all domain is not valid'), { context: 'generate' }), 'The catch-all domain is not valid');
   assert.equal(friendlyError(e('not_found', 'Set up the e-mail generator in Passyble: Settings, Generator.'), { context: 'generate' }), MSG.generateNotSetUp);
   assert.equal(friendlyError(e('not_supported', 'This build has no e-mail alias services.'), { context: 'generate' }), MSG.aliasNotSupported);
   assert.equal(friendlyError(e('not_supported', 'unknown method generate.email'), { context: 'generate' }), MSG.notSupported);
@@ -160,20 +160,31 @@ test('the generate context: the core\'s translated sentence, else a text chosen 
   }
   assert.equal(friendlyError(PassError.from(new TypeError('x is undefined')), { context: 'generate' }), MSG.generic);
   assert.equal(friendlyError(PassError.from(new TypeError('x is undefined')).toJSON(), { context: 'generate' }), MSG.generic);
-  assert.equal(friendlyError(e('internal', 'the service is down\n    at x (y.rs:1)'), { context: 'generate' }), 'The service is down.', 'first line only');
+  assert.equal(friendlyError(e('internal', 'the service is down\n    at x (y.rs:1)'), { context: 'generate' }), 'The service is down', 'first line only');
 });
 
 test('errors raised by the background itself have their own translated text, chosen by code', () => {
   for (const [code, text] of [
-    [ErrorCode.CANT_READ_PAGE, "Passyble can't read this page."],
-    [ErrorCode.OPEN_QR_PAGE_FIRST, 'Open the page with the QR code first.'],
-    [ErrorCode.PAGE_TOO_LARGE, 'The page is too large to scan.'],
-    [ErrorCode.CANNOT_RUN_HERE, 'Passyble cannot run on this page.'],
-    [ErrorCode.NEEDS_SECURE_PAGE, 'Passyble fills cards and addresses only on secure (https) pages.'],
+    [ErrorCode.CANT_READ_PAGE, "Passyble can't read this page"],
+    [ErrorCode.OPEN_QR_PAGE_FIRST, 'Open the page with the QR code first'],
+    [ErrorCode.PAGE_TOO_LARGE, 'The page is too large to scan'],
+    [ErrorCode.CANNOT_RUN_HERE, "Passyble can't run on this page"],
+    [ErrorCode.NEEDS_SECURE_PAGE, 'Passyble fills cards and addresses only on secure (https) pages'],
   ]) {
     assert.equal(friendlyError(e(code, 'some other words')), text, code);
     assert.equal(friendlyError(e(code, 'some other words'), { context: 'edit' }), text, code);
   }
   assert.notEqual(MSG.cantReadPage, MSG.generic);
   assert.notEqual(MSG.openQrPageFirst, t('editorNoQr'));
+});
+
+test('full stops: added before another sentence, and a message on its own card is split into title and text', () => {
+  assert.equal(withStop('Passyble is locked'), 'Passyble is locked.');
+  assert.equal(withStop('Something went wrong. Try again.'), 'Something went wrong. Try again.');
+  assert.equal(withStop('コピーできませんでした'), 'コピーできませんでした。');
+  assert.equal(withStop('कॉपी नहीं हो सका'), 'कॉपी नहीं हो सका।');
+  assert.equal(withStop(''), '');
+  assert.deepEqual(titleAndText('Something went wrong. Try again.'), { title: 'Something went wrong', text: 'Try again.' });
+  assert.deepEqual(titleAndText('問題が発生しました。もう一度お試しください。'), { title: '問題が発生しました', text: 'もう一度お試しください。' });
+  assert.deepEqual(titleAndText('Use one like pass.example.com'), { title: 'Use one like pass.example.com', text: '' });
 });

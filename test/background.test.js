@@ -2056,7 +2056,7 @@ test('shortcuts: Scan QR without openPopup says to click the toolbar, and that p
   onCommand('scan-qr', tabsById.get(1));
   await new Promise((r) => setTimeout(r, 20));
   const notices = tabMessages.slice(before).filter(([, msg]) => msg.type === 'cmd.notice');
-  assert.deepEqual(notices, [[1, { type: 'cmd.notice', text: 'To go on, click Passyble in the browser toolbar.' }, { frameId: 0 }]]);
+  assert.deepEqual(notices, [[1, { type: 'cmd.notice', text: 'To go on, click Passyble in the browser toolbar' }, { frameId: 0 }]]);
   assert.equal(captures.length, 0, 'the background takes no screenshot');
   const res = await send({ type: 'popup.state', tabId: 1 }, popupSender);
   assert.equal(res.result.quick_action, 'scan');
@@ -2075,7 +2075,7 @@ test('shortcuts: Generate goes to the focused field (the site\'s choice); Lock a
   onCommand('lock', tabsById.get(1));
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(calls.filter((c) => c[0] === 'lock').length, locks + 1);
-  assert.ok(tabMessages.some(([, msg]) => msg.type === 'cmd.notice' && msg.text === 'Passyble is locked.'));
+  assert.ok(tabMessages.some(([, msg]) => msg.type === 'cmd.notice' && msg.text === 'Passyble is locked'));
 });
 
 test('website rules: popup.state says url_rules; edit-save passes url_rules checked; popup.rule-hint asks sites.rule_hint (popup only)', async () => {

@@ -498,7 +498,7 @@ test('e-mail sign-in fields: type=email is the username of a login form, "Email 
     exact: `${BS_EMAIL}<input type="password" id="inputPassword">`,
     'sr-only label': `<label for="inputEmail" class="sr-only">Email address</label>${BS_EMAIL}<label for="inputPassword" class="sr-only">Password</label><input type="password" id="inputPassword">`,
     'floating label': `<div class="form-floating"><input type="email" class="form-control" id="inputEmail" placeholder="name@example.com"><label for="inputEmail">Email address</label></div><input type="password" id="inputPassword">`,
-    'no name': `<label for="inputEmail">E-mail address</label><input type="email" id="inputEmail"><input type="password" id="inputPassword">`,
+    'no name': `<label for="inputEmail">Email address</label><input type="email" id="inputEmail"><input type="password" id="inputPassword">`,
     'autocomplete=email': `<label for="inputEmail">Email address</label><input type="email" id="inputEmail" autocomplete="email"><input type="password" id="inputPassword">`,
     'type=email autocomplete=username': `<input type="email" id="inputEmail" autocomplete="username"><input type="password" id="inputPassword">`,
   };

@@ -2,27 +2,27 @@
 // Copy goes through the desktop app when it can, which keeps the code out of clipboard history.
 import { createHost, createClickGuard, h, passWordmark, copyText, svgTree, uiIcon } from './ui-common.js';
 import { secondsLeft, formatCode } from '../shared/otp-logic.js';
-import { friendlyError } from '../shared/messages.js';
+import { friendlyError, withStop } from '../shared/messages.js';
 import { t, tp } from '../shared/i18n.js';
 
 const CSS = `
 .toast { position: fixed; top: 12px; right: 12px; width: max-content; min-width: 260px; max-width: min(420px, calc(100vw - 24px));
   padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3); animation: in .16s ease-out; }
 @keyframes in { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
-.row { display: flex; align-items: center; gap: 10px; min-height: 30px; }
-.row > .wordmark { font-size: 15px; margin-right: 2px; }
-.title { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; overflow-wrap: anywhere;
+.row { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.row > .wordmark { font-size: var(--fs-md); margin-right: 2px; }
+.title { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; overflow-wrap: anywhere;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.title.wrap { display: block; font-weight: 500; }
+.title.wrap { display: block; }
 .label { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .label .title { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.code { font: 600 18px/1.2 var(--mono); letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+.code { font: 600 var(--fs-code)/1.2 var(--mono); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 .ring { width: 20px; height: 20px; flex: none; }
 .ring svg { display: block; transform: rotate(-90deg); }
 .track { stroke: var(--border); }
 .bar { stroke: var(--accent); transition: stroke-dashoffset .9s linear; }
 .bar.low { stroke: var(--text); stroke-width: 3.5; }
-.toast .btn { min-height: 30px; padding: 2px 12px; }
+.toast .btn { min-height: 32px; padding: 2px 12px; }
 .note { color: var(--text-2); font-size: var(--fs-sm); margin: 4px 0 2px 28px; }
 .note:empty { display: none; }
 `;
@@ -87,7 +87,7 @@ export function showOtpToast({ title, initial, refresh, onShowDesktop, copyByApp
       }, (err) => {
         // Not again on every tick: a failing agent would be asked once a second until the toast closes.
         retryAt = Date.now() + REFRESH_RETRY_MS;
-        failedNote = t('toastRefreshFailed', friendlyError(err));
+        failedNote = t('toastRefreshFailed', withStop(friendlyError(err)));
         note.textContent = failedNote;
       })
         .finally(() => { refreshing = false; });

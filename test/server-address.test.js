@@ -28,9 +28,9 @@ test('normalizeServerAddress: refuses what pass-core refuses, with a message', (
   for (const [input, message] of [
     ['', /Enter the address/],
     ['   ', /Enter the address/],
-    ['alice@example.com', /e-mail address/],
-    ['https://alice@pass.example.com', /user name or password/],
-    ['https://alice:secret@pass.example.com/', /user name or password/],
+    ['alice@example.com', /email address/],
+    ['https://alice@pass.example.com', /username or password/],
+    ['https://alice:secret@pass.example.com/', /username or password/],
     ['pass.example.com/?token=x', /without the rest of the web address/],
     ['pass.example.com#top', /without the rest of the web address/],
     ['https://pass.example.com/?', /without the rest of the web address/],

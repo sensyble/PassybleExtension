@@ -153,7 +153,7 @@ test('the same vault saves as before; a move the app declines keeps the saved fi
   assert.equal(sent('popup.edit-save').length, 2);
   assert.equal(sent('popup.edit-move').length, 1);
   assert.equal($('view-list').hidden, false);
-  assert.equal($('snack').textContent, 'Cancelled.');
+  assert.equal($('snack').textContent, 'Cancelled');
   assert.ok($('list').querySelector('[data-id="gl"]'), 'still where it was');
 });
 

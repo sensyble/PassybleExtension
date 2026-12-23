@@ -51,7 +51,7 @@ test('lists the logins as radios, the first picked and focused; the host shows; 
   assert.equal($('unlock').hidden, true);
   assert.equal($('title').textContent, 'Sign in to this site');
   const rows = [...doc.querySelectorAll('.login')].map((l) => l.textContent);
-  assert.match(rows[1], /\(no username\)/);
+  assert.match(rows[1], /No username/);
 });
 
 test('Sign in sends the picked login only, then closes; an error stays in the window', async () => {

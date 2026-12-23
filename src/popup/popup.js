@@ -6,7 +6,7 @@ import { mountServerPair } from '../ui/server-pair.js';
 import { openMenu, closeMenu } from '../ui/popover.js';
 import { attachTooltip } from '../ui/tooltip.js';
 import { SENSYBLE_URL } from '../shared/credit.js';
-import { friendlyError, isAppFrozen, isAppStuck, isHostMissing, MSG, startError } from '../shared/messages.js';
+import { friendlyError, isAppFrozen, isAppStuck, isHostMissing, MSG, startError, titleAndText } from '../shared/messages.js';
 import { icon, hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
 import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountEditor } from './editor.js';
@@ -553,7 +553,7 @@ function itemRow(item, { pending = false, lookupUrl = null } = {}) {
     lookupUrl || state?.browser ? null : { icon: 'external', label: t('commonOpenInPassyble'), onSelect: () => showItem(item) },
     // Files attached to a login: the detail view lists them (the Passyble app only; this browser's vault shows the count).
     !lookupUrl && rights.reveal && Number(item.attachments) > 0 && (state?.can_attachments || state?.browser)
-      ? { id: 'row-files', icon: 'note', label: tp('typedAttachments', Number(item.attachments)), onSelect: () => itemViewer.open({ ...item, kind: 'login' }) } : null,
+      ? { id: 'row-files', icon: 'fileText', label: tp('typedAttachments', Number(item.attachments)), onSelect: () => itemViewer.open({ ...item, kind: 'login' }) } : null,
   ].filter(Boolean);
   const actions = [iconButton('user', t('popupCopyUsername'), () => copyField(item, 'username', lookupUrl))];
   if (!lookupUrl && rights.reveal) actions.push(iconButton('key', t('popupCopyPassword'), () => copyField(item, 'password', lookupUrl)));
@@ -1263,7 +1263,8 @@ async function load() {
     $('list').replaceChildren();
     $('search').closest('.search-row').hidden = true;
     if (failure) {
-      setEmpty(friendlyError(failure), { iconName: 'alert', retry: true });
+      const about = titleAndText(friendlyError(failure));
+      setEmpty(about.title, { iconName: 'alert', retry: true, caption: about.text });
       $('empty-retry').focus();
     }
     else {
@@ -2228,8 +2229,8 @@ $('quick-more').addEventListener('click', () => { ext.runtime.openOptionsPage();
 $('menu-btn').addEventListener('click', () => openMenu($('menu-btn'), [
   ...quickMenuItems(),
   { id: 'options', icon: 'gear', label: t('popupSettings'), onSelect: openQuick },
-  { id: 'help', icon: 'info', label: t('popupSetupGuide'), onSelect: () => { openWelcome().catch(() => {}).finally(closePopup); } },
-  { id: 'support', icon: 'link', label: t('popupHelpSupport'), onSelect: () => { send('support.open').catch(() => {}).finally(closePopup); } },
+  { id: 'help', icon: 'help', label: t('popupSetupGuide'), onSelect: () => { openWelcome().catch(() => {}).finally(closePopup); } },
+  { id: 'support', icon: 'lifeBuoy', label: t('popupHelpSupport'), onSelect: () => { send('support.open').catch(() => {}).finally(closePopup); } },
   'sep',
   state?.browser
     ? { id: 'vault', icon: 'cloud', label: t('driveSyncTitle'), onSelect: () => { openWelcome('sync').catch(() => {}).finally(closePopup); } }

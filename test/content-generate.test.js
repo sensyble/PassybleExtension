@@ -355,7 +355,7 @@ test('Passyble not running: the menu says so in plain words, with what to do', a
   await userFocus(pw);
   await key(pw, 'ArrowDown');
   await tick(20);
-  assert.equal(menuRoot().querySelector('.msg').textContent, "Passyble isn't running.");
+  assert.equal(menuRoot().querySelector('.msg').textContent, "Passyble isn't running");
   responses['logins.find'] = () => ({ ok: false, error: { code: 'agent_unavailable', message: 'Specified native messaging host not found.' } });
   await key(pw, 'Escape');
   await key(pw, 'ArrowDown');

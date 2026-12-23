@@ -2,7 +2,7 @@
 // `files_waiting: [{ vault, files, reason }]` when attached files of a synced vault couldn't go up yet.
 // An older desktop app answers "unknown method", reported as `not_supported` / `needs_update`.
 import { t, tp } from './i18n.js';
-import { friendlyError } from './messages.js';
+import { friendlyError, withStop } from './messages.js';
 
 const MAX_NAME = 120;
 const MAX_REASON = 300;
@@ -49,7 +49,7 @@ export function syncOutcome({ result = null, error = null } = {}) {
     const first = r.failed[0];
     const reason = first.reason || friendlyError({ code: 'internal' });
     let text;
-    if (r.failed.length > 1) text = tp('syncFailedMany', r.failed.length, first.vault || t('syncVaultUnnamed'), reason);
+    if (r.failed.length > 1) text = tp('syncFailedMany', r.failed.length, first.vault || t('syncVaultUnnamed'), withStop(reason));
     else if (first.vault) text = t('syncFailed', first.vault, reason);
     else text = t('syncFailedNoName', reason);
     return { text, kind: 'failed' };

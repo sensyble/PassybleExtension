@@ -77,7 +77,7 @@ async function userFocus(el) {
 }
 
 test('the English text for the desktop app\'s update_required', () => {
-  assert.equal(t('errAppUpdateRequired'), 'Update the Passyble app to keep filling.');
+  assert.equal(t('errAppUpdateRequired'), 'Update the Passyble app to keep filling');
 });
 
 test('the menu says so where the suggestions would have opened (once on its own), and again on a click', async () => {
@@ -102,7 +102,7 @@ test('the menu says so where the suggestions would have opened (once on its own)
 test('the fill shortcut: a notice instead of a silent failure', async () => {
   await new Promise((resolve) => runtimeListener({ type: 'cmd.fill-login' }, { id: 'pass-ext' }, resolve));
   await tick(10);
-  assert.match(noticeText(), /Update the Passyble app to keep filling\./);
+  assert.match(noticeText(), /Update the Passyble app to keep filling/);
   assert.equal(doc.querySelector('[name=email]').value, '');
 });
 
@@ -119,5 +119,5 @@ test('a page\'s passkey request: the browser\'s own WebAuthn at once, with the n
   }
   assert.deepEqual(ended, [['r-get', 'fallback'], ['r-create', 'fallback']]);
   assert.equal(flow.active, false, 'no card');
-  assert.match(noticeText(), /Update the Passyble app to keep filling\./);
+  assert.match(noticeText(), /Update the Passyble app to keep filling/);
 });

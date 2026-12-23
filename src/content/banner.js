@@ -5,7 +5,7 @@
 import { ext } from '../shared/api.js';
 import { createHost, createClickGuard, h, passWordmark, uiIcon, uiIntact } from './ui-common.js';
 import { canTryAgain } from '../shared/errors.js';
-import { friendlyError } from '../shared/messages.js';
+import { friendlyError, withStop } from '../shared/messages.js';
 import { t } from '../shared/i18n.js';
 import { issueTexts } from '../shared/password-issues.js';
 import { newFrameKey } from '../shared/frame-key.js';
@@ -25,46 +25,47 @@ const CSS = `
 .row { display: flex; align-items: flex-start; gap: 12px; }
 .brand { display: flex; align-items: center; justify-content: space-between; margin: -2px -6px 10px 0; }
 .text { flex: 1; min-width: 0; }
-.title { font-weight: 700; font-size: 17px; line-height: 1.25; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title { font-weight: 700; font-size: var(--fs-lg); line-height: 1.25; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* The site: never cut (it wraps); the account: one line, cut at the end. */
 .sub { margin-top: 2px; color: var(--text-2); font-size: var(--fs-body); overflow-wrap: anywhere; }
 .who { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--text-2); font-size: var(--fs-body); }
 .vault { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--text-2); font-size: var(--fs-body); }
-.vault-select { min-width: 0; max-width: 220px; font: inherit; color: var(--text); background: var(--surface-raised);
-  border: 1px solid var(--border, rgba(127, 127, 127, .35)); border-radius: 6px; padding: 2px 6px; }
+.vault-select { min-width: 0; max-width: 220px; font: inherit; color: var(--text); background: var(--surface-2);
+  height: 32px; border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 8px; cursor: pointer; }
+.vault-select:focus-visible { outline: 2px solid transparent; border-color: var(--accent); box-shadow: var(--focus-field); }
 .user { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .fields { margin: 12px 0 0; }
 .edit-frame { display: block; width: 100%; height: 140px; border: 0; margin: 0; padding: 0; background: transparent; color-scheme: normal; }
 /* Edit: a 13px semibold text button after the account; the fields open under the header. */
-.edit { flex: none; display: inline-flex; align-items: center; gap: 2px; min-height: 22px; margin: 0; padding: 0 2px; border: 0; border-radius: 4px;
+.edit { flex: none; display: inline-flex; align-items: center; gap: 2px; min-height: 22px; margin: 0; padding: 0 2px; border: 0; border-radius: var(--r-sm);
   background: none; color: var(--accent); font-size: var(--fs-body); font-weight: 600; }
-.edit:hover { text-decoration: underline; text-underline-offset: 3px; }
+.edit:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
 .edit:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .edit svg { transition: transform .12s; }
 .edit[aria-expanded="true"] svg { transform: rotate(180deg); }
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 0; }
 .actions > .btn { min-height: 40px; font-size: var(--fs-md); }
 /* Never for this site: the tertiary link style, centred under the buttons. */
-.never { display: block; min-height: 30px; margin: 8px auto 0; padding: 0 4px; border: 0; border-radius: 4px; background: none;
+.never { display: block; min-height: 30px; margin: 8px auto 0; padding: 0 4px; border: 0; border-radius: var(--r-sm); background: none;
   color: var(--accent); font-size: var(--fs-body); font-weight: 600; text-decoration: underline; text-underline-offset: 4px;
   text-decoration-thickness: 1.5px; cursor: pointer; }
 .never:hover { text-decoration-thickness: 2px; }
 .never:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .never:disabled { opacity: .5; cursor: default; }
 /* The password check: secondary text on a neutral inset, a small icon per line. */
-.issues { display: grid; gap: 4px; margin: 12px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--inset); list-style: none;
+.issues { display: grid; gap: 4px; margin: 12px 0 0; padding: 8px 12px; border-radius: var(--r); background: var(--inset); list-style: none;
   color: var(--text-2); font-size: var(--fs-body); }
 .issues[hidden] { display: none; }
 .issues li { display: flex; align-items: flex-start; gap: 8px; overflow-wrap: anywhere; text-wrap: pretty; }
 .issues li svg { flex: none; margin-top: 2px; }
 /* The page looks like one of the user's sites without being it: the danger colours, above the check. */
-.lookalike { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding: 8px 12px; border-radius: 10px;
+.lookalike { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding: 8px 12px; border-radius: var(--r);
   background: var(--danger-soft); color: var(--danger); font-size: var(--fs-body); overflow-wrap: anywhere; text-wrap: pretty; }
 .lookalike svg { flex: none; margin-top: 2px; }
 /* An international (xn--) address: a calm note under the site, no alarm. */
 .intl { color: var(--text-3); font-size: var(--fs-sm); margin-top: 2px; }
-.status { color: var(--text-2); font-size: var(--fs-sm); margin: 10px 0 0; text-align: center; }
+.status { color: var(--text-2); font-size: var(--fs-sm); margin: 8px 0 0; text-align: center; }
 .status:empty { display: none; }
 `;
 
@@ -332,7 +333,7 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
     } catch (err) {
       // What the Edit fields show wasn't stored (an expiry that can't be read, no answer): nothing was saved,
       // so the banner and its fields stay open with the reason, to fix and save again.
-      status.textContent = t('bannerSaveFailed', friendlyError(err));
+      status.textContent = t('bannerSaveFailed', withStop(friendlyError(err)));
       saving = false;
       enableAll();
       return;
@@ -344,7 +345,7 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
         : (labels?.results?.[res?.action] || (labels ? '' : resultText(res?.action)) || doneText);
       setTimeout(close, 1400);
     } catch (err) {
-      status.textContent = err?.code === 'cancelled' ? t('errCancelled') : t('bannerSaveFailed', friendlyError(err));
+      status.textContent = err?.code === 'cancelled' ? t('errCancelled') : t('bannerSaveFailed', withStop(friendlyError(err)));
       if (canTryAgain(err)) {
         // Nothing was saved and the background still has it: Save can be clicked again.
         saving = false;
@@ -372,7 +373,7 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
       status.textContent = labels?.neverDone || t('bannerNeverDone');
       setTimeout(close, 2600);
     } catch (err) {
-      status.textContent = t('bannerNeverFailed', friendlyError(err));
+      status.textContent = t('bannerNeverFailed', withStop(friendlyError(err)));
       setTimeout(close, 5000);
     }
   });
@@ -389,11 +390,11 @@ function resultText(action) {
 }
 
 const CROSS_CSS = `
-.cross-actions { display: grid; gap: 8px; margin: 14px 0 0; }
-.cross-actions > .btn { min-height: 38px; font-size: var(--fs-md); }
+.cross-actions { display: grid; gap: 8px; margin: 16px 0 0; }
+.cross-actions > .btn { min-height: 40px; font-size: var(--fs-md); }
 .cross-actions > .btn.ghost { border-color: transparent; background: transparent; color: var(--accent); }
 .cross-actions > .btn.ghost:hover { background: var(--fill-hover); }
-.hint { margin: 10px 0 0; color: var(--text-3); font-size: var(--fs-sm); text-wrap: pretty; }
+.hint { margin: 8px 0 0; color: var(--text-3); font-size: var(--fs-sm); text-wrap: pretty; }
 `;
 
 /** After another site's login was filled here. No `onDismiss` on timeout: the card comes back after submit. */
@@ -458,7 +459,7 @@ function runActionCard(ui, box, { status, closeBtn, laterBtn, onDismiss, timeout
       status.textContent = doneText(res);
       setTimeout(close, 1600);
     } catch (err) {
-      status.textContent = err?.code === 'cancelled' ? t('errCancelled') : t('bannerSaveFailed', friendlyError(err));
+      status.textContent = err?.code === 'cancelled' ? t('errCancelled') : t('bannerSaveFailed', withStop(friendlyError(err)));
       if (canTryAgain(err)) {
         busy = false;
         for (const b of buttons) b.disabled = false;
@@ -482,11 +483,11 @@ function runActionCard(ui, box, { status, closeBtn, laterBtn, onDismiss, timeout
 }
 
 const CHANGED_CSS = `
-.changes { display: grid; gap: 4px; margin: 12px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--inset); list-style: none;
+.changes { display: grid; gap: 4px; margin: 12px 0 0; padding: 8px 12px; border-radius: var(--r); background: var(--inset); list-style: none;
   color: var(--text); font-size: var(--fs-body); }
 .changes li { display: flex; align-items: flex-start; gap: 8px; overflow-wrap: anywhere; text-wrap: pretty; }
 .changes li svg { flex: none; margin-top: 2px; color: var(--text-2); }
-.note { margin: 10px 0 0; color: var(--text-2); font-size: var(--fs-body); overflow-wrap: anywhere; text-wrap: pretty; }
+.note { margin: 12px 0 0; color: var(--text-2); font-size: var(--fs-body); overflow-wrap: anywhere; text-wrap: pretty; }
 `;
 
 /** After a submit with other values than Passyble filled; never shows the password itself. */

@@ -22,25 +22,25 @@ const TYPES = [
 ];
 
 const CSS = `
-.gen-card { position: absolute; left: 0; top: 0; width: ${WIDTH}px; max-width: calc(100vw - 8px); padding: 12px 14px 14px;
+.gen-card { position: absolute; left: 0; top: 0; width: ${WIDTH}px; max-width: calc(100vw - 8px); padding: 12px;
   animation: in .12s ease-out; }
 @keyframes in { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
 .top { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); }
 .top .pass-note { width: 13px; height: 15px; color: var(--lime-mark); }
 .top .title { flex: 1; }
-.top .icon-btn { width: 26px; height: 26px; margin: -4px -6px -4px 0; }
-.value { margin-top: 8px; padding: 8px 10px; border-radius: var(--r); background: var(--inset); font: 13px/1.35 var(--mono);
+.top .icon-btn { width: 28px; height: 28px; margin: -4px -4px -4px 0; }
+.value { margin-top: 8px; padding: 8px 10px; border-radius: var(--r); background: var(--inset); font: var(--fs-body)/1.35 var(--mono);
   font-variant-numeric: tabular-nums; color: var(--text); overflow-wrap: anywhere; word-break: break-all; letter-spacing: .02em;
   user-select: none; -webkit-user-select: none; min-height: 34px; }
-.value .d { color: var(--lime-ink); }
+.value .d { font-weight: 700; }
 .value .y { color: var(--text-2); }
 .value .s { color: var(--text-3); }
 .strength { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: var(--fs-sm); color: var(--text-2); }
-.meter { flex: none; width: 32px; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
-.meter i { display: block; height: 100%; background: var(--ok); }
-.meter i.fair { background: var(--text); } .meter i.weak { background: var(--danger); }
-.modes { display: flex; margin-top: 12px; padding: 2px; border-radius: 999px; background: var(--surface-2); }
-.modes label { flex: 1; position: relative; display: grid; place-items: center; min-height: 28px; border-radius: 999px;
+.meter { flex: none; width: 32px; height: 4px; border-radius: var(--r-sm); background: var(--border); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--text); }
+.meter i.fair { background: var(--text-3); } .meter i.weak { background: var(--danger); }
+.modes { display: flex; margin-top: 12px; padding: 2px; border-radius: var(--r-pill); background: var(--surface-2); }
+.modes label { flex: 1; position: relative; display: grid; place-items: center; min-height: 28px; border-radius: var(--r-pill);
   font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); cursor: pointer; }
 .modes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .modes label:has(input:checked) { background: var(--surface-raised); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
@@ -48,21 +48,21 @@ const CSS = `
 .row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: var(--fs-sm); font-weight: 600; }
 .row output { font-variant-numeric: tabular-nums; color: var(--text-2); }
 input[type=range] { display: block; width: 100%; margin: 6px 0 0; accent-color: var(--accent); cursor: pointer; }
-input[type=range]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
-.types { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.chip { position: relative; display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px;
+input[type=range]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--r-sm); }
+.types { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { position: relative; display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: var(--r-pill);
   border: 1px solid var(--border-strong); font: 600 var(--fs-sm)/1 var(--mono); color: var(--text-2); cursor: pointer; }
 .chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .chip:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-.chip:has(input:disabled) { cursor: not-allowed; opacity: .55; }
+.chip:has(input:disabled) { cursor: not-allowed; opacity: .5; }
 .chip:has(input:disabled) input { cursor: not-allowed; }
 .chip:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .chip.wide { font-family: var(--font); }
-.notes { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.notes { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
 .note { display: flex; gap: 6px; align-items: flex-start; font-size: var(--fs-sm); color: var(--text-2); }
 .note .pass-icon { margin-top: 2px; color: var(--text-3); }
-.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-.actions .btn { min-height: 32px; padding: 2px 14px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.actions .btn { min-height: 32px; padding: 2px 12px; }
 `;
 
 /** Every element in the card that takes the focus, in Tab order. */

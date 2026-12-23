@@ -4023,6 +4023,8 @@ async function countIcon(n, otp) {
   if (iconCache.has(key)) return iconCache.get(key);
   baseIcon ??= fetch(ext.runtime.getURL('icons/icon-128.png')).then((r) => r.blob()).then((b) => createImageBitmap(b));
   const logo = await baseIcon;
+  // At a 2FA step the mark is inverted: the app has no colours of its own for it.
+  const [ink, paper] = otp ? ['#ffffff', '#111111'] : ['#111111', '#ffffff'];
   const out = {};
   for (const size of ICON_SIZES) {
     const canvas = new OffscreenCanvas(size, size);
@@ -4036,13 +4038,13 @@ async function countIcon(n, otp) {
       const cy = r;
       g.beginPath();
       g.arc(cx, cy, r + Math.max(1, size / 16), 0, Math.PI * 2);
-      g.fillStyle = '#ffffff';
+      g.fillStyle = paper;
       g.fill();
       g.beginPath();
       g.arc(cx, cy, r, 0, Math.PI * 2);
-      g.fillStyle = otp ? '#b45309' : '#111111';
+      g.fillStyle = ink;
       g.fill();
-      g.strokeStyle = '#ffffff';
+      g.strokeStyle = paper;
       g.lineWidth = Math.max(1, size / 14);
       g.lineCap = 'round';
       g.lineJoin = 'round';
@@ -4063,7 +4065,7 @@ async function showCount(action, tabId, n, otp) {
     } catch { /* fall back to the badge */ }
   }
   action.setBadgeText({ tabId, text: n ? String(n) : '' }).catch(() => {});
-  action.setBadgeBackgroundColor?.({ tabId, color: otp ? '#b45309' : '#111111' })?.catch?.(() => {});
+  action.setBadgeBackgroundColor?.({ tabId, color: '#111111' })?.catch?.(() => {});
 }
 
 async function updateBadge(tabId, url) {

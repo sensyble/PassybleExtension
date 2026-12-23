@@ -75,7 +75,7 @@ function mockAgent() {
   const mock = {
     kind: 'mock',
     get calls() { return agent.calls; },
-    // `down`: the desktop app isn't running (the native host answers every request so).
+    // `down`: the desktop app is not running (the native host answers every request so).
     down: false,
     handle: async (req) => (mock.down
       ? { id: req.id, error: { code: 'agent_unavailable', message: 'The Passyble desktop app is not running' } }

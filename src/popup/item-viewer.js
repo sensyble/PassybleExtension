@@ -92,7 +92,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     const files = Array.isArray(item.attachments) ? item.attachments.length : Number(item.attachments) || 0;
     const extras = [];
     if (files > 0) {
-      extras.push(el('p', { class: 'muted small ti-files', id: 'ti-files' }, icon('note', { size: 14 }), tp('typedAttachments', files)));
+      extras.push(el('p', { class: 'muted small ti-files', id: 'ti-files' }, icon('fileText', { size: 14 }), tp('typedAttachments', files)));
       if (canFiles()) extras.push(filesBox(item));
       else extras.push(el('p', { class: 'muted small ti-in-app', id: 'ti-files-note' }, t(inBrowser() ? 'typedFilesBrowserNote' : 'typedFilesOldApp')));
     }
@@ -448,7 +448,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     function askRemove() {
       const footer = form.querySelector('.ed-actions');
       const back = () => { box.remove(); footer.hidden = false; form.querySelector('#ti-delete')?.focus(); };
-      const yes = el('button', { class: 'btn danger', type: 'button', id: 'ti-delete-ok', onclick: () => { yes.disabled = true; remove().finally(() => { yes.disabled = false; }); } },
+      const yes = el('button', { class: 'btn primary danger-fill', type: 'button', id: 'ti-delete-ok', onclick: () => { yes.disabled = true; remove().finally(() => { yes.disabled = false; }); } },
         t('typedDelete'));
       const box = el('div', { class: 'ed-confirm', role: 'alertdialog', 'aria-labelledby': 'ti-delete-text' },
         el('p', { id: 'ti-delete-text' }, t('typedDeleteConfirm', item.title || kindLabel(kind))),

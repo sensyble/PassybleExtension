@@ -107,7 +107,7 @@ test('an address form with autocomplete tokens (shipping section)', () => {
 test('an address form found by names and labels', () => {
   const { forms } = scan(`<form>
     <label>First name <input name="fname"></label><label>Last name <input name="lname"></label>
-    <label>E-mail address <input type="email" name="mail"></label><label>Phone <input type="tel" name="phone"></label>
+    <label>Email address <input type="email" name="mail"></label><label>Phone <input type="tel" name="phone"></label>
     <label>Street address <input name="street"></label><label>Apartment, suite <input name="apt"></label>
     <label>City <input name="town"></label><label>State / Province <select name="region"><option>CA</option></select></label>
     <label>ZIP code <input name="zip"></label><label>Country <select name="country"><option>US</option></select></label>

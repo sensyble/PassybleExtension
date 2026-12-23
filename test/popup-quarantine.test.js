@@ -115,12 +115,12 @@ test('the vault in this browser: Review opens the banner with the copy; Keep sen
   assert.equal($('view-review').hidden, false);
   assert.equal($('qr-title').textContent, 'Unverified copy');
   assert.match($('qr-body').textContent, /^This copy came from a device that still used your old vault key\. /);
-  assert.match($('qr-body').textContent, /Keep it only if you recognise these details\.$/);
+  assert.match($('qr-body').textContent, /Keep it only if you recognize these details\.$/);
   assert.match($('qr-details').textContent, /Bank \(conflict\)/);
   assert.match($('qr-details').textContent, /evil\.example/);
   assert.equal($('qr-keep').textContent, 'Keep this copy');
   assert.ok($('qr-keep').classList.contains('primary'));
-  assert.equal($('qr-delete').textContent, 'Delete');
+  assert.equal($('qr-delete').textContent, 'Move to trash');
   assert.equal(window.document.activeElement, $('qr-keep'));
   assert.equal($('qr-changed'), null);
 
@@ -164,7 +164,7 @@ test('the vault in this browser: Delete moves the copy to the trash; a copy no l
   await flush();
   await flush();
   assert.deepEqual(messages.filter((m) => m.type === 'popup.quarantine-delete').map((m) => m.id), ['bk2']);
-  assert.equal($('snack').textContent, 'Copy deleted');
+  assert.equal($('snack').textContent, 'Copy moved to trash');
   assert.equal($('view-list').hidden, false);
 
   gone = true;
@@ -172,7 +172,7 @@ test('the vault in this browser: Delete moves the copy to the trash; a copy no l
   row.querySelector('.item-main').click();
   await flush();
   await flush();
-  assert.equal($('snack').textContent, 'This copy is no longer waiting for review.');
+  assert.equal($('snack').textContent, 'This copy is no longer waiting for review');
   assert.equal($('view-review').hidden, true);
 
   // Esc goes back from the review.

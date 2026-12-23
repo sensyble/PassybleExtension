@@ -96,7 +96,7 @@ test('chooser: the search narrows by title; nothing found says so', async () => 
   $('search').dispatchEvent(new win.Event('input'));
   assert.equal(rows().length, 0);
   assert.equal($('empty').hidden, false);
-  assert.equal($('empty').textContent, 'No notes match.');
+  assert.equal($('empty').textContent, 'No notes match');
 });
 
 test('chooser: choosing a note adds the selection; with the box ticked the page address on the next line', async () => {
@@ -204,7 +204,7 @@ test('chooser: an older desktop app offers New note only, with "Update the Passy
   const { $, visible } = await open({ 'clip.state': () => ok({ can_append: false, can_create: true, locked: false, notes: [] }) });
   assert.deepEqual(visible(), ['pick']);
   assert.equal($('update-note').hidden, false);
-  assert.equal($('update-note').textContent, 'Update the Passyble app to add to a note.');
+  assert.equal($('update-note').textContent, 'Update the Passyble app to add to a note');
   assert.equal($('pick-list').hidden, true);
   assert.equal($('new-form').hidden, false);
   assert.equal($('new-cancel').hidden, true, 'nothing to go back to');
@@ -216,14 +216,14 @@ test('chooser: an older desktop app offers New note only, with "Update the Passy
 test('chooser: an app that can neither add nor save notes says to update it', async () => {
   const { $, visible } = await open({ 'clip.state': () => ok({ can_append: false, can_create: false, locked: false, notes: [] }) });
   assert.deepEqual(visible(), ['error']);
-  assert.equal($('error-text').textContent, 'Update the Passyble app to save notes from the browser.');
+  assert.equal($('error-title').textContent, 'Update the Passyble app to save notes from the browser');
 });
 
 test('chooser: an append the app refuses as too new for it says to update', async () => {
   const { $, rows } = await open({ 'clip.append': () => fail('not_supported', 'needs_update') });
   rows()[0].click();
   await flush();
-  assert.equal($('msg').textContent, 'Update the Passyble app to add to a note.');
+  assert.equal($('msg').textContent, 'Update the Passyble app to add to a note');
 });
 
 test('chooser: a spent or unknown selection says to select the text again', async () => {
@@ -236,7 +236,7 @@ test('chooser: a spent or unknown selection says to select the text again', asyn
 test('chooser: the desktop app not running is said in words; Close and Escape close the window', async () => {
   const { window: win, $, visible, closed } = await open({ 'clip.state': () => fail('agent_unavailable') });
   assert.deepEqual(visible(), ['error']);
-  assert.ok($('error-text').textContent.length > 0);
+  assert.ok($('error-title').textContent.length > 0);
   $('error-close').click();
   assert.equal(closed.length, 1);
   win.document.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape' }));
@@ -250,5 +250,5 @@ test('chooser: a selection too long for a new note is refused before anything is
   $('new-save').click();
   await flush();
   assert.ok(!messages.some((m) => m.type === 'clip.create'));
-  assert.equal($('msg').textContent, 'The selection is too long for a note.');
+  assert.equal($('msg').textContent, 'The selection is too long for a note');
 });

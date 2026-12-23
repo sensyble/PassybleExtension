@@ -268,7 +268,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
       newPassword(out, symbols());
     });
     const again = el('button', { class: 'icon-btn', type: 'button', id: 'qa-regenerate', title: t('qaRegenerate'), 'aria-label': t('qaRegenerate'),
-      onclick: () => newPassword(out, symbols()) }, icon('sync'));
+      onclick: () => newPassword(out, symbols()) }, icon('retry'));
     const foot = footer(t('qaCopy'), (btn) => copyPassword(btn), { id: 'qa-copy' });
     plain.checked = await prefersNoSymbols(site).catch(() => false);
     mount('generate', t('qaGenerateHeading'), [

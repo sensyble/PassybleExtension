@@ -90,7 +90,7 @@ test('copy after Windows Hello: the background copies (then.copy), the popup say
   assert.deepEqual(hello[0].then, { copy: { type: 'popup.copy-item', tabId: 1, id: 'gh', field: 'password', own: true } });
   assert.equal(hello[0].for, 'gh', 'the unlock is for that copy');
   assert.equal(sent('popup.copy-item').length, 1, 'only the first (locked) request: the background made the copy');
-  assert.equal($('snack').textContent, 'Password copied by Passyble (clears in 45 s)');
+  assert.equal($('snack').textContent, 'Password copied by Passyble, clears in 45 s');
 });
 
 test('copy after "Open Passyble": the same, through the desktop app\'s window', async () => {
@@ -101,7 +101,7 @@ test('copy after "Open Passyble": the same, through the desktop app\'s window', 
   for (let i = 0; i < 4; i++) await flush();
   assert.deepEqual(sent('popup.unlock')[0].then, { copy: { type: 'popup.copy-item', tabId: 1, id: 'gh', field: 'password', own: true } });
   assert.equal(sent('popup.copy-item').length, 1);
-  assert.equal($('snack').textContent, 'Password copied by Passyble (clears in 45 s)');
+  assert.equal($('snack').textContent, 'Password copied by Passyble, clears in 45 s');
 });
 
 test('a copy the background could not make after the unlock: its error, still no second copy', async () => {
@@ -119,8 +119,8 @@ test('a popup that opens after the copy finished shows its outcome (feedback on 
   app();
   const { $ } = await openPopup();
   assert.equal(typeof portListener, 'function', 'the popup listens on its port');
-  portListener({ type: 'feedback', text: 'Password copied by Passyble (clears in 45 s)' });
-  assert.equal($('snack').textContent, 'Password copied by Passyble (clears in 45 s)');
+  portListener({ type: 'feedback', text: 'Password copied by Passyble, clears in 45 s' });
+  assert.equal($('snack').textContent, 'Password copied by Passyble, clears in 45 s');
   portListener({ type: 'other', text: 'x' });
-  assert.equal($('snack').textContent, 'Password copied by Passyble (clears in 45 s)', 'other messages are not notices');
+  assert.equal($('snack').textContent, 'Password copied by Passyble, clears in 45 s', 'other messages are not notices');
 });

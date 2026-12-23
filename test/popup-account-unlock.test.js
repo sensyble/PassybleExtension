@@ -87,14 +87,14 @@ test('a linked vault: the Passyble password, the Secret Key once (shared compute
   submit(win, $);
   await flush();
   assert.equal(sent('popup.unlock-password').length, 0);
-  assert.equal($('unlock-msg').textContent, 'Enter your Passyble password.');
+  assert.equal($('unlock-msg').textContent, 'Enter your Passyble password');
 
   $('master').value = 'wrong';
   $('unlock-secret-key').value = 'P1-AAAAA';
   submit(win, $);
   await flush();
   await flush();
-  assert.equal($('unlock-msg').textContent, 'Wrong Passyble password or Secret Key. Is Caps Lock on?');
+  assert.equal($('unlock-msg').textContent, 'Wrong Passyble password or Secret Key. Check Caps Lock and try again.');
   assert.equal($('master').value, '');
 
   $('master').value = 'passyble pw';
@@ -127,7 +127,7 @@ test('a linked vault whose Secret Key is kept: only the password; the background
   await flush();
   await flush();
   assert.equal($('unlock-email').hidden, false);
-  assert.equal($('unlock-msg').textContent, "Enter your account's e-mail address.");
+  assert.equal($('unlock-msg').textContent, "Enter your account's email address");
 });
 
 test('"Approve from another device" opens the account page', async () => {

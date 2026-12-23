@@ -55,7 +55,7 @@ function loginRow(item, index) {
   const avatar = document.createElement('span');
   avatar.className = 'avatar';
   avatar.setAttribute('aria-hidden', 'true');
-  avatar.textContent = Array.from((item.title || item.username || '?').trim())[0] || '?';
+  avatar.textContent = (Array.from((item.title || item.username || '?').trim())[0] || '?').toUpperCase();
   const text = document.createElement('span');
   text.className = 'text';
   const name = document.createElement('span');

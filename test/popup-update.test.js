@@ -112,7 +112,7 @@ test('View my passwords: the read-only vault, search and copy only, a persistent
   assert.deepEqual(visibleView($), ['readonly']);
   assert.match($('ro-note-text').textContent, /read-only until you update it/);
   assert.equal($('ro-back').hidden, false);
-  assert.equal($('ro-msg').textContent, 'Type at least 2 characters to find a login.');
+  assert.equal($('ro-msg').textContent, 'Type at least 2 characters to find a login');
   $('ro-search').value = 'git';
   $('ro-search').dispatchEvent(new globalThis.Event('input'));
   await wait(320);
@@ -178,7 +178,7 @@ test('the read-only vault while locked: the unlock form first, then the vault', 
   assert.deepEqual(visibleView($), ['readonly']);
 });
 
-test('the desktop app read-only (its own minimum): the same vault, "Update the Passyble app to keep filling.", no Back', async () => {
+test('the desktop app read-only (its own minimum): the same vault, "Update the Passyble app to keep filling", no Back', async () => {
   reply = (msg) => {
     if (msg.type === 'update.state') return { ok: true, result: { required: false, recommended: false, message: '' } };
     if (msg.type === 'popup.state') return { ok: true, result: { ...READ_ONLY_STATE, read_only: 'app' } };
@@ -186,7 +186,7 @@ test('the desktop app read-only (its own minimum): the same vault, "Update the P
   };
   const { $ } = await openPopup();
   assert.deepEqual(visibleView($), ['readonly']);
-  assert.equal($('ro-note-text').textContent, 'Update the Passyble app to keep filling.');
+  assert.equal($('ro-note-text').textContent, 'Update the Passyble app to keep filling');
   assert.equal($('ro-back').hidden, true);
   assert.equal($('update-tip').hidden, true);
 });
@@ -200,7 +200,7 @@ test('below the recommended version: a banner over the list; closing it is remem
   const { $ } = await openPopup();
   assert.deepEqual(visibleView($), ['list']);
   assert.equal($('update-tip').hidden, false);
-  assert.equal($('update-tip').textContent.includes('A new version of Passyble is available.'), true);
+  assert.equal($('update-tip').textContent.includes('A new version of Passyble is available'), true);
   $('update-tip-close').click();
   await flush();
   assert.equal($('update-tip').hidden, true);

@@ -91,7 +91,7 @@ test('type filter: chips for the kinds the agent lists, All pressed first; a kin
   store = {}; storageBroken = false;
   reply = agent();
   const $ = await openPopup();
-  assert.deepEqual(kindNames(), ['All', 'Logins', '2FA', 'Passkey', 'Cards', 'Addresses']);
+  assert.deepEqual(kindNames(), ['All', 'Logins', '2FA', 'Passkey', 'Cards', 'Identities']);
   assert.equal(checked('all'), 'true');
   assert.equal(withFilter(() => document.querySelectorAll('.popover .menu-group')[1].getAttribute('aria-label')), 'Filter by type',
     'the Show section is a named group');
@@ -202,12 +202,12 @@ test('type filter: Favorites and Notes only with an agent that lists them; a kep
   store = {}; storageBroken = false;
   reply = notesAgent([]);
   await openPopup();
-  assert.deepEqual(kindNames(), ['All', 'Favorites', 'Logins', '2FA', 'Passkey', 'Cards', 'Addresses', 'Notes']);
+  assert.deepEqual(kindNames(), ['All', 'Favorites', 'Logins', '2FA', 'Passkey', 'Cards', 'Identities', 'Notes']);
 
   store = { popupTypeFilter: 'notes' };
   reply = agent();
   const $ = await openPopup();
-  assert.deepEqual(kindNames(), ['All', 'Logins', '2FA', 'Passkey', 'Cards', 'Addresses']);
+  assert.deepEqual(kindNames(), ['All', 'Logins', '2FA', 'Passkey', 'Cards', 'Identities']);
   assert.equal(checked('all'), 'true');
   assert.equal($('notes').hidden, true);
 });
@@ -260,7 +260,7 @@ test('type filter: Notes lists the notes; one opens in the viewer with Copy, and
   $('note-copy').click();
   await flush();
   assert.deepEqual(sent.at(-1), { type: 'popup.note-get', id: 'n1', copy: true });
-  assert.equal($('snack').textContent, 'Note copied (clears in 45 s)');
+  assert.equal($('snack').textContent, 'Note copied, clears in 45 s');
 
   $('note-back').click();
   await flush();
@@ -297,5 +297,5 @@ test('type filter: a note the agent does not show stays closed; no notes says so
   await press('notes');
   assert.equal($('notes').hidden, true);
   assert.equal($('empty-state').hidden, false);
-  assert.equal($('empty').textContent, 'Nothing of this kind here.');
+  assert.equal($('empty').textContent, 'Nothing of this kind here');
 });

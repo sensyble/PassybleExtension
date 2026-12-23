@@ -48,15 +48,15 @@
     "description": "Keyboard shortcut description (browser shortcut settings): syncs every vault that syncs (Google Drive, Passyble Server, WebDAV, shared vaults) now."
   },
   "cmdUseToolbar": {
-    "message": "To go on, click Passyble in the browser toolbar.",
+    "message": "To go on, click Passyble in the browser toolbar",
     "description": "Short notice in the page after a keyboard shortcut, when the browser does not let Passyble open its popup by itself."
   },
   "cmdGeneratedCopied": {
-    "message": "Strong password copied (clears in 45 s)",
+    "message": "Strong password copied, clears in 45 s",
     "description": "Short notice in the page after the Generate password shortcut, when no password field had the focus: a strong password was copied; the clipboard is cleared after 45 seconds."
   },
   "cmdGeneratedCopiedByApp": {
-    "message": "Strong password copied by Passyble (clears in 45 s)",
+    "message": "Strong password copied by Passyble, clears in 45 s",
     "description": "Short notice in the page after the Generate password shortcut: the desktop app copied the new password itself; the clipboard is cleared after 45 seconds."
   },
   "cmdGenerateCopyFailed": {
@@ -64,7 +64,7 @@
     "description": "Short notice in the page: the Generate password shortcut could not copy the new password."
   },
   "cmdLocked": {
-    "message": "Passyble is locked.",
+    "message": "Passyble is locked",
     "description": "Short notice in the page after the Lock shortcut: the vault is now locked. Passyble is the product name: keep it in English."
   },
   "syncNow": {
@@ -204,7 +204,7 @@
     "description": "Short notice after Sync now: none of the user's vaults has sync set up; the Passyble desktop app sets it up. Passyble is the product name: keep it in English."
   },
   "syncNoneBrowser": {
-    "message": "No vault syncs yet: this vault is only in this browser.",
+    "message": "No vault syncs yet: this vault is only in this browser",
     "description": "Short notice after Sync now with the vault kept in this browser: nothing syncs; a Set up sync button follows."
   },
   "commonCancel": {
@@ -233,14 +233,14 @@
   },
   "commonUsername": {
     "message": "Username",
-    "description": "Field label: the login's username (or e-mail)."
+    "description": "Field label: the login's username (or email)."
   },
   "commonPassword": {
     "message": "Password",
     "description": "Field label: the login's password."
   },
   "commonNoUsername": {
-    "message": "(no username)",
+    "message": "No username",
     "description": "Shown instead of a username when a login has none."
   },
   "commonPasskey": {
@@ -280,23 +280,23 @@
     "description": "Status while Windows Hello asks for a face, fingerprint or PIN. \"Windows Hello\" is a Microsoft product name."
   },
   "commonNoLoginForm": {
-    "message": "No login form found on this page.",
+    "message": "No login form found on this page",
     "description": "Notice: there is no sign-in form on the page to fill."
   },
   "commonIdentity": {
     "message": "Identity",
-    "description": "Fallback name of a saved identity (name, address, e-mail) without a title."
+    "description": "Fallback name of a saved identity (name, address, email) without a title."
   },
   "commonNameAndAddress": {
     "message": "Name and address",
-    "description": "Second line of a saved identity without name or e-mail."
+    "description": "Second line of a saved identity without name or email."
   },
   "creditSensyble": {
     "message": "Made by Sensyble",
     "description": "Small footer credit on the settings and setup pages and the last item of the popup's menu; links to sensyble.net. Sensyble is the company name: keep it in English."
   },
   "errAgentUnavailable": {
-    "message": "Passyble isn't running.",
+    "message": "Passyble isn't running",
     "description": "Error: the Passyble desktop app is not running (a Start button is usually next to it)."
   },
   "errTimeout": {
@@ -320,15 +320,15 @@
     "description": "Error: the vault is locked."
   },
   "errUrlMismatch": {
-    "message": "That login is saved for a different site.",
+    "message": "That login is saved for a different site",
     "description": "Error: the login does not belong to this website."
   },
   "errCancelled": {
-    "message": "Cancelled.",
+    "message": "Cancelled",
     "description": "Status: the user cancelled (in the desktop app or here)."
   },
   "errNotFound": {
-    "message": "Nothing saved for this site yet.",
+    "message": "Nothing saved for this site yet",
     "description": "Error / notice: no login is saved for this website."
   },
   "errNotSupported": {
@@ -336,19 +336,19 @@
     "description": "Error: the desktop app is too old for this action."
   },
   "errBadServerInput": {
-    "message": "That isn't a server address or pass+server:// link.",
+    "message": "That isn't a server address or pass+server:// link",
     "description": "Error: what was pasted into the Passyble Server field is neither a server address nor a pairing link. Keep \"pass+server://\" as is."
   },
   "errAddressNeedsUpdate": {
-    "message": "Update the Passyble desktop app to add a server by address, or paste the pass+server:// link instead.",
+    "message": "Update the Passyble desktop app to add a server by address, or paste the pass+server:// link instead",
     "description": "Error in \"Add Passyble Server\" with an older desktop app. Keep pass+server:// as it is."
   },
   "errStartFailed": {
-    "message": "Open Passyble from the Start menu.",
+    "message": "Open Passyble from the Start menu",
     "description": "Error: \"Start Passyble\" did not start the Windows app."
   },
   "errEditNeedsUpdate": {
-    "message": "Update Passyble to edit logins here.",
+    "message": "Update Passyble to edit logins here",
     "description": "Error: the desktop app is too old for the popup's login editor."
   },
   "errRateLimited": {
@@ -356,7 +356,7 @@
     "description": "Error: too many edits in a short time."
   },
   "errWrongPassword": {
-    "message": "Wrong master password. Is Caps Lock on?",
+    "message": "Wrong master password. Check Caps Lock and try again.",
     "description": "Error on the unlock form."
   },
   "errTooManyAttempts": {
@@ -364,7 +364,7 @@
     "description": "Error on the unlock form after several wrong passwords."
   },
   "errUnlockNeedsUpdate": {
-    "message": "Update the Passyble desktop app to unlock here, or unlock in Passyble.",
+    "message": "Update the Passyble desktop app to unlock here, or unlock in Passyble",
     "description": "Error: the desktop app is too old for the popup's unlock form."
   },
   "errUnlockFailed": {
@@ -372,19 +372,19 @@
     "description": "Unlock form: the desktop app could not unlock (Windows Hello failed, or another error)."
   },
   "errAliasNotSupported": {
-    "message": "This Passyble app can't create e-mail aliases. Pick another option.",
-    "description": "Generating an e-mail alias: this build of the desktop app has no e-mail alias services."
+    "message": "This Passyble app can't create email aliases. Pick another option.",
+    "description": "Generating an email alias: this build of the desktop app has no email alias services."
   },
   "errFormsOff": {
-    "message": "Turn on \"Offer cards and addresses\" in Settings.",
+    "message": "Turn on “Offer cards and addresses” in Settings",
     "description": "Error: cards and addresses are turned off in the extension's settings. Use the same wording as settingFormFill."
   },
   "errWebPagesOnly": {
-    "message": "Passyble works on normal web pages only.",
+    "message": "Passyble works on normal web pages only",
     "description": "The page is not an ordinary website (a browser page, a local file, ...), so Passyble cannot work there."
   },
   "errPickInPopup": {
-    "message": "Pick the login in the Passyble popup first.",
+    "message": "Pick the login in the Passyble popup first",
     "description": "\"Fill on this page\" with a login of another site: the pick in the Passyble popup is too old; pick the login there again."
   },
   "errNothingToSave": {
@@ -392,16 +392,16 @@
     "description": "Save prompt on a page: the sign-in it offered to save is gone (the prompt was left open too long). Shown after \"Couldn't save.\""
   },
   "errNothingToUndo": {
-    "message": "There's nothing to undo anymore.",
+    "message": "There's nothing to undo anymore",
     "description": "Undo on the \"Saved to Passyble\" notice: the login to remove is already gone or was replaced."
   },
   "errGenerateNotSetUp": {
-    "message": "Set this up in the Passyble desktop app first: open Passyble → Settings.",
-    "description": "Error: the e-mail address generator (plus address, catch-all domain or e-mail alias service) is not set up in the desktop app. Passyble → Settings names a menu of the desktop app; use the name the translated desktop app shows."
+    "message": "Set this up in the Passyble desktop app first: open Passyble → Settings",
+    "description": "Error: the email address generator (plus address, catch-all domain or email alias service) is not set up in the desktop app. Passyble → Settings names a menu of the desktop app; use the name the translated desktop app shows."
   },
   "errAliasRateLimited": {
     "message": "Too many new aliases. Wait a minute.",
-    "description": "Error: more than 10 new e-mail aliases were created within a minute."
+    "description": "Error: more than 10 new email aliases were created within a minute."
   },
   "errGeneric": {
     "message": "Something went wrong. Try again.",
@@ -421,15 +421,15 @@
   },
   "ctxGenerateUsername": {
     "message": "Generate username",
-    "description": "Right-click menu entry on username and e-mail fields: fill a new random username."
+    "description": "Right-click menu entry on username and email fields: fill a new random username."
   },
   "ctxGenerateAlias": {
-    "message": "Generate e-mail alias",
-    "description": "Right-click menu entry on username and e-mail fields: create a new e-mail alias at the user's alias service (SimpleLogin, Fastmail, ...) and fill it."
+    "message": "Generate email alias",
+    "description": "Right-click menu entry on username and email fields: create a new email alias at the user's alias service (SimpleLogin, Fastmail, ...) and fill it."
   },
   "commonCreatingAlias": {
-    "message": "Creating the e-mail alias…",
-    "description": "Shown while the desktop app asks the user's e-mail alias service for a new alias (can take a few seconds)."
+    "message": "Creating the email alias…",
+    "description": "Shown while the desktop app asks the user's email alias service for a new alias (can take a few seconds)."
   },
   "badgeLogins_one": {
     "message": "Passyble: $COUNT$ login for this site",
@@ -476,7 +476,7 @@
     "description": "Toolbar button tooltip: the vault is locked."
   },
   "badgeNotRunning": {
-    "message": "Passyble desktop app is not running",
+    "message": "Passyble desktop app isn't running",
     "description": "Toolbar button tooltip: the desktop app is not running."
   },
   "bgNewPasswordTitle": {
@@ -494,7 +494,7 @@
     "description": "Error: card and address filling needs an https page."
   },
   "bgCannotRunHere": {
-    "message": "Passyble cannot run on this page",
+    "message": "Passyble can't run on this page",
     "description": "Error: the browser does not let the extension work on this page."
   },
   "bgPageTooLarge": {
@@ -518,7 +518,7 @@
     "description": "Popup, under the spinner once the desktop app takes more than a moment to answer."
   },
   "popupStatusLocked": {
-    "message": "Locked. Click to unlock",
+    "message": "Locked. Click to unlock.",
     "description": "Popup header icon: the vault is locked; clicking it unlocks."
   },
   "popupLockedTitle": {
@@ -534,11 +534,11 @@
     "description": "Button: unlock the vault."
   },
   "popupUseHello": {
-    "message": "Use Windows Hello",
+    "message": "Unlock with Windows Hello",
     "description": "Button: unlock with Windows Hello (face, fingerprint or PIN). \"Windows Hello\" is a Microsoft product name."
   },
   "popupHelloOrPassword": {
-    "message": "Confirm with Windows Hello, or type your master password.",
+    "message": "Confirm with Windows Hello, or type your master password",
     "description": "Popup unlock form while Windows Hello is open on its own; the master password field is right there as the other way. \"Windows Hello\" is a Microsoft product name."
   },
   "popupHelloHidden": {
@@ -546,7 +546,7 @@
     "description": "Popup, a while after Windows Hello was asked for and nobody answered it: its window may be behind others."
   },
   "popupUnlockEmpty": {
-    "message": "Enter your master password.",
+    "message": "Enter your master password",
     "description": "Error: Unlock was pressed with an empty password field."
   },
   "popupUnlocking": {
@@ -558,7 +558,7 @@
     "description": "Status while the desktop app's unlock window is open."
   },
   "popupWindowOrPassword": {
-    "message": "Unlock in the Passyble window, or type your master password here.",
+    "message": "Unlock in the Passyble window, or type your master password here",
     "description": "Popup, after \"Open Passyble\" on the unlock form: the app shows its own unlock window, the password field here keeps working."
   },
   "popupOfflineTitle": {
@@ -578,7 +578,7 @@
     "description": "Button text while the desktop app starts."
   },
   "popupStartWait": {
-    "message": "This can take a few seconds.",
+    "message": "This can take a few seconds",
     "description": "Shown while the desktop app starts."
   },
   "popupRetry": {
@@ -634,7 +634,7 @@
     "description": "Setting name: offer a generated password in new-password fields."
   },
   "settingAutoGenerateDetails": {
-    "message": "Offers a strong password in new‑password fields.",
+    "message": "Offers a strong password in new-password fields.",
     "description": "Tooltip of \"Suggest strong passwords\": when it is off, \"Generate strong password\" is still in the Passyble menu."
   },
   "settingAutoFillOtp": {
@@ -702,7 +702,7 @@
     "description": "Accessible name of the vault search results list."
   },
   "popupCardsAndAddresses": {
-    "message": "Cards and addresses",
+    "message": "Cards and identities",
     "description": "Heading of the saved payment cards and addresses found by the search."
   },
   "popupNothingHere": {
@@ -710,7 +710,7 @@
     "description": "Shown on pages Passyble cannot fill (browser pages, files)."
   },
   "popupNoSiteMatches": {
-    "message": "No matches on this site.",
+    "message": "No matches on this site",
     "description": "The search found none of this site's logins."
   },
   "popupNoSiteLogins": {
@@ -718,11 +718,11 @@
     "description": "This site has no saved logins."
   },
   "popupNoOtherMatches": {
-    "message": "No other logins match.",
+    "message": "No other logins match",
     "description": "The vault search found nothing else."
   },
   "popupSearchNeedsUpdate": {
-    "message": "Update the Passyble desktop app to search your whole vault.",
+    "message": "Update the Passyble desktop app to search your whole vault",
     "description": "The desktop app is too old for the vault search."
   },
   "popupLookUp": {
@@ -750,7 +750,7 @@
     "description": "Shown while a site's logins are looked up."
   },
   "popupNothingForSite": {
-    "message": "Nothing saved for that site.",
+    "message": "Nothing saved for that site",
     "description": "The looked-up site has no saved logins."
   },
   "popupSearchKeywordsCard": {
@@ -762,7 +762,7 @@
     "description": "Not shown: lowercase words, separated by spaces, that find saved identities (name and address) when typed into the search. Keep the English words and add yours."
   },
   "popupUntitled": {
-    "message": "(untitled)",
+    "message": "Untitled",
     "description": "Shown instead of a login title when it has none."
   },
   "popupUntitledLogin": {
@@ -834,7 +834,7 @@
     }
   },
   "popupConfirmFill": {
-    "message": "Confirm in the Passyble app to fill.",
+    "message": "Confirm in the Passyble app to fill",
     "description": "Notice: the desktop app asks before filling another site's login."
   },
   "popupOtpCode": {
@@ -858,11 +858,11 @@
     "description": "Tooltip of the 2FA code button while the vault is locked."
   },
   "popupOtpLockedLabel": {
-    "message": "2FA code, locked. Click to unlock and copy",
+    "message": "2FA code, locked. Click to unlock and copy.",
     "description": "Accessible name of the 2FA code button while the vault is locked."
   },
   "popupCopyFailed": {
-    "message": "Could not copy",
+    "message": "Couldn't copy",
     "description": "Notice: copying to the clipboard failed."
   },
   "popupCopiedUsername": {
@@ -874,7 +874,7 @@
     "description": "Notice after copying."
   },
   "popupCopiedPasswordClears": {
-    "message": "Password copied (clears in 45 s)",
+    "message": "Password copied, clears in 45 s",
     "description": "Notice after copying; the clipboard is cleared after 45 seconds (\"s\" = seconds)."
   },
   "popupCopiedOtp": {
@@ -882,7 +882,7 @@
     "description": "Notice after copying."
   },
   "popupCopiedOtpClears": {
-    "message": "2FA code copied (clears in 45 s)",
+    "message": "2FA code copied, clears in 45 s",
     "description": "Notice after copying; the clipboard is cleared after 45 seconds."
   },
   "popupCopiedExpiry": {
@@ -890,7 +890,7 @@
     "description": "Notice after copying a card's expiry date."
   },
   "popupCopiedExpiryClears": {
-    "message": "Expiry date copied (clears in 45 s)",
+    "message": "Expiry date copied, clears in 45 s",
     "description": "Notice after copying a card's expiry date; the clipboard is cleared after 45 seconds."
   },
   "popupCopiedCardNumber": {
@@ -898,7 +898,7 @@
     "description": "Notice after copying."
   },
   "popupCopiedCardNumberClears": {
-    "message": "Card number copied (clears in 45 s)",
+    "message": "Card number copied, clears in 45 s",
     "description": "Notice after copying; the clipboard is cleared after 45 seconds."
   },
   "popupCopiedSecurityCode": {
@@ -906,7 +906,7 @@
     "description": "Notice after copying a card's security code (CVC)."
   },
   "popupCopiedSecurityCodeClears": {
-    "message": "Security code copied (clears in 45 s)",
+    "message": "Security code copied, clears in 45 s",
     "description": "Notice after copying; the clipboard is cleared after 45 seconds."
   },
   "popupCopiedName": {
@@ -914,8 +914,8 @@
     "description": "Notice after copying an identity's name."
   },
   "popupCopiedEmail": {
-    "message": "E-mail copied",
-    "description": "Notice after copying an identity's e-mail address."
+    "message": "Email copied",
+    "description": "Notice after copying an identity's email address."
   },
   "popupCopiedPhone": {
     "message": "Phone copied",
@@ -926,11 +926,11 @@
     "description": "Notice after copying an identity's postal address."
   },
   "popupCopiedByAppPassword": {
-    "message": "Password copied by Passyble (clears in 45 s)",
+    "message": "Password copied by Passyble, clears in 45 s",
     "description": "Notice: the desktop app copied the password; the clipboard is cleared after 45 seconds."
   },
   "popupCopiedByAppOtp": {
-    "message": "2FA code copied by Passyble (clears in 45 s)",
+    "message": "2FA code copied by Passyble, clears in 45 s",
     "description": "Notice: the desktop app copied the code; the clipboard is cleared after 45 seconds."
   },
   "popupNotCopiedUsername": {
@@ -954,7 +954,7 @@
     "description": "Notice: the copy did not happen (cancelled in Windows Hello or the desktop app, or the popup closed first)."
   },
   "popupCopyNeedsUpdate": {
-    "message": "Update the Passyble desktop app to copy from search.",
+    "message": "Update the Passyble desktop app to copy from search",
     "description": "The desktop app is too old to copy from the vault search."
   },
   "popupCopyCardNumber": {
@@ -980,15 +980,15 @@
     "description": "Button tooltip on a saved payment card (CVC)."
   },
   "popupCardNoNumber": {
-    "message": "This card has no card number.",
+    "message": "This card has no card number",
     "description": "Notice: the saved card has no number."
   },
   "popupCardNoSecurityCode": {
-    "message": "This card has no security code.",
+    "message": "This card has no security code",
     "description": "Notice: the saved card has no security code."
   },
   "popupCardsNeedUpdate": {
-    "message": "Update the Passyble desktop app to copy card details.",
+    "message": "Update the Passyble desktop app to copy card details",
     "description": "The desktop app is too old to copy card details."
   },
   "popupCopyName": {
@@ -996,7 +996,7 @@
     "description": "Button tooltip on a saved identity."
   },
   "popupCopyEmail": {
-    "message": "Copy e-mail",
+    "message": "Copy email",
     "description": "Button tooltip on a saved identity."
   },
   "popupCopyPhone": {
@@ -1008,7 +1008,7 @@
     "description": "Menu entry on a saved identity (postal address)."
   },
   "popupCopyEmailOf": {
-    "message": "Copy the e-mail of $NAME$",
+    "message": "Copy the email of $NAME$",
     "description": "Accessible name of an identity row.",
     "placeholders": {
       "name": {
@@ -1028,23 +1028,23 @@
     }
   },
   "popupNoNameSaved": {
-    "message": "No name saved.",
+    "message": "No name saved",
     "description": "Notice: the identity has no name."
   },
   "popupNoEmailSaved": {
-    "message": "No e-mail saved.",
-    "description": "Notice: the identity has no e-mail address."
+    "message": "No email saved",
+    "description": "Notice: the identity has no email address."
   },
   "popupNoPhoneSaved": {
-    "message": "No phone saved.",
+    "message": "No phone saved",
     "description": "Notice: the identity has no phone number."
   },
   "popupNoAddressSaved": {
-    "message": "No address saved.",
+    "message": "No address saved",
     "description": "Notice: the identity has no postal address."
   },
   "popupDeleted": {
-    "message": "Deleted $NAME$",
+    "message": "Moved “$NAME$” to trash",
     "description": "Notice after deleting a login (with an Undo button).",
     "placeholders": {
       "name": {
@@ -1117,7 +1117,7 @@
   },
   "editorGenerateUsername": {
     "message": "Generate username",
-    "description": "Button tooltip in the login editor's username field: opens a menu of ways to generate a username or e-mail address."
+    "description": "Button tooltip in the login editor's username field: opens a menu of ways to generate a username or email address."
   },
   "editorGenRandomUsername": {
     "message": "Random username",
@@ -1125,15 +1125,15 @@
   },
   "editorGenPlus": {
     "message": "Plus address",
-    "description": "Menu entry: fill the user's e-mail address with a +tag (like name+shop@example.com)."
+    "description": "Menu entry: fill the user's email address with a +tag (like name+shop@example.com)."
   },
   "editorGenCatchAll": {
     "message": "Catch-all address",
     "description": "Menu entry: fill a new address at the user's catch-all domain (like shop@example.com)."
   },
   "editorGenAlias": {
-    "message": "E-mail alias ($SERVICE$)",
-    "description": "Menu entry: create a new e-mail alias at this alias service and fill it.",
+    "message": "Email alias ($SERVICE$)",
+    "description": "Menu entry: create a new email alias at this alias service and fill it.",
     "placeholders": {
       "service": {
         "content": "$1",
@@ -1154,7 +1154,7 @@
     "description": "Accessible name of the editor's ⋯ menu."
   },
   "editorDelete": {
-    "message": "Delete login",
+    "message": "Move to trash",
     "description": "Menu entry: delete this login."
   },
   "editorSaved": {
@@ -1226,15 +1226,15 @@
     "description": "Button tooltip: add the typed 2FA secret."
   },
   "editorNoQr": {
-    "message": "No 2FA QR code on this page.",
+    "message": "No 2FA QR code on this page",
     "description": "Notice: no 2FA QR code was found on the page."
   },
   "editorCantReadPage": {
-    "message": "Passyble can't read this page.",
+    "message": "Passyble can't read this page",
     "description": "Notice in the login editor: the browser would not give a screenshot of the page when scanning for a 2FA QR code."
   },
   "editorOpenQrPageFirst": {
-    "message": "Open the page with the QR code first.",
+    "message": "Open the page with the QR code first",
     "description": "Notice in the login editor: the 2FA QR code scan works only on the tab that is visible; the person must switch to the page with the QR code first."
   },
   "editorTotpInvalid": {
@@ -1346,7 +1346,7 @@
     "description": "Preview label: the device name in the link."
   },
   "serverDeviceUnnamed": {
-    "message": "(not named)",
+    "message": "Not named",
     "description": "Preview value: the link has no device name."
   },
   "serverRowCertificate": {
@@ -1408,11 +1408,11 @@
     "description": "Error: the pasted link is damaged (it was cut or changed while copying)."
   },
   "pairAddressEmpty": {
-    "message": "Enter the address of your Passyble Server, like pass.example.com.",
+    "message": "Enter the address of your Passyble Server, like pass.example.com",
     "description": "Error: empty server address. Keep pass.example.com."
   },
   "pairAddressTooLong": {
-    "message": "That is too long to be a server address.",
+    "message": "That is too long to be a server address",
     "description": "Error: the pasted text is too long."
   },
   "pairAddressSpaces": {
@@ -1420,19 +1420,19 @@
     "description": "Error: the server address contains spaces."
   },
   "pairAddressScheme": {
-    "message": "A server address starts with https:// (or nothing), like https://pass.example.com.",
+    "message": "A server address starts with https:// (or nothing), like https://pass.example.com",
     "description": "Error: the address starts with another scheme (ftp://, …)."
   },
   "pairAddressCredentials": {
-    "message": "A server address can't contain a user name or password.",
+    "message": "A server address can't contain a username or password",
     "description": "Error: the address contains user@."
   },
   "pairAddressEmail": {
-    "message": "That looks like an e-mail address. Paste the server address (like pass.example.com) instead.",
-    "description": "Error: an e-mail address was pasted."
+    "message": "That looks like an email address. Paste the server address (like pass.example.com) instead.",
+    "description": "Error: an email address was pasted."
   },
   "pairAddressQuery": {
-    "message": "Paste just the server address, like pass.example.com, without the rest of the web address.",
+    "message": "Paste just the server address, like pass.example.com, without the rest of the web address",
     "description": "Error: the pasted server address has more after it (like a web page address with a ? or #)."
   },
   "pairAddressInvalid": {
@@ -1440,11 +1440,11 @@
     "description": "Error: not a valid server address."
   },
   "pairInputEmpty": {
-    "message": "Paste the address of your Passyble Server or the pass+server:// link.",
+    "message": "Paste the address of your Passyble Server or the pass+server:// link",
     "description": "Error: nothing was pasted."
   },
   "pairLinkEmpty": {
-    "message": "Paste a pairing link first.",
+    "message": "Paste a pairing link first",
     "description": "Error: empty pairing link."
   },
   "pairLinkTooLong": {
@@ -1512,7 +1512,7 @@
     "description": "Settings section heading: sites where Passyble never asks to save logins."
   },
   "optionsNeverSaveEmpty": {
-    "message": "No sites yet. Choose \"Never for this site\" when Passyble offers to save a login.",
+    "message": "No sites yet. Choose “Never for this site” when Passyble offers to save a login.",
     "description": "Settings, \"Sites without save prompts\": the list is empty."
   },
   "optionsRemove": {
@@ -1640,7 +1640,7 @@
     "description": "Firefox Settings, under the keyboard shortcuts: how to change one here. Esc and Backspace are the keyboard keys."
   },
   "optionsShortcutNeedsModifier": {
-    "message": "Hold Ctrl or Alt (on a Mac: Command, Option or Control) and press a letter, a digit or a function key.",
+    "message": "Hold Ctrl or Alt (on a Mac: Command, Option or Control) and press a letter, a digit or a function key",
     "description": "Firefox Settings: the keys pressed for a shortcut had no modifier key. Mac key names: Command, Option, Control."
   },
   "optionsShortcutBadKey": {
@@ -1812,15 +1812,15 @@
     "description": "In-page menu: loading the logins."
   },
   "menuNoLogins": {
-    "message": "No logins for this site.",
+    "message": "No logins for this site",
     "description": "In-page menu: nothing saved for this site."
   },
   "menuNoMatches": {
-    "message": "No logins match.",
+    "message": "No logins match",
     "description": "In-page menu: no login matches what was typed."
   },
   "menuLocked": {
-    "message": "Passyble is locked.",
+    "message": "Passyble is locked",
     "description": "In-page menu: the vault is locked."
   },
   "menuUnlock": {
@@ -1836,7 +1836,7 @@
     "description": "In-page menu entry: opens a Passyble window to type the master password."
   },
   "menuUnlockToFill": {
-    "message": "Unlock to fill $NAME$.",
+    "message": "Unlock to fill $NAME$",
     "description": "In-page menu text.",
     "placeholders": {
       "name": {
@@ -1846,7 +1846,7 @@
     }
   },
   "menuUnlockToFillOtp": {
-    "message": "Unlock to fill the 2FA code of $NAME$.",
+    "message": "Unlock to fill the 2FA code of $NAME$",
     "description": "In-page menu text.",
     "placeholders": {
       "name": {
@@ -1856,15 +1856,15 @@
     }
   },
   "menuUnlockToSee": {
-    "message": "Unlock to see your logins.",
+    "message": "Unlock to see your logins",
     "description": "In-page menu text."
   },
   "menuUnlockingInApp": {
-    "message": "Unlock in the Passyble app…",
+    "message": "Unlock in the Passyble app",
     "description": "In-page menu status while the desktop app's unlock prompt is open."
   },
   "menuHelloCancelled": {
-    "message": "Windows Hello was cancelled.",
+    "message": "Windows Hello was cancelled",
     "description": "In-page menu text."
   },
   "menuUsePassword": {
@@ -1912,15 +1912,15 @@
     "description": "In-page menu heading on address fields while locked."
   },
   "menuNoCards": {
-    "message": "No cards in Passyble.",
+    "message": "No cards in Passyble",
     "description": "In-page menu: no saved payment cards."
   },
   "menuNoAddresses": {
-    "message": "No addresses in Passyble.",
+    "message": "No addresses in Passyble",
     "description": "In-page menu: no saved addresses."
   },
   "menuNoOtp": {
-    "message": "No 2FA codes for this site.",
+    "message": "No 2FA codes for this site",
     "description": "In-page menu on a 2FA code field."
   },
   "menuFillOtp": {
@@ -2086,11 +2086,11 @@
     "description": "Heading of the passkey card for a passkey request Passyble can't answer, such as one from another site embedded in the page."
   },
   "passkeyNeedsVerification": {
-    "message": "This site requires Windows Hello, which Passyble can't use right now.",
+    "message": "This site requires Windows Hello, which Passyble can't use right now",
     "description": "Status line of the passkey card: the site requires user verification and Windows Hello can't verify the user now."
   },
   "menuUnlockToSignIn": {
-    "message": "Unlock Passyble to sign in as $ACCOUNT$.",
+    "message": "Unlock Passyble to sign in as $ACCOUNT$",
     "description": "In-page menu text: a passkey was picked while Passyble is locked.",
     "placeholders": {
       "account": {
@@ -2220,11 +2220,11 @@
     "description": "Generator's options card: button that closes it, keeping the filled password."
   },
   "genNoteNoSymbols": {
-    "message": "This site doesn't take special characters.",
+    "message": "This site doesn't take special characters",
     "description": "Generator's options card: note when the page's field forbids special characters."
   },
   "genNoteMaxLength_one": {
-    "message": "This site takes at most $COUNT$ character.",
+    "message": "This site takes at most $COUNT$ character",
     "description": "Generator's options card: note when the page's field has a maximum length (singular form).",
     "placeholders": {
       "count": {
@@ -2234,7 +2234,7 @@
     }
   },
   "genNoteMaxLength_other": {
-    "message": "This site takes at most $COUNT$ characters.",
+    "message": "This site takes at most $COUNT$ characters",
     "description": "Generator's options card: note when the page's field has a maximum length (plural form).",
     "placeholders": {
       "count": {
@@ -2244,7 +2244,7 @@
     }
   },
   "genNoteMinLength_one": {
-    "message": "This site needs at least $COUNT$ character.",
+    "message": "This site needs at least $COUNT$ character",
     "description": "Generator's options card: note when the page's field has a minimum length (singular form).",
     "placeholders": {
       "count": {
@@ -2254,7 +2254,7 @@
     }
   },
   "genNoteMinLength_other": {
-    "message": "This site needs at least $COUNT$ characters.",
+    "message": "This site needs at least $COUNT$ characters",
     "description": "Generator's options card: note when the page's field has a minimum length (plural form).",
     "placeholders": {
       "count": {
@@ -2264,11 +2264,11 @@
     }
   },
   "genNotePassphraseTooLong": {
-    "message": "A passphrase doesn't fit this site's length limit, so this is a password.",
+    "message": "A passphrase doesn't fit this site's length limit, so this is a password",
     "description": "Generator's options card: note when a passphrase was asked for but the field takes too few characters."
   },
   "genNoteLettersDigits": {
-    "message": "With no character type on, letters and digits are used.",
+    "message": "With no character type on, letters and digits are used",
     "description": "Generator's options card: note when every character type is off (special characters forbidden by the site)."
   },
   "menuPasswordStrength_one": {
@@ -2300,11 +2300,11 @@
     }
   },
   "menuNotRunningGenerate": {
-    "message": "Start Passyble before you submit to save it.",
+    "message": "Start Passyble before you submit to save it",
     "description": "In-page menu, Passyble app not running, next to \"Generate strong password\": start the app before submitting so it can save the generated password."
   },
   "menuFormsNeedUpdate": {
-    "message": "Update Passyble to fill cards and addresses.",
+    "message": "Update Passyble to fill cards and addresses",
     "description": "In-page notice. \"Offer cards and addresses\" must match settingFormFill."
   },
   "menuFormChanged": {
@@ -2328,7 +2328,7 @@
     "description": "Password strength."
   },
   "noticeNoOtp": {
-    "message": "No 2FA code saved for this site.",
+    "message": "No 2FA code saved for this site",
     "description": "In-page notice after the 2FA shortcut."
   },
   "toastOtpTitle": {
@@ -2354,7 +2354,7 @@
     "description": "Copy button text right after copying."
   },
   "toastCopyFailed": {
-    "message": "Copy failed",
+    "message": "Couldn't copy",
     "description": "Copy button text when copying failed."
   },
   "toastShowDesktop": {
@@ -2366,7 +2366,7 @@
     "description": "Tooltip of the button that shows the code in the desktop app."
   },
   "toastShownDesktop": {
-    "message": "Shown in the Passyble desktop app.",
+    "message": "Shown in the Passyble desktop app",
     "description": "Note after the code was shown in the desktop app."
   },
   "toastSecondsLeft_one": {
@@ -2422,11 +2422,11 @@
     "description": "In-page notice after a generated password updated the login saved moments ago (with Undo)."
   },
   "toastDraftChangeDetail": {
-    "message": "Kept as a separate login until you submit the change.",
+    "message": "Kept as a separate login until you submit the change",
     "description": "Tooltip of the notice on a change-password form."
   },
   "toastDraftRemoved": {
-    "message": "Removed from Passyble.",
+    "message": "Removed from Passyble",
     "description": "In-page notice after Undo."
   },
   "toastAutoUpdated": {
@@ -2434,7 +2434,7 @@
     "description": "In-page notice after the submit of a password Passyble generated updated the saved login (with Undo)."
   },
   "toastAutoRestored": {
-    "message": "Previous password restored.",
+    "message": "Previous password restored",
     "description": "In-page notice after Undo on \"Password updated in Passyble\"."
   },
   "bannerSave": {
@@ -2492,19 +2492,19 @@
     "description": "Save prompt status."
   },
   "bannerSaved": {
-    "message": "Saved to Passyble.",
+    "message": "Saved to Passyble",
     "description": "Save prompt status after saving a new login."
   },
   "bannerPasswordUpdated": {
-    "message": "Password updated.",
+    "message": "Password updated",
     "description": "Save prompt status."
   },
   "bannerUsernameUpdated": {
-    "message": "Username updated.",
+    "message": "Username updated",
     "description": "Save prompt status."
   },
   "bannerAlreadySaved": {
-    "message": "Already saved.",
+    "message": "Already saved",
     "description": "Save prompt status: nothing changed."
   },
   "bannerSaveFailed": {
@@ -2518,7 +2518,7 @@
     }
   },
   "bannerNeverDone": {
-    "message": "Won't ask again on this site.",
+    "message": "Won't ask again on this site",
     "description": "Save banner, after \"Never for this site\": Passyble won't ask to save logins for this site (the list is in Settings)."
   },
   "bannerNeverFailed": {
@@ -2536,15 +2536,15 @@
     "description": "Name of a saved payment card of unknown brand."
   },
   "cardsBadge": {
-    "message": "CARD",
+    "message": "Card",
     "description": "Tiny avatar text of a payment card of unknown brand (at most 4 letters, like VISA)."
   },
   "browserAutofillOff": {
-    "message": "Browser autofill turned off.",
+    "message": "Browser autofill turned off",
     "description": "Notice in the popup (with Undo): the browser's own password saving and autofill were turned off so only Passyble offers to fill and save."
   },
   "browserAutofillBack": {
-    "message": "Browser autofill is back on.",
+    "message": "Browser autofill is back on",
     "description": "Notice after Undo: the browser's own password saving and autofill are on again."
   },
   "issueListLabel": {
@@ -2552,15 +2552,15 @@
     "description": "Not shown: accessible name of the list of problems found in a password (save banner, login editor)."
   },
   "issueCommon": {
-    "message": "This is one of the most common passwords.",
+    "message": "This is one of the most common passwords",
     "description": "Password check: the password is on the list of the most common passwords."
   },
   "issueWeak": {
-    "message": "This password is easy to guess.",
+    "message": "This password is easy to guess",
     "description": "Password check: the password is weak (easy to guess)."
   },
   "issueReused_one": {
-    "message": "You use this password for $COUNT$ other login.",
+    "message": "You use this password for $COUNT$ other login",
     "description": "Password check (singular form): the same password is saved for other logins.",
     "placeholders": {
       "count": {
@@ -2570,7 +2570,7 @@
     }
   },
   "issueReused_other": {
-    "message": "You use this password for $COUNT$ other logins.",
+    "message": "You use this password for $COUNT$ other logins",
     "description": "Password check (plural form): the same password is saved for other logins.",
     "placeholders": {
       "count": {
@@ -2580,19 +2580,19 @@
     }
   },
   "issueUsedBefore": {
-    "message": "You used this password before for this login.",
+    "message": "You used this password before for this login",
     "description": "Password check: the login had this password earlier (its password history)."
   },
   "issueContainsUsername": {
-    "message": "This password contains your username.",
-    "description": "Password check: the password contains the username or part of the e-mail address."
+    "message": "This password contains your username",
+    "description": "Password check: the password contains the username or part of the email address."
   },
   "issueContainsSite": {
-    "message": "This password contains the site's name.",
+    "message": "This password contains the site's name",
     "description": "Password check: the password contains the website's name (for example \"github\")."
   },
   "issueShort": {
-    "message": "Short: use at least $MIN$ characters.",
+    "message": "Short: use at least $MIN$ characters",
     "description": "Password check: the password is shorter than recommended.",
     "placeholders": {
       "min": {
@@ -2610,19 +2610,19 @@
     "description": "Login editor, under the password: the password check found nothing wrong."
   },
   "errNoVault": {
-    "message": "No vault in this browser yet.",
+    "message": "No vault in this browser yet",
     "description": "Error: the vault is kept in this browser (browser mode), but none was created or opened yet."
   },
   "errVerificationRequired": {
-    "message": "Confirm it's you with your master password, then try again.",
+    "message": "Confirm it's you with your master password, then try again",
     "description": "Error: \"Confirm each fill\" is on and the fill needs the master password first."
   },
   "errPasskeysNeedApp": {
-    "message": "Passkeys need the Passyble app for now.",
+    "message": "Passkeys need the Passyble app for now",
     "description": "Error: passkeys are not available with the vault in the browser yet."
   },
   "errBackupFirst": {
-    "message": "Download a copy first.",
+    "message": "Download a copy first",
     "description": "Options: deleting a vault kept only in this browser needs a copy downloaded first (the Download button above)."
   },
   "popupUseBrowserVault": {
@@ -2650,7 +2650,7 @@
     "description": "Accessible name of the close button of a popup tip."
   },
   "popupStatusLockedBrowser": {
-    "message": "Locked (vault in this browser). Click to unlock",
+    "message": "Locked (vault in this browser). Click to unlock.",
     "description": "Tooltip of the lock icon in the popup header: the vault kept in this browser is locked."
   },
   "popupVerifyTitle": {
@@ -2824,7 +2824,7 @@
     "description": "Setup guide, link under the app checklist: keep a vault in this browser instead of using the Passyble app."
   },
   "vaultMasterTooShort": {
-    "message": "Use at least $MIN$ characters.",
+    "message": "Use at least $MIN$ characters",
     "description": "New master password (Create a vault in this browser), refused: shorter than the minimum. $MIN$ is a number (12).",
     "placeholders": {
       "min": {
@@ -2838,11 +2838,11 @@
     "description": "New master password, refused: it is on the list of the most common passwords (also with capitals, digits or symbols added)."
   },
   "vaultMasterContainsName": {
-    "message": "Leave out your e-mail address, username and the vault's name.",
-    "description": "New master password, refused: it is built from the user's e-mail address, username or the vault's name."
+    "message": "Leave out your email address, username and the vault's name",
+    "description": "New master password, refused: it is built from the user's email address, username or the vault's name."
   },
   "vaultMasterPattern": {
-    "message": "Avoid repeated characters, sequences like abcd or 1234 and keyboard rows like qwerty.",
+    "message": "Avoid repeated characters, sequences like abcd or 1234 and keyboard rows like qwerty",
     "description": "New master password, refused: it has repeated characters, sequences or keyboard rows. Keep the examples abcd, 1234 and qwerty (or the local keyboard's first letters)."
   },
   "vaultMasterGuessable": {
@@ -2850,7 +2850,7 @@
     "description": "New master password, refused: not strong enough for a master password, with how to fix it."
   },
   "vaultMasterStrongEnough": {
-    "message": "$STRENGTH$: strong enough for a master password.",
+    "message": "$STRENGTH$: strong enough for a master password",
     "description": "New master password, accepted. $STRENGTH$ is the strength word (vaultStrengthOk or vaultStrengthStrong).",
     "placeholders": {
       "strength": {
@@ -2880,11 +2880,11 @@
     "description": "Setup guide error: a vault is kept in this browser already."
   },
   "welcomePickFile": {
-    "message": "Choose a vault file first.",
+    "message": "Choose a vault file first",
     "description": "Setup guide error: \"Open vault\" without a file chosen."
   },
   "welcomeNotVaultFile": {
-    "message": "This isn't a Passyble vault file.",
+    "message": "This isn't a Passyble vault file",
     "description": "Setup guide error: the chosen file is not a vault file."
   },
   "optionsVaultModeHeading": {
@@ -3016,7 +3016,7 @@
     "description": "Error after \"Sign in\": the website sign-in or the token exchange failed (closing the sign-in window is no error)."
   },
   "accountCloudSoon": {
-    "message": "Passyble Cloud storage is coming soon.",
+    "message": "Passyble Cloud storage is coming soon",
     "description": "Setup: one line shown after signing in to the Passyble account. Storage of the vault in Passyble Cloud (the company's own cloud) is not available yet. \"Passyble Cloud\" is a product name."
   },
   "accountUseDrive": {
@@ -3025,7 +3025,7 @@
   },
   "accountViaApp": {
     "message": "Signed in through the Passyble app on this computer",
-    "description": "Settings and setup page, under the account's e-mail address: the Passyble desktop app on this computer signed this browser extension in to the same Passyble account (no separate sign-in in the browser)."
+    "description": "Settings and setup page, under the account's email address: the Passyble desktop app on this computer signed this browser extension in to the same Passyble account (no separate sign-in in the browser)."
   },
   "accountSignOutAppToo": {
     "message": "Also sign out of the Passyble app on this computer",
@@ -3057,7 +3057,7 @@
   },
   "accountOtherInBrowser": {
     "message": "The Passyble app is signed in as $APP$; this browser as $BROWSER$.",
-    "description": "Settings, under the account row: the Passyble desktop app on this computer is signed in to one Passyble account and this browser extension still holds a sign-in of its own to another (made while the app could not be reached). APP and BROWSER are e-mail addresses.",
+    "description": "Settings, under the account row: the Passyble desktop app on this computer is signed in to one Passyble account and this browser extension still holds a sign-in of its own to another (made while the app could not be reached). APP and BROWSER are email addresses.",
     "placeholders": {
       "app": {
         "content": "$1",
@@ -3078,7 +3078,7 @@
     "description": "Options row: download a copy of the encrypted vault file."
   },
   "vaultCopySaved": {
-    "message": "Copy saved.",
+    "message": "Copy saved",
     "description": "Options: short confirmation after the vault file was downloaded."
   },
   "popupLockedText": {
@@ -3356,7 +3356,7 @@
     "description": "Popup, forced update: line that stays at the top of the read-only vault."
   },
   "updateAvailable": {
-    "message": "A new version of Passyble is available.",
+    "message": "A new version of Passyble is available",
     "description": "Popup: dismissible banner when a newer version of the extension is recommended."
   },
   "updateChecking": {
@@ -3368,15 +3368,15 @@
     "description": "Popup, forced update: the browser found the new version; the extension restarts with it (the popup closes)."
   },
   "updateSearchHint": {
-    "message": "Type at least 2 characters to find a login.",
+    "message": "Type at least 2 characters to find a login",
     "description": "Popup, read-only vault: under the empty search field."
   },
   "errAppUpdateRequired": {
-    "message": "Update the Passyble app to keep filling.",
+    "message": "Update the Passyble app to keep filling",
     "description": "Error and notice: the Passyble desktop app is older than the minimum version and is read-only (no filling, saving or passkeys) until it is updated."
   },
   "errExtensionUpdateRequired": {
-    "message": "Update the Passyble extension to keep filling.",
+    "message": "Update the Passyble extension to keep filling",
     "description": "Error: this browser extension is older than the minimum version and is read-only until it is updated."
   },
   "driveSyncTitle": {
@@ -3416,11 +3416,11 @@
     "description": "Setup guide, after \"Check again\": the Passyble desktop app was found."
   },
   "driveAppMissing": {
-    "message": "The Passyble app isn't on this computer yet.",
+    "message": "The Passyble app isn't on this computer yet",
     "description": "Setup guide, after \"Check again\": the Passyble desktop app was not found."
   },
   "driveTurnOnInApp": {
-    "message": "For Google Drive sync, open Settings in the Passyble app, then Sync, and turn on Google Drive.",
+    "message": "For Google Drive sync, open Settings → Sync in the Passyble app and turn on Google Drive.",
     "description": "Setup guide, the app checklist: where Google Drive sync is turned on (in the desktop app; \"Settings\" and \"Sync\" are its menu names)."
   },
   "welcomeChoiceCreate": {
@@ -3464,11 +3464,11 @@
     "description": "Popup, (i) button on the \"only on this device\" reminder: shows or hides its explanation. Tooltip and screen reader label."
   },
   "errReadOnly": {
-    "message": "You can use this vault's logins but not change them.",
+    "message": "You can use this vault's logins but not change them",
     "description": "Error: the login is in a shared vault where the user may use but not change logins (a view or fill member)."
   },
   "errFillOnly": {
-    "message": "This login can be filled but not shown or copied.",
+    "message": "This login can be filled but not shown or copied",
     "description": "Error: a fill-only member's login; its password is filled into pages but never shown or copied."
   },
   "bannerSaveIn": {
@@ -3626,7 +3626,7 @@
     "description": "Popup button: opens the Teams and Family screen of the Passyble desktop app."
   },
   "teamsNeedsUpdate": {
-    "message": "Update the Passyble app to open Teams and Family from here.",
+    "message": "Update the Passyble app to open Teams and Family from here",
     "description": "The desktop app is too old to open its Teams and Family screen from the browser."
   },
   "teamsLineErrors_one": {
@@ -3754,19 +3754,19 @@
     "description": "Popup button (browser vault, admins): opens the Team's or Family's console on the Passyble website."
   },
   "teamsRuleSecondTitle": {
-    "message": "Your team requires a second password",
+    "message": "Your Team requires a second password",
     "description": "Popup notice title in the \"Shared with me\" area: the user's team requires a second password (the vault in this browser opening with its own password, separate from the Passyble password), and this browser doesn't meet it."
   },
   "teamsRuleSecondBrowser": {
-    "message": "This browser can't give its vault a second password, so you can use this team's items here but not change them. Use the Passyble app on Windows or Android, or ask your team admin.",
+    "message": "This browser can't give its vault a second password, so you can use this Team's items here but not change them. Use the Passyble app on Windows or Android, or ask your Team admin.",
     "description": "Popup notice under that title (browser mode): the team's shared vaults are read-only in this browser until the rule is met, which this browser can't do itself; where it can be done."
   },
   "teamsRuleOneTitle": {
-    "message": "Your team uses one password",
+    "message": "Your Team uses one password",
     "description": "Popup notice title in the \"Shared with me\" area: the user's team allows only the Passyble password, but the vault in this browser still has its own password."
   },
   "teamsRuleOneBrowser": {
-    "message": "$VAULT$ still has its own password, and this browser can't switch it to your Passyble password. Use the Passyble app on Windows or Android, or ask your team admin.",
+    "message": "$VAULT$ still has its own password, and this browser can't switch it to your Passyble password. Use the Passyble app on Windows or Android, or ask your Team admin.",
     "description": "Popup notice under that title (browser mode). $VAULT$ is the name of the vault in this browser (\"Personal\").",
     "placeholders": {
       "vault": {
@@ -3789,7 +3789,7 @@
   },
   "teamsConfirmTyped": {
     "message": "Fingerprint of $PERSON$",
-    "description": "Accessible name of the fingerprint field. $PERSON$ is an e-mail address.",
+    "description": "Accessible name of the fingerprint field. $PERSON$ is an email address.",
     "placeholders": {
       "person": {
         "content": "$1",
@@ -3799,7 +3799,7 @@
   },
   "teamsConfirmed": {
     "message": "$PERSON$ is confirmed",
-    "description": "Notice after a confirmation. $PERSON$ is an e-mail address.",
+    "description": "Notice after a confirmation. $PERSON$ is an email address.",
     "placeholders": {
       "person": {
         "content": "$1",
@@ -3813,7 +3813,7 @@
   },
   "teamsKeysChanged": {
     "message": "$PERSON$'s keys changed. Compare the new fingerprint with $PERSON$ before giving access.",
-    "description": "Loud warning: the keys the account service gives for a person are not the ones the user verified (or the person has new keys). $PERSON$ is an e-mail address.",
+    "description": "Loud warning: the keys the account service gives for a person are not the ones the user verified (or the person has new keys). $PERSON$ is an email address.",
     "placeholders": {
       "person": {
         "content": "$1",
@@ -3822,8 +3822,8 @@
     }
   },
   "teamsLeftOut": {
-    "message": "Compare the fingerprint with $PERSON$ to give access.",
-    "description": "Notice: a person was left out of a shared vault because the user has not verified their keys on this device yet. $PERSON$ is an e-mail address.",
+    "message": "Compare the fingerprint with $PERSON$ to give access",
+    "description": "Notice: a person was left out of a shared vault because the user has not verified their keys on this device yet. $PERSON$ is an email address.",
     "placeholders": {
       "person": {
         "content": "$1",
@@ -3922,19 +3922,19 @@
     "description": "Placeholder and label of the password field for a vault linked to a Passyble account: the one password of the account, which opens its linked vaults."
   },
   "popupUnlockEmptyAccount": {
-    "message": "Enter your Passyble password.",
+    "message": "Enter your Passyble password",
     "description": "Error: Unlock or Sign in was pressed with an empty Passyble password field."
   },
   "accountEmailAddress": {
-    "message": "E-mail address",
-    "description": "Label and placeholder of the field for the Passyble account's e-mail address."
+    "message": "Email address",
+    "description": "Label and placeholder of the field for the Passyble account's email address."
   },
   "accountSecretKey": {
     "message": "Secret Key",
     "description": "Label of the Secret Key field. The Secret Key is a code made on the device at sign-up, printed in the Emergency Kit, starting with P1. Keep the name as the Passyble apps translate it."
   },
   "accountSecretKeyPlaceholder": {
-    "message": "Secret Key (P1-...)",
+    "message": "Secret Key (P1-XXXXX)",
     "description": "Placeholder of the Secret Key field in the popup. Keep P1 as it is."
   },
   "accountSecretKeyHint": {
@@ -3963,7 +3963,7 @@
   },
   "accountPasswordSignIn": {
     "message": "Sign in with your Passyble password",
-    "description": "Heading of the Passyble password sign-in form (e-mail address, password, the Secret Key the first time)."
+    "description": "Heading of the Passyble password sign-in form (email address, password, the Secret Key the first time)."
   },
   "accountSigningIn": {
     "message": "Signing in…",
@@ -3980,7 +3980,7 @@
     }
   },
   "accountApproveLead": {
-    "message": "Use a phone or computer where you're signed in to Passyble. Nothing to type but your e-mail address.",
+    "message": "Use a phone or computer where you're signed in to Passyble. Nothing to type but your email address.",
     "description": "Under \"Approve from another device\"."
   },
   "accountApproveAsk": {
@@ -4000,7 +4000,7 @@
     "description": "Above the 6-digit code this browser shows; the user types it on the other device to approve this browser."
   },
   "accountApproveCheckHint": {
-    "message": "Check that your other device shows this fingerprint in Settings, Passyble password.",
+    "message": "Check that your other device shows this fingerprint in Settings → Passyble password.",
     "description": "Above the account key fingerprint that arrived from the other device. \"Settings, Passyble password\" is where the other device's app shows its fingerprint."
   },
   "accountApproveFingerprintLabel": {
@@ -4032,7 +4032,7 @@
     "description": "After the other device approved this browser (the account key and the Secret Key arrived)."
   },
   "accountApproveDoneUnlocked": {
-    "message": "This browser is approved, and your vault in this browser is unlocked.",
+    "message": "This browser is approved, and your vault in this browser is unlocked",
     "description": "After the approval also opened the vault in this browser that is linked to the account."
   },
   "accountApproveDenied": {
@@ -4060,7 +4060,7 @@
     "description": "Caption of \"Use your Passyble password\" in the setup guide."
   },
   "errWrongAccountPassword": {
-    "message": "Wrong Passyble password or Secret Key. Is Caps Lock on?",
+    "message": "Wrong Passyble password or Secret Key. Check Caps Lock and try again.",
     "description": "Error: the Passyble password and the Secret Key don't open the account key."
   },
   "errPasswordLimited": {
@@ -4068,7 +4068,7 @@
     "description": "Error: the account service refuses password tries for this address for a while."
   },
   "errAccountKeysOff": {
-    "message": "The Passyble password isn't available yet.",
+    "message": "The Passyble password isn't available yet",
     "description": "Error: the account service doesn't take the Passyble password yet."
   },
   "errNoAccountPassword": {
@@ -4084,7 +4084,7 @@
     "description": "Error: no answer from account.passyble.com."
   },
   "errAccountSignedOut": {
-    "message": "Sign in to your Passyble account first.",
+    "message": "Sign in to your Passyble account first",
     "description": "Error: this step needs the browser signed in to the Passyble account."
   },
   "errBadSecretKey": {
@@ -4096,11 +4096,11 @@
     "description": "Error: this browser keeps no Secret Key for the account yet (the in-page menu says to use the popup)."
   },
   "errEmailNeeded": {
-    "message": "Enter your account's e-mail address.",
-    "description": "Error: the Passyble account's e-mail address is needed."
+    "message": "Enter your account's email address",
+    "description": "Error: the Passyble account's email address is needed."
   },
   "errOtherAccount": {
-    "message": "This password is for another Passyble account than this vault.",
+    "message": "This password is for another Passyble account than this vault",
     "description": "Error: the password signed in to a different account than the one the vault is linked to."
   },
   "errOtherAccountKey": {
@@ -4140,7 +4140,7 @@
     "description": "Quick action button in the popup (keep it short): generates a strong password to copy."
   },
   "qaGenerateTitle": {
-    "message": "Generate a strong password",
+    "message": "Generate password",
     "description": "Tooltip of the Generate quick action."
   },
   "qaNoQr": {
@@ -4148,7 +4148,7 @@
     "description": "Notice after Scan QR: no QR code was in the visible part of the page."
   },
   "qaNotAuthenticator": {
-    "message": "This QR code isn't for an authenticator app.",
+    "message": "This QR code isn't for an authenticator app",
     "description": "Notice after Scan QR: the page has a QR code, but not one for 2FA codes."
   },
   "qaMigration": {
@@ -4156,7 +4156,7 @@
     "description": "Notice after Scan QR: the QR code moves several codes out of Google Authenticator; the extension can't take it, the desktop app's import can."
   },
   "qaHotp": {
-    "message": "This QR code is for counter-based codes (HOTP), which Passyble doesn't support.",
+    "message": "This QR code is for counter-based codes (HOTP), which Passyble doesn't support",
     "description": "Notice after Scan QR: the QR code is for HOTP (counter-based) codes; only time-based codes are supported. Keep \"HOTP\"."
   },
   "qaInvalidQr": {
@@ -4268,11 +4268,11 @@
     "description": "Notice after the secure note was saved."
   },
   "qaNoteNeedsUpdate": {
-    "message": "Update Passyble to add notes here.",
+    "message": "Update Passyble to add notes here",
     "description": "Notice: this Passyble app (or browser vault) is too old to save a note from the popup."
   },
   "qaGenerateHeading": {
-    "message": "Generate password",
+    "message": "Password generator",
     "description": "Heading of the popup's password generator view."
   },
   "qaGeneratedLabel": {
@@ -4362,11 +4362,11 @@
     }
   },
   "movePartialTitle": {
-    "message": "Some items could not move",
+    "message": "Some items couldn't be moved",
     "description": "Options: the move added most items, but some failed."
   },
   "movePartialText": {
-    "message": "Added: $ADDED$. Already in the app: $SKIPPED$. Could not move: $FAILED$. Those are still in this browser.",
+    "message": "Added: $ADDED$. Already in the app: $SKIPPED$. Couldn't move: $FAILED$. Those are still in this browser.",
     "description": "Options, after a move where some items failed; their titles are listed below it.",
     "placeholders": {
       "added": {
@@ -4400,11 +4400,11 @@
     "description": "Card save prompt heading: the card is in Passyble with another expiry date."
   },
   "cardBannerSaved": {
-    "message": "Card saved to Passyble.",
+    "message": "Card saved to Passyble",
     "description": "Card save prompt status after saving a new card."
   },
   "cardBannerUpdated": {
-    "message": "Card expiry updated.",
+    "message": "Card expiry updated",
     "description": "Card save prompt status after the saved card got the new expiry date."
   },
   "cardBannerNoCode": {
@@ -4412,7 +4412,7 @@
     "description": "Card save prompt, a quiet line: the card's security code (CVV) is never saved from the page; the user can type it into the card in the Passyble app."
   },
   "cardBannerNeverDone": {
-    "message": "Won't offer to save cards on this site.",
+    "message": "Won't offer to save cards on this site",
     "description": "Card save prompt, after \"Never for this site\": Passyble won't offer to save cards on this site (the list is in Settings)."
   },
   "cardBannerEditFrameTitle": {
@@ -4432,7 +4432,7 @@
     "description": "Card save prompt, Edit: placeholder of the expiry date field (month / two-digit year, as printed on cards)."
   },
   "cardEditExpiryHint": {
-    "message": "Use MM/YY, for example 04/29.",
+    "message": "Use MM/YY, for example 04/29",
     "description": "Card save prompt, Edit: the expiry date typed can't be read."
   },
   "cardEditTitle": {
@@ -4456,11 +4456,11 @@
     "description": "In-page menu and popup, a site without logins: heading over logins of other sites that may be this one (same name under another ending such as amazon.de for amazon.com, or the name in the title)."
   },
   "menuSearchPassyble": {
-    "message": "Search Passyble…",
+    "message": "Search Passyble",
     "description": "In-page menu, a site without logins: opens the Passyble popup to search the whole vault."
   },
   "menuSearchUseToolbar": {
-    "message": "To search your vault, click Passyble in the browser toolbar.",
+    "message": "To search your vault, click Passyble in the browser toolbar",
     "description": "Short notice when the browser does not let Passyble open its popup from the page."
   },
   "commonNoLoginsFor": {
@@ -4518,7 +4518,7 @@
     "description": "Small text under the buttons of that card: the difference between adding the site and saving a copy."
   },
   "crossAdded": {
-    "message": "$SITE$ added to $TITLE$.",
+    "message": "$SITE$ added to $TITLE$",
     "description": "After \"Add <site> to this login\": done. $SITE$ is the page's site, $TITLE$ the login's title.",
     "placeholders": {
       "site": {
@@ -4532,7 +4532,7 @@
     }
   },
   "crossCopied": {
-    "message": "Copy saved in Passyble.",
+    "message": "Copy saved in Passyble",
     "description": "After \"Save a copy for <site>\": done."
   },
   "crossLookalike": {
@@ -4555,7 +4555,7 @@
   },
   "changedUsername": {
     "message": "Username changed to $USERNAME$",
-    "description": "A line on that card: the username was changed. $USERNAME$ is the new username or e-mail address.",
+    "description": "A line on that card: the username was changed. $USERNAME$ is the new username or email address.",
     "placeholders": {
       "username": {
         "content": "$1",
@@ -4608,11 +4608,11 @@
     "description": "Button on that card: keep the filled login as it is and save what was typed as a separate login."
   },
   "changedUpdated": {
-    "message": "Login updated in Passyble.",
+    "message": "Login updated in Passyble",
     "description": "Status after \"Update login\": done."
   },
   "changedSavedNew": {
-    "message": "Saved as a new login.",
+    "message": "Saved as a new login",
     "description": "Status after \"Save as new login\": done."
   },
   "popupTypeFilter": {
@@ -4632,7 +4632,7 @@
     "description": "Popup, type filter chip: only payment cards."
   },
   "popupTypeAddresses": {
-    "message": "Addresses",
+    "message": "Identities",
     "description": "Popup, type filter chip: only addresses (identities)."
   },
   "popupTypeFavorites": {
@@ -4684,11 +4684,11 @@
     "description": "Notice after copying a secure note's text."
   },
   "popupCopiedNoteClears": {
-    "message": "Note copied (clears in 45 s)",
+    "message": "Note copied, clears in 45 s",
     "description": "Notice after copying a secure note's text; the clipboard is cleared after 45 seconds."
   },
   "popupNoteEmpty": {
-    "message": "This note is empty.",
+    "message": "This note is empty",
     "description": "Popup: a secure note without text (in its viewer, or after Copy)."
   },
   "popupNoteText": {
@@ -4696,7 +4696,7 @@
     "description": "Popup: accessible name of a secure note's text in its viewer."
   },
   "popupNoFilterMatches": {
-    "message": "Nothing of this kind here.",
+    "message": "Nothing of this kind here",
     "description": "Popup: empty state when the type filter chosen leaves nothing to show."
   },
   "ctxSaveSelection": {
@@ -4750,7 +4750,7 @@
     "description": "Note chooser without any secure notes."
   },
   "clipNoMatch": {
-    "message": "No notes match.",
+    "message": "No notes match",
     "description": "Note chooser: no secure note title matches the search."
   },
   "clipViewOnly": {
@@ -4762,11 +4762,11 @@
     "description": "Locked view of the note chooser, under \"Passyble is locked\"."
   },
   "clipAppendNeedsUpdate": {
-    "message": "Update the Passyble app to add to a note.",
+    "message": "Update the Passyble app to add to a note",
     "description": "The desktop app is too old to add text to an existing note (a new note still works)."
   },
   "clipNeedsUpdate": {
-    "message": "Update the Passyble app to save notes from the browser.",
+    "message": "Update the Passyble app to save notes from the browser",
     "description": "The desktop app is too old for both adding to a note and new notes."
   },
   "clipGone": {
@@ -4774,7 +4774,7 @@
     "description": "The note chooser was opened again after its selection was used or expired."
   },
   "clipTooLong": {
-    "message": "The selection is too long for a note.",
+    "message": "The selection is too long for a note",
     "description": "Error: the selected text is over the size a note takes."
   },
   "clipNoteFull": {
@@ -4786,7 +4786,7 @@
     "description": "Marker on a list row and the title of the review banner: this login is a copy that came from a device still using the old vault key, so it is not trusted until the user keeps it."
   },
   "quarantineBody": {
-    "message": "This copy came from a device that still used your old vault key. Passyble won't fill it or offer it anywhere until you keep it. Keep it only if you recognise these details.",
+    "message": "This copy came from a device that still used your old vault key. Passyble won't fill it or offer it anywhere until you keep it. Keep it only if you recognize these details.",
     "description": "Review banner text for an unverified copy. \"Keep\" is the button that accepts it (quarantineKeep)."
   },
   "quarantineKeep": {
@@ -4794,7 +4794,7 @@
     "description": "Button: accept the unverified copy as an ordinary login."
   },
   "quarantineDelete": {
-    "message": "Delete",
+    "message": "Move to trash",
     "description": "Button: delete the unverified copy (moves it to the trash)."
   },
   "quarantineChanged": {
@@ -4806,7 +4806,7 @@
     "description": "Short notice after the unverified copy was kept."
   },
   "quarantineDeleted": {
-    "message": "Copy deleted",
+    "message": "Copy moved to trash",
     "description": "Short notice after the unverified copy was deleted."
   },
   "quarantineReviewInApp": {
@@ -4818,7 +4818,7 @@
     "description": "Button on an unverified copy: open its review in the popup (the vault in this browser)."
   },
   "quarantineGone": {
-    "message": "This copy is no longer waiting for review.",
+    "message": "This copy is no longer waiting for review",
     "description": "Notice when the copy is no longer waiting for review (kept or deleted elsewhere)."
   },
   "httpAuthHeading": {
@@ -5290,7 +5290,7 @@
     "description": "Editor error: the pasted SSH key needs its passphrase."
   },
   "typedSshWrongPassphrase": {
-    "message": "That passphrase doesn't open this key.",
+    "message": "That passphrase doesn't open this key",
     "description": "Editor error: wrong passphrase for the pasted SSH key."
   },
   "typedSshInvalid": {
@@ -5360,7 +5360,7 @@
     }
   },
   "typedCopiedClears": {
-    "message": "$FIELD$ copied (clears in 45 s)",
+    "message": "$FIELD$ copied, clears in 45 s",
     "description": "Notice after copying a hidden field of an item; the clipboard is cleared after 45 seconds. $FIELD$ is the field's name.",
     "placeholders": {
       "field": {
@@ -5374,11 +5374,11 @@
     "description": "Detail view note: items of this type are edited in the Passyble desktop app, not in the extension."
   },
   "typedDelete": {
-    "message": "Delete item",
+    "message": "Move to trash",
     "description": "Editor button: move this item to the trash."
   },
   "typedDeleteConfirm": {
-    "message": "Delete $TITLE$? You can't undo this here.",
+    "message": "Move “$TITLE$” to trash? You can't undo this here.",
     "description": "Popup, the item editor of the vault in this browser: asks before an item (SSH key, bank account, Wi-Fi network...) is deleted. No undo here.",
     "placeholders": {
       "title": {
@@ -5388,7 +5388,7 @@
     }
   },
   "typedTitleNeeded": {
-    "message": "Enter a title.",
+    "message": "Enter a title",
     "description": "Editor error: the item needs a title (no field gives it one)."
   },
   "typedAttachments_one": {
@@ -5508,15 +5508,15 @@
     "description": "Shown when the app does not have the file yet (still syncing)."
   },
   "typedFileRetry": {
-    "message": "Retry",
+    "message": "Try again",
     "description": "Button to try the file download again."
   },
   "typedFileBad": {
-    "message": "The file could not be read. Try again.",
+    "message": "The file couldn't be read. Try again.",
     "description": "Shown when the downloaded file data is damaged or incomplete."
   },
   "typedFilesNone": {
-    "message": "This item has no files.",
+    "message": "This item has no files",
     "description": "Shown when the app lists no files for the item."
   },
   "typedFilesBrowserNote": {
@@ -5524,7 +5524,7 @@
     "description": "Detail view note in this browser's own vault: files cannot be downloaded here."
   },
   "typedFilesOldApp": {
-    "message": "Update the Passyble app to open files from here.",
+    "message": "Update the Passyble app to open files from here",
     "description": "Detail view note when the Passyble app is too old to give out files."
   },
   "accountApproveOlder": {
@@ -5561,7 +5561,7 @@
   },
   "teamsPersonNeedsUpdate": {
     "message": "$PERSON$ uses an older Passyble. Ask them to update it, then confirm again.",
-    "description": "Notice: a person could not be added to a quantum-resistant shared vault because they use a Passyble older than 0.2. $PERSON$ is an e-mail address.",
+    "description": "Notice: a person could not be added to a quantum-resistant shared vault because they use a Passyble older than 0.2. $PERSON$ is an email address.",
     "placeholders": {
       "person": {
         "content": "$1",

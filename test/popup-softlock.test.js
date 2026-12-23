@@ -52,7 +52,7 @@ test('soft-locked: the list stays with the lock in the header; nothing asks to u
   const { $, window } = await openPopup();
   assert.equal($('view-list').hidden, false, 'the list, not the locked view');
   assert.equal($('view-locked').hidden, true);
-  assert.equal($('lock-btn').title, 'Locked. Click to unlock');
+  assert.equal($('lock-btn').title, 'Locked. Click to unlock.');
   const rows = [...window.document.querySelectorAll('#list li.item')];
   assert.equal(rows.length, 1);
   assert.match(rows[0].textContent, /GitHub/);
