@@ -170,10 +170,11 @@ export function showNotice(text, ms = Math.max(3500, String(text).length * 70)) 
 }
 
 /** A toast with one action, which needs a real click on the visible toast (ui-common.js). `onAction` gets `{ done(text) }`. */
-export function showActionToast({ text, detail = null, action, onAction, onClose, ms = 10_000 }) {
+/** `wrap`: the whole text shows, however long the language makes it (else two lines). */
+export function showActionToast({ text, wrap = false, detail = null, action, onAction, onClose, ms = 10_000 }) {
   const ui = createHost('action-toast', CSS);
   const logo = passWordmark();
-  const title = h('div', { class: 'title' }, text);
+  const title = h('div', { class: wrap ? 'title wrap' : 'title' }, text);
   if (detail) title.title = detail;
   const note = h('div', { class: 'note' });
   note.hidden = true;

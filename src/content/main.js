@@ -1673,6 +1673,7 @@ function showHeldToast() {
   draftToast?.close();
   draftToast = showActionToast({
     text: t('toastHeldLocked'),
+    wrap: true,
     action: t('popupUnlock'),
     onAction: async (toastUi) => {
       try {
