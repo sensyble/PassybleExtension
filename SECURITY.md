@@ -26,9 +26,9 @@ anywhere public until a fix is out.
 choose **Report a vulnerability** (GitHub private vulnerability reporting). Only the maintainers see the
 report, and we can work on the fix and the advisory with you there.
 
-**E-mail:** write to [support@passyble.com](mailto:support@passyble.com) with a subject that starts with "Security:". A person at
+**Email:** write to [support@passyble.com](mailto:support@passyble.com) with a subject that starts with "Security:". A person at
 Sensyble reads every message. We don't have a PGP key yet; for sensitive details, GitHub's private
-reporting is the better channel. If you need another channel, e-mail us without the details first and we
+reporting is the better channel. If you need another channel, email us without the details first and we
 will arrange one.
 
 ### What to include
