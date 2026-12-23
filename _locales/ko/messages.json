@@ -3543,7 +3543,7 @@
     "description": "Popup, type filter chip: every kind of item."
   },
   "popupTypeLogins": {
-    "message": "로그인",
+    "message": "로그인 정보",
     "description": "Popup, type filter chip: only logins (not cards or addresses)."
   },
   "popupTypeCards": {

@@ -3543,7 +3543,7 @@
     "description": "Popup, type filter chip: every kind of item."
   },
   "popupTypeLogins": {
-    "message": "ログイン",
+    "message": "ログイン情報",
     "description": "Popup, type filter chip: only logins (not cards or addresses)."
   },
   "popupTypeCards": {

@@ -25,13 +25,15 @@ const CSS = `
 .row { display: flex; align-items: flex-start; gap: 12px; }
 .brand { display: flex; align-items: center; justify-content: space-between; margin: -2px -6px 10px 0; }
 .text { flex: 1; min-width: 0; }
-.title { font-weight: 700; font-size: var(--fs-lg); line-height: 1.25; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title { font-weight: 700; font-size: var(--fs-lg); line-height: 1.25; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 /* The site: never cut (it wraps); the account: one line, cut at the end. */
 .sub { margin-top: 2px; color: var(--text-2); font-size: var(--fs-body); overflow-wrap: anywhere; }
 .who { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--text-2); font-size: var(--fs-body); }
 .vault { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--text-2); font-size: var(--fs-body); }
 .vault-select { min-width: 0; max-width: 220px; font: inherit; color: var(--text); background: var(--surface-2);
-  height: 32px; border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 8px; cursor: pointer; }
+  height: 32px; border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 32px 0 12px; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.select-wrap { position: relative; display: block; min-width: 0; }
+.select-chev { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
 .vault-select:focus-visible { outline: 2px solid transparent; border-color: var(--accent); box-shadow: var(--focus-field); }
 .user { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -139,7 +141,8 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
         String(v.name || t('bannerMyVault')))))
     : null;
   const vaultEl = vaultSel
-    ? h('label', { class: 'vault' }, h('span', {}, t('bannerSaveIn')), vaultSel)
+    ? h('label', { class: 'vault' }, h('span', {}, t('bannerSaveIn')),
+      h('span', { class: 'select-wrap' }, vaultSel, h('span', { class: 'select-chev', 'aria-hidden': 'true' }, uiIcon('chevronDown', { size: 14 }))))
     : (update && typeof vaultName === 'string' && vaultName ? h('div', { class: 'vault' }, t('bannerInVault', vaultName)) : null);
   const box = h('div', { class: 'banner card', role: 'dialog', 'aria-label': 'Passyble' },
     h('div', { class: 'brand' }, logo, closeBtn),

@@ -3694,7 +3694,7 @@
     "description": "Popup, type filter chip: every kind of item."
   },
   "popupTypeLogins": {
-    "message": "Zugangsdaten",
+    "message": "Logins",
     "description": "Popup, type filter chip: only logins (not cards or addresses)."
   },
   "popupTypeCards": {

@@ -3760,7 +3760,7 @@
     "description": "Popup, type filter chip: every kind of item."
   },
   "popupTypeLogins": {
-    "message": "Accesos",
+    "message": "Inicios de sesión",
     "description": "Popup, type filter chip: only logins (not cards or addresses)."
   },
   "popupTypeCards": {
