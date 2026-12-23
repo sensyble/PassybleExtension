@@ -149,38 +149,27 @@ test('notices: what happened to a shared vault\'s members list, in one row per v
   assert.equal($('teams-notices'), null);
 });
 
-test('notices: a refused members list names who signed it and who was only in it; two managers at once is said calmly', async () => {
+test('notices: a key change that was undone and changes that were kept in a file are said by vault, with a warning', async () => {
   const teams = model({ vaults: [vault('v-team', 'Demo Team', SIGNER('pinned', 'AAAA-5555')), vault('v-ops', 'Demo Ops', SIGNER('pinned', 'AAAA-5555'))] });
-  const refused = (id, name, extra) => ({ id: `refused:${id}`, kind: 'refused', vault: id, name, signed_by: 'victor@example.com', same_time: false, kept_ours: true,
-    replaced: true, members_only_there: ['bob@example.com', 'eve@example.com'], managers_only_there: ['carol@example.com'], ...extra });
-  teams.browser.notices = [refused('v-team', 'Demo Team', { again: true }),
-    refused('v-ops', 'Demo Ops', { same_time: true, replaced: false, members_only_there: [], managers_only_there: [] }),
-    { id: 'u', kind: 'unusable_key', vault: 'v-ops', name: 'Demo Ops', people: ['bob@example.com'] }];
+  teams.browser.notices = [{ id: 'a', kind: 'key_undone', vault: 'v-team', name: 'Demo Team' }, { id: 'b', kind: 'dropped', vault: 'v-team', name: 'Demo Team', count: 1 },
+    { id: 'c', kind: 'edits_kept', vault: 'v-ops', name: 'Demo Ops' }, { id: 'u', kind: 'unusable_key', vault: 'v-ops', name: 'Demo Ops', people: ['bob@example.com'] }];
   reply = agent(teams);
   const $ = await openPopup();
   const lines = [...$('teams-notices').querySelectorAll('li')].map((r) => [...r.querySelectorAll('.sub')].map((x) => x.textContent));
-  assert.deepEqual(lines[0], ['victor@example.com tried to change the members of Demo Team. The members stay as they were.',
-    'If the change was intended, a manager can add these people again: bob@example.com, eve@example.com',
-    'If the change was intended, a manager can make these people managers again: carol@example.com',
-    "victor@example.com has tried this again and again. If it wasn't agreed, a manager should remove them from Demo Team. That also ends their right to upload changes.",
-    'This browser refused a members list signed by victor@example.com.',
-    'This browser made a new list and a new key, so the other devices follow.']);
-  const [details] = $('teams-notices').querySelectorAll('details');
-  assert.deepEqual([details.open, details.querySelector('summary').textContent, details.querySelectorAll('.sub').length], [false, 'Details', 2]);
-  assert.equal($('teams-notices').querySelectorAll('details').length, 1, 'nothing to explain when two managers changed it at once');
-  assert.deepEqual(lines[1], ['Two managers changed the members of Demo Ops at the same time, and the change signed by victor@example.com doesn\'t count. Nothing is wrong.',
-    'bob@example.com has to sign in to Passyble again, and a manager then confirms the new key']);
+  assert.deepEqual(lines, [
+    ['Your key change for Demo Team was undone, because you no longer manage this vault', "1 change couldn't be applied"],
+    ["Some changes made in this browser couldn't be added to Demo Ops. A copy was kept.",
+      'bob@example.com has to sign in to Passyble again, and a manager then confirms the new key']]);
 });
 
-test('a vault that waits for a newer list, and a key that has to be replaced, are said; nobody can be confirmed meanwhile', async () => {
-  const teams = model({ vaults: [{ ...vault('v-team', 'Demo Team', SIGNER('pinned', 'AAAA-5555')), waiting_for: 'newer_list', key_change_due: true }],
-    confirm: [{ org: 'org-team', account_id: 'acc-bob', email: 'bob@example.com', vaults: 1, pin: 'not_pinned', keys_changed: false, waiting_for: 'newer_list' }] });
+test('changes that wait for a manager, and a key that has to be replaced, are said; waiting is no error', async () => {
+  const teams = model({ vaults: [{ ...vault('v-team', 'Demo Team', SIGNER('pinned', 'AAAA-5555')), error: { code: 'members_manager_only', message: '' }, key_change_due: true }] });
   reply = agent(teams);
   const $ = await openPopup();
   const text = [...$('teams-notices').querySelectorAll('li')].map((r) => r.textContent);
   assert.match(text[0], /^The key of Demo Team has to be replacedSomebody who left still has it/);
-  assert.match(text[1], /Changes stay in this browser until it arrives\..*The members can't be changed until then/);
-  assert.equal($('teams-confirm').querySelector('input, button'), null);
+  assert.equal(text[1], "Demo TeamChanges stay in this browser until a manager's app has synced");
+  assert.equal($('teams-line'), null, 'not counted as a vault that can\'t be opened');
 });
 
 const COPY = { vault: 'v-team', name: 'Demo Team', confirm: 'stamp-1', signed_by: 'ada@example.com', signer_fingerprint: 'AAAA-5555', signer_status: 'pinned',

@@ -92,8 +92,17 @@ test('v2 public keys: ensureKeyset publishes kem_pub with sig2, and keysNeedPubl
 
 test('shared vaults: the upgrade calls browser-teams.js uses are there', (t) => {
   if (skip) return t.skip(skip);
-  for (const name of ['pqStatus', 'pqMaintain', 'pqUpgradeNow', 'merge', 'save', 'info']) {
+  for (const name of ['pqStatus', 'pqMaintain', 'pqUpgradeNow', 'merge', 'save', 'info', 'setMembersAllowed', 'setUploadAllowed', 'uploadCopy',
+    'uploaded', 'takeUnsentEdits', 'confirmOldCopy']) {
     assert.equal(typeof glue.SharedVault.prototype[name], 'function', name);
+  }
+  // Refusals browser-teams.js tells apart by the core's key, in the core's words.
+  for (const [key, text] of [
+    ['share.members_not_allowed', "the server says you don't manage this shared vault, so who has access stays as it is. Nobody was added or removed"],
+    ['server.members_manager_only', "your changes to this shared vault are kept on this device. They go out once a manager's app has synced"],
+  ]) {
+    assert.equal(glue.coreMessageIs(text, key), true, key);
+    assert.equal(glue.coreMessageIs(text, 'share.no_upload'), false, key);
   }
 });
 

@@ -58,8 +58,8 @@ export const MSG = Object.freeze({
   extensionUpdateRequired: t('errExtensionUpdateRequired'),
   readOnly: t('errReadOnly'),
   noUpload: t('teamsNoUpload'),
-  waitingNewerList: `${t('teamsWaitingNewerList')} ${t('teamsWaitingMembersOff')}`,
-  waitingManager: `${t('teamsWaitingManager')} ${t('teamsWaitingMembersOff')}`,
+  membersNotAllowed: t('teamsMembersNotAllowed'),
+  membersManagerOnly: t('teamsMembersManagerOnly'),
   oldCopy: t('teamsOldCopyReadOnly'),
   oldCopyChanged: t('teamsOldCopyChanged'),
   oldCopyNotNeeded: t('teamsOldCopyNotNeeded'),
@@ -231,8 +231,8 @@ function pick(err, context) {
     case 'update_required': return MSG.appUpdateRequired;
     case 'read_only': return MSG.readOnly;
     case 'no_upload': return MSG.noUpload;
-    case 'newer_list_elsewhere': return MSG.waitingNewerList;
-    case 'members_refused': return MSG.waitingManager;
+    case 'members_not_allowed': return MSG.membersNotAllowed;
+    case 'members_manager_only': return MSG.membersManagerOnly;
     case 'old_copy': return MSG.oldCopy;
     case 'old_copy_changed': return MSG.oldCopyChanged;
     case 'old_copy_not_needed': return MSG.oldCopyNotNeeded;

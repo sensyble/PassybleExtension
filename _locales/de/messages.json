@@ -4798,80 +4798,6 @@
     "message": "Jemand, der gegangen ist, hat ihn noch und kann vielleicht lesen, was hinzugefügt wird. Füge nichts Geheimes hinzu, bis ein Verwalter Passyble geöffnet hat.",
     "description": "Under teamsKeyDueTitle. Security text."
   },
-  "teamsWaitingNewerList": {
-    "message": "Ein anderes deiner Geräte hat eine neuere Mitgliederliste gesehen. Änderungen bleiben in diesem Browser, bis sie ankommt.",
-    "description": "Popup line about a shared vault. Nothing is wrong."
-  },
-  "teamsWaitingManager": {
-    "message": "Der Server hat eine Mitgliederliste, die dieser Browser abgelehnt hat. Änderungen bleiben in diesem Browser, bis die App eines Verwalters die Mitglieder wiederhergestellt hat.",
-    "description": "Popup line about a shared vault."
-  },
-  "teamsWaitingMembersOff": {
-    "message": "Bis dahin lassen sich die Mitglieder nicht ändern",
-    "description": "After teamsWaitingNewerList or teamsWaitingManager."
-  },
-  "teamsRefusedKept": {
-    "message": "$PERSON$ wollte die Mitglieder von $VAULT$ ändern. Die Mitglieder bleiben, wie sie waren.",
-    "description": "Popup notice line. $PERSON$ signed the list.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      },
-      "vault": {
-        "content": "$2",
-        "example": "Engineering"
-      }
-    }
-  },
-  "teamsRefusedGaveUp": {
-    "message": "$PERSON$ hat die Mitglieder von $VAULT$ geändert, aber diese Änderung zählt nicht. Es gelten die Mitglieder, die die anderen Geräte haben.",
-    "description": "Popup notice line.",
-    "placeholders": {
-      "vault": {
-        "content": "$1",
-        "example": "Engineering"
-      },
-      "person": {
-        "content": "$2",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedSameTime": {
-    "message": "Zwei Verwalter haben die Mitglieder von $VAULT$ gleichzeitig geändert, und die von $PERSON$ signierte Änderung zählt nicht. Es ist alles in Ordnung.",
-    "description": "Calm popup notice line.",
-    "placeholders": {
-      "vault": {
-        "content": "$1",
-        "example": "Engineering"
-      },
-      "person": {
-        "content": "$2",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedMembers": {
-    "message": "War die Änderung gewollt, kann ein Verwalter diese Personen wieder hinzufügen: $NAMES$",
-    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
-    "placeholders": {
-      "names": {
-        "content": "$1",
-        "example": "bob@example.com"
-      }
-    }
-  },
-  "teamsRefusedManagers": {
-    "message": "War die Änderung gewollt, kann ein Verwalter diese Personen wieder zu Verwaltern machen: $NAMES$",
-    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
-    "placeholders": {
-      "names": {
-        "content": "$1",
-        "example": "bob@example.com"
-      }
-    }
-  },
   "teamsWhoHasAccess": {
     "message": "Wer Zugriff hat",
     "description": "Heading over a list of members."
@@ -4990,46 +4916,46 @@
     "message": "Ältere Kopie ansehen",
     "description": "Button of that notice: shows what is known about the older copy."
   },
-  "teamsRefusedKeptDetails": {
-    "message": "Dieser Browser hat eine von $PERSON$ signierte Mitgliederliste abgelehnt.",
-    "description": "Behind teamsNoticeDetails, after teamsRefusedKept.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      }
-    }
+  "teamsMembersManagerOnly": {
+    "message": "Änderungen bleiben in diesem Browser, bis die App eines Verwalters synchronisiert hat",
+    "description": "Popup line about a shared vault, and after Sync now: nothing is lost, the changes wait in this browser."
   },
-  "teamsRefusedGaveUpDetails": {
-    "message": "Dieser Browser hatte eine von $PERSON$ signierte Mitgliederliste. Er hat sie zugunsten der Liste aufgegeben, die die anderen Geräte behalten haben.",
-    "description": "Behind teamsNoticeDetails, after teamsRefusedGaveUp.",
+  "teamsNoticeKeyUndone": {
+    "message": "Dein Schlüsselwechsel für $VAULT$ wurde rückgängig gemacht, weil du diesen Tresor nicht mehr verwaltest",
+    "description": "Popup notice line: the new key the user made for the shared vault $VAULT$ was given up.",
     "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedAgain": {
-    "message": "$PERSON$ hat das immer wieder versucht. Wenn das nicht abgesprochen war, sollte ein Verwalter $PERSON$ aus $VAULT$ entfernen. Damit endet auch das Recht, Änderungen hochzuladen.",
-    "description": "Popup notice line, once members lists of one person were refused three times. Security text.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      },
       "vault": {
-        "content": "$2",
+        "content": "$1",
         "example": "Engineering"
       }
     }
   },
-  "teamsNoticeDetails": {
-    "message": "Details",
-    "description": "Opens what this browser did about a refused change of the members."
+  "teamsNoticeEditsKept": {
+    "message": "Einige Änderungen, die in diesem Browser gemacht wurden, konnten nicht in $VAULT$ übernommen werden. Eine Kopie wurde aufbewahrt.",
+    "description": "Popup notice line: changes to a shared vault that exist only in this browser. The file with them stays here.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
   },
-  "teamsRefusedReplacedDetails": {
-    "message": "Dieser Browser hat eine neue Liste und einen neuen Schlüssel erstellt, damit die anderen Geräte folgen.",
-    "description": "Behind teamsNoticeDetails."
+  "teamsMembersNotAllowed": {
+    "message": "Laut Server verwaltest du diesen geteilten Tresor nicht, daher bleibt der Zugriff, wie er ist. Niemand wurde hinzugefügt oder entfernt.",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "syncWaiting": {
+    "message": "$VAULT$: $REASON$",
+    "description": "Short notice after Sync now: the changes to a shared vault (its name) wait in this browser, and why. Not an error.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "Changes stay in this browser until a manager's app has synced"
+      }
+    }
   }
 }

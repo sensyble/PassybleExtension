@@ -4570,80 +4570,6 @@
     "message": "已离开的人仍持有该密钥，可能仍能读取新添加的内容。在管理者打开 Passyble 之前，请勿添加任何机密内容。",
     "description": "Under teamsKeyDueTitle. Security text."
   },
-  "teamsWaitingNewerList": {
-    "message": "你的另一台设备已看到更新的成员列表。在该列表到达之前，更改仅保留在此浏览器中。",
-    "description": "Popup line about a shared vault. Nothing is wrong."
-  },
-  "teamsWaitingManager": {
-    "message": "服务器上有一份被此浏览器拒绝的成员列表。在管理者的应用恢复成员之前，更改仅保留在此浏览器中。",
-    "description": "Popup line about a shared vault."
-  },
-  "teamsWaitingMembersOff": {
-    "message": "在此之前无法更改成员",
-    "description": "After teamsWaitingNewerList or teamsWaitingManager."
-  },
-  "teamsRefusedKept": {
-    "message": "$PERSON$ 尝试更改 $VAULT$ 的成员。成员保持不变。",
-    "description": "Popup notice line. $PERSON$ signed the list.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      },
-      "vault": {
-        "content": "$2",
-        "example": "Engineering"
-      }
-    }
-  },
-  "teamsRefusedGaveUp": {
-    "message": "$PERSON$ 更改了 $VAULT$ 的成员，但该更改未生效。成员与其他设备上的一致。",
-    "description": "Popup notice line.",
-    "placeholders": {
-      "vault": {
-        "content": "$1",
-        "example": "Engineering"
-      },
-      "person": {
-        "content": "$2",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedSameTime": {
-    "message": "两位管理者同时更改了 $VAULT$ 的成员，由 $PERSON$ 签署的更改未生效。一切正常。",
-    "description": "Calm popup notice line.",
-    "placeholders": {
-      "vault": {
-        "content": "$1",
-        "example": "Engineering"
-      },
-      "person": {
-        "content": "$2",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedMembers": {
-    "message": "如果这是有意的更改，管理者可以重新添加这些人：$NAMES$",
-    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
-    "placeholders": {
-      "names": {
-        "content": "$1",
-        "example": "bob@example.com"
-      }
-    }
-  },
-  "teamsRefusedManagers": {
-    "message": "如果这是有意的更改，管理者可以让这些人重新成为管理者：$NAMES$",
-    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
-    "placeholders": {
-      "names": {
-        "content": "$1",
-        "example": "bob@example.com"
-      }
-    }
-  },
   "teamsWhoHasAccess": {
     "message": "谁有访问权限",
     "description": "Heading over a list of members."
@@ -4762,46 +4688,46 @@
     "message": "查看较旧副本",
     "description": "Button of that notice: shows what is known about the older copy."
   },
-  "teamsRefusedKeptDetails": {
-    "message": "此浏览器拒绝了由 $PERSON$ 签署的成员列表。",
-    "description": "Behind teamsNoticeDetails, after teamsRefusedKept.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      }
-    }
+  "teamsMembersManagerOnly": {
+    "message": "在管理者的应用同步之前，更改仅保留在此浏览器中",
+    "description": "Popup line about a shared vault, and after Sync now: nothing is lost, the changes wait in this browser."
   },
-  "teamsRefusedGaveUpDetails": {
-    "message": "此浏览器曾有一份由 $PERSON$ 签署的成员列表。它已放弃该列表，改用其他设备保留的列表。",
-    "description": "Behind teamsNoticeDetails, after teamsRefusedGaveUp.",
+  "teamsNoticeKeyUndone": {
+    "message": "你已不再是此密码库的管理者，因此你对 $VAULT$ 的密钥更改已撤销",
+    "description": "Popup notice line: the new key the user made for the shared vault $VAULT$ was given up.",
     "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedAgain": {
-    "message": "$PERSON$ 一再尝试这样做。如果这并非事先商定，管理者应将 $PERSON$ 从 $VAULT$ 中移除。这也会终止其上传更改的权限。",
-    "description": "Popup notice line, once members lists of one person were refused three times. Security text.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      },
       "vault": {
-        "content": "$2",
+        "content": "$1",
         "example": "Engineering"
       }
     }
   },
-  "teamsNoticeDetails": {
-    "message": "详细信息",
-    "description": "Opens what this browser did about a refused change of the members."
+  "teamsNoticeEditsKept": {
+    "message": "在此浏览器中所做的部分更改无法添加到 $VAULT$。已保留一份副本。",
+    "description": "Popup notice line: changes to a shared vault that exist only in this browser. The file with them stays here.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
   },
-  "teamsRefusedReplacedDetails": {
-    "message": "此浏览器已创建新列表和新密钥，其他设备会随之更新。",
-    "description": "Behind teamsNoticeDetails."
+  "teamsMembersNotAllowed": {
+    "message": "服务器显示你不是此共享密码库的管理者，因此访问权限保持不变。没有添加或移除任何人。",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "syncWaiting": {
+    "message": "$VAULT$: $REASON$",
+    "description": "Short notice after Sync now: the changes to a shared vault (its name) wait in this browser, and why. Not an error.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "Changes stay in this browser until a manager's app has synced"
+      }
+    }
   }
 }

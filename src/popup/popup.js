@@ -18,7 +18,9 @@ import { openWelcome } from '../shared/welcome-link.js';
 import { brokenVaultText } from '../shared/broken-vault.js';
 import { browserVaultSupported } from '../shared/vault-mode.js';
 import { ACCOUNT_DATA, askDataConsent } from '../shared/data-consent.js';
-import { filterVaults, itemRights, moveTargets, passwordPolicy, pinnedFirst, pinsOf, sharedWithMe, teamsSection, vaultLabel, vaultTable } from '../shared/vaults.js';
+import {
+  CHANGES_WAIT, filterVaults, itemRights, moveTargets, passwordPolicy, pinnedFirst, pinsOf, sharedWithMe, teamsErrorKey, teamsSection, vaultLabel, vaultTable,
+} from '../shared/vaults.js';
 import { syncOutcome } from '../shared/sync.js';
 import { mountVaultFilter, vaultName } from './vault-filter.js';
 import { mountTypeFilter } from './type-filter.js';
@@ -489,9 +491,7 @@ function renderBrowserTeams(model, raw) {
     return el('li', { class: `teams-confirm-row${changed ? ' warn' : ''}`, role: changed ? 'alert' : null },
       el('span', { class: 'title' }, person),
       changed ? el('span', { class: 'sub warn-text' }, t('teamsKeysChanged', person)) : null,
-      // Members can't be changed while a newer list, or a manager, is waited for.
-      p.waiting_for ? [p.waiting_for === 'manager' ? 'teamsWaitingManager' : 'teamsWaitingNewerList', 'teamsWaitingMembersOff'].map((k) => el('span', { class: 'sub' }, t(k)))
-        : [el('span', { class: 'sub' }, t('teamsConfirmHint')), input, go]);
+      el('span', { class: 'sub' }, t('teamsConfirmHint')), input, go);
   });
   $('list').before(el('ul', { id: 'teams-confirm', class: 'teams-confirm', 'aria-label': t('teamsConfirmList') }, ...rows));
 }
@@ -506,31 +506,19 @@ function noticeText(n) {
     case 'lost_access': return tp('teamsNoticeLostAccess', count);
     case 'unsigned_key': return tp('teamsNoticeUnsigned', count);
     case 'key_failed': return n.left ? t('teamsNoticeKeyFailedNamed', n.left, n.name) : t('teamsNoticeKeyFailed', n.name);
+    case 'key_undone': return t('teamsNoticeKeyUndone', n.name);
+    case 'edits_kept': return t('teamsNoticeEditsKept', n.name);
     default: return '';
   }
 }
 
-/** The lines of one notice: a refused members list names who signed it and who was only in it. */
+/** The lines of one notice. */
 function noticeLines(n) {
   if (n.kind === 'unusable_key') return (n.people || []).map((person) => t('teamsMemberUnusableSub', person));
-  if (n.kind !== 'refused') return [noticeText(n)].filter(Boolean);
-  const first = n.same_time ? t('teamsRefusedSameTime', n.name, n.signed_by)
-    : n.kept_ours ? t('teamsRefusedKept', n.signed_by, n.name) : t('teamsRefusedGaveUp', n.name, n.signed_by);
-  const named = (key, list) => (Array.isArray(list) && list.length ? t(key, list.join(', ')) : '');
-  return [first, named('teamsRefusedMembers', n.members_only_there), named('teamsRefusedManagers', n.managers_only_there),
-    n.again ? t('teamsRefusedAgain', n.signed_by, n.name) : ''].filter(Boolean);
+  return [noticeText(n)].filter(Boolean);
 }
 
-/** What this browser did about a refused members list: behind Details. */
-function noticeDetails(list) {
-  const lines = list.filter((n) => n.kind === 'refused').flatMap((n) => [
-    n.same_time ? '' : t(n.kept_ours ? 'teamsRefusedKeptDetails' : 'teamsRefusedGaveUpDetails', n.signed_by),
-    n.replaced ? t('teamsRefusedReplacedDetails') : '']).filter(Boolean);
-  return lines.length ? el('details', { class: 'teams-details' }, el('summary', {}, t('teamsNoticeDetails')),
-    [...new Set(lines)].map((line) => el('span', { class: 'sub' }, line))) : null;
-}
-
-const warnNotice = (n) => ['dropped', 'lost_access', 'unsigned_key', 'unusable_key', 'key_failed'].includes(n.kind) || (n.kind === 'refused' && !n.same_time);
+const warnNotice = (n) => ['dropped', 'lost_access', 'unsigned_key', 'unusable_key', 'key_failed', 'key_undone', 'edits_kept'].includes(n.kind);
 
 /** How a shared vault stands now: an older copy to look at, a key that has to be replaced, changes that stay here. */
 function vaultRows(raw) {
@@ -541,14 +529,12 @@ function vaultRows(raw) {
   const rows = [];
   for (const v of vaults) {
     const name = vaultName(v);
-    if (v.old_copy && !v.waiting_for) {
+    if (v.old_copy) {
       rows.push(row(v, 'shieldAlert', t('teamsOldCopyTitle', name), v.old_copy === 'open' ? [t('teamsOldCopyOpenSub')] : [t('teamsOldCopySub')],
         el('button', { class: 'btn small', type: 'button', onclick: () => oldCopy.open(v.id) }, t('teamsOldCopyView'))));
     }
     if (v.key_change_due && !failing.has(v.id)) rows.push(row(v, 'alert', t('teamsKeyDueTitle', name), [t('teamsKeyDueSub')]));
-    if (v.waiting_for) {
-      rows.push(row(v, 'info', name, [t(v.waiting_for === 'manager' ? 'teamsWaitingManager' : 'teamsWaitingNewerList'), t('teamsWaitingMembersOff')]));
-    }
+    if (CHANGES_WAIT.includes(v.error?.code)) rows.push(row(v, 'info', name, [t(teamsErrorKey(v.error.code))]));
   }
   return rows;
 }
@@ -572,7 +558,7 @@ function noticeRows(raw) {
     return el('li', { class: 'teams-rule teams-notice', 'data-vault': list[0].vault },
       icon(list.some(warnNotice) ? 'alert' : 'key'),
       el('span', { class: 'grow' }, el('span', { class: 'title' }, t('teamsNoticeTitle', list[0].name)),
-        ...list.flatMap(noticeLines).map((line) => el('span', { class: 'sub' }, line)), noticeDetails(list)),
+        ...list.flatMap(noticeLines).map((line) => el('span', { class: 'sub' }, line))),
       dismiss);
   });
 }

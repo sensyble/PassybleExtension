@@ -4570,80 +4570,6 @@
     "message": "Seseorang yang sudah keluar masih memilikinya dan mungkin bisa membaca apa yang ditambahkan. Jangan tambahkan hal rahasia sampai pengelola membuka Passyble.",
     "description": "Under teamsKeyDueTitle. Security text."
   },
-  "teamsWaitingNewerList": {
-    "message": "Perangkat Anda yang lain sudah melihat daftar anggota yang lebih baru. Perubahan tetap di browser ini sampai daftar itu tiba.",
-    "description": "Popup line about a shared vault. Nothing is wrong."
-  },
-  "teamsWaitingManager": {
-    "message": "Server memiliki daftar anggota yang ditolak browser ini. Perubahan tetap di browser ini sampai aplikasi pengelola mengembalikan para anggota.",
-    "description": "Popup line about a shared vault."
-  },
-  "teamsWaitingMembersOff": {
-    "message": "Sampai saat itu anggota tidak bisa diubah",
-    "description": "After teamsWaitingNewerList or teamsWaitingManager."
-  },
-  "teamsRefusedKept": {
-    "message": "$PERSON$ mencoba mengubah anggota $VAULT$. Anggotanya tetap seperti semula.",
-    "description": "Popup notice line. $PERSON$ signed the list.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      },
-      "vault": {
-        "content": "$2",
-        "example": "Engineering"
-      }
-    }
-  },
-  "teamsRefusedGaveUp": {
-    "message": "$PERSON$ mengubah anggota $VAULT$, tetapi perubahan itu tidak berlaku. Anggotanya sama seperti di perangkat lain.",
-    "description": "Popup notice line.",
-    "placeholders": {
-      "vault": {
-        "content": "$1",
-        "example": "Engineering"
-      },
-      "person": {
-        "content": "$2",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedSameTime": {
-    "message": "Dua pengelola mengubah anggota $VAULT$ pada saat yang sama, dan perubahan yang ditandatangani $PERSON$ tidak berlaku. Semuanya baik-baik saja.",
-    "description": "Calm popup notice line.",
-    "placeholders": {
-      "vault": {
-        "content": "$1",
-        "example": "Engineering"
-      },
-      "person": {
-        "content": "$2",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedMembers": {
-    "message": "Jika perubahan itu disengaja, pengelola bisa menambahkan orang-orang ini lagi: $NAMES$",
-    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
-    "placeholders": {
-      "names": {
-        "content": "$1",
-        "example": "bob@example.com"
-      }
-    }
-  },
-  "teamsRefusedManagers": {
-    "message": "Jika perubahan itu disengaja, pengelola bisa menjadikan orang-orang ini pengelola lagi: $NAMES$",
-    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
-    "placeholders": {
-      "names": {
-        "content": "$1",
-        "example": "bob@example.com"
-      }
-    }
-  },
   "teamsWhoHasAccess": {
     "message": "Siapa yang memiliki akses",
     "description": "Heading over a list of members."
@@ -4762,46 +4688,46 @@
     "message": "Lihat salinan lama",
     "description": "Button of that notice: shows what is known about the older copy."
   },
-  "teamsRefusedKeptDetails": {
-    "message": "Browser ini menolak daftar anggota yang ditandatangani $PERSON$.",
-    "description": "Behind teamsNoticeDetails, after teamsRefusedKept.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      }
-    }
+  "teamsMembersManagerOnly": {
+    "message": "Perubahan tetap di browser ini sampai aplikasi seorang pengelola disinkronkan",
+    "description": "Popup line about a shared vault, and after Sync now: nothing is lost, the changes wait in this browser."
   },
-  "teamsRefusedGaveUpDetails": {
-    "message": "Browser ini punya daftar anggota yang ditandatangani $PERSON$. Browser ini melepasnya demi daftar yang dipertahankan perangkat lain.",
-    "description": "Behind teamsNoticeDetails, after teamsRefusedGaveUp.",
+  "teamsNoticeKeyUndone": {
+    "message": "Penggantian kunci Anda untuk $VAULT$ dibatalkan karena Anda tidak lagi mengelola brankas ini",
+    "description": "Popup notice line: the new key the user made for the shared vault $VAULT$ was given up.",
     "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedAgain": {
-    "message": "$PERSON$ sudah berulang kali mencobanya. Jika ini tidak disepakati, pengelola sebaiknya menghapus $PERSON$ dari $VAULT$. Dengan begitu haknya mengunggah perubahan juga berakhir.",
-    "description": "Popup notice line, once members lists of one person were refused three times. Security text.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      },
       "vault": {
-        "content": "$2",
+        "content": "$1",
         "example": "Engineering"
       }
     }
   },
-  "teamsNoticeDetails": {
-    "message": "Detail",
-    "description": "Opens what this browser did about a refused change of the members."
+  "teamsNoticeEditsKept": {
+    "message": "Beberapa perubahan yang dibuat di browser ini tidak bisa ditambahkan ke $VAULT$. Salinannya disimpan.",
+    "description": "Popup notice line: changes to a shared vault that exist only in this browser. The file with them stays here.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
   },
-  "teamsRefusedReplacedDetails": {
-    "message": "Browser ini membuat daftar dan kunci baru agar perangkat lain mengikutinya.",
-    "description": "Behind teamsNoticeDetails."
+  "teamsMembersNotAllowed": {
+    "message": "Menurut server, Anda bukan pengelola brankas bersama ini, jadi akses tetap seperti semula. Tidak ada yang ditambahkan atau dihapus.",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "syncWaiting": {
+    "message": "$VAULT$: $REASON$",
+    "description": "Short notice after Sync now: the changes to a shared vault (its name) wait in this browser, and why. Not an error.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "Changes stay in this browser until a manager's app has synced"
+      }
+    }
   }
 }

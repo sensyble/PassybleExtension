@@ -4798,80 +4798,6 @@
     "message": "छोड़कर जा चुके किसी व्यक्ति के पास यह अब भी है और वह शायद जोड़ी गई चीज़ें पढ़ सकता है। जब तक कोई मैनेजर Passyble न खोले, कुछ भी गोपनीय न जोड़ें।",
     "description": "Under teamsKeyDueTitle. Security text."
   },
-  "teamsWaitingNewerList": {
-    "message": "आपके किसी दूसरे डिवाइस ने ज़्यादा नई सदस्य सूची देखी है। उसके आने तक बदलाव इसी ब्राउज़र में रहेंगे।",
-    "description": "Popup line about a shared vault. Nothing is wrong."
-  },
-  "teamsWaitingManager": {
-    "message": "सर्वर पर एक ऐसी सदस्य सूची है जिसे इस ब्राउज़र ने अस्वीकार किया। जब तक किसी मैनेजर का ऐप सदस्यों को वापस नहीं लाता, बदलाव इसी ब्राउज़र में रहेंगे।",
-    "description": "Popup line about a shared vault."
-  },
-  "teamsWaitingMembersOff": {
-    "message": "तब तक सदस्य बदले नहीं जा सकते",
-    "description": "After teamsWaitingNewerList or teamsWaitingManager."
-  },
-  "teamsRefusedKept": {
-    "message": "$PERSON$ ने $VAULT$ के सदस्य बदलने की कोशिश की। सदस्य पहले जैसे ही रहेंगे।",
-    "description": "Popup notice line. $PERSON$ signed the list.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      },
-      "vault": {
-        "content": "$2",
-        "example": "Engineering"
-      }
-    }
-  },
-  "teamsRefusedGaveUp": {
-    "message": "$PERSON$ ने $VAULT$ के सदस्य बदले, लेकिन वह बदलाव लागू नहीं हुआ। सदस्य वही हैं जो दूसरे डिवाइसों पर हैं।",
-    "description": "Popup notice line.",
-    "placeholders": {
-      "vault": {
-        "content": "$1",
-        "example": "Engineering"
-      },
-      "person": {
-        "content": "$2",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedSameTime": {
-    "message": "दो मैनेजरों ने $VAULT$ के सदस्य एक साथ बदले, और $PERSON$ का साइन किया हुआ बदलाव लागू नहीं हुआ। सब कुछ ठीक है।",
-    "description": "Calm popup notice line.",
-    "placeholders": {
-      "vault": {
-        "content": "$1",
-        "example": "Engineering"
-      },
-      "person": {
-        "content": "$2",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedMembers": {
-    "message": "अगर बदलाव जानबूझकर किया गया था, तो कोई मैनेजर इन लोगों को फिर से जोड़ सकता है: $NAMES$",
-    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
-    "placeholders": {
-      "names": {
-        "content": "$1",
-        "example": "bob@example.com"
-      }
-    }
-  },
-  "teamsRefusedManagers": {
-    "message": "अगर बदलाव जानबूझकर किया गया था, तो कोई मैनेजर इन लोगों को फिर से मैनेजर बना सकता है: $NAMES$",
-    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
-    "placeholders": {
-      "names": {
-        "content": "$1",
-        "example": "bob@example.com"
-      }
-    }
-  },
   "teamsWhoHasAccess": {
     "message": "किसके पास एक्सेस है",
     "description": "Heading over a list of members."
@@ -4990,46 +4916,46 @@
     "message": "पुरानी कॉपी देखें",
     "description": "Button of that notice: shows what is known about the older copy."
   },
-  "teamsRefusedKeptDetails": {
-    "message": "इस ब्राउज़र ने $PERSON$ की साइन की हुई सदस्य सूची अस्वीकार की।",
-    "description": "Behind teamsNoticeDetails, after teamsRefusedKept.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      }
-    }
+  "teamsMembersManagerOnly": {
+    "message": "किसी मैनेजर का ऐप सिंक होने तक बदलाव इसी ब्राउज़र में रहेंगे",
+    "description": "Popup line about a shared vault, and after Sync now: nothing is lost, the changes wait in this browser."
   },
-  "teamsRefusedGaveUpDetails": {
-    "message": "इस ब्राउज़र में $PERSON$ की साइन की हुई सदस्य सूची थी। दूसरे डिवाइसों ने जो सूची रखी, उसके लिए इसने वह छोड़ दी।",
-    "description": "Behind teamsNoticeDetails, after teamsRefusedGaveUp.",
+  "teamsNoticeKeyUndone": {
+    "message": "$VAULT$ के लिए आपका कुंजी बदलाव वापस ले लिया गया, क्योंकि आप अब इस वॉल्ट के मैनेजर नहीं हैं",
+    "description": "Popup notice line: the new key the user made for the shared vault $VAULT$ was given up.",
     "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedAgain": {
-    "message": "$PERSON$ ने यह बार-बार करने की कोशिश की है। अगर इस पर सहमति नहीं थी, तो किसी मैनेजर को $PERSON$ को $VAULT$ से हटा देना चाहिए। इससे बदलाव अपलोड करने का उनका अधिकार भी खत्म हो जाता है।",
-    "description": "Popup notice line, once members lists of one person were refused three times. Security text.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      },
       "vault": {
-        "content": "$2",
+        "content": "$1",
         "example": "Engineering"
       }
     }
   },
-  "teamsNoticeDetails": {
-    "message": "विवरण",
-    "description": "Opens what this browser did about a refused change of the members."
+  "teamsNoticeEditsKept": {
+    "message": "इस ब्राउज़र में किए गए कुछ बदलाव $VAULT$ में जोड़े नहीं जा सके। एक कॉपी रख ली गई है।",
+    "description": "Popup notice line: changes to a shared vault that exist only in this browser. The file with them stays here.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
   },
-  "teamsRefusedReplacedDetails": {
-    "message": "इस ब्राउज़र ने नई सूची और नई कुंजी बनाई, ताकि दूसरे डिवाइस उन्हें अपनाएं।",
-    "description": "Behind teamsNoticeDetails."
+  "teamsMembersNotAllowed": {
+    "message": "सर्वर के अनुसार आप इस साझा वॉल्ट के मैनेजर नहीं हैं, इसलिए एक्सेस जैसा था वैसा ही है। न किसी को जोड़ा गया, न हटाया गया।",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "syncWaiting": {
+    "message": "$VAULT$: $REASON$",
+    "description": "Short notice after Sync now: the changes to a shared vault (its name) wait in this browser, and why. Not an error.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "Changes stay in this browser until a manager's app has synced"
+      }
+    }
   }
 }

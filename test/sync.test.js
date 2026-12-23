@@ -153,3 +153,11 @@ test('attached files that wait: kept from the answer when there are any, and sai
   assert.equal(syncOutcome({ result: { failed: [{ vault: 'Work', reason: REASON }], files_waiting: [{ files: 1, reason: 'offline' }] } }).kind, 'failed',
     'a vault that did not sync comes first');
 });
+
+test('syncOutcome: shared vaults whose changes wait for a manager are said as waiting, after what failed', () => {
+  const waiting = [{ vault: 'Demo Team', reason: "Changes stay in this browser until a manager's app has synced" }];
+  assert.deepEqual(syncOutcome({ result: { synced: 1, waiting, browser: true } }),
+    { text: "Demo Team: Changes stay in this browser until a manager's app has synced", kind: 'waiting' });
+  assert.equal(syncOutcome({ result: { waiting, failed: [{ vault: 'Demo Ops', reason: 'Offline' }] } }).kind, 'failed');
+  assert.equal('waiting' in syncResult({ waiting: [] }), false);
+});

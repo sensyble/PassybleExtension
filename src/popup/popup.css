@@ -427,8 +427,6 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 /* The button goes under the text, which would be too narrow next to it. */
 .teams-notice .grow { flex-basis: 80%; gap: 4px; }
 .teams-notice .btn { margin-left: auto; }
-.teams-details summary { width: fit-content; color: var(--text-2); font-size: var(--fs-sm); cursor: pointer; }
-.teams-details .sub { display: block; margin-top: 4px; }
 .teams-confirm-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; padding: 8px 12px;
   border-radius: var(--r-lg); background: var(--surface); }
 /* These texts ask for a decision about someone's keys: they wrap, nothing of them is cut. */

@@ -52,3 +52,8 @@ export function memoryTeamsStore() {
 export function defaultTeamsStore() {
   return globalThis.indexedDB ? idbStore('passyble-teams', 'shared', 'path') : memoryTeamsStore();
 }
+
+/** Files of shared vaults with changes that couldn't be added to the current ones (`browser-teams.js`, `keepFile`). */
+export function defaultKeptStore() {
+  return globalThis.indexedDB ? idbStore('passyble-teams-kept', 'files', 'id') : memoryStore('id');
+}

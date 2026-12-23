@@ -4570,80 +4570,6 @@
     "message": "나간 사람이 아직 키를 가지고 있어서 추가하는 내용을 읽을 수 있을지도 몰라요. 매니저가 Passyble을 열 때까지 비밀 정보를 추가하지 마세요.",
     "description": "Under teamsKeyDueTitle. Security text."
   },
-  "teamsWaitingNewerList": {
-    "message": "내 다른 기기가 더 최신 구성원 목록을 확인했어요. 그 목록이 도착할 때까지 변경 사항은 이 브라우저에 남아 있어요.",
-    "description": "Popup line about a shared vault. Nothing is wrong."
-  },
-  "teamsWaitingManager": {
-    "message": "서버에 이 브라우저가 거부한 구성원 목록이 있어요. 매니저의 앱이 구성원을 되돌릴 때까지 변경 사항은 이 브라우저에 남아 있어요.",
-    "description": "Popup line about a shared vault."
-  },
-  "teamsWaitingMembersOff": {
-    "message": "그때까지 구성원을 변경할 수 없어요",
-    "description": "After teamsWaitingNewerList or teamsWaitingManager."
-  },
-  "teamsRefusedKept": {
-    "message": "$PERSON$ 님이 $VAULT$의 구성원을 변경하려고 했어요. 구성원은 그대로예요.",
-    "description": "Popup notice line. $PERSON$ signed the list.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      },
-      "vault": {
-        "content": "$2",
-        "example": "Engineering"
-      }
-    }
-  },
-  "teamsRefusedGaveUp": {
-    "message": "$PERSON$ 님이 $VAULT$의 구성원을 변경했지만 그 변경 사항은 적용되지 않았어요. 구성원은 다른 기기와 같아요.",
-    "description": "Popup notice line.",
-    "placeholders": {
-      "vault": {
-        "content": "$1",
-        "example": "Engineering"
-      },
-      "person": {
-        "content": "$2",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedSameTime": {
-    "message": "매니저 두 명이 $VAULT$의 구성원을 동시에 변경해서, $PERSON$ 님이 서명한 변경 사항은 적용되지 않았어요. 문제는 없어요.",
-    "description": "Calm popup notice line.",
-    "placeholders": {
-      "vault": {
-        "content": "$1",
-        "example": "Engineering"
-      },
-      "person": {
-        "content": "$2",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedMembers": {
-    "message": "의도한 변경이라면 매니저가 다음 사람을 다시 추가할 수 있어요: $NAMES$",
-    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
-    "placeholders": {
-      "names": {
-        "content": "$1",
-        "example": "bob@example.com"
-      }
-    }
-  },
-  "teamsRefusedManagers": {
-    "message": "의도한 변경이라면 매니저가 다음 사람을 다시 매니저로 지정할 수 있어요: $NAMES$",
-    "description": "Popup notice line. $NAMES$ are e-mail addresses.",
-    "placeholders": {
-      "names": {
-        "content": "$1",
-        "example": "bob@example.com"
-      }
-    }
-  },
   "teamsWhoHasAccess": {
     "message": "액세스 권한이 있는 사람",
     "description": "Heading over a list of members."
@@ -4762,46 +4688,46 @@
     "message": "오래된 사본 보기",
     "description": "Button of that notice: shows what is known about the older copy."
   },
-  "teamsRefusedKeptDetails": {
-    "message": "이 브라우저가 $PERSON$ 님이 서명한 구성원 목록을 거부했어요.",
-    "description": "Behind teamsNoticeDetails, after teamsRefusedKept.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      }
-    }
+  "teamsMembersManagerOnly": {
+    "message": "매니저의 앱이 동기화될 때까지 변경 사항은 이 브라우저에 남아 있어요",
+    "description": "Popup line about a shared vault, and after Sync now: nothing is lost, the changes wait in this browser."
   },
-  "teamsRefusedGaveUpDetails": {
-    "message": "이 브라우저에는 $PERSON$ 님이 서명한 구성원 목록이 있었어요. 다른 기기가 유지한 목록에 맞춰 그 목록을 버렸어요.",
-    "description": "Behind teamsNoticeDetails, after teamsRefusedGaveUp.",
+  "teamsNoticeKeyUndone": {
+    "message": "더 이상 이 보관함의 매니저가 아니어서 $VAULT$의 키 변경이 취소됐어요",
+    "description": "Popup notice line: the new key the user made for the shared vault $VAULT$ was given up.",
     "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      }
-    }
-  },
-  "teamsRefusedAgain": {
-    "message": "$PERSON$ 님이 계속 이렇게 시도하고 있어요. 합의한 변경이 아니라면 매니저가 $VAULT$에서 $PERSON$ 님을 삭제하는 것이 좋아요. 그러면 변경 사항을 업로드할 권한도 없어져요.",
-    "description": "Popup notice line, once members lists of one person were refused three times. Security text.",
-    "placeholders": {
-      "person": {
-        "content": "$1",
-        "example": "ada@example.com"
-      },
       "vault": {
-        "content": "$2",
+        "content": "$1",
         "example": "Engineering"
       }
     }
   },
-  "teamsNoticeDetails": {
-    "message": "세부 정보",
-    "description": "Opens what this browser did about a refused change of the members."
+  "teamsNoticeEditsKept": {
+    "message": "이 브라우저에서 변경한 일부 내용을 $VAULT$에 추가하지 못했어요. 사본은 보관해 두었어요.",
+    "description": "Popup notice line: changes to a shared vault that exist only in this browser. The file with them stays here.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
   },
-  "teamsRefusedReplacedDetails": {
-    "message": "다른 기기가 따르도록 이 브라우저가 새 목록과 새 키를 만들었어요.",
-    "description": "Behind teamsNoticeDetails."
+  "teamsMembersNotAllowed": {
+    "message": "서버에 따르면 내가 이 공유 보관함의 관리자가 아니어서 접근 권한이 그대로 유지돼요. 추가되거나 삭제된 사람은 없어요.",
+    "description": "Error: the members of a shared vault could not be changed. It has to say that nobody was added or removed."
+  },
+  "syncWaiting": {
+    "message": "$VAULT$: $REASON$",
+    "description": "Short notice after Sync now: the changes to a shared vault (its name) wait in this browser, and why. Not an error.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Engineering"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "Changes stay in this browser until a manager's app has synced"
+      }
+    }
   }
 }

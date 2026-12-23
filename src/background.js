@@ -47,7 +47,7 @@ import { createCloudFiles } from './background/teams/cloud-files.js';
 import { CLOUD_SYNC_ALARM, CLOUD_SYNC_PERIOD_MIN } from './background/teams/cloud-cadence.js';
 import { createSendClient } from './background/teams/send-client.js';
 import { defaultKnownKeysStore } from './background/teams/known-keys.js';
-import { defaultTeamsStore } from './background/teams/teams-store.js';
+import { defaultKeptStore, defaultTeamsStore } from './background/teams/teams-store.js';
 import {
   APP_GONE_KEY, DEFAULT_VAULT_SETTINGS, DELETE_BACKUP_MS, HOST_MISSES_KEY, HOST_SEEN_KEY, LOCAL_REMINDER_KEY, VAULT_MODE_KEY,
   MOVE_KEY, MoveState, browserModeOffered, hostOutcome, moveAfterImport, moveOfferDue, nextHostState, sanitizeMove,
@@ -3184,6 +3184,7 @@ function browserTeams() {
     sends: createSendClient({ account }),
     store: defaultTeamsStore(),
     keyStore: defaultKnownKeysStore(),
+    keptStore: defaultKeptStore(),
     seen: {
       get: async () => (await ext.storage.local.get(TEAMS_SEEN_KEY).catch(() => ({})))?.[TEAMS_SEEN_KEY] || {},
       set: (v) => ext.storage.local.set({ [TEAMS_SEEN_KEY]: v }),
@@ -3294,7 +3295,8 @@ const vaultSync = createSync({
     if (info.locked) throw new PassError(ErrorCode.LOCKED, 'Vault is locked');
     const res = await browserTeams().syncNow();
     return { synced: res.synced, no_sync: res.none,
-      failed: res.failed.map((f) => ({ vault: f.vault, reason: t(teamsErrorKey(f.code)) })) };
+      failed: res.failed.map((f) => ({ vault: f.vault, reason: t(teamsErrorKey(f.code)) })),
+      waiting: (res.waiting || []).map((f) => ({ vault: f.vault, reason: t(teamsErrorKey(f.code)) })) };
   },
 });
 
@@ -3345,7 +3347,7 @@ Object.assign(pageHandlers, {
       if (unsent) return { ...(await account.status()), unsent };
     }
     const out = await account.signOut({ alsoApp: msg?.also_app === true });
-    await teamsInstance?.signedOut().catch(() => {});
+    await teamsInstance?.signedOut({ dropKept: true }).catch(() => {});
     return out;
   },
   async 'account.use-app-account'() {

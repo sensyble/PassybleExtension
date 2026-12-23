@@ -710,13 +710,23 @@ vaults", EXTENSION_VAULT.md §16). Nothing changes for a user without them.
   last each time, so it never names a list that is nowhere else (`test/teams-members-order.test.js` stops the service
   worker after every step). `setUploadAllowed(false)` keeps the core from changing the members of a vault the server
   takes no uploads of (its plan isn't live, a role that only reads, a Team password rule); such a refusal (`no_upload`)
-  is always shown. Whether a plan is live again, or before a new key from an older copy, is read from the account
-  service (`GET /v1/me`, `entitlements.orgs`), never tried with an upload. While `waiting_for` is set, changes are stored
-  here and nothing is uploaded.
+  is always shown. `setMembersAllowed` comes before it, right after every open and after every `whoami`: `manage` of the
+  vault server's `GET /api/v1/whoami` (asked at each full refresh; only a plain `false` counts, and it stays until the
+  next answer, also over a restarted service worker). While it is `false`, no members list is made here and the popup
+  offers no member changes; when it becomes `false`, the server's copy is merged once more. An upload refused with
+  `members_manager_only` sets it too: the server's copy is merged and one more upload is made, never a third. When the
+  core has no file for the server (`members_manager_only` of `uploadCopy`), the changes wait here, said as waiting, and
+  the server's copy is still merged at each check. Whether a plan is live again, or before a new key from an older copy,
+  is read from the account service (`GET /v1/me`, `entitlements.orgs`), never tried with an upload.
   The popup lists what happened under **Changes to** the vault, with **Dismiss**: changes applied again or not applied, a
-  new key, refused members lists (one line for the same person and outcome, who was only in them, **Details** for what this
-  browser did, and from the third on how to end it), members who lost access or whose key isn't
-  confirmed or can't be used, and a key that couldn't be replaced. The notices are kept in `storage.session` until then.
+  new key, a key change that was undone, members who lost access or whose key isn't confirmed or can't be used, and a key
+  that couldn't be replaced. The notices are kept in `storage.session` until then.
+* **A stored file that no longer opens** (browser mode, `takeUnsent`, `keepFile` in `browser-teams.js`): another device of
+  the user can have seen a newer members list first. Before the server's copy is stored over such a file, the core takes
+  the changes in it that never left this browser (`takeUnsentEdits`), and they are uploaded. What it can't take over stays
+  encrypted beside the vault (IndexedDB `passyble-teams-kept`), and the popup says so until **Dismiss**. If the file can't
+  be kept, it isn't replaced. Every kept file is tried again when the vault opens, and deleted only when nothing in it is
+  missing any more and the vault is stored, or when the user signs out here after the warning about unsent changes.
 * **An older copy of a shared vault** (browser mode, `src/popup/old-copy.js`): the core refuses a file older than the one
   this account's devices know. The refused file is never stored over the browser's own. **View older copy** shows what is known
   about the copy and everybody in it; **Open read-only** opens it in memory until the vault locks or a newer file comes,
