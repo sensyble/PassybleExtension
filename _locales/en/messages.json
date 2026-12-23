@@ -1165,6 +1165,34 @@
     "message": "Saved",
     "description": "Notice after saving the login."
   },
+  "discardTitle": {
+    "message": "Discard your changes?",
+    "description": "Question when the user leaves a changed form in the popup (Esc, Back or Cancel)"
+  },
+  "discardText": {
+    "message": "What you changed here and didn't save will be lost.",
+    "description": "Text under \"Discard your changes?\""
+  },
+  "discardKeep": {
+    "message": "Keep editing",
+    "description": "Button: go back to the form, nothing is lost"
+  },
+  "discardOk": {
+    "message": "Discard",
+    "description": "Button: leave the form and lose the changes"
+  },
+  "draftWaiting": {
+    "message": "You have unsaved changes",
+    "description": "Line in the popup: a form was closed before it was saved"
+  },
+  "draftContinue": {
+    "message": "Continue",
+    "description": "Button beside \"You have unsaved changes\": opens the form again"
+  },
+  "draftBack": {
+    "message": "Your unsaved changes are back",
+    "description": "Short notice: the form is open again as it was left"
+  },
   "editorLoginFallback": {
     "message": "Login",
     "description": "Name of a deleted login without a title, in \"Deleted …\"."

@@ -869,6 +869,27 @@
   "editorSaved": {
     "message": "保存しました"
   },
+  "discardTitle": {
+    "message": "変更を破棄しますか？"
+  },
+  "discardText": {
+    "message": "ここで変更して保存していない内容は失われます。"
+  },
+  "discardKeep": {
+    "message": "編集を続ける"
+  },
+  "discardOk": {
+    "message": "破棄"
+  },
+  "draftWaiting": {
+    "message": "保存していない変更があります"
+  },
+  "draftContinue": {
+    "message": "続ける"
+  },
+  "draftBack": {
+    "message": "保存していない変更を復元しました"
+  },
   "editorLoginFallback": {
     "message": "ログイン情報"
   },

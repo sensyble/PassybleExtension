@@ -12,6 +12,7 @@ import { formatCode } from '../shared/otp-logic.js';
 import { getSettings, setSettings } from '../shared/settings.js';
 import { t } from '../shared/i18n.js';
 import { CHECK_DEBOUNCE_MS, issueTexts, looksStrong, wantsStrongPassword } from '../shared/password-issues.js';
+import { askDiscard } from './form-keeper.js';
 import { vaultName } from './vault-filter.js';
 import { notesCounter } from './notes-counter.js';
 
@@ -88,7 +89,7 @@ function originOf(url) {
   try { return new URL(url).origin; } catch { return ''; }
 }
 
-export function mountEditor(root, { send, request = send, tab, state, snack, onClose, setHeading = () => {}, tools = null, vaults = () => [] }) {
+export function mountEditor(root, { send, request = send, tab, state, snack, onClose, keeper, setHeading = () => {}, tools = null, vaults = () => [] }) {
   let current = null; // { id|null, totp: {kind, info, value}, vault, targets } while open
   let timer = 0;
   let checkTimer = 0;
@@ -107,6 +108,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
   }
 
   function clear() {
+    if (current) keeper.pause();
     clearInterval(timer);
     timer = 0;
     clearTimeout(checkTimer);
@@ -125,8 +127,51 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
   }
 
   function close(changed, info) {
+    keeper.finish();
     clear();
     onClose(changed, info);
+  }
+
+  /** Cancel, Back and Esc: asks first when something was changed. */
+  async function leave() {
+    const opened = current;
+    if (confirming) { confirming(false); return; }
+    if (keeper.dirty && !(await askDiscard(root.querySelector('.ed-actions')))) return;
+    if (current === opened) close(false);
+  }
+
+  /** The form's values by name, for the keeper; a 2FA code on screen is not one of them. */
+  function read() {
+    const { kind, value, info } = current.totp;
+    return {
+      title: inputs.title.value, username: inputs.username.value, password: inputs.password.value, notes: inputs.notes.value,
+      urls: siteRows(),
+      totp: kind === 'new' ? { kind, value, info: { issuer: info?.issuer, account: info?.account, period: info?.period } } : { kind },
+      secret: inputs.totpBox.querySelector('#ed-totp-secret')?.value || '',
+      ...(inputs.vault ? { vault: inputs.vault.value } : {}),
+    };
+  }
+
+  /** Puts kept values (`read`, the changed ones only) back into the form just rendered. */
+  function apply(values) {
+    for (const name of ['title', 'username', 'password', 'notes']) if (typeof values[name] === 'string') inputs[name].value = values[name];
+    if (values.title) current.titleAuto = false;
+    if (Array.isArray(values.urls)) {
+      inputs.urls.replaceChildren(...values.urls.map((u) => urlRow(String(u?.url ?? ''), RULES.includes(u?.rule) ? u.rule : 'subdomains')));
+      if (!inputs.urls.firstElementChild) inputs.urls.append(urlRow());
+      inputs.showDetails();
+    }
+    if (inputs.vault && current.targets.some((v) => v.id === values.vault)) inputs.vault.value = values.vault;
+    if (values.totp?.kind === 'new' || values.totp?.kind === 'removed') {
+      current.totp = values.totp;
+      renderTotp();
+    }
+    if (values.secret) {
+      showAdd();
+      inputs.totpBox.querySelector('#ed-totp-secret').value = values.secret;
+    }
+    for (const name of ['password', 'notes']) inputs[name].dispatchEvent(new Event('input', { bubbles: true }));
+    (values.password || !inputs.password.value ? inputs.password : inputs.username).focus();
   }
 
   /** `totp.kind`: 'none' | 'saved' (on the login, unchanged) | 'new' (scanned / pasted, saved on Save) | 'removed'. */
@@ -658,7 +703,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
 
     const save = el('button', { class: 'btn primary', type: 'button', id: 'ed-save', onclick: () => submit(save) }, t('commonSave'));
     const footer = el('div', { class: 'ed-actions' },
-      el('button', { class: 'btn', type: 'button', id: 'ed-cancel', onclick: () => close(false) }, t('commonCancel')),
+      el('button', { class: 'btn', type: 'button', id: 'ed-cancel', onclick: () => leave() }, t('commonCancel')),
       save);
     if (!isNew && tools) {
       const more = el('button', { class: 'icon-btn', type: 'button', id: 'ed-more', title: t('commonMore'), 'aria-label': t('editorMoreActions'),
@@ -725,10 +770,14 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     (isNew ? username : password).focus();
   }
 
-  function collect() {
-    const sites = [...inputs.urls.querySelectorAll('.ed-url-row')]
+  function siteRows() {
+    return [...inputs.urls.querySelectorAll('.ed-url-row')]
       .map((row) => ({ url: row.querySelector('input').value.trim(), rule: row.dataset.rule }))
       .filter((s) => s.url);
+  }
+
+  function collect() {
+    const sites = siteRows();
     const fields = {
       title: inputs.title.value.trim(),
       username: inputs.username.value.trim(),
@@ -831,10 +880,8 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     if (save) {
       const button = root.querySelector('#ed-save');
       if (button) submit(button);
-    } else if (confirming) {
-      confirming(false);
     } else {
-      close(false);
+      leave();
     }
   }
   root.ownerDocument.addEventListener('keydown', onKey);
@@ -842,7 +889,9 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
   // Never leave the form's contents behind (popup closed, navigated, or put in the back/forward cache).
   document.defaultView?.addEventListener('pagehide', clear);
 
-  return {
+  const watch = () => keeper.start({ kind: 'login', id: current.id, siteBound: true, root, read });
+
+  const api = {
     get isOpen() { return !!current; },
     async open(item) {
       clear();
@@ -857,6 +906,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
         current = { id: null, hadTotp: false, totp: { kind: 'none' }, vault: home?.id ?? null, targets, rules: !!state()?.can_url_rules,
           sites: !!state()?.can_sites, titleAuto: true };
         render({ id: null, title: hostOf(url).replace(/^www\./, ''), urls: originOf(url) ? [originOf(url)] : [] });
+        watch();
         return true;
       }
       try {
@@ -867,13 +917,29 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
           totp: data.totp ? { kind: 'saved', info: data.totp.invalid ? null : data.totp } : { kind: 'none' },
           vault, targets: targets.some((v) => v.id === vault) ? targets : [], rules: !!state()?.can_url_rules };
         render({ ...data, id: current.id });
+        watch();
         return true;
       } catch (err) {
+        if (item.failed) return item.failed(err);
         snack(friendlyError(err, { context: 'edit' }));
         return false;
       }
     },
-    close: () => close(false),
+    /** Opens the form as it was left (form-keeper.js). A login deleted meanwhile comes back as a new one. */
+    async resume({ id, values }) {
+      let gone = false;
+      const failed = (err) => {
+        gone = err?.code === 'not_found';
+        if (!gone && err?.code !== 'cancelled') snack(friendlyError(err, { context: 'edit' }));
+        return false;
+      };
+      if (!(await api.open(id ? { id, failed } : null)) && !(gone && await api.open(null))) return false;
+      apply(values || {});
+      keeper.restored();
+      return true;
+    },
+    close: leave,
     clear,
   };
+  return api;
 }

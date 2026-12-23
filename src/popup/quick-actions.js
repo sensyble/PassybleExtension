@@ -8,6 +8,7 @@ import { friendlyError, MSG } from '../shared/messages.js';
 import { generatePassword, isPlainPassword, DEFAULT_LENGTH } from '../shared/generator.js';
 import { prefersNoSymbols, rememberSymbols } from '../shared/generate-prefs.js';
 import { decodeQrImage } from '../shared/qr-decode.js';
+import { askDiscard } from './form-keeper.js';
 import { matchLogins, newLoginFields, pickAuthenticator } from '../shared/otpauth.js';
 
 /** The radio value of "New login for <site>" (login ids are UUIDs: never this). */
@@ -38,7 +39,7 @@ const PROBLEMS = {
   invalid: () => t('qaInvalidQr'),
 };
 
-export function mountQuickActions({ row, body, setHeading, call, request, tab, state, ensureUnlocked, showView, onClose, snack, copy,
+export function mountQuickActions({ row, body, setHeading, call, request, tab, state, ensureUnlocked, showView, onClose, snack, copy, keeper,
   decode = (dataUrl) => decodeQrImage(dataUrl), canEdit = () => true }) {
   let open = null; // 'scan' | 'note' | 'generate' while a view is open
   let busy = false;
@@ -62,6 +63,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
   }
 
   function clear() {
+    if (open === 'note') keeper.pause();
     for (const input of body.querySelectorAll('input, textarea, output')) {
       if ('value' in input) input.value = '';
       input.textContent = '';
@@ -74,8 +76,15 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
   }
 
   function close() {
+    if (open === 'note') keeper.finish();
     clear();
     onClose();
+  }
+
+  /** Cancel, Back and Esc: a note with something in it asks first. */
+  async function leave() {
+    if (open === 'note' && keeper.dirty && !(await askDiscard(body.querySelector('.ed-actions')))) return;
+    if (open) close();
   }
 
   function setBusy(btn, on) {
@@ -87,7 +96,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
 
   function footer(primaryLabel, onPrimary, { id }) {
     const primary = el('button', { class: 'btn primary', type: 'submit', id }, primaryLabel);
-    const cancel = el('button', { class: 'btn', type: 'button', onclick: () => close() }, t('commonCancel'));
+    const cancel = el('button', { class: 'btn', type: 'button', onclick: () => leave() }, t('commonCancel'));
     return { primary, bar: el('div', { class: 'ed-actions qa-actions' }, cancel, primary), onPrimary };
   }
 
@@ -196,13 +205,14 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     }
   }
 
-  async function note() {
-    if (busy) return;
+  /** `values`: the note as it was left (form-keeper.js). */
+  async function note(values = null) {
+    if (busy) return false;
     try {
       await ensureUnlocked();
     } catch (err) {
       if (err?.code !== 'cancelled') snack(friendlyError(err));
-      return;
+      return false;
     }
     const site = hostOf(state()?.url || tab()?.url || '');
     const title = el('input', { id: 'qa-note-title', type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: 256,
@@ -221,8 +231,16 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
       el('div', { class: 'ed-field' }, el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('qaNoteText')), text, notesCounter(text)),
       el('p', { class: 'ed-note' }, t('qaNoteHint')),
     ], foot);
+    keeper.start({ kind: 'note', root: body, read: () => ({ title: title.value, text: text.value }) });
+    if (values) {
+      title.value = values.title || '';
+      text.value = values.text || '';
+      text.dispatchEvent(new Event('input', { bubbles: true }));
+      keeper.restored();
+    }
     update();
-    title.focus();
+    (values ? text : title).focus();
+    return true;
   }
 
   async function saveNote(btn, titleEl, textEl) {
@@ -324,6 +342,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     run,
     get isOpen() { return open !== null; },
     clear,
-    back: close,
+    resume: (draft) => note(draft.values || {}),
+    back: leave,
   };
 }

@@ -869,6 +869,27 @@
   "editorSaved": {
     "message": "已保存"
   },
+  "discardTitle": {
+    "message": "要放弃你的更改吗？"
+  },
+  "discardText": {
+    "message": "你在这里更改但未保存的内容将会丢失。"
+  },
+  "discardKeep": {
+    "message": "继续编辑"
+  },
+  "discardOk": {
+    "message": "放弃"
+  },
+  "draftWaiting": {
+    "message": "你有未保存的更改"
+  },
+  "draftContinue": {
+    "message": "继续"
+  },
+  "draftBack": {
+    "message": "已恢复你未保存的更改"
+  },
   "editorLoginFallback": {
     "message": "登录信息"
   },

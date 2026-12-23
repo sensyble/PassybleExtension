@@ -952,6 +952,27 @@
   "editorSaved": {
     "message": "Guardado"
   },
+  "discardTitle": {
+    "message": "¿Descartar los cambios?"
+  },
+  "discardText": {
+    "message": "Se perderá lo que cambiaste aquí y no guardaste."
+  },
+  "discardKeep": {
+    "message": "Seguir editando"
+  },
+  "discardOk": {
+    "message": "Descartar"
+  },
+  "draftWaiting": {
+    "message": "Tienes cambios sin guardar"
+  },
+  "draftContinue": {
+    "message": "Continuar"
+  },
+  "draftBack": {
+    "message": "Recuperamos tus cambios sin guardar"
+  },
   "editorLoginFallback": {
     "message": "Inicio de sesión"
   },

@@ -355,6 +355,8 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 .ed-actions .btn { flex: 1; min-width: 0; min-height: 40px; padding-inline: 12px; font-size: var(--fs-md); }
 .ed-confirm { flex: none; }
 .ed-confirm > p { margin: 12px 0 0; font-size: var(--fs-body); line-height: 1.45; }
+.ed-confirm > .ed-confirm-title { font-size: var(--fs-md); font-weight: 600; }
+.ed-confirm > .ed-confirm-title + p { margin-top: 4px; color: var(--text-2); }
 .ed-secs { display: inline-grid; place-items: center; margin-left: 6px; }
 .ed-secs[hidden] { display: none; }
 

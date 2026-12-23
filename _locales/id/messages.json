@@ -869,6 +869,27 @@
   "editorSaved": {
     "message": "Tersimpan"
   },
+  "discardTitle": {
+    "message": "Buang perubahan Anda?"
+  },
+  "discardText": {
+    "message": "Yang Anda ubah di sini dan belum disimpan akan hilang."
+  },
+  "discardKeep": {
+    "message": "Lanjut mengedit"
+  },
+  "discardOk": {
+    "message": "Buang"
+  },
+  "draftWaiting": {
+    "message": "Ada perubahan yang belum disimpan"
+  },
+  "draftContinue": {
+    "message": "Lanjutkan"
+  },
+  "draftBack": {
+    "message": "Perubahan yang belum disimpan sudah kembali"
+  },
   "editorLoginFallback": {
     "message": "Info masuk"
   },

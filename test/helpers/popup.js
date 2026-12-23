@@ -23,14 +23,16 @@ const CHROME = {
     local: { get: async (key) => (typeof key === 'string' && key in page.store ? { [key]: page.store[key] } : {}),
       set: async (obj) => { Object.assign(page.store, obj); }, remove: async (key) => { delete page.store[key]; } },
     sync: { get: async () => ({}), set: async () => {} },
+    get session() { return page?.session; },
   },
 };
 
 /**
  * `answer(msg)`: the background's answer, or undefined for `{ ok: true, result: null }`. Returns the page's helpers:
+ * `session` (session-area.js) is what outlives the page: give it to the next one to open the popup again.
  * `sent` (every message), `tell(msg)` (a message from the background), `closePage()` (what closing the popup does).
  */
-export async function openPopup(answer, { url = 'https://example.com/login', store = {}, tab = {} } = {}) {
+export async function openPopup(answer, { url = 'https://example.com/login', store = {}, tab = {}, session = undefined } = {}) {
   const html = readFileSync(new URL('../../src/popup/popup.html', import.meta.url), 'utf8').replace(/<script[^>]*><\/script>/g, '');
   const dom = new JSDOM(html, { url: 'https://extension.test/', pretendToBeVisual: true });
   const { document } = dom.window;
@@ -41,7 +43,7 @@ export async function openPopup(answer, { url = 'https://example.com/login', sto
   globalThis.window = { close: () => { state.closed = true; } };
   globalThis.setInterval = (fn, ms) => { const t = realSetInterval(fn, ms); t.unref?.(); return t; };
   Object.defineProperty(globalThis, 'navigator', { value: { clipboard: { writeText: async (text) => { state.clipboard.push(text); } } }, configurable: true });
-  page = { sent, answer, listeners, store, state, tab: { id: 1, windowId: 7, url, ...tab } };
+  page = { sent, answer, listeners, store, state, session, tab: { id: 1, windowId: 7, url, ...tab } };
   globalThis.chrome = CHROME;
   await import(`../../src/popup/popup.js?helper=${++instance}`);
   await flush();

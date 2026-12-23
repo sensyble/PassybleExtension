@@ -917,6 +917,27 @@
   "editorSaved": {
     "message": "Gespeichert"
   },
+  "discardTitle": {
+    "message": "Änderungen verwerfen?"
+  },
+  "discardText": {
+    "message": "Was du hier geändert und nicht gespeichert hast, geht verloren."
+  },
+  "discardKeep": {
+    "message": "Weiter bearbeiten"
+  },
+  "discardOk": {
+    "message": "Verwerfen"
+  },
+  "draftWaiting": {
+    "message": "Du hast nicht gespeicherte Änderungen"
+  },
+  "draftContinue": {
+    "message": "Fortfahren"
+  },
+  "draftBack": {
+    "message": "Deine nicht gespeicherten Änderungen sind wieder da"
+  },
   "editorLoginFallback": {
     "message": "Login"
   },

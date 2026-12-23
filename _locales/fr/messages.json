@@ -952,6 +952,27 @@
   "editorSaved": {
     "message": "Enregistré"
   },
+  "discardTitle": {
+    "message": "Abandonner vos modifications ?"
+  },
+  "discardText": {
+    "message": "Ce que vous avez modifié ici sans l’enregistrer sera perdu."
+  },
+  "discardKeep": {
+    "message": "Continuer la modification"
+  },
+  "discardOk": {
+    "message": "Abandonner"
+  },
+  "draftWaiting": {
+    "message": "Vous avez des modifications non enregistrées"
+  },
+  "draftContinue": {
+    "message": "Continuer"
+  },
+  "draftBack": {
+    "message": "Vos modifications non enregistrées sont de retour"
+  },
   "editorLoginFallback": {
     "message": "Identifiant"
   },

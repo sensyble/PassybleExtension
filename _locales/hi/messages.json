@@ -917,6 +917,27 @@
   "editorSaved": {
     "message": "सेव हो गया"
   },
+  "discardTitle": {
+    "message": "अपने बदलाव छोड़ दें?"
+  },
+  "discardText": {
+    "message": "यहाँ आपने जो बदला और सेव नहीं किया, वह खो जाएगा।"
+  },
+  "discardKeep": {
+    "message": "बदलना जारी रखें"
+  },
+  "discardOk": {
+    "message": "छोड़ें"
+  },
+  "draftWaiting": {
+    "message": "आपके कुछ बदलाव सेव नहीं हुए हैं"
+  },
+  "draftContinue": {
+    "message": "जारी रखें"
+  },
+  "draftBack": {
+    "message": "आपके बिना सेव किए बदलाव वापस आ गए"
+  },
   "editorLoginFallback": {
     "message": "लॉगिन"
   },

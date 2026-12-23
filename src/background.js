@@ -10,6 +10,7 @@ import { ErrorCode, PassError, Reason, canTryAgain } from './shared/errors.js';
 import { getSettings, onSettingsChanged } from './shared/settings.js';
 import { shouldOfferPendingOtp, latePendingOtp, PENDING_OTP_WINDOW_MS } from './shared/otp-logic.js';
 import { createClipboardClearer, defaultClearNow, writeClipboard } from './background/clipboard-clear.js';
+import { DRAFT_ALARM, createDrafts } from './shared/drafts.js';
 import { parsePairingLink, normalizeServerAddress } from './shared/pairing.js';
 import { isNeverSave, addNeverSave, NEVER_SAVE_CARDS_KEY } from './shared/never-save.js';
 import { createCardSave } from './background/card-save.js';
@@ -942,12 +943,16 @@ client.on('vault_changed', () => vaultChanged());
 
 const clipboardClearer = createClipboardClearer({ ext, clearNow: defaultClearNow(ext) });
 
+// The popup keeps and reads its unsaved forms itself; here they are only deleted.
+const drafts = createDrafts({ ext });
+
 // Registered at top level so the alarm wakes a suspended service worker / event page.
 ext.alarms?.onAlarm.addListener((alarm) => {
   clipboardClearer.onAlarm(alarm).catch((err) => console.warn('[Passyble] clipboard clear failed', err));
   if (alarm?.name === TICK_ALARM) {
     inBrowserMode().then((on) => (on ? local.tick() : null)).catch((err) => console.warn('[Passyble] vault timer failed', err));
   }
+  if (alarm?.name === DRAFT_ALARM) drafts.dropExpired().catch(() => {});
   versionCheck.onAlarm(alarm);
   breachWatch.onAlarm(alarm)?.catch(() => {});
   if (alarm?.name === VERSIONS_ALARM) account.syncWithApp().catch(() => {});
@@ -1071,7 +1076,10 @@ function tabState(tabId) {
   return s;
 }
 
-ext.tabs.onRemoved.addListener((tabId) => tabs.delete(tabId));
+ext.tabs.onRemoved.addListener((tabId) => {
+  tabs.delete(tabId);
+  drafts.drop(tabId).catch(() => {});
+});
 
 const EXTENSION_ORIGIN = ext.runtime.getURL('');
 
@@ -3372,6 +3380,7 @@ Object.assign(pageHandlers, {
     }
     const out = await account.signOut({ alsoApp: msg?.also_app === true });
     await teamsInstance?.signedOut({ dropKept: true }).catch(() => {});
+    await drafts.dropAll().catch(() => {});
     return out;
   },
   async 'account.use-app-account'() {
@@ -3446,6 +3455,7 @@ Object.assign(pageHandlers, {
       await local.verifyPassword(password);
     }
     await local.deleteVault();
+    await drafts.dropAll().catch(() => {});
     await updateMasterTips(info.vaultId, clearMasterTip).catch(() => {});
     return vaultState();
   },
@@ -4026,6 +4036,7 @@ ext.runtime.onInstalled.addListener(async (details) => {
   for (const tab of open) injectContentScripts(tab.id);
 });
 ext.runtime.onStartup?.addListener(() => {
+  drafts.dropAll().catch(() => {});
   createMenus();
   versionCheck.check().catch(() => {});
   lookForApp({ every: 0 }).catch(() => {});

@@ -1,0 +1,129 @@
+// End-to-end test of the popup against real tabs: real Chromium, the real extension, the mock agent and local pages.
+// Opt-in like otp.e2e.mjs.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { MockAgent } from './mock-agent.mjs';
+import { startServer } from './pages.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const extRoot = path.resolve(here, '..', '..');
+
+async function loadPlaywright() {
+  if (process.env.PLAYWRIGHT_DIR) return createRequire(path.join(process.env.PLAYWRIGHT_DIR, 'x.js'))('./index.js');
+  try { return await import('playwright'); } catch { return null; }
+}
+
+const pw = await loadPlaywright();
+const skip = pw ? false : 'playwright is not installed (see the header of otp.e2e.mjs)';
+const PASSWORD = 'Demo-Pass-4711';
+
+const agent = new MockAgent([]);
+let server; let context; let dir; let base; let extId;
+
+async function serviceWorker() {
+  const live = context.serviceWorkers().find((w) => w.url().startsWith('chrome-extension://'));
+  return live || context.waitForEvent('serviceworker', { timeout: 10_000 });
+}
+
+before(async () => {
+  if (skip) return;
+  server = await startServer(agent);
+  base = `http://login.example.localhost:${server.address().port}`;
+  dir = mkdtempSync(path.join(tmpdir(), 'pass-e2e-popup-'));
+  const extDir = path.join(dir, 'ext');
+  for (const p of ['manifest.json', '_locales', 'src', 'icons']) cpSync(path.join(extRoot, p), path.join(extDir, p), { recursive: true });
+  writeFileSync(path.join(extDir, 'src', 'e2e-native-stub.js'),
+    readFileSync(path.join(here, 'native-stub.js'), 'utf8').replaceAll('__AGENT_URL__', `http://127.0.0.1:${server.address().port}/__agent`));
+  writeFileSync(path.join(extDir, 'src', 'e2e-sw.js'), "import './e2e-native-stub.js';\nimport './background.js';\n");
+  const manifest = JSON.parse(readFileSync(path.join(extDir, 'manifest.json'), 'utf8'));
+  manifest.background.service_worker = 'src/e2e-sw.js';
+  writeFileSync(path.join(extDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+  context = await pw.chromium.launchPersistentContext(path.join(dir, 'profile'), {
+    channel: 'chromium',
+    headless: !process.env.HEADED,
+    locale: 'en-US',
+    args: ['--lang=en-US', `--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`],
+  });
+  extId = new URL((await serviceWorker()).url()).host;
+});
+
+after(async () => {
+  await context?.close();
+  server?.close();
+  if (dir) rmSync(dir, { recursive: true, force: true });
+});
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** The popup's page in a tab of its own, for the browser tab `tabId` (what the toolbar button would open there). */
+async function openPopup(tabId) {
+  const popup = await context.newPage();
+  await popup.addInitScript((id) => {
+    const query = chrome.tabs.query.bind(chrome.tabs);
+    chrome.tabs.query = async (q) => (q?.active && q?.currentWindow ? [await chrome.tabs.get(id)] : query(q));
+  }, tabId);
+  await popup.goto(`chrome-extension://${extId}/src/popup/popup.html`);
+  return popup;
+}
+
+async function tabIdOf(page) {
+  await page.bringToFront();
+  const worker = await serviceWorker();
+  return worker.evaluate(async (url) => (await chrome.tabs.query({})).find((t) => t.url === url).id, page.url());
+}
+
+/** What an idle Manifest V3 worker goes through after 30 s. */
+async function stopWorker(page) {
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('ServiceWorker.enable');
+  await cdp.send('ServiceWorker.stopAllWorkers');
+  await cdp.detach();
+  await sleep(300);
+}
+
+test('a form left unsaved is back after the popup closed and the worker was stopped; Discard ends it', { skip }, async () => {
+  const page = await context.newPage();
+  await page.goto(`${base}/signup`);
+  const id = await tabIdOf(page);
+  let popup = await openPopup(id);
+  await popup.click('#add-login');
+  await popup.fill('#ed-username', 'demo@example.com');
+  await popup.fill('#ed-password', PASSWORD);
+  await sleep(400);
+  const stored = await popup.evaluate(async () => JSON.stringify([await chrome.storage.session.get(null), await chrome.storage.local.get(null)]));
+  assert.match(stored, /passFormDraft/);
+  assert.ok(!stored.includes(PASSWORD) && !stored.includes('demo@example.com'));
+  await stopWorker(popup);
+  await popup.close();
+
+  const other = await context.newPage();
+  await other.goto(`${base}/s/none`).catch(() => {});
+  const elsewhere = await openPopup(await tabIdOf(other));
+  await elsewhere.locator('#view-list').waitFor({ state: 'visible' });
+  await sleep(500);
+  assert.equal(await elsewhere.locator('#ed-password').count(), 0, 'not in another tab');
+  await elsewhere.close();
+  await other.close();
+
+  popup = await openPopup(id);
+  await popup.locator('#ed-password').waitFor({ state: 'visible' });
+  assert.equal(await popup.inputValue('#ed-username'), 'demo@example.com');
+  assert.equal(await popup.inputValue('#ed-password'), PASSWORD);
+  await popup.keyboard.press('Escape');
+  await popup.click('#discard-ok');
+  await popup.locator('#view-list').waitFor({ state: 'visible' });
+  await popup.close();
+
+  popup = await openPopup(id);
+  await popup.locator('#view-list').waitFor({ state: 'visible' });
+  await sleep(500);
+  assert.equal(await popup.locator('#ed-password').count(), 0);
+  assert.ok(!(await popup.evaluate(async () => JSON.stringify(await chrome.storage.session.get(null)))).includes('passFormDraft'));
+  await popup.close();
+  await page.close();
+});

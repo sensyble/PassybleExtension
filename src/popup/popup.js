@@ -10,6 +10,8 @@ import { friendlyError, isAppFrozen, isAppStuck, isHostMissing, MSG, startError,
 import { icon, hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
 import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountEditor } from './editor.js';
+import { mountFormKeeper } from './form-keeper.js';
+import { createDrafts } from '../shared/drafts.js';
 import { mountQuickActions } from './quick-actions.js';
 import { brandBadge, brandName, cardSummary, identitySummary, shortExpiry } from '../shared/cards.js';
 import { applyI18n, t, tp } from '../shared/i18n.js';
@@ -1355,6 +1357,7 @@ async function load() {
   vaultOnly = false;
   $('search').closest('.search-row').hidden = false;
   $('add-login').hidden = true;
+  $('draft-tip').hidden = true;
   $('results').hidden = true;
   $('result-list').replaceChildren();
   searchFound = null;
@@ -1401,7 +1404,8 @@ async function load() {
   if (state.read_only || updateInfo?.required) { renderReadOnly(); return; }
   renderLoaded();
   if (state.ask) showAsk(state.ask, { opened: !!state.ask_opened });
-  else startQuickAction();
+  else if (state.quick_action) startQuickAction();
+  else await offerDraft();
 }
 
 function startQuickAction() {
@@ -1552,7 +1556,50 @@ $('update-view').addEventListener('click', () => { readOnlyOpen = true; load(); 
 $('ro-back').addEventListener('click', backToUpdate);
 $('ro-search').addEventListener('input', scheduleRoSearch);
 
+const keeper = mountFormKeeper({
+  drafts: createDrafts({ ext }),
+  tabId: () => tab?.id,
+  origin: () => { try { return new URL(state?.url || tab?.url || '').origin; } catch { return ''; } },
+  // With several vaults of the user's own, a form belongs to the one that was open.
+  vault: async () => {
+    if (state?.browser) return 'browser';
+    const own = await send('popup.own-vaults').catch(() => null);
+    return `app:${(Array.isArray(own?.vaults) ? own.vaults : []).find((v) => v?.active)?.id ?? ''}`;
+  },
+});
+
+const DRAFT_FORMS = {
+  login: { can: () => state?.can_edit !== false, resume: async (d) => { const on = await editor.resume(d); if (on) show('edit'); return on; } },
+  note: { can: () => state?.can_notes !== false, resume: (d) => quick.resume(d) },
+  typed: { can: () => !!(state?.browser && state?.can_typed_edit), resume: (d) => itemViewer.resume(d) },
+};
+
+/**
+ * A form left unsaved in this tab less than 10 minutes ago: a new item's opens again by itself in an unlocked vault.
+ * Editing an existing one may ask the user first (the app's check), so its line waits for a click.
+ */
+async function offerDraft() {
+  const found = await keeper.peek();
+  const on = !!found && currentView === 'list' && !state?.read_only && !!DRAFT_FORMS[found.kind]?.can();
+  $('draft-tip').hidden = !on;
+  if (on && found.fresh && !state.locked) await continueDraft();
+}
+
+async function continueDraft() {
+  try {
+    await ensureUnlocked();
+  } catch (err) {
+    report(err);
+    return;
+  }
+  const draft = await keeper.take();
+  $('draft-tip').hidden = true;
+  if (draft && await DRAFT_FORMS[draft.kind]?.resume(draft)) snack(t('draftBack'));
+}
+$('draft-tip-continue').addEventListener('click', () => { continueDraft(); });
+
 const editor = mountEditor($('editor'), {
+  keeper,
   send: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
   request: send,
   tab: () => tab,
@@ -1607,6 +1654,7 @@ async function ensureUnlocked() {
 }
 
 const quick = mountQuickActions({
+  keeper,
   row: $('qa-row'),
   body: $('qa-body'),
   setHeading: (text) => { $('qa-heading').textContent = text; },
@@ -1646,6 +1694,7 @@ async function copyText(text, { secret = true } = {}) {
 }
 
 const itemViewer = mountItemViewer({
+  keeper,
   body: $('item-body'),
   setHeading: (text) => { $('item-heading').textContent = text; },
   call: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
@@ -2182,7 +2231,7 @@ $('lock-btn').addEventListener('click', async () => {
   if (btn.classList.contains('locked')) {
     if (!state?.can_unlock_inline) $('unlock').click();
     else if (currentView === 'locked') $('master').focus();
-    else askUnlock().catch(() => {});
+    else askUnlock().then(() => offerDraft(), () => {});
     return;
   }
   if (btn.disabled) return;
