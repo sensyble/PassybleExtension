@@ -41,7 +41,7 @@
   /* Keyboard focus: a 2px outline in this colour, 2px off the control. */
   --focus-ring: #111111;
   /* A text field on focus: its 1px edge turns ink and this makes it 2px, inside, so nothing moves or glows. */
-  --focus-field: inset 0 0 0 1px var(--accent);
+  --focus-field: 2px solid var(--accent);
   --inset: #ececec;
   --disabled-bg: #e6e6e6;
   --disabled-text: #6b6b6b;
@@ -200,9 +200,9 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; }
   transition: border-color .12s;
 }
 .input::placeholder { color: var(--text-3); }
-.input:focus { border-color: var(--accent); box-shadow: var(--focus-field); }
+.input:focus { border-color: var(--accent); outline: var(--focus-field); outline-offset: -2px; }
 .input[aria-invalid="true"], .input[aria-invalid="true"]:hover { border-color: var(--danger); }
-.input[aria-invalid="true"]:focus { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.input[aria-invalid="true"]:focus { border-color: var(--danger); outline-color: var(--danger); }
 /* Tick boxes (not the switch, not the generator's chips, which hide theirs). */
 input[type="checkbox"]:where(:not(.switch input, .ed-gen-chip input)) { -webkit-appearance: none; appearance: none; flex: none; display: grid; place-items: center;
   width: 18px; height: 18px; margin: 0; border: 1px solid var(--text-3); border-radius: var(--r-check); background: var(--surface-2); cursor: pointer; }

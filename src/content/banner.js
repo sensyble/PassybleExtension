@@ -34,7 +34,7 @@ const CSS = `
   height: 32px; border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 32px 0 12px; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .select-wrap { position: relative; display: block; min-width: 0; }
 .select-chev { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
-.vault-select:focus-visible { outline: 2px solid transparent; border-color: var(--accent); box-shadow: var(--focus-field); }
+.vault-select:focus-visible { border-color: var(--accent); outline: var(--focus-field); outline-offset: -2px; }
 .user { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .fields { margin: 12px 0 0; }

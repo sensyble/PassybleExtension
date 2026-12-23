@@ -35,7 +35,7 @@ button.acct:disabled { opacity: .5; cursor: default; }
 select { font: inherit; color: var(--text); background: var(--surface-2); height: 40px; min-width: 0; width: 100%;
   border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 36px 0 12px; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .select-chev { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
-select:focus-visible { outline: 2px solid transparent; border-color: var(--accent); box-shadow: var(--focus-field); }
+select:focus-visible { border-color: var(--accent); outline: var(--focus-field); outline-offset: -2px; }
 .note { margin: 12px 0 0; color: var(--text-2); font-size: var(--fs-sm); display: flex; gap: 6px; align-items: flex-start; }
 .note svg { flex: none; margin-top: 2px; }
 /* Not now / Cancel and the one primary, side by side, full width. */

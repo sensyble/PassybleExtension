@@ -106,7 +106,7 @@ kbd { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; b
 .sp-input::placeholder { color: var(--text-3); font: var(--fs-md) var(--font); }
 .sp-input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--r);
   background: var(--surface-2); color: var(--text); font: var(--fs-body) var(--mono); outline: 0; }
-.sp-input:focus { border-color: var(--accent); box-shadow: var(--focus-field); }
+.sp-input:focus { border-color: var(--accent); outline: var(--focus-field); outline-offset: -2px; }
 .sp-send { flex: none; min-height: 40px; }
 .sp-hint, .sp-note { margin: var(--sp-2) 2px 0; color: var(--text-2); font-size: var(--fs-body); }
 .sp-preview { display: grid; grid-template-columns: auto 1fr; gap: 4px var(--sp-4); margin: var(--sp-3) 0 0; padding: var(--sp-3) var(--sp-4);
@@ -126,7 +126,7 @@ kbd { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; b
   background: var(--surface-2) var(--chevron) no-repeat right 12px center / 14px; color: var(--text); font: inherit; font-size: var(--fs-md);
   appearance: none; -webkit-appearance: none; cursor: pointer; }
 .select:hover { border-color: var(--text-3); }
-.select:focus-visible { outline: 2px solid transparent; border-color: var(--accent); box-shadow: var(--focus-field); }
+.select:focus-visible { border-color: var(--accent); outline: var(--focus-field); outline-offset: -2px; }
 .delete-form { display: flex; flex-direction: column; gap: var(--sp-2); padding: 12px 0 16px; }
 .delete-form .status-actions { align-self: flex-end; justify-content: flex-end; }
 .delete-form .input { max-width: 340px; }

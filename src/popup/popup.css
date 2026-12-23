@@ -74,7 +74,7 @@ main.scrolled::before { box-shadow: 0 1px 0 var(--border); }
 
 .search { display: flex; align-items: center; gap: var(--sp-2); height: 40px; padding: 0 12px; border: 1px solid var(--border-strong);
   border-radius: var(--r); background: var(--surface-2); color: var(--text-3); transition: border-color .12s; }
-.search:focus-within { border-color: var(--accent); box-shadow: var(--focus-field); }
+.search:focus-within { border-color: var(--accent); outline: var(--focus-field); outline-offset: -2px; }
 .search-row { display: flex; align-items: center; gap: var(--sp-2); }
 .search-row[hidden] { display: none; }
 .search-row > .search { flex: 1; min-width: 96px; }
@@ -223,7 +223,7 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 .sp-input { flex: none; width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--r);
   background: var(--surface-2); color: var(--text); font: var(--fs-sm) var(--mono); outline: 0; }
 .sp-input::placeholder { color: var(--text-3); font: var(--fs-md) var(--font); }
-.sp-input:focus { border-color: var(--accent); box-shadow: var(--focus-field); }
+.sp-input:focus { border-color: var(--accent); outline: var(--focus-field); outline-offset: -2px; }
 .sp-send { min-height: 40px; font-size: var(--fs-md); }
 .sp-hint, .sp-note { margin: var(--sp-2) 2px 0; color: var(--text-2); font-size: var(--fs-sm); }
 .sp code { font: var(--fs-xs) var(--mono); }
@@ -263,7 +263,7 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 .ed-box { position: relative; display: flex; align-items: center; flex: none; min-width: 0; height: 40px; border: 1px solid var(--border-strong);
   border-radius: var(--r); background: var(--surface-2); padding-right: 4px; transition: border-color .12s; }
 .ed-row > .ed-box { flex: 1; }
-.ed-box:focus-within { border-color: var(--accent); box-shadow: var(--focus-field); }
+.ed-box:focus-within { border-color: var(--accent); outline: var(--focus-field); outline-offset: -2px; }
 .ed-box > input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--text); padding: 0 12px; font: inherit; font-size: var(--fs-md); outline: 0; }
 .ed-box:has(> select) { padding-right: 0; }
 .ed-box > select { flex: 1; min-width: 0; height: 100%; border: 0; -webkit-appearance: none; appearance: none; cursor: pointer;
@@ -271,7 +271,7 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 .ed-box > .icon-btn.busy svg { animation: spin .8s linear infinite; }
 .ed textarea { width: 100%; min-height: 72px; resize: none; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--r);
   background: var(--surface-2); color: var(--text); font: inherit; font-size: var(--fs-md); outline: 0; }
-.ed textarea:focus { border-color: var(--accent); box-shadow: var(--focus-field); }
+.ed textarea:focus { border-color: var(--accent); outline: var(--focus-field); outline-offset: -2px; }
 #ed-password, #ed-totp-secret { font-family: var(--mono); font-size: var(--fs-sm); }
 .ed-urls { display: flex; flex-direction: column; gap: 8px; }
 .ed-urls:empty { display: none; }
@@ -359,14 +359,15 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 .qa-option { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; border: 1px solid var(--border-strong);
   border-radius: var(--r); background: var(--surface-2); cursor: pointer; }
 .qa-option:hover { background: color-mix(in srgb, var(--surface-2), var(--text) 4%); }
-.qa-option:has(input:checked) { border-color: var(--accent); box-shadow: var(--focus-field); }
+.qa-option:has(input:checked) { border-color: var(--accent); outline: var(--focus-field); outline-offset: -2px; }
 .qa-option input { flex: none; margin: 0; }
 .qa-hint:empty { display: none; }
 .qa-suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
 .qa-suggest { height: 24px; border: 0; cursor: pointer; font: inherit; font-size: var(--fs-xs); font-weight: 600; }
 .qa-suggest:hover { background: var(--surface-3); }
 .qa-suggest:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.ed textarea.qa-mono { min-height: 168px; font-family: var(--mono); font-size: var(--fs-sm); line-height: 1.5;
+.ed textarea:is(.qa-note, .qa-mono) { min-height: 168px; tab-size: 4; }
+.ed textarea.qa-mono { font-family: var(--mono); font-size: var(--fs-sm); line-height: 1.5;
   white-space: pre; overflow-wrap: normal; overflow-x: auto; tab-size: 4; }
 .qa-generated { display: flex; align-items: center; gap: var(--sp-2); min-height: 52px; padding: 6px 4px 6px 12px;
   border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface-2); }
@@ -434,9 +435,9 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 
 #view-note:not([hidden]) { display: flex; flex-direction: column; height: 530px; padding: 8px var(--gutter) 0; }
 #note-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-.note-text { flex: 1; min-height: 0; margin: 0; padding: 12px; overflow: auto; border: 1px solid var(--border-strong);
-  border-radius: var(--r); background: var(--surface-2); color: var(--text); font: var(--fs-sm)/1.5 var(--mono); white-space: pre;
-  tab-size: 4; user-select: text; }
+/* Notes read as normal text in a card, as in the desktop app; monospace is for passwords, codes and keys. */
+.note-text { flex: 1; min-height: 0; margin: 0; padding: 16px; overflow: auto; border-radius: var(--r-card); background: var(--surface);
+  color: var(--text); font: inherit; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; user-select: text; }
 .note-text:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .note-empty { flex: 1; margin: 0; }
 .note-actions { padding-bottom: 12px; }
@@ -469,7 +470,7 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 .ti-value { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; }
 .ti-value.mono, .ti-mono { font-family: var(--mono); font-size: var(--fs-sm); }
 .ti-value.masked { color: var(--text-2); letter-spacing: .08em; user-select: none; }
-.ti-notes-text { max-height: 140px; white-space: pre-wrap; }
+.ti-notes-text { flex: none; max-height: 200px; padding: 4px 0; border-radius: 0; background: none; }
 .ti-files { display: flex; align-items: center; gap: 6px; margin: 0; }
 .ti-in-app { margin: 0; }
 .ti-qr { display: flex; flex-direction: column; align-items: center; gap: 8px; }

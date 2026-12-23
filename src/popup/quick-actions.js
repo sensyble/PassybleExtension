@@ -206,7 +206,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     const site = hostOf(state()?.url || tab()?.url || '');
     const title = el('input', { id: 'qa-note-title', type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: 256,
       placeholder: t('qaNoteUntitled'), 'aria-label': t('qaNoteTitle') });
-    const text = el('textarea', { id: 'qa-note-text', class: 'qa-mono', rows: 8, autocomplete: 'off', spellcheck: 'false',
+    const text = el('textarea', { id: 'qa-note-text', class: 'qa-note', rows: 8, autocomplete: 'off', spellcheck: 'false',
       autocapitalize: 'off', maxlength: MAX_NOTE, placeholder: t('qaNoteTextPlaceholder'), 'aria-label': t('qaNoteText') });
     const suggest = el('button', { class: 'chip qa-suggest', type: 'button', id: 'qa-note-recovery',
       onclick: () => { title.value = site ? t('qaNoteRecoveryFor', site) : t('qaNoteRecovery'); text.focus(); } },

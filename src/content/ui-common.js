@@ -481,7 +481,7 @@ const BASE_CSS = `
   --text: #111111; --text-2: #555555; --text-3: #6b6b6b;
   --accent: #111111; --accent-hover: #2a2a2a; --accent-text: #ffffff; --accent-soft: #ececec;
   --lime: #c6f432; --lime-mark: #6e9a00; --lime-ink: #4f6b00; --lime-soft: #f1f9d9;
-  --focus-ring: #111111; --focus-field: inset 0 0 0 1px var(--accent);
+  --focus-ring: #111111; --focus-field: 2px solid var(--accent);
   --danger: #b42318; --danger-soft: #fdecea; --danger-text: #ffffff; --ok: #4f6b00; --ok-soft: #f1f9d9; --warn: #555555; --warn-soft: #ececec;
   --inset: #ececec; --chip: #ececec; --chip-text: #555555; --disabled-bg: #e6e6e6; --disabled-text: #6b6b6b;
   --shadow: 0 8px 24px rgba(0, 0, 0, .10), 0 1px 2px rgba(0, 0, 0, .06);

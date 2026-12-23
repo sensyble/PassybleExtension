@@ -251,7 +251,7 @@ test('New note: the recovery codes suggestion, monospace text, Save only with te
   assert.equal($('view-qa').hidden, false);
   assert.equal($('qa-heading').textContent, 'New note');
   assert.equal($('qa-note-text').tagName, 'TEXTAREA');
-  assert.ok($('qa-note-text').classList.contains('qa-mono'));
+  assert.ok(!$('qa-note-text').classList.contains('qa-mono'), 'a note is normal text, as in the desktop app');
   assert.equal($('qa-note-text').getAttribute('spellcheck'), 'false');
   assert.equal($('qa-note-save').disabled, true, 'nothing to save yet');
   $('qa-note-recovery').click();

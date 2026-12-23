@@ -4,7 +4,7 @@ html, body { margin: 0; padding: 0; background: var(--surface-raised); color: va
 .field > span:first-child { color: var(--text-2); font-size: var(--fs-sm); font-weight: 600; }
 .input-row { display: flex; align-items: center; gap: 2px; height: 40px; border: 1px solid var(--border-strong); border-radius: var(--r);
   background: var(--surface-2); padding: 0 4px 0 12px; transition: border-color .12s; }
-.input-row:focus-within { border-color: var(--accent); box-shadow: var(--focus-field); }
+.input-row:focus-within { border-color: var(--accent); outline: var(--focus-field); outline-offset: -2px; }
 input { all: unset; box-sizing: border-box; flex: 1; min-width: 0; height: 38px; font: inherit; font-size: var(--fs-md); color: var(--text); }
 input:disabled { color: var(--text-2); }
 input.pw { font-family: var(--mono); font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
