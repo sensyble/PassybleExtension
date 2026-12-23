@@ -4503,7 +4503,7 @@
     }
   },
   "teamsOldCopyManagerUnknown": {
-    "message": "此浏览器无法判断你是否仍是此密码库的管理者。如果已不是，其他成员的设备不会采用你的新密钥。",
+    "message": "此浏览器无法判断你是否仍是此密码库的管理者。如果已不是，你的新密钥可能无法送达其他成员。",
     "description": "Warning in the view that makes a new key."
   },
   "teamsOldCopyItemsAgree": {

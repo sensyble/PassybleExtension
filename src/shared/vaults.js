@@ -187,7 +187,8 @@ export function sharedWithMe(list) {
     if (!ref || ref.home || ref.kind === 'emergency') continue;
     const code = raw.error && typeof raw.error === 'object' && typeof raw.error.code === 'string' ? raw.error.code : '';
     vaults.push({
-      id: ref.id, name: ref.name, kind: ref.kind, role: ref.role, roleKey: roleKey(ref.role),
+      // `roleKey` is what is shown: the browser vault's model may say less than the signed role (`shown_role`).
+      id: ref.id, name: ref.name, kind: ref.kind, role: ref.role, roleKey: roleKey(ref.role === 'manage' && ROLES.includes(raw.shown_role) ? raw.shown_role : ref.role),
       items: count(raw.items), open: raw.open === true,
       errorCode: code, errorKey: code ? teamsErrorKey(code) : '', fixInApp: FIX_IN_APP.has(code),
       // Members on an older Passyble hold back its quantum resistance, or wait for access since an upgrade.

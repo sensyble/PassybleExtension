@@ -4807,7 +4807,7 @@
     }
   },
   "teamsOldCopyManagerUnknown": {
-    "message": "Este navegador no puede saber si aún gestionas esta bóveda. Si ya no lo haces, los dispositivos de los demás miembros no seguirán tu clave nueva.",
+    "message": "Este navegador no puede saber si aún gestionas esta bóveda. Si ya no lo haces, puede que tu nueva clave no llegue a los demás miembros.",
     "description": "Warning in the view that makes a new key."
   },
   "teamsOldCopyItemsAgree": {

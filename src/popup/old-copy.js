@@ -97,7 +97,7 @@ export function mountOldCopy({ heading, body, call, showView, onClose, onChanged
       const waiting = m.waiting && !m.unusable_key;
       return el('li', {}, el('span', { class: 'title' }, m.name, m.you ? el('span', { class: 'tag' }, t('teamsYou')) : null,
         m.unusable_key ? el('span', { class: 'tag danger' }, t('teamsMemberUnusable')) : null, waiting ? el('span', { class: 'tag' }, t('teamsMemberWaiting')) : null),
-      el('span', { class: 'sub' }, roleText(m.role)),
+      el('span', { class: 'sub' }, roleText(m.shown_role || m.role)),
       m.pin === 'changed' ? el('span', { class: 'sub oc-error' }, t('teamsKeysChangedWarning', m.name)) : null,
       m.unusable_key ? el('span', { class: 'sub' }, t('teamsMemberUnusableSub', m.name)) : null, m.you ? null : control(m));
     });

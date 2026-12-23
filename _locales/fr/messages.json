@@ -4807,7 +4807,7 @@
     }
   },
   "teamsOldCopyManagerUnknown": {
-    "message": "Ce navigateur ne peut pas savoir si vous gérez encore ce coffre. Si ce n’est plus le cas, les appareils des autres membres ne suivront pas votre nouvelle clé.",
+    "message": "Ce navigateur ne peut pas savoir si vous gérez encore ce coffre. Si ce n’est plus le cas, votre nouvelle clé risque de ne pas parvenir aux autres membres.",
     "description": "Warning in the view that makes a new key."
   },
   "teamsOldCopyItemsAgree": {
