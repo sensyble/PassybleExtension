@@ -181,6 +181,7 @@ test('a password change form submitted while soft-locked is never held back', as
   await capture({ kind: 'change' });
   const banner = (await query()).result;
   assert.equal(banner.mode, 'save');
+  await send({ type: 'save.dismiss' }, contentSender('https://github.com/')); // the next test has the same tab and login
 });
 
 test('fully locked: the banner shows; Save unlocks, checks again and writes nothing for a login saved as is', async () => {

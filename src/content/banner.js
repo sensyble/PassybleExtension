@@ -166,7 +166,16 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
   let done = false;
   let saving = false;
   let checkSeq = 0;
-  let timer = setTimeout(() => { onDismiss(); close(); }, timeoutMs);
+  let timer = 0;
+  // Nobody saw it in a hidden tab (the user is off to get a code from an e-mail): it waits.
+  const dismissAfter = (ms) => {
+    timer = setTimeout(() => {
+      if (document.visibilityState === 'hidden') { dismissAfter(ms); return; }
+      onDismiss('timeout');
+      close();
+    }, ms);
+  };
+  dismissAfter(timeoutMs);
   const letSleep = keepBackgroundAwake();
 
   let frame = null;      // { el, loaded, timer, watch, flushes: Map<tag, { resolve, reject, timer }> }
@@ -353,7 +362,7 @@ export function showSaveBanner({ mode, host, username, token = '', editable = fa
         // Nothing was saved and the background still has it: Save can be clicked again.
         saving = false;
         enableAll();
-        timer = setTimeout(() => { onDismiss(); close(); }, RETRY_MS);
+        dismissAfter(RETRY_MS);
         return;
       }
       setTimeout(close, 7000);

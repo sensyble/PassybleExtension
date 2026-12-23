@@ -293,7 +293,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
           return;
         } catch { /* an older desktop app, or none: the browser's clipboard */ }
       }
-      await copy(got.password, 'password');
+      await copy(got.password, 'password', { generated: true });
     } finally {
       setBusy(btn, false);
     }

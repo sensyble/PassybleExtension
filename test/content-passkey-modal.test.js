@@ -609,7 +609,7 @@ test("the page's own create(): \"Save a passkey for <site> in Passyble?\", kept 
   assert.match(cardText(), /alice@example\.com/);
   assert.match(cardText(), /Alice/);
   const select = card().querySelector('select');
-  assert.deepEqual([...select.options].map((o) => o.textContent), ['Example · alice@example.com', 'Example · carol', 'New login']);
+  assert.deepEqual([...select.options].map((o) => o.textContent), ['New login', 'Example · alice@example.com', 'Example · carol']);
   assert.equal(select.value, 'ex-alice', 'the login with that user name');
   assert.ok(button('Use another device'));
   const asked = sent.filter((m) => m.type === 'passkey.create_options').at(-1);

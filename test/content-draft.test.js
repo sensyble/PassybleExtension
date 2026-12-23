@@ -494,3 +494,78 @@ test('context menu "Generate email alias" errors: a notice with the reason, the 
   assert.match(rootOf('pass-notice').textContent, /Set this up in the Passyble desktop app first/);
   doc.querySelectorAll('pass-notice').forEach((n) => n.remove());
 });
+
+const typeInto = async (el, value, inputType = 'insertText') => {
+  el.value = value;
+  await dispatchTrusted(el, new w.InputEvent('input', { bubbles: true, composed: true, inputType }));
+};
+
+test('generated while locked: the notice says it is saved at the unlock and offers it; then "Saved" with Undo', async () => {
+  reset(SIGNUP);
+  responses['draft.save'] = () => ok({ held: true });
+  await tick(300);
+  const pw = doc.querySelector('[name=password]');
+  await userFocus(pw);
+  await tick(VISIBLE);
+  await click(rootOf('pass-icon').querySelector('.gen'));
+  await tick(VISIBLE + 30);
+  let toast = rootOf('pass-action-toast');
+  assert.match(toast.textContent, /Passyble is locked\. The password is saved when you unlock it\./);
+  const unlock = [...toast.querySelectorAll('button')].find((b) => b.textContent === 'Unlock');
+  await click(unlock);
+  await tick(10);
+  assert.equal(sent.filter((m) => m.type === 'draft.unlock').length, 1);
+  assert.equal(rootOf('pass-action-toast'), null);
+  await command({ type: 'draft.saved', id: 'd-77', change: false });
+  await tick(VISIBLE + 30);
+  toast = rootOf('pass-action-toast');
+  assert.match(toast.textContent, /Saved to Passyble/);
+  await click([...toast.querySelectorAll('button')].find((b) => b.textContent === 'Undo'));
+  await tick(10);
+  assert.equal(sent.find((m) => m.type === 'draft.undo').id, 'd-77');
+});
+
+test('a password made in the popup and pasted into a new-password field is saved at once; any other paste is not', async () => {
+  reset(SIGNUP);
+  await tick(300);
+  const pw = doc.querySelector('[name=password]');
+  responses['generate.pasted'] = (msg) => ok({ generated: msg.password === 'Popup-Made-99' });
+  await typeInto(pw, 'my-own-secret', 'insertFromPaste');
+  await tick(20);
+  assert.ok(!sent.some((m) => m.type === 'draft.save'));
+  await typeInto(pw, 'Popup-Made-99', 'insertFromPaste');
+  await tick(20);
+  assert.deepEqual(sent.filter((m) => m.type === 'draft.save').map((m) => [m.username, m.password]), [['me@x.test', 'Popup-Made-99']]);
+  await dispatchTrusted(pw, new w.InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
+  await tick(20);
+  assert.equal(sent.filter((m) => m.type === 'draft.save').length, 1, 'saved already');
+  doc.dispatchEvent(new w.Event('input'));
+  pw.value = 'Popup-Made-99';
+  pw.dispatchEvent(new w.InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
+  await tick(20);
+  assert.equal(sent.filter((m) => m.type === 'generate.pasted').length, 3, 'a script\'s paste is not asked about');
+});
+
+test('only the user\'s own typing and presses count: a page\'s script can\'t have a login offered', async () => {
+  reset('<main><input name="user" autocomplete="username"><input type="password" name="pw" autocomplete="current-password"><button id="go">OK</button></main>');
+  await tick(300);
+  doc.querySelector('[name=user]').value = 'ann';
+  const pw = doc.querySelector('[name=pw]');
+  pw.value = 'scripted-pw';
+  pw.dispatchEvent(new w.InputEvent('input', { bubbles: true, composed: true }));
+  doc.getElementById('go').click();
+  doc.querySelector('main').remove();
+  await tick(900);
+  assert.ok(!sent.some((m) => m.type === 'save.capture'));
+
+  reset('<main><input name="user" autocomplete="username" value="ann"><input type="password" name="pw" autocomplete="current-password"><button id="go">OK</button></main>');
+  responses['save.capture'] = () => ok({ id: 'c1' });
+  await tick(300);
+  await typeInto(doc.querySelector('[name=pw]'), 'typed-pw');
+  await click(doc.getElementById('go'));
+  assert.ok(!sent.some((m) => m.type === 'save.capture'), 'not before the page took it');
+  doc.querySelector('main').remove();
+  await tick(900);
+  assert.deepEqual(sent.filter((m) => m.type === 'save.capture').map((m) => [m.username, m.password, m.kind]), [['ann', 'typed-pw', 'login']]);
+  assert.ok(sent.some((m) => m.type === 'save.query' && m.sameDocument === true));
+});

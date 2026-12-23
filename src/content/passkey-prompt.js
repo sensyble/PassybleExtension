@@ -279,8 +279,8 @@ export function showPasskeySave({ site, account, detail = '', candidates = [], s
   let select = null;
   if (offered.length) {
     select = h('select', { id: 'keep', 'aria-label': t('passkeySaveKeepWith') },
-      ...offered.map((c) => h('option', { value: c.id }, loginLabel(c))),
-      h('option', { value: '' }, t('passkeySaveNewLogin')));
+      h('option', { value: '' }, t('passkeySaveNewLogin')),
+      ...offered.map((c) => h('option', { value: c.id }, loginLabel(c))));
     select.value = offered.some((c) => c.id === suggested) ? suggested : '';
   }
   const vaultChoice = vaults && Array.isArray(vaults.vaults) && vaults.vaults.length > 1 ? vaults : null;

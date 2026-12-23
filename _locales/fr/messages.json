@@ -317,6 +317,9 @@
   "errFormsOff": {
     "message": "Activez « Proposer les cartes et les adresses » dans les paramètres"
   },
+  "errWebsiteNeeded": {
+    "message": "Saisissez le site web de cet identifiant"
+  },
   "errWebPagesOnly": {
     "message": "Passyble fonctionne uniquement sur les pages web normales"
   },
@@ -1968,6 +1971,9 @@
   },
   "toastDraftChangeDetail": {
     "message": "Conservé comme identifiant distinct jusqu’à ce que vous validiez le changement"
+  },
+  "toastHeldLocked": {
+    "message": "Passyble est verrouillé. Le mot de passe sera enregistré au déverrouillage."
   },
   "toastDraftRemoved": {
     "message": "Supprimé de Passyble"

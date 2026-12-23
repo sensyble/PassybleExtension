@@ -270,6 +270,9 @@
   "errFormsOff": {
     "message": "请在设置中开启“提供银行卡和地址”"
   },
+  "errWebsiteNeeded": {
+    "message": "请输入此登录信息所属的网站"
+  },
   "errWebPagesOnly": {
     "message": "Passyble 只能在普通网页上使用"
   },
@@ -1823,6 +1826,9 @@
   },
   "toastDraftChangeDetail": {
     "message": "在你提交更改之前，会保留为单独的登录信息"
+  },
+  "toastHeldLocked": {
+    "message": "Passyble 已锁定。解锁后会保存密码。"
   },
   "toastDraftRemoved": {
     "message": "已从 Passyble 中移除"

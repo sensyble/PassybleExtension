@@ -2,6 +2,7 @@
 // resolves every *.localhost name to the loopback address), plus the mock agent's endpoint at POST /__agent.
 // Every scenario has /s/<id>/login, which answers 303 to its 2FA page unless the scenario is an SPA.
 import http from 'node:http';
+import { capturePages } from './capture-pages.mjs';
 
 const CSS = `body{font:15px system-ui,sans-serif;margin:40px}form,.box{max-width:420px}
 label{display:block;margin:10px 0 4px}input{font:inherit;padding:8px;width:320px;box-sizing:border-box}
@@ -168,6 +169,7 @@ export function startServer(agent) {
       });
       return;
     }
+    if (capturePages(req, res)) return;
     if (url.pathname === '/frame/otp') {
       send(200, page('frame', otpForm('Code', '<input id="c" name="otp" inputmode="numeric" maxlength="6">')));
       return;

@@ -300,6 +300,9 @@
   "errFormsOff": {
     "message": "Schalte „Karten und Adressen anbieten“ in den Einstellungen ein"
   },
+  "errWebsiteNeeded": {
+    "message": "Gib die Website ein, zu der dieses Login gehört"
+  },
   "errWebPagesOnly": {
     "message": "Passyble funktioniert nur auf normalen Webseiten"
   },
@@ -1911,6 +1914,9 @@
   },
   "toastDraftChangeDetail": {
     "message": "Bleibt ein separates Login, bis du die Änderung absendest"
+  },
+  "toastHeldLocked": {
+    "message": "Passyble ist gesperrt. Das Passwort wird beim Entsperren gespeichert."
   },
   "toastDraftRemoved": {
     "message": "Aus Passyble entfernt"

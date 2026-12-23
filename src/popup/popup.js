@@ -245,7 +245,7 @@ async function copyByApp(id, field, { fallBackOn = [] } = {}) {
 }
 
 /** The browser's clipboard: for non-secrets, and for secrets only with an older desktop app (cleared after 45 s). */
-async function copy(text, kind, { secret = true } = {}) {
+async function copy(text, kind, { secret = true, generated = false } = {}) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
@@ -254,7 +254,7 @@ async function copy(text, kind, { secret = true } = {}) {
   }
   let clears = false;
   if (secret && text) {
-    try { clears = !!(await send('clipboard.copied', { value: text }))?.scheduled; } catch { /* still copied */ }
+    try { clears = !!(await send('clipboard.copied', { value: text, ...(generated ? { generated } : {}) }))?.scheduled; } catch { /* still copied */ }
   }
   const what = COPIED[kind];
   snack(clears && what.clears ? what.clears() : what.done());
@@ -1548,7 +1548,9 @@ const editor = mountEditor($('editor'), {
 
 async function openEditor(item) {
   if (state?.can_edit === false) { snack(MSG.editNeedsUpdate); return; }
-  if (await editor.open(item)) show('edit');
+  if (!(await editor.open(item))) return;
+  show('edit');
+  editor.focus();
 }
 
 async function restore(id) {
