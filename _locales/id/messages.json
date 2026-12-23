@@ -270,6 +270,9 @@
   "errFormsOff": {
     "message": "Aktifkan “Tawarkan kartu dan alamat” di Pengaturan"
   },
+  "errWebsiteNeeded": {
+    "message": "Masukkan situs web untuk info masuk ini"
+  },
   "errWebPagesOnly": {
     "message": "Passyble hanya berfungsi di halaman web biasa"
   },

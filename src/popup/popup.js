@@ -1548,7 +1548,9 @@ const editor = mountEditor($('editor'), {
 
 async function openEditor(item) {
   if (state?.can_edit === false) { snack(MSG.editNeedsUpdate); return; }
-  if (await editor.open(item)) show('edit');
+  if (!(await editor.open(item))) return;
+  show('edit');
+  editor.focus();
 }
 
 async function restore(id) {

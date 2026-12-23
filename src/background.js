@@ -2664,6 +2664,49 @@ async function tabUrl(tabId) {
   return tab.url || '';
 }
 
+const ADD_ONLY_WAIT_MS = 2000;
+
+/**
+ * On a page that is no website the popup can still add a login (`can_add`, with what its editor needs), when the
+ * vault is open and can be edited. Never an error, and never the wait for an app that has to start first.
+ */
+async function addOnlyState() {
+  let timer = 0;
+  try {
+    const status = await Promise.race([agent('status', {}, { automatic: true }),
+      new Promise((resolve) => { timer = setTimeout(() => resolve(null), ADD_ONLY_WAIT_MS); })]);
+    const features = Array.isArray(status?.features) ? status.features : [];
+    if (!status || status.locked !== false || status.update_required === true || !features.includes('edit')) return {};
+    return { can_add: true, locked: false, can_vaults: features.includes('vaults'), can_pins: features.includes('vaults.pins'),
+      can_move: features.includes('items.move'), can_url_rules: features.includes('url_rules'), can_sites: features.includes('sites.suggest'),
+      can_generate_username: features.includes('generate.username') };
+  } catch {
+    return {};
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The first website typed in the popup's editor (`github.com` is https, as the agent reads it). */
+function typedWebsite(urls) {
+  for (const entry of Array.isArray(urls) ? urls : []) {
+    const text = typeof entry === 'string' ? entry.trim() : '';
+    if (!text || text.length > MAX_URL) continue;
+    const url = /^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`;
+    if (isWebUrl(url) && hostOf(url)) return url;
+  }
+  return '';
+}
+
+/** What a new login of the popup is for: the tab's website, on a tab that is none the one typed. Never made up. */
+async function newLoginUrl(msg, urls) {
+  const url = await tabUrl(msg.tabId);
+  if (isWebUrl(url)) return url;
+  const typed = typedWebsite(urls);
+  if (!typed) throw new PassError(ErrorCode.INVALID_PARAMS, 'A new login needs a website', Reason.WEBSITE_NEEDED);
+  return typed;
+}
+
 const pageHandlers = {
   async 'popup.status'() {
     return agent('status');
@@ -2675,7 +2718,7 @@ const pageHandlers = {
     const extensionBlocked = await versionCheck.blocked();
     if (!isWebUrl(url) && !extensionBlocked) {
       const action = commands.takePopupAction(msg.tabId);
-      return { url, supported: false, ...(action ? { quick_action: action } : {}) };
+      return { url, supported: false, ...(await addOnlyState()), ...(action ? { quick_action: action } : {}) };
     }
     const status = await agent('status');
     const features = Array.isArray(status.features) ? status.features : [];
@@ -3087,8 +3130,8 @@ const pageHandlers = {
   },
 
   async 'popup.edit-save'(msg) {
-    const url = requireWebUrl(await tabUrl(msg.tabId));
     const fields = editFields(msg.fields);
+    const url = msg.id ? requireWebUrl(await tabUrl(msg.tabId)) : await newLoginUrl(msg, fields.urls);
     const createParams = { url, fields };
     if (typeof msg.vault === 'string' && msg.vault && msg.vault.length <= 128) createParams.vault = msg.vault;
     const res = msg.id
@@ -3137,8 +3180,9 @@ const pageHandlers = {
     return res;
   },
 
+  /** Reads a 2FA secret typed in the editor; saves nothing. */
   async 'popup.totp-check'(msg) {
-    const url = requireWebUrl(await tabUrl(msg.tabId));
+    const url = await newLoginUrl(msg, [msg.website]);
     return editCall('totp.set', { url, totp: totpParam(msg.totp, false) }, promptFor(msg));
   },
 

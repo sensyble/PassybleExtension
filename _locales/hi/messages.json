@@ -300,6 +300,9 @@
   "errFormsOff": {
     "message": "सेटिंग में “कार्ड और पते सुझाएं” चालू करें"
   },
+  "errWebsiteNeeded": {
+    "message": "वह वेबसाइट लिखें जिसका यह लॉगिन है"
+  },
   "errWebPagesOnly": {
     "message": "Passyble सिर्फ़ सामान्य वेब पेजों पर काम करता है"
   },

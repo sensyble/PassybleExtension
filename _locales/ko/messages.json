@@ -270,6 +270,9 @@
   "errFormsOff": {
     "message": "설정에서 “카드 및 주소 제안”을 켜세요"
   },
+  "errWebsiteNeeded": {
+    "message": "이 로그인 정보의 웹사이트를 입력하세요"
+  },
   "errWebPagesOnly": {
     "message": "Passyble은 일반 웹페이지에서만 작동해요"
   },

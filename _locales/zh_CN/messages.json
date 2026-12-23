@@ -270,6 +270,9 @@
   "errFormsOff": {
     "message": "请在设置中开启“提供银行卡和地址”"
   },
+  "errWebsiteNeeded": {
+    "message": "请输入此登录信息所属的网站"
+  },
   "errWebPagesOnly": {
     "message": "Passyble 只能在普通网页上使用"
   },

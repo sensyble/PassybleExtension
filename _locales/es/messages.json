@@ -317,6 +317,9 @@
   "errFormsOff": {
     "message": "Activa «Ofrecer tarjetas y direcciones» en Configuración"
   },
+  "errWebsiteNeeded": {
+    "message": "Escribe el sitio web de este inicio de sesión"
+  },
   "errWebPagesOnly": {
     "message": "Passyble solo funciona en páginas web normales"
   },

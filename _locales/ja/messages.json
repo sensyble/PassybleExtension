@@ -270,6 +270,9 @@
   "errFormsOff": {
     "message": "設定で「カードと住所を提案」をオンにしてください"
   },
+  "errWebsiteNeeded": {
+    "message": "このログイン情報のウェブサイトを入力してください"
+  },
   "errWebPagesOnly": {
     "message": "Passyble は通常のウェブページでのみ使用できます"
   },

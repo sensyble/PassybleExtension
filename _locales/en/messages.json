@@ -379,6 +379,10 @@
     "message": "Turn on “Offer cards and addresses” in Settings",
     "description": "Error: cards and addresses are turned off in the extension's settings. Use the same wording as settingFormFill."
   },
+  "errWebsiteNeeded": {
+    "message": "Enter the website this login is for",
+    "description": "Popup editor on a tab that is no website: a new login was saved, or a 2FA secret added, without a website."
+  },
   "errWebPagesOnly": {
     "message": "Passyble works on normal web pages only",
     "description": "The page is not an ordinary website (a browser page, a local file, ...), so Passyble cannot work there."
