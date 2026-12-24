@@ -30,6 +30,11 @@ const METHOD_TIMEOUTS_MS = {
   'totp.get': 3 * 60_000,
   'totp.popup': 3 * 60_000,
   'cards.fill': 3 * 60_000,
+  'items.get': 3 * 60_000,
+  'items.reveal': 3 * 60_000,
+  'notes.get': 3 * 60_000,
+  'attachments.list': 3 * 60_000,
+  'attachments.read': 3 * 60_000,
   // The desktop app asks the alias service (up to two requests of 30 s).
   'generate.email': 90_000,
   'server.pair': 10 * 60_000,
@@ -40,8 +45,9 @@ export function asksPerson(method) {
   return (METHOD_TIMEOUTS_MS[method] ?? 0) >= 3 * 60_000;
 }
 
-// Ends once `status` says the app's windows hang (`ui_stuck`): nobody can answer it any more.
-const ENDS_WHEN_STUCK = new Set(['unlock', 'unlock.hello']);
+// Ends once `status` says the app's windows hang (`ui_stuck`): nobody can answer it any more. A card, and another
+// site's login, are confirmed in a window of the app every time.
+const ENDS_WHEN_STUCK = new Set(['unlock', 'unlock.hello', 'cards.fill', 'logins.fill_cross']);
 
 // Whether the app still answers while a request waits: `status` goes out this long after the last sign of life, and
 // again until the request is answered. The app answers it on a thread of its own, also while a prompt is open.

@@ -279,7 +279,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
 
   async function copySecret(item, row) {
     try {
-      const res = await call('popup.item-reveal', { id: item.id, field: row.key, copy: true });
+      const res = await call('popup.item-reveal', { id: item.id, field: row.key, copy: true, label: row.label });
       if (res?.copied === true) { snack(t('typedCopiedClears', row.label)); return; }
       if (typeof res?.value === 'string') await copyWithNotice(res.value, row.label);
     } catch (err) {

@@ -1186,7 +1186,9 @@ async function copyCard(card, field) {
 async function copyIdentity(identity, field) {
   const what = COPIED[field];
   try {
-    const { value } = await unlocking((inline) => send('popup.identity-copy', { tabId: tab.id, id: identity.id, field, ...inlineFlag(inline) }));
+    const req = { tabId: tab.id, id: identity.id, field };
+    const { value } = await unlocking((inline) => send('popup.identity-copy', { ...req, ...inlineFlag(inline) }),
+      { then: { copy: { type: 'popup.identity-copy', ...req } } });
     if (!value) { snack(what.none()); return; }
     await copy(value, field, { secret: false });
   } catch (err) {
@@ -1948,7 +1950,7 @@ const quick = mountQuickActions({
   row: $('qa-row'),
   body: $('qa-body'),
   setHeading: (text) => { $('qa-heading').textContent = text; },
-  call: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
+  call: viewerCall,
   request: send,
   tab: () => tab,
   state: () => state,
@@ -1965,10 +1967,17 @@ const quick = mountQuickActions({
   },
 });
 
+/** A viewer's request. A copy is finished by the background when the unlock closes the popup (`then.copy`). */
+function viewerCall(type, payload = {}) {
+  const copying = payload.copy === true;
+  const req = copying ? { tabId: tab?.id, ...payload } : payload;
+  return unlocking((inline) => send(type, { ...req, ...inlineFlag(inline) }), copying ? { then: { copy: { type, ...req } } } : {});
+}
+
 const noteViewer = mountNoteViewer({
   body: $('note-body'),
   setHeading: (text) => { $('note-heading').textContent = text; },
-  call: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
+  call: viewerCall,
   showView: () => show('note'),
   onClose: () => { show('list'); $('search').focus(); },
   snack,
@@ -1993,7 +2002,7 @@ const itemViewer = mountItemViewer({
   keeper,
   body: $('item-body'),
   setHeading: (text) => { $('item-heading').textContent = text; },
-  call: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
+  call: viewerCall,
   showView: () => show('item'),
   onClose: () => { show('list'); $('search').focus(); },
   snack,
@@ -2018,7 +2027,7 @@ $('item-back').addEventListener('click', () => itemViewer.close());
 
 const quarantineReview = mountQuarantineReview({
   body: $('review-body'),
-  call: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
+  call: viewerCall,
   showView: () => show('review'),
   onClose: () => {
     if (readOnlyOpen) { show('readonly'); return; }
@@ -2038,7 +2047,7 @@ $('review-back').addEventListener('click', () => quarantineReview.close());
 const oldCopy = mountOldCopy({
   heading: $('oldcopy-heading'),
   body: $('oldcopy-body'),
-  call: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
+  call: viewerCall,
   showView: () => show('oldcopy'),
   onClose: () => { show('list'); $('search').focus(); },
   onChanged: () => { renderVaults(); },

@@ -261,7 +261,7 @@ test('type filter: Notes lists the notes; one opens in the viewer with Copy, and
 
   $('note-copy').click();
   await flush();
-  assert.deepEqual(sent.at(-1), { type: 'popup.note-get', id: 'n1', copy: true });
+  assert.deepEqual(sent.at(-1), { type: 'popup.note-get', tabId: 1, id: 'n1', copy: true });
   assert.equal($('snack').textContent, 'Note copied, clears in 45 s');
 
   $('note-back').click();
@@ -272,7 +272,7 @@ test('type filter: Notes lists the notes; one opens in the viewer with Copy, and
   // A row's Copy copies without showing the note.
   document.querySelector('#notes-list li[data-id="n2"] .actions button').click();
   await flush();
-  assert.deepEqual(sent.at(-1), { type: 'popup.note-get', id: 'n2', copy: true });
+  assert.deepEqual(sent.at(-1), { type: 'popup.note-get', tabId: 1, id: 'n2', copy: true });
   assert.equal($('view-list').hidden, false);
 });
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NativeClient, HOST_NAME } from '../src/background/native-client.js';
+import { asksPerson, NativeClient, HOST_NAME } from '../src/background/native-client.js';
 import { PassError } from '../src/shared/errors.js';
 
 function event() {
@@ -316,6 +316,22 @@ test('the app answers but says its windows hang: a waiting unlock ends at once w
   ports[0].reply({ id: 2, result: { ok: 1 } });
   await passkey;
   assert.equal(clock.count, 0);
+});
+
+test('the app says its windows hang: a card or another site\'s login it would ask about ends within seconds too', async () => {
+  const { client, ports, clock } = watched();
+  const waiting = [client.request('cards.fill', { purpose: 'copy' }), client.request('logins.fill_cross')];
+  clock.after(4000);
+  ports[0].reply({ id: ports[0].sent.at(-1).id, result: { locked: false, ui_stuck: true } });
+  for (const p of waiting) await assert.rejects(p, (e) => e.reason === 'app_stuck');
+  assert.equal(client.pendingCount, 0);
+});
+
+test('requests the app checks with Windows Hello first get the time a person needs', () => {
+  for (const method of ['items.get', 'items.reveal', 'notes.get', 'cards.fill', 'logins.copy', 'attachments.list', 'attachments.read']) {
+    assert.equal(asksPerson(method), true, method);
+  }
+  assert.equal(asksPerson('logins.find'), false);
 });
 
 test('reconnected: told once after a lost connection, when the app itself answers again; never on the first one or after our own disconnect()', async () => {

@@ -247,3 +247,111 @@ test('the page menu on a page Passyble cannot run on: the popup opens and says s
   assert.deepEqual(port.posted.map((m) => m.text), ["Passyble can't run on this page"]);
   port.close();
 });
+
+/** An unlocked (or locked) app that has a note, a bank account and an identity. */
+function itemsAgent({ locked = false, copy = () => ({ copied: true }) } = {}) {
+  const state = { locked };
+  agent = (m, p) => {
+    if (m === 'status') return { locked: state.locked, version: '1', features: ['edit', 'logins.search', 'unlock.inline', 'cards', 'identities', 'items', 'notes'] };
+    if (m === 'unlock.hello') { state.locked = false; return { locked: false }; }
+    if (state.locked) return { __error: { code: 'locked', message: 'Vault is locked' } };
+    if (m === 'identities.fill') return { full_name: 'Ada Lovelace', email: 'ada@example.org' };
+    if (m === 'items.reveal' || m === 'notes.get' || m === 'cards.fill') return copy(m, p);
+    return {};
+  };
+}
+
+/** Chrome's offscreen document, which writes the clipboard for the service worker. */
+function withOffscreen(written, result = 'written') {
+  const { sendMessage } = globalThis.chrome.runtime;
+  globalThis.chrome.offscreen = { createDocument: async () => {}, closeDocument: async () => {} };
+  globalThis.chrome.runtime.sendMessage = async (msg) => {
+    if (msg.type !== 'clipboard.write') return undefined;
+    written.push(msg.text);
+    return { result };
+  };
+  return () => { delete globalThis.chrome.offscreen; globalThis.chrome.runtime.sendMessage = sendMessage; };
+}
+const settle = () => new Promise((r) => setTimeout(r, 20));
+
+test('a field of an item and a note: copied or not, the page says so once the popup is gone', async () => {
+  const field = { type: 'popup.item-reveal', tabId: 1, id: 'bank', field: 'bank.iban', label: 'IBAN', copy: true };
+  const note = { type: 'popup.note-get', tabId: 1, id: 'n1', copy: true };
+  for (const [msg, done] of [[field, 'IBAN copied, clears in 45 s'], [note, 'Note copied, clears in 45 s']]) {
+    reset();
+    itemsAgent();
+    assert.deepEqual((await send(msg, popupSender)).result, { copied: true });
+    await settle();
+    assert.deepEqual(notices().map((n) => n.text), [done]);
+    reset();
+    itemsAgent({ copy: () => ({ __error: { code: 'cancelled', message: 'Cancelled' } }) });
+    await send(msg, popupSender);
+    await settle();
+    assert.deepEqual(notices().map((n) => n.text), ["Couldn't copy"]);
+  }
+  reset();
+  itemsAgent({ copy: () => ({ value: 'DE00' }) });
+  await send({ ...field, copy: undefined }, popupSender);
+  await settle();
+  assert.deepEqual(notices(), [], 'shown, not copied: nothing to say');
+});
+
+test('an unlock that closed the popup finishes the copy of a field, a note and an identity; a field is never shown that way', async () => {
+  const written = [];
+  const restore = withOffscreen(written);
+  try {
+    const copies = [
+      { type: 'popup.item-reveal', tabId: 1, id: 'bank', field: 'bank.iban', label: 'IBAN', copy: true },
+      { type: 'popup.note-get', tabId: 1, id: 'n1', copy: true },
+      { type: 'popup.identity-copy', tabId: 1, id: 'home', field: 'email' },
+    ];
+    for (const copy of copies) {
+      reset();
+      itemsAgent({ locked: true });
+      const res = await send({ type: 'popup.unlock-hello', then: { copy } }, popupSender);
+      assert.ok(res.result.copy?.result, copy.type);
+      await settle();
+      assert.equal(notices().length, 1, copy.type);
+    }
+    assert.deepEqual(written, ['ada@example.org']);
+    reset();
+    itemsAgent({ locked: true });
+    const shown = await send({ type: 'popup.unlock-hello', then: { copy: { ...copies[0], copy: undefined } } }, popupSender);
+    assert.equal(shown.result.copy, undefined);
+    assert.ok(!calls.some((c) => c[0] === 'items.reveal'));
+  } finally {
+    restore();
+  }
+});
+
+test('a value the popup would copy itself: copied here when it is gone, left to it while it is open', async () => {
+  tabsById.set(2, { id: 2, url: 'https://shop.example.com/checkout', active: false, windowId: 5 });
+  const card = { type: 'popup.card-copy', tabId: 2, id: 'card1', field: 'number' };
+  const written = [];
+  let restore = withOffscreen(written);
+  try {
+    reset();
+    itemsAgent({ copy: () => ({ number: '4242424242424242' }) });
+    await send(card, popupSender);
+    await settle();
+    assert.deepEqual(written, ['4242424242424242']);
+    assert.deepEqual(notices().map((n) => n.text), ['Card number copied, clears in 45 s']);
+
+    reset();
+    const port = openPopupPort('doc-1');
+    assert.deepEqual((await send(card, popupSender)).result, { value: '4242424242424242' });
+    await settle();
+    port.close();
+    assert.equal(written.length, 1);
+    assert.deepEqual(notices(), []);
+
+    restore();
+    restore = withOffscreen(written, 'failed');
+    reset();
+    await send(card, popupSender);
+    await settle();
+    assert.deepEqual(notices().map((n) => n.text), ["Couldn't copy"]);
+  } finally {
+    restore();
+  }
+});

@@ -1109,6 +1109,22 @@ async function tellResult(tab, text) {
   try { await ext.action?.openPopup?.(typeof tab.windowId === 'number' ? { windowId: tab.windowId } : undefined); } catch { /* the next popup says it */ }
 }
 
+/** One value of an identity, for the page's identity or (off a secure page) from the item itself. */
+async function identityValue(msg) {
+  const url = await formCopyPage(msg.tabId);
+  let res;
+  if (url) {
+    res = await callNew(() => withUnlock(() => agent('identities.fill', { url, id: itemId(msg.id) }), promptFor(msg)));
+  } else {
+    const item = await callNew(() => withUnlock(() => agent('items.get', { id: itemId(msg.id) }), promptFor(msg)));
+    res = Object.fromEntries((Array.isArray(item?.fields) ? item.fields : []).map((f) => [String(f?.name).replace(/^identity\./, ''), f?.value]));
+    res.full_name = item?.detail;
+  }
+  if (msg.field !== 'address') return String(res?.[msg.field] || '');
+  const place = [res?.postal_code, res?.city].filter(Boolean).join(' ');
+  return [res?.address1, res?.address2, res?.address3, place, res?.region, res?.country].filter(Boolean).join(', ');
+}
+
 async function copyWithFeedback(msg, sender, run, { done, notDone }) {
   let res;
   try {
@@ -1123,6 +1139,12 @@ async function copyWithFeedback(msg, sender, run, { done, notDone }) {
   return res;
 }
 
+/** The message for a copy that didn't happen. */
+function copyNotDone(msg) {
+  const own = ['popup.copy-item', 'popup.card-copy'].includes(msg.type) ? COPY_NOTICE[msg.field] : null;
+  return own?.notDone ?? 'popupCopyFailed';
+}
+
 const COPY_NOTICE = {
   username: { done: 'popupCopiedUsername', notDone: 'popupNotCopiedUsername' },
   password: { done: 'popupCopiedByAppPassword', notDone: 'popupNotCopiedPassword' },
@@ -1131,7 +1153,20 @@ const COPY_NOTICE = {
   security_code: { done: 'popupCopiedSecurityCodeClears', notDone: 'popupNotCopiedSecurityCode' },
 };
 
-const COPY_AFTER_UNLOCK = new Set(['popup.copy-item', 'popup.card-copy']);
+/** The popup's copies that an unlock may interrupt; a note or an item's field only when it is copied, not shown. */
+function copyAfterUnlock(copy) {
+  if (!copy || typeof copy !== 'object') return false;
+  if (['popup.copy-item', 'popup.card-copy', 'popup.identity-copy'].includes(copy.type)) return true;
+  return ['popup.item-reveal', 'popup.note-get'].includes(copy.type) && copy.copy === true;
+}
+
+/** The popup copies a value it gets by itself. When it closed meanwhile the copy is made here, and the page told. */
+async function copyForClosedPopup(msg, sender, value, { secret, done }) {
+  if (!value || popupStillOpen(sender)) return;
+  const ok = await writeClipboard(ext, value).catch(() => false);
+  if (ok && secret) await clipboardClearer.schedule(value).catch(() => {});
+  await tellAfterPopup(sender, msg.tabId, ok ? done : t('popupCopyFailed'));
+}
 
 /** Finishes the fill or copy (`then.fill`, `then.copy`) a popup asked for before an unlock that may have closed it. */
 async function finishAfterUnlock(msg, sender, res) {
@@ -1144,7 +1179,7 @@ async function finishAfterUnlock(msg, sender, res) {
     return { ...res, filled };
   }
   const copy = msg.then?.copy;
-  if (copy && typeof copy === 'object' && COPY_AFTER_UNLOCK.has(copy.type)) {
+  if (copyAfterUnlock(copy)) {
     try {
       return { ...res, copy: { result: (await pageHandlers[copy.type]({ ...copy, inline: true }, sender)) ?? null } };
     } catch (err) {
@@ -1163,8 +1198,7 @@ function fillNotDone(msg, sender, error) {
 function unlockNotDone(msg, sender, err) {
   if (msg.then?.fill) fillNotDone(msg, sender, PassError.from(err));
   const copy = msg.then?.copy;
-  const notice = COPY_AFTER_UNLOCK.has(copy?.type) ? COPY_NOTICE[copy.field] : null;
-  if (notice) tellAfterPopup(sender, copy.tabId, t(notice.notDone)).catch(() => {});
+  if (copyAfterUnlock(copy)) tellAfterPopup(sender, copy.tabId, t(copyNotDone(copy))).catch(() => {});
 }
 
 /** @type {Map<number, {fill?: any, save?: any, identifier?: any, focus?: any, navAt?: number, otpFieldAt?: number, draft?: any, crossFill?: any}>} */
@@ -3375,15 +3409,18 @@ const pageHandlers = {
     // The vault in this browser: the pick in the popup is the user's yes (`confirmed`).
     const confirmed = await inBrowserMode();
     const notice = COPY_NOTICE[msg.field];
+    const cardValue = (r) => String((msg.field === 'number' ? r?.number : r?.security_code) || '');
     const res = await copyWithFeedback(msg, sender,
       () => callNew(() => withUnlock(() => agent(method, params, { confirmed }), promptFor(msg))).catch((err) => {
         // `items.reveal` on a card without a number or code.
         if (method === 'items.reveal' && PassError.from(err).code === ErrorCode.NOT_FOUND) return {};
         throw err;
       }),
-      { done: (r) => t(r?.copied === true ? notice.done : notice.notDone), notDone: t(notice.notDone) });
+      { done: (r) => (r?.copied === true ? t(notice.done) : cardValue(r) ? '' : t(notice.notDone)), notDone: t(notice.notDone) });
     if (res?.copied === true) return { copied: true };
-    return { value: String((msg.field === 'number' ? res?.number : res?.security_code) || '') };
+    const value = cardValue(res);
+    copyForClosedPopup(msg, sender, value, { secret: true, done: t(notice.done) }).catch(() => {});
+    return { value };
   },
 
   /** Every typed item (SSH keys, bank accounts, Wi-Fi networks...) for the popup's lists (`items.list`), never a secret. */
@@ -3402,9 +3439,13 @@ const pageHandlers = {
   },
 
   /** One field's value (`items.reveal`), or with `copy` copied by the app (or this browser's vault) and cleared after 45 s. */
-  async 'popup.item-reveal'(msg) {
+  async 'popup.item-reveal'(msg, sender) {
     const params = { id: itemId(msg.id), field: fieldName(msg.field), ...(msg.copy === true ? { copy: true } : {}) };
-    return callNew(() => withUnlock(() => agent('items.reveal', params), promptFor(msg)));
+    const run = () => callNew(() => withUnlock(() => agent('items.reveal', params), promptFor(msg)));
+    if (msg.copy !== true) return run();
+    const name = label(msg.label);
+    return copyWithFeedback(msg, sender, run, { done: (r) => (r?.copied === true && name ? t('typedCopiedClears', name) : ''),
+      notDone: t('popupCopyFailed') });
   },
 
   /** The files attached to an item (`attachments.list`; the app asks the user first). Only the Passyble app, never this browser's vault. */
@@ -3476,25 +3517,20 @@ const pageHandlers = {
   },
 
   /** A secure note's text for the viewer (`notes.get`), or with `copy` copied by the desktop app so the text stays out of the browser. */
-  async 'popup.note-get'(msg) {
+  async 'popup.note-get'(msg, sender) {
     const params = { id: itemId(msg.id), ...(msg.copy === true ? { copy: true } : {}) };
-    return callNew(() => withUnlock(() => agent('notes.get', params), promptFor(msg)));
+    const run = () => callNew(() => withUnlock(() => agent('notes.get', params), promptFor(msg)));
+    if (msg.copy !== true) return run();
+    return copyWithFeedback(msg, sender, run, { done: (r) => t(r?.copied === true ? 'popupCopiedNoteClears' : 'popupNoteEmpty'),
+      notDone: t('popupCopyFailed') });
   },
 
-  async 'popup.identity-copy'(msg) {
-    if (!['full_name', 'email', 'phone', 'address'].includes(msg.field)) throw badParams('Bad field');
-    const url = await formCopyPage(msg.tabId);
-    let res;
-    if (url) {
-      res = await callNew(() => withUnlock(() => agent('identities.fill', { url, id: itemId(msg.id) }), promptFor(msg)));
-    } else {
-      const item = await callNew(() => withUnlock(() => agent('items.get', { id: itemId(msg.id) }), promptFor(msg)));
-      res = Object.fromEntries((Array.isArray(item?.fields) ? item.fields : []).map((f) => [String(f?.name).replace(/^identity\./, ''), f?.value]));
-      res.full_name = item?.detail;
-    }
-    if (msg.field !== 'address') return { value: String(res?.[msg.field] || '') };
-    const place = [res?.postal_code, res?.city].filter(Boolean).join(' ');
-    return { value: [res?.address1, res?.address2, res?.address3, place, res?.region, res?.country].filter(Boolean).join(', ') };
+  async 'popup.identity-copy'(msg, sender) {
+    const done = { full_name: 'popupCopiedName', email: 'popupCopiedEmail', phone: 'popupCopiedPhone', address: 'popupCopiedAddress' }[msg.field];
+    if (typeof msg.field !== 'string' || !done) throw badParams('Bad field');
+    const value = await copyWithFeedback(msg, sender, () => identityValue(msg), { done: () => '', notDone: t('popupCopyFailed') });
+    copyForClosedPopup(msg, sender, value, { secret: false, done: t(done) }).catch(() => {});
+    return { value };
   },
 
   /** Search box: the whole vault (`logins.search`, at least 2 characters). Never returns a secret. */
