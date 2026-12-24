@@ -367,7 +367,8 @@ async function renderVault({ probe = false } = {}) {
   if (browser && vault.has_vault) renderVaultCard();
 }
 
-let moveTargets = null; // vault.move-targets: { vaults, linked } once the form was opened
+// vault.move-targets: { vaults, linked, direct } once the form was opened; `direct`: the vault here is still unlocked, no password
+let moveTargets = null;
 
 function renderMove() {
   const card = $('move');
@@ -406,7 +407,8 @@ async function showMoveForm(open) {
   const linked = moveTargets?.linked || null;
   $('move-pw-label').textContent = t(linked ? 'popupPassyblePassword' : 'popupMasterPassword');
   $('move-pw').maxLength = linked ? 128 : 1024;
-  $('move-sk-part').hidden = !linked?.secret_key_needed;
+  $('move-pw-part').hidden = moveTargets?.direct === true;
+  $('move-sk-part').hidden = !linked?.secret_key_needed || moveTargets.direct === true;
   const vaults = Array.isArray(moveTargets?.vaults) ? moveTargets.vaults : [];
   const select = $('move-vault');
   select.replaceChildren(...vaults.map((v) => {
@@ -422,8 +424,8 @@ async function moveItems(e) {
   e.preventDefault();
   const pw = $('move-pw');
   const linked = !!moveTargets?.linked;
-  if (!pw.value) { setMoveMsg(t(linked ? 'popupUnlockEmptyAccount' : 'popupUnlockEmpty'), 'error'); pw.focus(); return; }
-  const payload = { password: pw.value };
+  if (!pw.value && !moveTargets?.direct) { setMoveMsg(t(linked ? 'popupUnlockEmptyAccount' : 'popupUnlockEmpty'), 'error'); pw.focus(); return; }
+  const payload = pw.value ? { password: pw.value } : {};
   if (!$('move-vault-part').hidden && $('move-vault').value) payload.vault = $('move-vault').value;
   if (linked && !$('move-sk-part').hidden && $('move-secret-key').value.trim()) payload.secret_key = $('move-secret-key').value;
   $('move-confirm').disabled = true;
@@ -437,7 +439,9 @@ async function moveItems(e) {
     await renderVault();
   } catch (err) {
     pw.value = '';
-    setMoveMsg(friendlyError(err, { context: 'unlock' }), 'error');
+    // It locked meanwhile: its password after all.
+    if (err.code === 'verification_required') await showMoveForm(true);
+    else setMoveMsg(friendlyError(err, { context: 'unlock' }), 'error');
     pw.focus();
   } finally {
     $('move-confirm').disabled = false;

@@ -4290,7 +4290,7 @@ Object.assign(pageHandlers, {
     const vaults = (Array.isArray(list?.vaults) ? list.vaults : [])
       .filter((v) => v && typeof v.id === 'string' && v.can_edit !== false && v.open !== false)
       .map((v) => ({ id: v.id, name: typeof v.name === 'string' ? v.name.slice(0, 256) : '', home: v.home === true }));
-    return { vaults, linked };
+    return { vaults, linked, direct: await heldMove.unlocked().catch(() => false) };
   },
 
   async 'vault.move-later'() {
