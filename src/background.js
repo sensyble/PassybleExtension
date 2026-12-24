@@ -1874,8 +1874,8 @@ const contentHandlers = {
    */
   async 'draft.retry'(msg, sender) {
     const origin = safeOrigin(frameUrl(sender));
-    if (msg.vault === true) held.intoAsked(sender.tab.id, origin);
-    const err = await saveHeld({ again: true });
+    held.tryAgain(sender.tab.id, origin, { intoAsked: msg.vault === true });
+    const err = await saveHeld();
     if (!err || !held.waits(sender.tab.id, origin)) return {};
     if (err.code === ErrorCode.LOCKED) return { held: true };
     throw err;
@@ -2547,6 +2547,7 @@ async function inOtherVault(save, { surely = false } = {}) {
 }
 
 let savingHeld = null;
+let heldMore = false; // an unlock or a retry during that
 const HELD_AGAIN_MS = 5000;
 
 /** What is kept for this tab and site is being saved: until that is over. Others don't wait, the app may be asking. */
@@ -2556,16 +2557,24 @@ async function heldDone(tabId, origin) {
 
 /**
  * After an unlock: the generated passwords kept while locked become logins; their page hears of it. An unlock is
- * noticed twice (its own answer and the agent's `lock_state`): one run at a time, everybody waits for the same one.
- * Never rejects; answers with the error when there was no unlocked app. `again`: the user asked for it, also right
- * after one that failed.
+ * noticed twice (its own answer and the agent's `lock_state`): one run at a time, then another for what came during
+ * it, and everybody waits for them. Never rejects; answers with the error when there was no unlocked app.
  */
-function saveHeld({ again = false } = {}) {
-  savingHeld ??= writeHeld(again).catch(() => null).finally(() => { savingHeld = null; });
+function saveHeld() {
+  heldMore = true;
+  savingHeld ??= (async () => {
+    let err = null;
+    while (heldMore) {
+      heldMore = false;
+      err = await writeHeld().catch(() => null);
+    }
+    savingHeld = null;
+    return err;
+  })();
   return savingHeld;
 }
 
-async function writeHeld(again) {
+async function writeHeld() {
   let open;
   let unknown = null;
   for (const kept of held.all()) {
@@ -2573,11 +2582,11 @@ async function writeHeld(again) {
     // Typed over by the user, who is being asked about that password.
     if (kept.replaced && [s?.save, ...(s?.others?.values() || [])].some((x) => x?.cap === kept.replaced && !expired(x))) continue;
     // Declined a moment ago: the second notice of the same unlock doesn't ask once more.
-    if (!again && kept.failedAt && Date.now() - kept.failedAt < HELD_AGAIN_MS) continue;
+    if (kept.failedAt && Date.now() - kept.failedAt < HELD_AGAIN_MS) continue;
     const vault = await kept.vault;
     if (!open && !unknown) {
       try { open = await openVault(); } catch (err) { unknown = PassError.from(err); }
-      if (unknown?.code === ErrorCode.AGENT_UNAVAILABLE) return unknown;
+      if (unknown && [ErrorCode.LOCKED, ErrorCode.AGENT_UNAVAILABLE].includes(unknown.code)) return unknown;
     }
     if (!held.has(kept)) continue;
     if (unknown || (!vault && open.many)) {

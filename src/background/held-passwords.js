@@ -54,9 +54,12 @@ export function createHeldPasswords({ now = () => Date.now() } = {}) {
       if (x) drop([x]);
       return x;
     },
-    /** The user said the open vault it was asked about is the right one. */
-    intoAsked(tabId, origin) {
-      for (const x of here(tabId, origin)) if (!x.vault && x.asked) x.vault = x.asked;
+    /** The user wants another try. `intoAsked`: the open vault it was asked about is the right one. */
+    tryAgain(tabId, origin, { intoAsked = false } = {}) {
+      for (const x of here(tabId, origin)) {
+        x.failedAt = 0;
+        if (intoAsked && !x.vault && x.asked) x.vault = x.asked;
+      }
     },
     remove(x) { drop([x]); },
     has: (x) => live().includes(x),

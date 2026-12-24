@@ -835,6 +835,24 @@ test('the app asks about one tab\'s kept password: other tabs are saved and aske
   await drafted;
 });
 
+test('kept while others are being saved: the unlock after that saves it too', async () => {
+  vault = null;
+  await draft('Generated-1');
+  const done = asking('logins.create');
+  await unlockVault();
+  const first = tab++;
+  hook = null;
+  vault = null; // locked again while the app still asks
+  await send({ type: 'draft.save', username: '', password: 'Generated-2', kind: 'signup' }, at('https://second.example/join'));
+  await unlockVault();
+  assert.ok(!names().some(([, pw]) => pw === 'Generated-2'), 'one at a time');
+  tabMessages.length = 0;
+  done(ERR('cancelled'));
+  await settle();
+  assert.ok(names().some(([, pw]) => pw === 'Generated-2'));
+  assert.equal(sentToTab('draft.waits').filter(([id]) => id === first).length, 1, 'the declined one isn\'t asked about twice');
+});
+
 test('another vault and back: a password generated and sent for the first one waits for it', async () => {
   vault = null;
   await draft('Generated-S');
