@@ -142,6 +142,7 @@ main:has(#all-set:not([hidden])) { margin-top: -8px; }
 .local-notice > * { grid-column: 2; }
 .local-notice p { margin: 0; }
 .local-notice .notice-title { font-weight: 600; }
+#ready-import { margin-top: var(--sp-3); }
 #vault-ready .local-notice { margin-top: var(--sp-2); }
 #vault-drive > p + p { margin-top: var(--sp-2); }
 #vault-drive > h3 + p { margin-top: var(--sp-1); }

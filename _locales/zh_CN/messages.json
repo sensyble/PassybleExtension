@@ -4792,5 +4792,11 @@
         "example": "Changes stay in this browser until a manager's app has synced"
       }
     }
+  },
+  "importTitle": {
+    "message": "导入密码"
+  },
+  "importNeedsAppText": {
+    "message": "要从其他密码管理器或浏览器迁移密码，请使用 Passyble 应用。"
   }
 }

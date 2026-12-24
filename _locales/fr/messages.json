@@ -5096,5 +5096,11 @@
         "example": "Changes stay in this browser until a manager's app has synced"
       }
     }
+  },
+  "importTitle": {
+    "message": "Importer des mots de passe"
+  },
+  "importNeedsAppText": {
+    "message": "Pour reprendre les mots de passe d’un autre gestionnaire ou navigateur, utilisez l’application Passyble."
   }
 }

@@ -6160,5 +6160,13 @@
         "example": "Changes stay in this browser until a manager's app has synced"
       }
     }
+  },
+  "importTitle": {
+    "message": "Import passwords",
+    "description": "Settings, the vault in this browser: row about bringing passwords from elsewhere."
+  },
+  "importNeedsAppText": {
+    "message": "To bring passwords from another password manager or browser, use the Passyble app.",
+    "description": "Settings and the setup guide, for the vault in this browser: only the Passyble app imports. A link to download it follows."
   }
 }

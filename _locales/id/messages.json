@@ -4792,5 +4792,11 @@
         "example": "Changes stay in this browser until a manager's app has synced"
       }
     }
+  },
+  "importTitle": {
+    "message": "Impor kata sandi"
+  },
+  "importNeedsAppText": {
+    "message": "Untuk membawa kata sandi dari pengelola kata sandi atau browser lain, gunakan aplikasi Passyble."
   }
 }

@@ -4792,5 +4792,11 @@
         "example": "Changes stay in this browser until a manager's app has synced"
       }
     }
+  },
+  "importTitle": {
+    "message": "비밀번호 가져오기"
+  },
+  "importNeedsAppText": {
+    "message": "다른 비밀번호 관리자나 브라우저에서 비밀번호를 가져오려면 Passyble 앱을 사용하세요."
   }
 }

@@ -384,3 +384,9 @@ test('texts say what Passyble can\'t do: a later copy is cleared too, and cards 
   assert.match(en.clipboardClearingDetails.message, /anything you copied since/);
   assert.match(en.settingCardSaveDetails.message, /payment provider/);
 });
+
+test('import needs the Passyble app: Settings says so, with the download', async () => {
+  background(LOCAL);
+  const { $ } = await openOptions();
+  assert.equal($('import-row').querySelector('a').href, 'https://www.passyble.com/download');
+});
