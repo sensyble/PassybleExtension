@@ -110,8 +110,8 @@ export class LocalBackend {
   }
 
   /** Moves the copy to the trash: `{ deleted: true }`. Only a quarantined copy. */
-  deleteQuarantined(id) {
-    return this._copyCall('deleteQuarantined', [String(id)]);
+  deleteQuarantined(id, grant = null) {
+    return this._copyCall('deleteQuarantined', [String(id), grantArg(grant)]);
   }
 
   /**
@@ -128,9 +128,9 @@ export class LocalBackend {
     return this._vaultCall('saveTypedItem', [JSON.stringify(edit ?? {}), grantArg(grant)]);
   }
 
-  /** Moves a typed item to the trash: `{ deleted: true }`. */
-  typedDelete(id) {
-    return this._vaultCall('deleteTypedItem', [String(id)]);
+  /** Moves a typed item to the trash: `{ deleted: true }`. With "Confirm it's you" on it asks for a grant, as for a login. */
+  typedDelete(id, grant = null) {
+    return this._vaultCall('deleteTypedItem', [String(id), grantArg(grant)]);
   }
 
   /**
@@ -146,7 +146,7 @@ export class LocalBackend {
   /** The trash: `{ items: [{ id, kind, title, detail, trashed_at, purge_at }], retention_ms }`, no secrets. */
   trash() { return this._vaultCall('trash', []); }
   trashRestore(id) { return this._vaultCall('restoreTrashed', [String(id)]); }
-  trashPurge(id) { return this._vaultCall('purgeTrashed', [String(id)]); }
+  trashPurge(id, grant = null) { return this._vaultCall('purgeTrashed', [String(id), grantArg(grant)]); }
 
   // The automatic breach checks (breach-watch.js). None of them counts as a use of the vault.
   breachWatchEnabled() { return this._vaultCall('breachWatchEnabled', []); }

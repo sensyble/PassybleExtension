@@ -251,8 +251,40 @@ test('"Save a copy" saves a new login for the page through logins.save', async (
   const before = callsOf('logins.add_url').length;
   const copied = await send({ type: 'cross.copy', token }, tab(51, PAGE));
   assert.equal(copied.ok, true, JSON.stringify(copied));
-  assert.deepEqual(lastCall('logins.save'), { url: PAGE, username: 'ann', password: 'amz-pw' });
+  assert.deepEqual(lastCall('logins.save'), { url: PAGE, username: 'ann', password: 'amz-pw', only_new: true });
   assert.equal(callsOf('logins.add_url').length, before);
+});
+
+test('"Save a copy" for a username that has a login here: nothing is changed, the "Update password?" banner asks', async () => {
+  await crossFill(55, { frameId: 2 });
+  const { token } = (await send({ type: 'cross.query' }, tab(55, PAGE))).result;
+  agent = (m, p) => {
+    if (m === 'logins.save') return p.only_new ? { __error: { code: 'already_exists', message: 'x' } } : { id: p.id };
+    return m === 'logins.save_check' ? { action: 'update_password', id: 'uk', title: 'Amazon UK' } : {};
+  };
+  const { result } = await send({ type: 'cross.copy', token }, tab(55, PAGE));
+  assert.deepEqual([result?.ask?.mode, result?.ask?.title, result?.ask?.username], ['update', 'Amazon UK', 'ann']);
+  assert.ok(!JSON.stringify(result).includes('amz-pw'), 'no password to the page');
+  assert.equal((await send({ type: 'cross.copy', token }, tab(55, PAGE))).ok, false, 'the card is answered');
+  // Signed in before the answer: the next page asks the same.
+  await send({ type: 'save.capture', username: 'ann', password: 'amz-pw' }, tab(55, PAGE));
+  const next = (await send({ type: 'save.query' }, tab(55, 'https://www.amazon.co.uk/home'))).result;
+  assert.equal(next?.mode, 'update', JSON.stringify(next));
+  const saved = await send({ type: 'save.commit', token: next.token }, tab(55, 'https://www.amazon.co.uk/home'));
+  assert.equal(saved.ok, true, JSON.stringify(saved));
+  assert.deepEqual(lastCall('logins.save'), { url: PAGE, username: 'ann', password: 'amz-pw', id: 'uk' });
+});
+
+test('"Save a copy", then Update on the question it became: that login gets the password', async () => {
+  await crossFill(56);
+  const { token } = (await send({ type: 'cross.query' }, tab(56, PAGE))).result;
+  agent = (m, p) => {
+    if (m === 'logins.save') return p.only_new ? { __error: { code: 'already_exists', message: 'x' } } : { id: p.id };
+    return m === 'logins.save_check' ? { action: 'update_password', id: 'uk', title: 'Amazon UK' } : {};
+  };
+  const { result } = await send({ type: 'cross.copy', token }, tab(56, PAGE));
+  assert.equal((await send({ type: 'save.commit', token: result.ask.token }, tab(56, PAGE))).ok, true);
+  assert.deepEqual(lastCall('logins.save'), { url: PAGE, username: 'ann', password: 'amz-pw', id: 'uk' });
 });
 
 test('the form\'s submit with the filled login shows the card again instead of "Save login?", until answered', async () => {

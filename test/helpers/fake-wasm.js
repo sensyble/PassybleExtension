@@ -377,9 +377,10 @@ export class BrowserAgent {
     return ok({ kept: true, id, title: l.title });
   }
 
-  deleteQuarantined(id) {
+  deleteQuarantined(id, grant) {
     if (!this.unlocked) return err('locked');
     if (!this._copy(id)) return err('not_found', 'no such copy');
+    if (this.cfg.verify_each_fill && !(grant && this.grants.delete(grant))) return err('verification_required');
     this.vault.logins = this.vault.logins.filter((x) => x.id !== id);
     this._changed();
     return ok({ deleted: true });
@@ -417,10 +418,11 @@ export class BrowserAgent {
     return ok({ id: item.id, kind: item.kind, title: item.title });
   }
 
-  deleteTypedItem(id) {
+  deleteTypedItem(id, grant) {
     if (!this.unlocked) return err('locked');
     const item = this._typed().find((x) => x.id === id);
     if (!item) return err('not_found');
+    if (this.cfg.verify_each_fill && !(grant && this.grants.delete(grant))) return err('verification_required');
     this.vault.typed = this._typed().filter((x) => x.id !== id);
     this._trash().push({ item, to: 'typed' });
     this._changed();
@@ -470,7 +472,10 @@ export class BrowserAgent {
   restoreTrashed(id) {
     return this._fromTrash(id, ({ item, to }) => { this.vault[to].push(item); return ok({ restored: true, id, kind: item.kind || 'login', title: item.title }); });
   }
-  purgeTrashed(id) { return this._fromTrash(id, () => ok({ purged: true })); }
+  purgeTrashed(id, grant) {
+    if (this.unlocked && this.cfg.verify_each_fill && !(grant && this.grants.delete(grant))) return err('verification_required');
+    return this._fromTrash(id, () => ok({ purged: true }));
+  }
 
   // Breach watch: one range per login with a password, prefix `PFX` + its index; a body with `FOUND` finds it.
   _bw() { return (this.vault.breach ??= { enabled: false, checked: {}, found: {}, notified: {} }); }

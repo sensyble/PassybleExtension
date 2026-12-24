@@ -91,7 +91,7 @@ const WALLET_TYPES = [['', 'typedChoose'], ['hardware', 'typedWalletHardware'], 
 
 const MONTHS = [['0', 'typedMonth'], ...Array.from({ length: 12 }, (_, i) => [String(i + 1), null, String(i + 1).padStart(2, '0')])];
 
-/** `extra`: `num`: a number in the item (0: not set), `digits`: the number keys on a touch keyboard, `group`: starts a group of fields. */
+/** `extra`: `num`: a number in the item (0: not set), `digits`: the number keys on a touch keyboard, `group`: starts a group of fields, `placeholder`: a message key. */
 const F = (key, label, type = 'text', extra = {}) => ({ key, label, type, ...extra });
 
 const idDocument = (prefix, number) => [
@@ -119,7 +119,7 @@ const FORMS = {
     F('card.pin', 'typedPin', 'secret', { mono: true, digits: true }),
   ],
   identity: [
-    F('identity.honorific', 'typedHonorific', 'text', { group: 'typedGroupName' }),
+    F('identity.honorific', 'typedHonorific', 'text', { group: 'typedGroupName', placeholder: 'typedHonorificPlaceholder' }),
     F('identity.first_name', 'typedFirstName'),
     F('identity.middle_name', 'typedMiddleName'),
     F('identity.last_name', 'typedLastName'),

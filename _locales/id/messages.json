@@ -4282,6 +4282,9 @@
   "typedHonorific": {
     "message": "Sapaan"
   },
+  "typedHonorificPlaceholder": {
+    "message": "Bpk, Ibu, Dr"
+  },
   "typedFirstName": {
     "message": "Nama depan"
   },

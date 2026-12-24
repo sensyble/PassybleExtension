@@ -393,6 +393,31 @@ test('notes, cards and identities are made by the same editor in browser mode', 
   await settle();
 });
 
+test('each use confirmed: a note, card or identity is deleted, and any item deleted for good, only with the master password', async () => {
+  const made = [];
+  for (const kind of ['note', 'card', 'identity']) made.push(await ok({ type: 'popup.typed-save', edit: { kind, title: 'Demo ' + kind }, inline: true }));
+  const login = await ok({ type: 'popup.edit-save', tabId: 1, fields: { title: 'Demo login', username: 'demo', password: 'demo-pw-1', urls: [] } });
+  await ok({ type: 'popup.login-delete', id: login.id, inline: true });
+  await ok({ type: 'vault.settings', settings: { vaultVerifyEachFill: true } });
+  const popup = openPopupPort();
+  const asked = async (msg, done) => {
+    const doing = send({ ...msg, inline: true }, page);
+    await settle();
+    const ask = await ok({ type: 'popup.ask-get' });
+    assert.equal(ask?.kind, 'verify', JSON.stringify(msg));
+    await ok({ type: 'popup.ask-answer', token: ask.token, password: MASTER });
+    assert.deepEqual((await doing).result, done);
+  };
+  for (const { id } of made) {
+    await asked({ type: 'popup.typed-delete', id }, { deleted: true });
+    await asked({ type: 'popup.trash-delete', id }, { purged: true });
+  }
+  await asked({ type: 'popup.trash-delete', id: login.id }, { purged: true });
+  popup.close();
+  await ok({ type: 'vault.settings', settings: { vaultVerifyEachFill: false } });
+  await settle();
+});
+
 test('automatic breach checks in browser mode: off by default; on, an alarm while unlocked, prefix-only requests, one notification, the login marked', async () => {
   const { BREACH_ALARM, RANGE_URL } = await import('../src/background/local/breach-watch.js');
   const agent = fakeAgents.findLast((a) => !a.freed && a.unlocked);

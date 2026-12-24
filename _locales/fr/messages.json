@@ -4555,6 +4555,9 @@
   "typedHonorific": {
     "message": "Civilité"
   },
+  "typedHonorificPlaceholder": {
+    "message": "M., Mme, Dr"
+  },
   "typedFirstName": {
     "message": "Prénom"
   },

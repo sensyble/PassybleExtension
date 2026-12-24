@@ -5603,6 +5603,10 @@
     "message": "Title",
     "description": "Field label of an identity: Mr, Ms, Dr."
   },
+  "typedHonorificPlaceholder": {
+    "message": "Mr, Ms, Dr",
+    "description": "Example in the empty title field of an identity: forms of address."
+  },
   "typedFirstName": {
     "message": "First name",
     "description": "Field label of an item type (detail view and editor)."

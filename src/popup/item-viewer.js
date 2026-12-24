@@ -386,7 +386,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     } else {
       const type = f.type === 'secret' ? 'password' : f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : f.type === 'tel' ? 'tel' : 'text';
       control = el('input', { id, 'data-key': f.key, type, autocomplete: 'off', spellcheck: 'false', 'aria-label': t(f.label),
-        class: f.mono ? 'ti-mono' : null, inputmode: f.digits ? 'numeric' : null });
+        class: f.mono ? 'ti-mono' : null, inputmode: f.digits ? 'numeric' : null, placeholder: f.placeholder ? t(f.placeholder) : null });
       control.value = String(value ?? '');
     }
     const parts = [el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t(f.label))];

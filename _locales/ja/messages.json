@@ -4282,6 +4282,9 @@
   "typedHonorific": {
     "message": "敬称"
   },
+  "typedHonorificPlaceholder": {
+    "message": "Mr.、Ms.、Dr. など"
+  },
   "typedFirstName": {
     "message": "名"
   },

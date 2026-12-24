@@ -4282,6 +4282,9 @@
   "typedHonorific": {
     "message": "호칭"
   },
+  "typedHonorificPlaceholder": {
+    "message": "박사, 교수"
+  },
   "typedFirstName": {
     "message": "이름"
   },

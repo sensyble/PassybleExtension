@@ -138,7 +138,8 @@ test('full stops: none after a single sentence in a title, a button, a notice or
   // Texts under a title or a setting are prose and end with one.
   const PROSE = /(?:Details?|Lead|Text|Hint|Body|Warn|Warning|Note)$|^extDescription$|^welcome(?:Pin|StartNoVault)|^syncFilesWhy|^httpAuth(?:Insecure|Locked)$/;
   const ONE_OFF = new Set(['serverCheckWindow', 'optionsShortcutHelpFirefox', 'accountOtherInBrowser', 'driveNeedsAppMove', 'driveTurnOnInApp',
-    'accountKeysAppOnly', 'qaReplacesTotp', 'optionsAutoLockMinutes', 'vaultAppInstalledHere', 'typedEditInApp']);
+    'accountKeysAppOnly', 'qaReplacesTotp', 'optionsAutoLockMinutes', 'vaultAppInstalledHere', 'typedEditInApp',
+    'typedHonorificPlaceholder' /* ends with an abbreviation */]);
   const more = /(?:[.!?…।]\s|[。！？]\s?)\S/;
   const bad = [];
   for (const locale of readdirSync(path.join(root, '_locales'))) {
