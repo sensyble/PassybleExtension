@@ -2486,24 +2486,26 @@
     "description": "In-page notice after a generated password updated the login saved moments ago (with Undo)."
   },
   "toastDraftChangeDetail": {
-    "message": "Kept as a separate login until you submit the change",
+    "message": "Kept as a separate login until you press Update in Passyble's question",
     "description": "Tooltip of the notice on a change-password form."
   },
   "toastHeldLocked": {
     "message": "Passyble is locked. The password is saved when you unlock it.",
     "description": "In-page notice after a password was generated while Passyble is locked. Its button is Unlock."
   },
+  "toastHeldVault": {
+    "message": "Save to $VAULT$?",
+    "description": "In-page notice: whether a password generated before is saved to the vault open now. Its button is Save. $VAULT$ is a vault name.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Removed from Passyble",
     "description": "In-page notice after Undo."
-  },
-  "toastAutoUpdated": {
-    "message": "Password updated in Passyble",
-    "description": "In-page notice after the submit of a password Passyble generated updated the saved login (with Undo)."
-  },
-  "toastAutoRestored": {
-    "message": "Previous password restored",
-    "description": "In-page notice after Undo on \"Password updated in Passyble\"."
   },
   "bannerSave": {
     "message": "Save login to Passyble?",

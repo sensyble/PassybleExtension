@@ -1958,19 +1958,22 @@
     "message": "In Passyble aktualisiert"
   },
   "toastDraftChangeDetail": {
-    "message": "Bleibt ein separates Login, bis du die Änderung absendest"
+    "message": "Bleibt ein separates Login, bis du im Hinweis von Passyble auf Aktualisieren klickst"
   },
   "toastHeldLocked": {
     "message": "Passyble ist gesperrt. Das Passwort wird beim Entsperren gespeichert."
   },
+  "toastHeldVault": {
+    "message": "In $VAULT$ speichern?",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Aus Passyble entfernt"
-  },
-  "toastAutoUpdated": {
-    "message": "Passwort in Passyble aktualisiert"
-  },
-  "toastAutoRestored": {
-    "message": "Vorheriges Passwort wiederhergestellt"
   },
   "bannerSave": {
     "message": "Login in Passyble speichern?"

@@ -120,7 +120,7 @@ export function pressMeans(btn, field) {
   const text = (btn.textContent || btn.getAttribute('value') || '').trim();
   const link = otherPage(btn);
   const closeBy = near(field, btn);
-  if (link && (!says || AUTH_PATH_RE.test(link.pathname))) return 'leave';
+  if (link && (!says || AUTH_PATH_RE.test(link.pathname))) return closeBy ? 'leave' : null;
   const label = btn.getAttribute('aria-label') || btn.getAttribute('title') || '';
   if (typeOf(btn) === 'reset' || LEAVE_TEXT_RE.test(plain(text)) || LEAVE_TEXT_RE.test(plain(label))) return closeBy ? 'leave' : null;
   if (!isSubmitType(btn) && [text, label, btn.id, btn.getAttribute('name')].some((s) => SHOW_TEXT_RE.test(plain(s)))) return null;
@@ -151,8 +151,7 @@ const ERRORS = '[aria-invalid=true], [class*=error i], [class*=invalid i], [clas
 /**
  * `read(group)`: `{ field, username, password, kind, ... }` of a group to save, or null. `send(capture)` hands it to the
  * background and gives its id, `drop(id)` takes it back, `identify(group)` tells the username of a step without a
- * password, `used(id, sure)`: that login was used, ask about it; `sure`: after a clear submit whose outcome is settled,
- * so a login that is saved already may be updated without asking. `lastAction()`: when the user last pressed something.
+ * password, `used(id)`: that login was used, ask about it. `lastAction()`: when the user last pressed something.
  */
 export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, send, drop, identify, used, enabled, isOwn, isPassword, lastAction = () => 0, now = () => Date.now() }) {
   const view = doc.defaultView;
@@ -217,7 +216,7 @@ export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, s
   }
 
   function hand(p) {
-    p.sent ??= Promise.resolve(send({ ...p.capture, strength: p.strength })).catch(() => null);
+    p.sent ??= Promise.resolve(send(p.capture)).catch(() => null);
     return p.sent;
   }
 
@@ -283,14 +282,14 @@ export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, s
       p.gone ||= now();
       const away = now() - p.gone;
       if (away < SETTLE_MS || (p.answered && !answered && away < GONE_MS)) again(p);
-      else finish(p, p.strength === 'strong' && !!answered && !failed);
+      else finish(p);
       return;
     }
     p.gone = 0;
     if (wasEye(p, state)) { forget(); return; }
     if (state === 'emptied' && p.capture.kind !== 'login' && !failed) {
       // A sign-up or a password change that worked, with the form still there.
-      if (answered) finish(p, p.strength === 'strong');
+      if (answered) finish(p);
       else if (p.answered) again(p);
       return;
     }
@@ -319,11 +318,11 @@ export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, s
     return typed.el?.value && groupOf(typed.el) ? typed.el : null;
   }
 
-  function finish(p, sure = false) {
+  function finish(p) {
     const sent = hand(p);
     forget();
     typed = null;
-    sent.then((id) => { if (id) used(id, sure); }, () => {});
+    sent.then((id) => { if (id) used(id); }, () => {});
   }
 
   return {
@@ -349,46 +348,43 @@ export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, s
       let scanned = !early && now() - scannedAt < SAME_PRESS_MS;
       scannedAt = 0;
       const scan = () => { if (!scanned) rescan(); scanned = true; if (early) scannedAt = now(); };
+      if (pending && !early) {
+        scan();
+        check({ fresh: true });
+        // The field is gone and the user goes on ("Stay signed in?" No): the login was used, whatever the button says.
+        if (pending?.gone && !pending.refused) finish(pending);
+      }
       if (typedField()) scan();
       const field = typedField();
       if (field) {
         const means = pressMeans(btn, field);
-        if (means === 'leave') { if (!early) abandon(); return true; }
+        // Only a form that is still on screen can be given up.
+        if (means === 'leave') { if (!early && isVisible(field)) abandon(); return true; }
         return !!means && act(groupOf(field), means, early);
       }
-      if (pending && !early) check({ fresh: scanned });
       if (pending?.el?.isConnected) {
-        if (!early && pressMeans(btn, pending.el) === 'leave') abandon();
+        if (!early && isVisible(pending.el) && pressMeans(btn, pending.el) === 'leave') abandon();
         return false;
       }
       if (early || !named?.isConnected || !named.value) return false;
       scan();
       const group = groupOf(named);
       const means = group && !group.passwords.length ? pressMeans(btn, named) : null;
-      if (means && means !== 'leave') {
-        // The user went on with the next step: the password before it was used. Its login first, then its name.
-        if (pending?.gone && !pending.refused) finish(pending);
-        act(group, means);
-      }
+      if (means && means !== 'leave') act(group, means);
       return means === 'leave';
     },
     act,
     check,
-    /**
-     * The page is being left: a login used by leaving it goes to the background now. Null, or `{ sure }` when one is on
-     * its way: whether that was the clear submit itself (the next page still has to do without the form).
-     */
+    /** The page is being left: a login used by leaving it goes to the background now. True when one is on its way. */
     leaving() {
       const p = pending;
-      if (!p) return null;
+      if (!p) return false;
       const age = now() - p.at;
       if (!over(p) && !p.sent && (p.strength === 'weak' ? p.answered : age < LEFT_BY_MS || p.answered)) hand(p);
-      const stayed = p.answered && !p.gone && now() - p.answered >= SETTLE_MS;
-      const sure = p.strength === 'strong' && !p.refused && age < LEFT_BY_MS && lastAction() <= p.at && !stayed;
       const sent = !!p.sent;
       forget();
       typed = null;
-      return sent ? { sure } : null;
+      return sent;
     },
     get waiting() { return !!pending; },
     stop: forget,

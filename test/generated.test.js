@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GENERATED_TTL_MS, autoSavePlan, createGeneratedPasswords } from '../src/background/generated.js';
+import { GENERATED_TTL_MS, mayAutoSave, createGeneratedPasswords } from '../src/background/generated.js';
 
 test('a generated password matches only for the origin it was filled into, and exactly', async () => {
   const g = createGeneratedPasswords();
@@ -42,20 +42,13 @@ test('generated passwords: generating again keeps the newest few; the same one a
   assert.equal(await g.matches('https://shop.example', 'Gen-10'), false);
 });
 
-test('autoSavePlan: create, update or ask', () => {
-  // A login of the site with this username (or the one a change form changes): its password is updated.
-  assert.equal(autoSavePlan({ action: 'update_password', id: 'gh' }, { username: 'octo' }), 'update');
-  assert.equal(autoSavePlan({ action: 'update_password', id: 'gh' }, { username: '' }), 'update');
-  assert.equal(autoSavePlan({ action: 'update_password' }, { username: 'octo' }), 'prompt', 'no id: ask');
-  // No login of the site yet, or a new account (another username): a new login.
-  assert.equal(autoSavePlan({ action: 'save_new' }, { username: 'me@x.test' }), 'create');
-  assert.equal(autoSavePlan({ action: 'save_new' }, { username: '', siteLogins: 0 }), 'create');
+test('mayAutoSave: a new login only; a login that is there already is asked about', () => {
+  assert.equal(mayAutoSave({ action: 'save_new' }, { username: 'me@x.test' }), true);
+  assert.equal(mayAutoSave({ action: 'save_new' }, { username: '', siteLogins: 0 }), true);
   // No username and logins of the site already (several, or unknown): which one? Ask.
-  assert.equal(autoSavePlan({ action: 'save_new' }, { username: '  ', siteLogins: 2 }), 'prompt');
-  assert.equal(autoSavePlan({ action: 'save_new' }, { username: '', siteLogins: 1 }), 'prompt');
-  assert.equal(autoSavePlan({ action: 'save_new' }, { username: '', siteLogins: null }), 'prompt');
-  // A username change, locked (unknown), anything else: ask.
-  assert.equal(autoSavePlan({ action: 'update_username', id: 'x' }, { username: 'new' }), 'prompt');
-  assert.equal(autoSavePlan(null, { username: 'me' }), 'prompt');
-  assert.equal(autoSavePlan({ action: 'something_new' }, { username: 'me' }), 'prompt');
+  for (const siteLogins of [1, 2, null]) assert.equal(mayAutoSave({ action: 'save_new' }, { username: ' ', siteLogins }), false);
+  // Another password for a saved login, a username change, locked (unknown), anything else: ask.
+  for (const decided of [{ action: 'update_password', id: 'gh' }, { action: 'update_username', id: 'x' }, { action: 'something_new' }, null]) {
+    assert.equal(mayAutoSave(decided, { username: 'octo' }), false);
+  }
 });

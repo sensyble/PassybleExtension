@@ -1870,19 +1870,22 @@
     "message": "已在 Passyble 中更新"
   },
   "toastDraftChangeDetail": {
-    "message": "在你提交更改之前，会保留为单独的登录信息"
+    "message": "在你点按 Passyble 提示中的“更新”之前，会保留为单独的登录信息"
   },
   "toastHeldLocked": {
     "message": "Passyble 已锁定。解锁后会保存密码。"
   },
+  "toastHeldVault": {
+    "message": "保存到 $VAULT$？",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "已从 Passyble 中移除"
-  },
-  "toastAutoUpdated": {
-    "message": "已在 Passyble 中更新密码"
-  },
-  "toastAutoRestored": {
-    "message": "已恢复之前的密码"
   },
   "bannerSave": {
     "message": "要将登录信息保存到 Passyble 吗？"

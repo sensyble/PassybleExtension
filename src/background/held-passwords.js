@@ -24,15 +24,12 @@ export function createHeldPasswords({ now = () => Date.now() } = {}) {
       if (list.length > MAX_HELD) list = list.slice(-MAX_HELD);
       return kept;
     },
-    /**
-     * A form was sent. `cap`: the id of that login: with a password the user typed into the sign-up instead, the generated
-     * one waits for what comes of it.
-     */
-    used(tabId, origin, { password, username, kind, cap }) {
+    /** A form was sent. `over`: with a password typed over the generated one, which waits for what comes of that login (`cap`). */
+    used(tabId, origin, { password, username, over, cap }) {
       const all = here(tabId, origin);
       const same = all.find((x) => x.password === password);
-      if (same) Object.assign(same, { used: true, replaced: null, username: username || same.username });
-      else if (kind === 'signup') for (const x of all) if (!x.used) x.replaced = cap;
+      if (same) Object.assign(same, { used: true, replaced: null, ...(username ? { username, guessed: false } : {}) });
+      else if (over) for (const x of all) if (!x.used) x.replaced = cap;
     },
     name(tabId, origin, username) {
       const x = here(tabId, origin).at(-1);
@@ -44,6 +41,8 @@ export function createHeldPasswords({ now = () => Date.now() } = {}) {
       drop(mine);
       return mine;
     },
+    /** What waits for this tab and site. */
+    waits: (tabId, origin) => here(tabId, origin).length > 0,
     putBack(entries) { list.push(...entries); },
     /** The user doesn't want this password saved. */
     forget(tabId, origin, password) {
@@ -55,6 +54,13 @@ export function createHeldPasswords({ now = () => Date.now() } = {}) {
       if (x) drop([x]);
       return x;
     },
+    /** The user wants another try. `intoAsked`: the open vault it was asked about is the right one. */
+    tryAgain(tabId, origin, { intoAsked = false } = {}) {
+      for (const x of here(tabId, origin)) {
+        x.failedAt = 0;
+        if (intoAsked && !x.vault && x.asked) x.vault = x.asked;
+      }
+    },
     remove(x) { drop([x]); },
     has: (x) => live().includes(x),
     tabClosed(tabId) {
@@ -64,7 +70,8 @@ export function createHeldPasswords({ now = () => Date.now() } = {}) {
     /** A newer one of the same tab and site waits too. */
     newerThan: (x) => live().slice(live().indexOf(x) + 1).some((y) => y.tabId === x.tabId && y.origin === x.origin),
     all: () => [...live()],
-    clear() { list = []; },
+    /** `known`: those made for a vault that is known stay, and wait for it. */
+    clear({ known = false } = {}) { list = known ? list.filter((x) => x.vault) : []; },
     get size() { return live().length; },
   };
 }
