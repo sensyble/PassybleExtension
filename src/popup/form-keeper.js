@@ -26,7 +26,8 @@ export function mountFormKeeper({ drafts, tabId, vault, origin, kept = () => fal
   }
 
   function look() {
-    if (!form) return;
+    // While the person chooses between two values the form has only one of them: what is kept stays as it was.
+    if (!form || asking?.choice) return;
     const f = form;
     const values = changes(f);
     const text = JSON.stringify(values);
@@ -131,7 +132,14 @@ function blank(values) {
     : k === 'totp' ? { kind: 'none' } : v]));
 }
 
-let asking = null; // the question on screen: `asking(false)` keeps editing
+let asking = null; // the question on screen: `asking(false)` keeps editing; `.choice`: "Keep saved" or "Use mine"
+
+/** True, with the focus on it, while a question stands in place of the form's buttons: nothing is saved then. `choice`: only the one between two values. */
+export function answerFirst({ choice = false } = {}) {
+  if (!asking || (choice && !asking.choice)) return false;
+  document.getElementById('discard-keep')?.focus();
+  return true;
+}
 
 function button(cls, id, label, onclick) {
   const b = document.createElement('button');
@@ -148,10 +156,10 @@ export const askDiscard = (footer, { no = t('discardKeep') } = {}) => askInstead
 
 /** Which values stay where the saved item and the draft changed the same `fields` (their labels). True: the user's own. */
 export const askConflict = (footer, fields) => askInstead(footer, { title: t('draftConflictTitle'), text: t('draftConflictText', fields.join(', ')),
-  no: t('draftKeepSaved'), yes: t('draftUseMine'), danger: false });
+  no: t('draftKeepSaved'), yes: t('draftUseMine'), danger: false, choice: true });
 
 /** A question in place of `footer`. Resolves true for `yes`. Asked again while it is up (Esc, Back) it means no. `danger`: `yes` deletes something. */
-export function askInstead(footer, { title: heading, text: body, no, yes, danger = true }) {
+export function askInstead(footer, { title: heading, text: body, no, yes, danger = true, choice = false }) {
   if (asking) { asking(false); return Promise.resolve(false); }
   return new Promise((resolve) => {
     const before = document.activeElement;
@@ -176,6 +184,7 @@ export function askInstead(footer, { title: heading, text: body, no, yes, danger
       if (!answer) before?.focus?.();
       resolve(answer);
     };
+    asking.choice = choice;
     const keep = button('btn', 'discard-keep', no, () => asking?.(false));
     actions.append(keep, button(danger ? 'btn primary danger-fill' : 'btn primary', 'discard-ok', yes, () => asking?.(true)));
     box.append(title, text, actions);

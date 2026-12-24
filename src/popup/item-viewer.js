@@ -8,7 +8,7 @@ import { t, tp } from '../shared/i18n.js';
 import { icon } from '../shared/svg-icon.js';
 import { friendlyError } from '../shared/messages.js';
 import { fetchAttachment, formatSize, safeFileName } from '../shared/attachments.js';
-import { askConflict, askDiscard } from './form-keeper.js';
+import { answerFirst, askConflict, askDiscard } from './form-keeper.js';
 import {
   EDITOR_KINDS, badYear, choices, detailRows, editorHeading, formValues, kindIcon, kindLabel, namedByField, sshErrorKey, titleHint, typedEdit,
   typedForm, urlLabel,
@@ -72,6 +72,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
   async function leave(then = close) {
     const opened = current;
     if (opened?.mode === 'edit') {
+      if (answerFirst({ choice: true })) return;
       if (keeper.dirty && !(await askDiscard(body.querySelector('.ed-actions')))) return;
       if (current !== opened) return;
       keeper.finish();
@@ -474,6 +475,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     if (kept) put(kept, '');
 
     async function save() {
+      if (answerFirst()) return;
       const now = read();
       if (!title.value.trim() && !namedByField(kind, now)) {
         msg.textContent = t('typedTitleNeeded');

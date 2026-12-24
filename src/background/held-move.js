@@ -11,7 +11,9 @@ export function createHeldMove({ local, area }) {
   let held = null; // null: not read yet in this service worker
 
   async function on() {
-    held ??= (await area?.get?.(HELD_MOVE_KEY).catch(() => null))?.[HELD_MOVE_KEY] === true;
+    if (held !== null) return held;
+    const stored = (await area?.get?.(HELD_MOVE_KEY).catch(() => null))?.[HELD_MOVE_KEY] === true;
+    held ??= stored; // hold() or end() may have answered meanwhile
     return held;
   }
 
@@ -21,7 +23,10 @@ export function createHeldMove({ local, area }) {
   }
 
   return {
-    /** What is known without asking the storage: true from hold() to release(), and after unlocked() found it so. */
+    /** Whether the vault is held, also in a service worker that just started. */
+    on,
+
+    /** The same without waiting: right once on() was asked, which building the vault does (its options depend on it). */
     get active() { return held === true; },
 
     /** Just before the switch to the app. `config`: the vault's options; one that confirms each use is never held. */

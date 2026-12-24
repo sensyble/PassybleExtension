@@ -7,7 +7,7 @@ import { notesCounter } from './notes-counter.js';
 import { friendlyError, MSG } from '../shared/messages.js';
 import { mountPasswordOptions } from './password-options.js';
 import { decodeQrImage } from '../shared/qr-decode.js';
-import { askDiscard } from './form-keeper.js';
+import { answerFirst, askDiscard } from './form-keeper.js';
 import { generatedList, momentText } from './generated-list.js';
 import { matchLogins, newLoginFields, pickAuthenticator } from '../shared/otpauth.js';
 
@@ -109,7 +109,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
   function mount(kind, heading, content, foot) {
     open = kind;
     setHeading(heading);
-    const form = el('form', { class: 'ed qa-form', autocomplete: 'off', novalidate: true, onsubmit: (e) => { e.preventDefault(); if (!foot.primary.disabled) foot.onPrimary(foot.primary); } },
+    const form = el('form', { class: 'ed qa-form', autocomplete: 'off', novalidate: true, onsubmit: (e) => { e.preventDefault(); if (open === 'note' && answerFirst()) return; if (!foot.primary.disabled) foot.onPrimary(foot.primary); } },
       el('div', { class: 'ed-scroll' }, el('div', { class: 'ed-body' }, content)), foot.bar);
     body.replaceChildren(form);
     showView();
