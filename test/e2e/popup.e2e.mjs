@@ -170,6 +170,59 @@ test('fill from the popup finds the sign-in form in an embedded frame of the log
   }
 });
 
+test('a change saved in the app is in the open popup at once; an open login says so and keeps what was typed', { skip }, async () => {
+  agent.reset();
+  const call = agent.call;
+  const item = { id: 'live', title: 'Demo', username: 'before@example.com', password: PASSWORD, urls: [base], updated: 1 };
+  agent.items.splice(0, agent.items.length, item);
+  agent.call = function (method, p) {
+    if (method === 'items.version') return { updated_at: item.updated };
+    if (method === 'logins.get_for_edit') return { id: 'live', title: item.title, username: item.username, password: PASSWORD, notes: '', urls: [base], totp: null, has_passkey: false };
+    return call.call(this, method, p);
+  };
+  const page = await context.newPage();
+  try {
+    await page.goto(`${base}/s/skip/login`);
+    const popup = await openPopup(await tabIdOf(page));
+    await popup.locator('#list li', { hasText: 'before@example.com' }).waitFor({ state: 'visible' });
+    /** When `text` is painted, in ms after the app's notice reached the extension. */
+    const shownAfter = async (text) => {
+      const shown = popup.evaluate((t) => new Promise((done) => {
+        const look = () => { if (document.body.innerText.includes(t)) requestAnimationFrame(() => done(Date.now())); else requestAnimationFrame(look); };
+        look();
+      }), text);
+      const told = await (await serviceWorker()).evaluate(() => { const at = Date.now(); globalThis.e2eAppEvent({ event: 'vault_changed', data: {} }); return at; });
+      return (await shown) - told;
+    };
+    const times = [];
+    for (let i = 0; i < 10; i++) {
+      item.username = `after${i}@example.com`;
+      item.updated += 1;
+      times.push(await shownAfter(item.username));
+      await sleep(250);
+    }
+    times.sort((a, b) => a - b);
+    console.log(`the app's notice to the redrawn popup: median ${times[5]} ms, longest ${times[9]} ms`);
+    assert.ok(times[5] < 300, `${times}`);
+
+    await popup.focus('#list li button[aria-haspopup="menu"]'); // on top of the row only while it has the focus
+    await popup.keyboard.press('Enter');
+    await popup.click('#row-edit');
+    await popup.locator('#ed-username').waitFor({ state: 'visible' });
+    await popup.fill('#ed-notes', 'typed here');
+    item.username = 'elsewhere@example.com';
+    item.updated += 1;
+    assert.ok(await shownAfter('This item was changed meanwhile') < 1000);
+    assert.equal(await popup.inputValue('#ed-notes'), 'typed here');
+    assert.equal(await popup.inputValue('#ed-username'), 'after9@example.com');
+    if (process.env.SHOTS) await popup.screenshot({ path: path.join(process.env.SHOTS, 'changed.png') });
+    await popup.close();
+  } finally {
+    delete agent.call;
+    await page.close();
+  }
+});
+
 test('on a tab that is no website the popup searches, lists and copies the whole vault at once; nothing is asked about a site', { skip }, async () => {
   agent.reset();
   const call = agent.call;
