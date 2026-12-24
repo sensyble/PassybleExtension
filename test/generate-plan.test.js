@@ -2,7 +2,7 @@
 // fit what the field allows, with a note for every change the field forces, and what is made here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planFor, agentCanMake, makeLocally, strengthOf, PASSPHRASE_MIN_CHARS } from '../src/content/generate-plan.js';
+import { planFor, agentCanMake, agentParams, fromAgent, makeLocally, strengthOf, PASSPHRASE_MIN_CHARS } from '../src/content/generate-plan.js';
 import { DEFAULT_OPTIONS } from '../src/shared/generate-prefs.js';
 import { wordsOf } from '../src/shared/generator.js';
 import { PASSPHRASE_WORDS } from '../src/shared/passphrase-words.js';
@@ -73,6 +73,26 @@ test('makeLocally: a password as planned, a passphrase that fits the field, else
   assert.ok(made.notes.some((n) => n.key === 'genNotePassphraseTooLong'));
   made = makeLocally(planFor(opts({ mode: 'passphrase' }), {}, true), {}, { words: null });
   assert.equal(made.mode, 'password', 'no wordlist: a password');
+});
+
+test('agentParams: what the app is asked for, and an answer that is not that is left', () => {
+  const ask = (o, limits = {}, symbols = true) => { const plan = planFor(o, limits, symbols); return [plan, agentParams(plan, limits)]; };
+  let [plan, params] = ask(opts());
+  assert.deepEqual(params, { length: plan.length }, 'an ordinary password as every app understands it');
+  assert.equal(fromAgent(plan, {}, { password: 'short' }), null);
+
+  const limits = { minLength: 20, maxLength: 40 };
+  [plan, params] = ask(opts({ mode: 'passphrase', words: 5 }), limits, false);
+  assert.deepEqual(params, { mode: 'passphrase', words: 5, symbols: false, min_chars: 20, max_chars: 40 });
+  assert.deepEqual(fromAgent(plan, limits, { password: 'OtterLamp7CedarMapleYoyo', words: 5 }).words, 5);
+  for (const res of [null, { password: 'OtterLamp7CedarMapleYoyo' }, { password: 'Otter-Lamp7-Cedar-Maple', words: 4 }, { password: 'OtterLamp7Cedar', words: 4 },
+    { password: 'Aa1#'.repeat(6), words: 5 }]) assert.equal(fromAgent(plan, limits, res), null, JSON.stringify(res));
+
+  [plan, params] = ask(opts({ digits: false }), { symbolSet: '!_' });
+  assert.deepEqual(params, { length: plan.length, symbols: true, uppercase: true, lowercase: true, digits: false, symbol_set: '!_' });
+  assert.equal(fromAgent(plan, {}, { password: 'abcDEF!_ghiJKL' }).mode, 'password');
+  assert.equal(fromAgent(plan, {}, { password: 'abcDEF!_ghiJKL4' }), null, 'a digit');
+  assert.equal(fromAgent(plan, {}, { password: 'abcDEF!_ghiJKL#' }), null, 'a special character the site refuses');
 });
 
 test('planFor: a PIN fits the field and is a password where the app cannot make PINs', () => {

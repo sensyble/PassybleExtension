@@ -1405,6 +1405,46 @@ async function rememberFilled(sender, itemId, result, cross) {
 }
 
 /** A PIN from the agent; the browser's own wasm makes it when the desktop app is not running. */
+// A passphrase of 20 long words.
+const MAX_GENERATED = 256;
+
+/** `generate` parameters only the feature `generate.shapes` knows (agentParams in generate-plan.js), or null for a plain request. */
+function generateShape(msg) {
+  const whole = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+  const symbols = msg.symbols === false ? { symbols: false } : {};
+  if (msg.mode === 'passphrase') {
+    const out = { mode: 'passphrase', ...symbols };
+    if (whole(msg.words, 1, 64)) out.words = msg.words;
+    for (const key of ['min_chars', 'max_chars']) if (whole(msg[key], 1, 4096)) out[key] = msg[key];
+    return out;
+  }
+  const out = { ...symbols };
+  for (const key of ['uppercase', 'lowercase', 'digits']) if (msg[key] === false) out[key] = false;
+  if (typeof msg.symbol_set === 'string' && /^[!-/:-@[-`{-~]{1,40}$/.test(msg.symbol_set)) out.symbol_set = msg.symbol_set;
+  if (Object.keys(out).length === Object.keys(symbols).length) return null;
+  if (whole(msg.length, 8, 128)) out.length = msg.length;
+  return out;
+}
+
+/** The site for "Recently generated", from the browser's own tab, never the page's word. Not of a private window. */
+function siteOfUse(tab) {
+  return tab && !tab.incognito && isWebUrl(tab.url) ? { url: tab.url } : {};
+}
+
+/**
+ * A generated password was used (filled, or copied by the browser), so it shows in "Recently generated" of the app or of the
+ * vault here; `generate.copy` records its own. Best effort: only what the agent made a moment ago counts, and an older app has no such list.
+ */
+async function noteGenerated(password, tab) {
+  if (typeof password !== 'string' || !password || password.length > MAX_GENERATED) return;
+  await agent('generate.used', { password, ...siteOfUse(tab) }, { automatic: true }).catch(() => {});
+}
+
+/** The tab a popup message names, or null. */
+async function namedTab(tabId) {
+  try { return Number.isInteger(tabId) ? await ext.tabs.get(tabId) : null; } catch { return null; }
+}
+
 async function generatePin(msg) {
   const length = Number.isInteger(msg.length) && msg.length >= PIN_MIN_LENGTH && msg.length <= PIN_MAX_LENGTH ? msg.length : PIN_DEFAULT_LENGTH;
   const avoidWeak = msg.avoid_weak !== false;
@@ -1548,6 +1588,11 @@ const contentHandlers = {
    */
   async generate(msg) {
     if (msg.mode === 'pin') return generatePin(msg);
+    const shape = generateShape(msg);
+    if (shape) {
+      if (!(await agentFeatures({ automatic: !!msg.automatic })).includes('generate.shapes')) throw new PassError(ErrorCode.NOT_SUPPORTED, 'Made in the browser');
+      return agent('generate', shape, { automatic: !!msg.automatic });
+    }
     const params = {};
     if (Number.isInteger(msg.length) && msg.length >= 8 && msg.length <= 128) params.length = msg.length;
     if (msg.symbols === false) params.symbols = false;
@@ -1564,11 +1609,11 @@ const contentHandlers = {
   },
 
   /** The desktop app copies a password it just generated, out of clipboard history; on error the callout copies it. */
-  async 'generate.copy'(msg) {
-    if (typeof msg.password !== 'string' || !msg.password || msg.password.length > 128) {
+  async 'generate.copy'(msg, sender) {
+    if (typeof msg.password !== 'string' || !msg.password || msg.password.length > MAX_GENERATED) {
       throw new PassError(ErrorCode.INVALID_PARAMS, 'password must be a generated password');
     }
-    return callNew(() => agent('generate.copy', { password: msg.password }));
+    return callNew(() => agent('generate.copy', { password: msg.password, ...siteOfUse(sender?.tab) }));
   },
 
   /** A frame has a sign-in form in view (`cmd.login-frame`). Only its sender info says which site it is. */
@@ -1857,6 +1902,7 @@ const contentHandlers = {
     // A PIN is no login's password: only the options are kept.
     if (msg.mode !== 'pin') {
       await rememberGenerated(tabState(sender.tab.id), url, password);
+      noteGenerated(password, sender.tab).catch(() => {});
       if (typeof msg.symbols === 'boolean') await rememberSymbols(url, msg.symbols).catch(() => {});
     }
     if (msg.options && typeof msg.options === 'object' && !Array.isArray(msg.options)) await rememberOptions(msg.options).catch(() => {});
@@ -2105,7 +2151,8 @@ const contentHandlers = {
     return {};
   },
 
-  async 'clipboard.copied'(msg) {
+  async 'clipboard.copied'(msg, sender) {
+    if (msg.generated === true) noteGenerated(msg.value, sender.tab).catch(() => {});
     return clipboardCopied(msg);
   },
 
@@ -3558,7 +3605,10 @@ const pageHandlers = {
   },
 
   async 'clipboard.copied'(msg) {
-    if (msg.generated === true) await copied.remember(COPIED, msg.value);
+    if (msg.generated === true) {
+      await copied.remember(COPIED, msg.value);
+      noteGenerated(msg.value, await namedTab(msg.tabId)).catch(() => {});
+    }
     return clipboardCopied(msg);
   },
 
@@ -3675,7 +3725,13 @@ const pageHandlers = {
 
   async 'popup.generate-copy'(msg) {
     await copied.remember(COPIED, msg.password);
-    return contentHandlers['generate.copy'](msg);
+    return contentHandlers['generate.copy'](msg, { tab: await namedTab(msg.tabId) });
+  },
+
+  /** The popup's generator hands its password to a new login. */
+  async 'popup.generate-used'(msg) {
+    await noteGenerated(msg.password, await namedTab(msg.tabId));
+    return {};
   },
 
   async 'popup.password-check'(msg) {
@@ -4646,10 +4702,10 @@ const commands = createCommands({
     const symbols = !(url && await prefersNoSymbols(url).catch(() => false));
     return generateNow({ options: await generatorOptions(), symbols, ask: (params) => contentHandlers.generate(params), words: passphraseWords });
   },
-  copy: async (password, byAgent) => {
+  copy: async (password, byAgent, tab) => {
     if (byAgent) {
       try {
-        await contentHandlers['generate.copy']({ password });
+        await contentHandlers['generate.copy']({ password }, { tab });
         await copied.remember(COPIED, password);
         return { ok: true, byApp: true };
       } catch { /* an older desktop app: the browser's clipboard */ }
@@ -4657,6 +4713,7 @@ const commands = createCommands({
     const ok = await writeClipboard(ext, password).catch(() => false);
     if (ok) await clipboardClearer.schedule(password).catch(() => {});
     if (ok) await copied.remember(COPIED, password);
+    if (ok && byAgent) noteGenerated(password, tab).catch(() => {});
     return { ok, byApp: false };
   },
   sync: () => vaultSync.syncNow(),

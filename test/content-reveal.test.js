@@ -507,7 +507,7 @@ for (const [why, answer] of [
       await trustedClick(copyButton());
       await tick(5);
       assert.deepEqual(clipboard, [password]);
-      assert.deepEqual(lastSent('clipboard.copied'), { type: 'clipboard.copied', value: password });
+      assert.deepEqual(lastSent('clipboard.copied'), { type: 'clipboard.copied', value: password, generated: true });
       assert.equal(copyButton().textContent, 'Copied');
       assert.equal(doc.activeElement, $('new2'));
     } finally {

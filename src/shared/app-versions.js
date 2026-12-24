@@ -26,7 +26,7 @@ const MAX_MESSAGE = 280;
 const READ_ONLY_METHODS = Object.freeze(new Set([
   'status', 'unlock', 'unlock.options', 'unlock.password', 'unlock.hello', 'unlock.cancel', 'lock',
   'logins.search', 'logins.copy', 'cards.list', 'identities.list', 'notes.list', 'notes.get', 'app.show_item', 'icons.get',
-  'password.check', 'generate', 'generate.options', 'generate.username', 'generate.copy',
+  'password.check', 'generate', 'generate.options', 'generate.username', 'generate.copy', 'generate.used',
   'account.status', 'app.show_account',
 ]));
 

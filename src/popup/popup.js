@@ -260,7 +260,7 @@ async function copy(text, kind, { secret = true, generated = false } = {}) {
   }
   let clears = false;
   if (secret && text) {
-    try { clears = !!(await send('clipboard.copied', { value: text, ...(generated ? { generated } : {}) }))?.scheduled; } catch { /* still copied */ }
+    try { clears = !!(await send('clipboard.copied', { value: text, ...(generated ? { generated, tabId: tab?.id } : {}) }))?.scheduled; } catch { /* still copied */ }
   }
   const what = COPIED[kind];
   snack(clears && what.clears ? what.clears() : what.done());

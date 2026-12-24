@@ -529,7 +529,9 @@ const slide = (input, value) => { input.value = String(value); input.dispatchEve
 test('generator: one click fills one with the saved options; the chevron opens them, every change fills a new one and is remembered', async () => {
   const store = { generateOptions: { mode: 'password', length: 24, lowercase: true, uppercase: true, digits: true, words: 6 } };
   await withStore(store, async () => {
-    reply = agent({ 'popup.generate': (m) => ok({ password: m.symbols === false ? 'A'.repeat(m.length) : '#'.repeat(m.length) }) });
+    // An app from before `generate.shapes`: the background refuses what it can't make.
+    reply = agent({ 'popup.generate': (m) => (m.uppercase === false || m.lowercase === false || m.digits === false ? fail('not_supported')
+      : ok({ password: m.symbols === false ? 'A'.repeat(m.length) : '#'.repeat(m.length) })) });
     const { $, document } = await openPopup();
     $('add-login').click();
     await flush();
@@ -563,9 +565,10 @@ test('generator: one click fills one with the saved options; the chevron opens t
     tick($('ed-gen-digits'), false);
     tick($('ed-gen-lowercase'), false);
     await flush(6);
-    assert.match($('ed-password').value, /^[A-Z]{30}$/, 'upper case only: made here, not by the desktop app');
+    assert.match($('ed-password').value, /^[A-Z]{30}$/, 'upper case only: made here, this app cannot');
     assert.equal($('ed-gen-uppercase').disabled, true, 'the last type on stays on');
-    assert.equal(sent('popup.generate').length, 3);
+    assert.deepEqual(sent('popup.generate').at(-1), { type: 'popup.generate', length: 30, symbols: false, uppercase: true, lowercase: false, digits: false }, 'but it was asked');
+    assert.equal($('snack').textContent, '', 'and nothing said about it');
     const before = $('ed-password').value;
     $('ed-gen-regenerate').click();
     await flush(6);
@@ -585,9 +588,9 @@ test('generator: one click fills one with the saved options; the chevron opens t
   });
 });
 
-test("generator: a passphrase with its word count, hyphens or none (the site's choice); made here", async () => {
+test("generator: a passphrase with its word count, hyphens or none (the site's choice); made here where the app can't", async () => {
   await withStore({}, async () => {
-    reply = agent({ 'popup.generate': () => ok({ password: 'Gen-Erated-Strong-Pass-20' }) });
+    reply = agent({ 'popup.generate': (m) => (m.mode === 'passphrase' ? fail('not_supported') : ok({ password: 'Gen-Erated-Strong-Pass-20' })) });
     const { $ } = await openPopup();
     editButton($).click();
     await flush();
@@ -606,7 +609,20 @@ test("generator: a passphrase with its word count, hyphens or none (the site's c
     tick($('ed-gen-hyphens'), false);
     await flush(10);
     assert.match($('ed-password').value, /^([A-Z][a-z]*\d?){4}$/, 'CamelCase without hyphens');
-    assert.equal(sent('popup.generate').length, 0, 'a passphrase never comes from the desktop app');
+    assert.deepEqual(sent('popup.generate').at(-1), { type: 'popup.generate', mode: 'passphrase', words: 4, symbols: false });
+    $('ed-cancel').click();
+  });
+});
+
+test('generator: a passphrase of the app is taken as it comes, so that the app knows it when it is used', async () => {
+  await withStore({ generateOptions: { mode: 'passphrase', length: 20, lowercase: true, uppercase: true, digits: true, words: 4 } }, async () => {
+    reply = agent({ 'popup.generate': () => ok({ password: 'otter-lamp7-yo-yo-cedar', words: 4 }) });
+    const { $ } = await openPopup();
+    editButton($).click();
+    await flush();
+    $('ed-generate').click();
+    await flush(6);
+    assert.equal($('ed-password').value, 'otter-lamp7-yo-yo-cedar');
     $('ed-cancel').click();
   });
 });

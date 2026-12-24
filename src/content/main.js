@@ -21,10 +21,10 @@ import {
   TOAST_DELAY_MS, SKIP_DETECT_MS, PENDING_OTP_WINDOW_MS,
 } from '../shared/otp-logic.js';
 import { DEFAULT_SETTINGS, getSettings, onSettingsChanged } from '../shared/settings.js';
-import { isPlainPassword, wordsOf } from '../shared/generator.js';
+import { wordsOf } from '../shared/generator.js';
 import { prefersNoSymbols, generatorOptions } from '../shared/generate-prefs.js';
 import { passwordRulesOf, passwordLimitsOf } from './password-rules.js';
-import { planFor, agentCanMake, makeLocally, strengthOf } from './generate-plan.js';
+import { planFor, agentParams, fromAgent, makeLocally, strengthOf } from './generate-plan.js';
 import { friendlyError, isAppStuck, isHostMissing, withStop } from '../shared/messages.js';
 import { matchLogins } from './suggest.js';
 import { t } from '../shared/i18n.js';
@@ -765,18 +765,15 @@ async function preparePassword(field, { symbols, options } = {}) {
     result = { password: res.password, mode: 'pin', notes: plan.notes };
     return { ...result, symbols: plan.symbols, ...strengthOf(result) };
   }
-  if (agentCanMake(plan)) {
-    let timer = 0;
-    try {
-      const res = await Promise.race([
-        bg('generate', { length: plan.length, automatic: true, ...(plan.symbols ? {} : { symbols: false }) }),
-        new Promise((resolve) => { timer = setTimeout(resolve, AGENT_GENERATE_TIMEOUT_MS, null); }),
-      ]);
-      const pw = res?.password;
-      if (typeof pw === 'string' && pw.length >= 8 && (plan.symbols || isPlainPassword(pw))) result = { password: pw, mode: 'password', notes: plan.notes };
-    } catch { /* desktop app not running: generate here */ }
-    clearTimeout(timer);
-  }
+  let timer = 0;
+  try {
+    const res = await Promise.race([
+      bg('generate', { ...agentParams(plan, limits), automatic: true }),
+      new Promise((resolve) => { timer = setTimeout(resolve, AGENT_GENERATE_TIMEOUT_MS, null); }),
+    ]);
+    result = fromAgent(plan, limits, res);
+  } catch { /* desktop app not running, or an older one that can't make this kind: generate here */ }
+  clearTimeout(timer);
   if (!result) {
     let words = null;
     if (plan.mode === 'passphrase') {
@@ -1536,7 +1533,7 @@ function revealGenerated(field, password) {
     const shown = showGeneratedPassword(field, password, {
       copyByApp: copyGeneratedByApp,
       // Copied here (an older desktop app, or none running): cleared after 45 s. The desktop app clears its own copy.
-      onCopy: (value) => { bg('clipboard.copied', { value }).catch(() => {}); },
+      onCopy: (value) => { bg('clipboard.copied', { value, generated: true }).catch(() => {}); },
       onClose: () => { if (generatedReveal === shown) generatedReveal = null; },
     });
     generatedReveal = shown?.closed ? null : shown;

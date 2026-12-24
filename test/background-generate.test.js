@@ -76,6 +76,7 @@ const POPUP = { url: 'chrome-extension://pass-ext/src/popup/popup.html' };
 const content = (frameId = 0, url = 'https://shop.example/signup') => ({ tab: tabsById.get(1), frameId, url });
 const lastCall = (method) => [...calls].reverse().find((c) => c[0] === method)?.[1];
 const callsOf = (method) => calls.filter((c) => c[0] === method);
+const flush = () => new Promise((r) => { setTimeout(r, 5); });
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 const FEATURES = ['edit', 'generate.username', 'generate.email'];
@@ -235,7 +236,7 @@ test('generate.copy: the desktop app copies a generated password, and an older a
   calls.length = 0;
   const done = await sendFromPage({ type: 'generate.copy', password: 'Gen-Pass-2468-xyz' });
   assert.deepEqual(done, { ok: true, result: { copied: true } });
-  assert.deepEqual(calls.at(-1), ['generate.copy', { password: 'Gen-Pass-2468-xyz' }]);
+  assert.deepEqual(calls.at(-1), ['generate.copy', { password: 'Gen-Pass-2468-xyz', url: 'https://shop.example/signup' }], "the tab's own address, for Recently generated");
 
   agent = () => ({ __error: { code: 'invalid_params', message: 'unknown method generate.copy' } });
   const older = await sendFromPage({ type: 'generate.copy', password: 'Gen-Pass-2468-xyz' });
@@ -243,11 +244,66 @@ test('generate.copy: the desktop app copies a generated password, and an older a
   assert.equal(older.error.code, 'not_supported');
 
   calls.length = 0;
-  for (const password of ['', 7, undefined, 'x'.repeat(129)]) {
+  for (const password of ['', 7, undefined, 'x'.repeat(257)]) {
     const refused = await sendFromPage({ type: 'generate.copy', password });
     assert.equal(refused.error.code, 'invalid_params', String(password));
   }
   assert.deepEqual(calls, [], 'never sent to the agent');
+});
+
+test('generate: passphrases, character types and a site\'s special characters only from an app that makes them', async () => {
+  let features = ['generate.used'];
+  const real = Date.now;
+  agent = (m) => (m === 'status' ? { features } : { password: 'otter-lamp7-cedar-maple', words: 4 });
+  const ask = { type: 'generate', mode: 'passphrase', words: 4, symbols: true, min_chars: 20, max_chars: 0, automatic: true, evil: 1 };
+  try {
+    Date.now = () => real() + 86_400_000; // past what is remembered of the features
+    calls.length = 0;
+    assert.equal((await send(ask, content())).error.code, 'not_supported', 'an older app would answer with an ordinary password');
+    assert.equal(callsOf('generate').length, 0);
+    features = ['generate.used', 'generate.shapes'];
+    Date.now = () => real() + 172_800_000;
+    const made = await send(ask, content());
+    assert.deepEqual(made.result, { password: 'otter-lamp7-cedar-maple', words: 4 }, JSON.stringify(made));
+    assert.deepEqual(lastCall('generate'), { mode: 'passphrase', words: 4, min_chars: 20 });
+    await send({ type: 'popup.generate', length: 24, symbols: true, uppercase: false, lowercase: true, digits: true, symbol_set: '!_' }, POPUP);
+    assert.deepEqual(lastCall('generate'), { uppercase: false, symbol_set: '!_', length: 24 });
+  } finally {
+    Date.now = real;
+  }
+});
+
+test('a generated password that is used is told to the app with the site of the browser\'s tab; one only shown is not', async () => {
+  const PW = 'Gen-Pass-2468-xyz';
+  const used = () => callsOf('generate.used').map((c) => c[1]);
+  const inTab = (msg, tab = {}) => send(msg, { url: 'https://frame.example/f', frameId: 3, tab: { id: 1, url: 'https://shop.example/signup', ...tab } });
+  agent = (m) => (m === 'generate' ? { password: PW } : {});
+  calls.length = 0;
+  await inTab({ type: 'generate', length: 20 });
+  await flush();
+  assert.deepEqual(used(), [], 'made and shown');
+  await inTab({ type: 'generate.filled', password: PW, url: 'https://evil.example/' });
+  await flush();
+  assert.deepEqual(used(), [{ password: PW, url: 'https://shop.example/signup' }]);
+  await inTab({ type: 'generate.filled', password: '482913', mode: 'pin' });
+  await flush();
+  assert.equal(used().length, 1, 'never a PIN');
+  await inTab({ type: 'clipboard.copied', value: PW, generated: true }, { incognito: true });
+  await flush();
+  assert.deepEqual(used()[1], { password: PW }, 'a private window: without its site');
+  await inTab({ type: 'clipboard.copied', value: '123456' });
+  await flush();
+  assert.equal(used().length, 2, 'a 2FA code');
+
+  await send({ type: 'popup.generate-used', password: PW, tabId: 1 }, POPUP);
+  assert.deepEqual(used()[2], { password: PW, url: 'https://shop.example/signup' }, 'taken over into a new login');
+  await send({ type: 'popup.generate-copy', password: PW, tabId: 1 }, POPUP);
+  assert.deepEqual(lastCall('generate.copy'), { password: PW, url: 'https://shop.example/signup' });
+  assert.equal(used().length, 3, 'generate.copy records it itself');
+  assert.equal(await send({ type: 'popup.generate-used', password: PW }, content()), undefined, 'no page asks for it');
+
+  agent = () => ({ __error: { code: 'invalid_params', message: 'unknown method generate.used' } });
+  assert.equal((await inTab({ type: 'generate.filled', password: PW })).ok, true, 'an older app: nothing is said');
 });
 
 test('generate { symbols: false }: sent to the agent; an older one that ignores it is replaced by a password generated here', async () => {

@@ -2,7 +2,7 @@
 // (password-rules.js). A passphrase that can't fit becomes a password; each forced change adds a note.
 import {
   generatePassword, generatePassphrase, passwordStrength, passphraseStrength, pinStrength, PASSPHRASE_MIN_WORDS,
-  PIN_MIN_LENGTH, PIN_MAX_LENGTH, PIN_DEFAULT_LENGTH,
+  PIN_MIN_LENGTH, PIN_MAX_LENGTH, PIN_DEFAULT_LENGTH, isPlainPassword,
 } from '../shared/generator.js';
 import { fitLength } from './password-rules.js';
 
@@ -41,7 +41,7 @@ export function planFor(options, limits = {}, symbols = true, { pin = false } = 
     plan.symbols = false;
     notes.push({ key: 'genNoteNoSymbols' });
   }
-  // The site takes only these special characters and wants one: made here, the app's `generate` can't be told.
+  // The site takes only these special characters and wants one.
   if (limits.symbolSet && plan.symbols) {
     plan.symbolSet = limits.symbolSet;
     if (plan.mode === 'passphrase' && !limits.symbolSet.includes('-')) plan.mode = 'password';
@@ -66,9 +66,41 @@ export function planFor(options, limits = {}, symbols = true, { pin = false } = 
   return plan;
 }
 
-/** True when the desktop app's `generate` (length and symbols only) makes what `plan` asks for. */
+/** True when every desktop app's `generate` (length and symbols only) makes what `plan` asks for; `agentParams` for the rest. */
 export function agentCanMake(plan) {
   return plan.mode === 'pin' || (plan.mode === 'password' && plan.lowercase && plan.uppercase && plan.digits && !plan.symbolSet);
+}
+
+/**
+ * The app's `generate` parameters for `plan`. Passphrases, fewer character types and a site's own special characters need
+ * its feature `generate.shapes`: the background refuses them without it, and they are made here.
+ */
+export function agentParams(plan, limits = {}) {
+  if (agentCanMake(plan)) return { length: plan.length, ...(plan.symbols ? {} : { symbols: false }) };
+  if (plan.mode === 'passphrase') {
+    return { mode: 'passphrase', words: plan.words, symbols: plan.symbols, ...(limits.minLength ? { min_chars: limits.minLength } : {}),
+      ...(limits.maxLength ? { max_chars: limits.maxLength } : {}) };
+  }
+  return { length: plan.length, symbols: plan.symbols, uppercase: plan.uppercase, lowercase: plan.lowercase, digits: plan.digits,
+    ...(plan.symbols && plan.symbolSet ? { symbol_set: plan.symbolSet } : {}) };
+}
+
+/** What the app answered to `agentParams` as { password, mode, words?, notes }, or null when it isn't what `plan` asks for. */
+export function fromAgent(plan, limits, res) {
+  const password = res?.password;
+  if (typeof password !== 'string') return null;
+  if (plan.mode === 'passphrase') {
+    const words = Number(res.words);
+    if (!Number.isInteger(words) || words < PASSPHRASE_MIN_WORDS || !fits(password, limits)) return null;
+    if (!(plan.symbols ? /^[a-z\d]+(-[a-z\d]+)+$/i : /^[a-z\d]+$/i).test(password)) return null;
+    return { password, mode: 'passphrase', words, notes: [...plan.notes] };
+  }
+  if (password.length < 8 || (!plan.symbols && !isPlainPassword(password))) return null;
+  if (!agentCanMake(plan)) {
+    if ((!plan.uppercase && /[A-Z]/.test(password)) || (!plan.lowercase && /[a-z]/.test(password)) || (!plan.digits && /\d/.test(password))) return null;
+    if (plan.symbols && plan.symbolSet && [...password].some((c) => !/[a-z\d]/i.test(c) && !plan.symbolSet.includes(c))) return null;
+  }
+  return { password, mode: 'password', notes: [...plan.notes] };
 }
 
 function fits(value, limits) {

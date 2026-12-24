@@ -282,7 +282,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     const copyBtn = el('button', { class: 'btn primary', type: 'submit', id: 'qa-copy' }, t('qaCopy'));
     const st = state() || {};
     const saveBtn = (st.supported === false ? st.can_add : st.can_edit)
-      ? el('button', { class: 'btn', type: 'button', id: 'qa-save-login', onclick: () => { if (!busy && generated) onSaveLogin(generated.password); } }, t('qaSaveAsLogin'))
+      ? el('button', { class: 'btn', type: 'button', id: 'qa-save-login', onclick: () => { if (!busy && generated) saveGenerated(generated); } }, t('qaSaveAsLogin'))
       : el('button', { class: 'btn', type: 'button', onclick: () => leave() }, t('commonCancel'));
     await options.ready();
     mount('generate', t('qaGenerateHeading'), [
@@ -294,6 +294,11 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     copyBtn.focus();
   }
 
+  function saveGenerated({ password, byAgent }) {
+    if (byAgent) request('popup.generate-used', { password, tabId: tab()?.id }).catch(() => {});
+    return onSaveLogin(password);
+  }
+
   async function copyPassword(btn) {
     const got = generated;
     if (!got?.password || busy) return;
@@ -301,7 +306,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     try {
       if (got.byAgent) {
         try {
-          await request('popup.generate-copy', { password: got.password });
+          await request('popup.generate-copy', { password: got.password, tabId: tab()?.id });
           snack(t('popupCopiedByAppPassword'));
           return;
         } catch { /* an older desktop app, or none: the browser's clipboard */ }

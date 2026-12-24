@@ -54,7 +54,7 @@ export function createCommands({ ext, isWebUrl, blocked, sendToFillFrame, notify
       } catch { /* no content script here: copied below */ }
     }
     const { password, byAgent } = await generate(isWebUrl(url) ? url : '');
-    const res = await copy(password, byAgent);
+    const res = await copy(password, byAgent, target);
     if (!res?.ok) {
       await tell(target, t('cmdGenerateCopyFailed'));
       return { done: false };
