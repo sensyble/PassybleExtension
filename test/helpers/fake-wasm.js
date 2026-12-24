@@ -565,6 +565,8 @@ export class BrowserAgent {
     const needsCheck = () => this.cfg.verify_each_fill && !grant;
     switch (m) {
       case 'logins.save': {
+        const same = p.username && this.vault.logins.find((l) => l.url && host(l.url) === host(p.url) && l.username === p.username);
+        if (p.only_new && same && same.password !== p.password) return out(err('already_exists'));
         const id = `login-${this.vault.logins.length + 1}-${this.cfg.device_id.slice(0, 8)}`;
         this.vault.logins.push({ id, title: host(p.url), username: p.username || '', password: p.password, url: p.url, has_totp: false, has_passkey: false });
         this._changed();

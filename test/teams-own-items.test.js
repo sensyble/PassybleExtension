@@ -7,7 +7,7 @@ import { memoryTeamsStore } from '../src/background/teams/teams-store.js';
 
 const ok = (result) => JSON.stringify({ result });
 const fail = (code) => JSON.stringify({ error: { code, message: code } });
-const GLUE = { multiForUrl: () => ok([]), multiSearch: () => ok([]), multiDefaultSaveVault: () => ok(null), policyCheck: () => ok([]),
+const GLUE = { multiForUrl: (groups) => ok(JSON.parse(groups).flatMap((g) => (g.vault_id === 'v-team' ? g.summaries : []).map((summary) => ({ vault_id: g.vault_id, summary })))), multiSearch: () => ok([]), multiDefaultSaveVault: () => ok(null), policyCheck: () => ok([]),
   publicKeysCheck: () => ok({ valid: true, fingerprint: 'fp' }), sendSeal: () => ok({}), sendLink: () => ok('') };
 const refuse = async () => { throw new Error('the home vault was asked'); };
 
@@ -73,6 +73,17 @@ test('each use confirmed: a shared login is shown and changed only with a grant,
   await w.teams.refresh({ force: true });
   await assert.rejects(call('logins.get_for_edit'), asked, 'and for the next account after a sign-out');
   assert.equal(await w.teams.code('other'), null, 'none of the shared vaults\' logins');
+});
+
+test('a save that may only add: a username the shared vault has for the site is neither changed nor doubled', async () => {
+  const w = await world();
+  const save = (username, password) => w.teams.handle('logins.save', { url: 'https://router.example/', username, password, only_new: true, vault: 'v-team' },
+    async () => ({ action: 'save_new' })); // the home vault has none
+  await assert.rejects(save('ops', 'demo-2'), { code: 'already_exists' });
+  assert.deepEqual(await save('ops', 'demo-1').then((r) => [r.id, r.unchanged]), ['s1', true]);
+  assert.deepEqual([w.live.size, w.live.get('s1').password], [1, 'demo-1']);
+  await save('kim', 'demo-2');
+  assert.equal(w.live.size, 2);
 });
 
 test('the trash of a shared vault: listed with its vault, put back and deleted for good, each sent to the server', async () => {

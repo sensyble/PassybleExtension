@@ -105,7 +105,7 @@ test('sign-up with a generated password on a site without logins: saved, no bann
   assert.equal(info.autosaved, 'saved');
   assert.equal(info.host, 'shop.example');
   assert.equal(typeof info.token, 'string');
-  assert.deepEqual(lastCall('logins.save'), { url: 'https://shop.example/join', username: 'me@x.test', password: 'Gen-A-1' }, 'a new login, no id');
+  assert.deepEqual(lastCall('logins.save'), { url: 'https://shop.example/join', username: 'me@x.test', password: 'Gen-A-1', only_new: true }, 'a new login, no id');
   // Nothing left to commit: the password left memory with the save.
   assert.equal((await send({ type: 'save.commit', token: info.token }, at('https://shop.example/welcome'))).ok, false);
   // Undo: only by the notice's token, from the top frame.
@@ -125,6 +125,21 @@ test('a generated password whose username has a login on the site: the banner as
   assert.deepEqual([info.autosaved, info.mode, callsOf('logins.save').length], [undefined, 'update', saves]);
   await send({ type: 'save.commit', token: info.token }, at('https://github.com/'));
   assert.deepEqual(lastCall('logins.save'), { url: 'https://github.com/password_reset', username: 'octo', password: 'Gen-B-1', id: 'gh' });
+});
+
+test('a login of that username saved meanwhile: the app adds nothing, and the banner asks before its password changes', async () => {
+  const at = newTab();
+  let checks = 0;
+  agent = (m, p) => {
+    if (m === 'logins.save_check') return checks++ ? { action: 'update_password', id: 'gh', title: 'GitHub' } : { action: 'save_new' };
+    if (m === 'logins.save') return p.only_new ? { __error: { code: 'already_exists', message: 'x' } } : { id: p.id };
+    return m === 'logins.find' ? { items: [], pending_otp: null } : {};
+  };
+  const info = await generateAndSubmit(at, { formUrl: 'https://github.com/join', username: 'octo', password: 'Gen-O-1' });
+  assert.deepEqual([info.autosaved, info.mode, info.title], [undefined, 'update', 'GitHub']);
+  const res = await send({ type: 'save.commit', token: info.token }, at('https://github.com/'));
+  assert.equal(res.ok, true, JSON.stringify(res));
+  assert.deepEqual(lastCall('logins.save'), { url: 'https://github.com/join', username: 'octo', password: 'Gen-O-1', id: 'gh' });
 });
 
 test('the canonical address goes to the auto-save as it would to the banner\'s save', async () => {

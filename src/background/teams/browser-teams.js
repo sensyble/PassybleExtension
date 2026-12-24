@@ -2047,6 +2047,13 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
           return { id, ...summaryAnswer(o, id) };
         }
         if (params.id) return next(stripVault(params));
+        if (params.only_new === true) {
+          // In whichever vault: a login with this username is never doubled or changed.
+          const { url, username, password } = params;
+          const known = await handle('logins.save_check', { url, username, password }, next);
+          if (known?.action === 'none') return { id: known.id, unchanged: true, ...(known.vault ? { vault: known.vault } : {}) };
+          if (known?.action === 'update_password') throw new PassError(ErrorCode.ALREADY_EXISTS, 'a login with this username exists');
+        }
         const target = typeof params.vault === 'string' && params.vault ? params.vault : await defaultVault(ctx, params.url);
         if (target === ctx.homeId) return withHome(await next(stripVault(params)), ctx);
         const to = ctx.byVault.get(target);

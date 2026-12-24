@@ -2068,13 +2068,24 @@ const contentHandlers = {
   async 'changed.save'(msg, sender) {
     const { s, save, changed } = changedFor(sender, msg);
     if (!changed.canCopy) throw new PassError(ErrorCode.FILL_ONLY, 'This login can be filled but not shown or copied');
-    const params = { url: save.url, username: save.username, password: save.password };
+    const params = { url: save.url, username: save.username, password: save.password, only_new: true };
     if (save.canonical) params.canonical_url = save.canonical;
-    const res = await committing(s, save, () => withUnlock(() => agent('logins.save', params)));
+    const forgotten = timesForgotten;
+    let res;
+    let ask = null;
+    try {
+      res = await committing(s, save, () => withUnlock(() => agent('logins.save', params)));
+    } catch (err) {
+      if (PassError.from(err).code !== ErrorCode.ALREADY_EXISTS) throw err;
+      ask = await updateInstead(save);
+      if (!ask || s.save || expired(save) || forgotten !== timesForgotten) throw err;
+      s.save = save;
+    }
     if (changed.offer) {
       changed.offer.answered = 'copied';
       forgetCrossSecrets(changed.offer);
     }
+    if (ask) return { ask };
     refreshActiveBadges();
     return { id: res?.id ?? null, unchanged: res?.unchanged === true };
   },
@@ -2661,12 +2672,15 @@ async function autoSave(s, save, decided) {
   }
   if (!mayAutoSave(decided, { username: save.username, siteLogins }) || s.save !== save) return null;
   if (save.guessed && save.username) return null;
-  const params = { url: save.url, username: save.username, password: save.password };
+  const params = { url: save.url, username: save.username, password: save.password, only_new: true };
   if (save.canonical) params.canonical_url = save.canonical;
   let res;
   try {
     res = await agent('logins.save', params);
-  } catch {
+  } catch (err) {
+    // The username has a login after all: the banner asks with that one.
+    const again = PassError.from(err).code === ErrorCode.ALREADY_EXISTS ? await saveDecision(save).catch(() => null) : null;
+    if (again) Object.assign(decided, { id: null, title: null }, again);
     return null;
   }
   if (s.save === save) s.save = null; // the password leaves memory with the save
@@ -2805,6 +2819,15 @@ async function loginTitle(url, id) {
   } catch {
     return '';
   }
+}
+
+/** "Save as new login" for a username that has a login here: the usual "Update password?" banner for it, or null. */
+async function updateInstead(save) {
+  const decided = await saveDecision({ ...save, filledItemId: null }).catch(() => null);
+  if (decided?.action !== 'update_password') return null;
+  save.changed = null;
+  save.token = crypto.randomUUID();
+  return bannerInfo(save, decided);
 }
 
 function changedFor(sender, msg) {

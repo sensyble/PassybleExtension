@@ -121,6 +121,17 @@ test('both changed: two lines, never the password; Save as new login', async () 
   assert.equal(root.querySelector('.status').textContent, t('changedSavedNew'));
 });
 
+test('Save as new login for a username that has a login: the "Update password?" banner takes the card\'s place', async () => {
+  const ask = { mode: 'update', host: 'github.com', username: 'bob', title: 'Bob', token: 'ask-token', editable: false };
+  const root = await cardAfterSubmit({ ...CARD, new_username: 'bob' }, { 'changed.save': () => ok({ ask }) });
+  await tick(VISIBLE);
+  await click(buttons(root)[1]);
+  await tick(60);
+  const now = rootOf('pass-banner');
+  assert.notEqual(now, root);
+  assert.equal(now.querySelector('.title').textContent, t('bannerUpdatePassword'));
+});
+
 test('a read-only vault: no Update, Save as new login is the main action, and the card says why', async () => {
   const root = await cardAfterSubmit({ ...CARD, can_update: false, read_only: true });
   assert.deepEqual(buttons(root).map((b) => b.textContent), [t('changedSaveNew'), t('bannerNotNow')]);
