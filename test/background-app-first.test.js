@@ -410,6 +410,41 @@ test('unsaved forms and generated passwords of the vault waiting to be moved: ne
   assert.deepEqual((await ok({ type: 'popup.draft-list', tabId: 1 })).drafts.map((d) => [d.id, d.title]), [[id, 'Left open']], 'as it was before');
 });
 
+test('the app locked while its connection was lost: the vault waiting to be moved locks too', async () => {
+  await appAppears();
+  assert.deepEqual(held(), [true, true]);
+  const drop = () => native.port.onDisconnect.fns.forEach((f) => f({ error: { message: 'Native host has exited.' } }));
+  drop();
+  native.answer = appAnswers();
+  await send({ type: 'popup.status' });
+  await settle(30);
+  assert.deepEqual(held(), [true, true], 'still unlocked there: still held here');
+  drop();
+  native.answer = appAnswers({ locked: true });
+  await send({ type: 'popup.status' });
+  await settle(30);
+  assert.deepEqual(held(), [false, false]);
+  assert.equal((await fails({ type: 'vault.move' })).code, 'verification_required');
+});
+
+test('a service worker that just started: the vault waiting to be moved still locks after 15 minutes at most', async () => {
+  await appAppears({ settings: { vaultAutoLockMins: 0 } });
+  assert.deepEqual(held(), [true, true]);
+  const { fakeAgents } = await import('./helpers/fake-wasm.js');
+  const first = onMessage;
+  const before = fakeAgents.length;
+  try {
+    await import('../src/background.js?started-again');
+    assert.notEqual(onMessage, first);
+    await ok({ type: 'vault.move-targets' });
+    assert.ok(fakeAgents.length > before, 'this worker opened the vault again');
+    assert.deepEqual(fakeAgents.slice(before).map((a) => a.cfg.auto_lock_secs), fakeAgents.slice(before).map(() => 900));
+  } finally {
+    onMessage = first;
+    delete local.vaultAutoLockMins;
+  }
+});
+
 test('a vault that confirms each use is never kept unlocked for the move', async () => {
   await appAppears({ settings: { vaultVerifyEachFill: true } });
   delete local.vaultVerifyEachFill;

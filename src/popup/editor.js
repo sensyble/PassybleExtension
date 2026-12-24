@@ -10,7 +10,7 @@ import { formatCode } from '../shared/otp-logic.js';
 import { getSettings, setSettings } from '../shared/settings.js';
 import { t } from '../shared/i18n.js';
 import { CHECK_DEBOUNCE_MS, issueTexts, looksStrong, wantsStrongPassword } from '../shared/password-issues.js';
-import { askConflict, askDiscard } from './form-keeper.js';
+import { answerFirst, askConflict, askDiscard } from './form-keeper.js';
 import { vaultName } from './vault-filter.js';
 import { notesCounter } from './notes-counter.js';
 
@@ -128,6 +128,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
   async function leave() {
     const opened = current;
     if (confirming) { confirming(false); return; }
+    if (answerFirst({ choice: true })) return;
     if (keeper.dirty && !(await askDiscard(root.querySelector('.ed-actions')))) return;
     if (current === opened) close(false);
   }
@@ -745,7 +746,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
   }
 
   async function submit(button) {
-    if (!current || button.disabled) return;
+    if (!current || button.disabled || answerFirst()) return;
     const opened = current;
     const isNew = !current.id;
     const target = current.targets.find((v) => v.id === inputs.vault?.value && (isNew || v.id !== current.vault)) || null;

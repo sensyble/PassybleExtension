@@ -281,7 +281,7 @@ async function deviceId() {
 async function vaultConfig() {
   const s = await getVaultSettings();
   const lockSecs = autoLockSecs(s.vaultAutoLockMins);
-  return { device_id: await deviceId(), auto_lock_secs: heldMove.active ? Math.min(lockSecs, HELD_MAX_SECS) : lockSecs,
+  return { device_id: await deviceId(), auto_lock_secs: (await heldMove.on()) ? Math.min(lockSecs, HELD_MAX_SECS) : lockSecs,
     verify_each_fill: s.vaultVerifyEachFill };
 }
 
@@ -467,7 +467,7 @@ async function onModeChanged() {
     await heldMove.end();
     broadcastToActiveTabs({ type: 'lock_state', locked: (await local.info()).locked });
   } else {
-    if (heldMove.active) stopBrowserVaultWork();
+    if (await heldMove.on()) stopBrowserVaultWork();
     else await local.reset().catch(() => {});
     if (changed) catchUp(); // from here on the app says what changes
   }
@@ -995,18 +995,22 @@ client.on('lock_state', (data) => {
   onLockState(data);
 });
 
-/** The app was away (it restarted, or its connection was lost) or is used from now on: whatever it said meanwhile was missed. */
-async function catchUp() {
+/**
+ * The app was away (`away`: it restarted, or its connection was lost) or is used from now on: whatever it said meanwhile was
+ * missed. Locked after it was away, it locks the vault held for the move too, as its own message would have.
+ */
+async function catchUp({ away = false } = {}) {
   featuresCache = null;
   unavailableUntil = 0;
   if (await inBrowserMode()) return;
   try {
     const locked = !!(await agent('status', {}, { automatic: true }))?.locked;
+    if (locked && away) await heldMove.release().catch(() => {});
     if (locked !== toldLocked) onLockState({ locked });
   } catch { /* gone again: the pages find out when they ask */ }
   vaultChanged();
 }
-client.on('reconnected', () => { catchUp(); });
+client.on('reconnected', () => { catchUp({ away: true }); });
 
 // The first change is told at once; what follows within this time (the sync after a save) is one more notice at its end.
 const VAULT_CHANGED_MS = 150;

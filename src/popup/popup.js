@@ -10,7 +10,7 @@ import { friendlyError, isAppFrozen, isAppStuck, isHostMissing, MSG, moveResultT
 import { icon, hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
 import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountEditor } from './editor.js';
-import { askDiscard, mountFormKeeper } from './form-keeper.js';
+import { answerFirst, askDiscard, mountFormKeeper } from './form-keeper.js';
 import { momentText } from './generated-list.js';
 import { createDrafts } from '../shared/drafts.js';
 import { mountQuickActions } from './quick-actions.js';
@@ -1836,7 +1836,7 @@ async function continueKept(d) {
     got = await unlocking((inline) => send('popup.draft-open', { id: d.id, ...inlineFlag(inline) }));
     const { draft, item } = got;
     let on;
-    if (draft.kind === 'login') { on = await editor.continueDraft(got); if (on) show('edit'); }
+    if (draft.kind === 'login') { on = await editor.continueDraft(got); if (on) { show('edit'); if (!answerFirst()) editor.focus(); } }
     else if (draft.kind === 'note' && !item) on = await quick.resume({ values: draft.mine }, draft.id);
     else on = await itemViewer.continueDraft(got);
     if (on) { $('draft-tip').hidden = true; $('draft-list').hidden = true; if (!$('discard-ok')) snack(t('draftBack')); }

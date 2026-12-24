@@ -198,6 +198,81 @@ test('a login left unsaved in the editor comes back as that login, on whatever p
   assert.deepEqual(await drafts(w), []);
 });
 
+const submit = (p, form) => form.dispatchEvent(new p.dom.window.Event('submit', { bubbles: true, cancelable: true }));
+
+test('the question which value stays: Enter, Esc, Back and closing the popup decide nothing and lose nothing', async () => {
+  const w = await keptVault({ logins: LOGINS });
+  const draft = { id: '', vault: '', item_id: 'r1', kind: 'login', title: 'Router', base: { password: 'demo-0' }, mine: { password: 'demo-2' } };
+  const { id } = await w.call('popup.draft-put', { form: 'f1', draft });
+  const mine = async () => (await w.call('popup.draft-open', { id })).draft.mine;
+  let p = await open(w);
+  p.$('draft-tip-continue').click();
+  await flush();
+  const asked = (what) => {
+    assert.equal(p.view(), 'edit', what);
+    assert.equal(p.$('discard-title').textContent, 'This item was changed meanwhile', what);
+    assert.equal(p.document.activeElement.id, 'discard-keep', what);
+  };
+  p.$('ed-title').focus();
+  submit(p, p.$('ed-title').closest('form'));
+  await settle();
+  asked('Enter');
+  assert.equal(p.of('popup.login-save').length, 0);
+  p.$('ed-title').focus();
+  p.key('Escape');
+  await settle();
+  asked('Esc');
+  p.$('edit-back').click();
+  await settle();
+  asked('Back');
+  p.type('ed-notes', 'typed beside the question');
+  await settle();
+  p.closePage();
+  await settle();
+  assert.deepEqual(await mine(), { password: 'demo-2' }, 'kept as it was');
+
+  p = await open(w);
+  p.$('draft-tip-continue').click();
+  await flush();
+  asked('asked again');
+  p.$('discard-ok').click();
+  await flush();
+  submit(p, p.$('ed-title').closest('form'));
+  await settle();
+  assert.deepEqual(p.of('popup.login-save').map((m) => m.fields), [{ password: 'demo-2' }]);
+  assert.deepEqual(await drafts(w), []);
+});
+
+test('the same in a card, and Enter does not save while "Discard your changes?" stands', async () => {
+  const w = await keptVault({ typed: [CARD] });
+  await w.call('popup.draft-put', { form: 'f1', draft: { id: '', vault: '', item_id: 'c1', kind: 'card', title: 'Router card',
+    base: { 'f:card.cardholder_name': 'Old' }, mine: { 'f:card.cardholder_name': 'Mine' } } });
+  const p = await open(w);
+  p.$('draft-tip-continue').click();
+  await flush();
+  assert.ok(p.$('discard-ok'));
+  submit(p, p.$('ti-form'));
+  await settle();
+  p.key('Escape');
+  await settle();
+  assert.equal(p.of('popup.typed-save').length, 0);
+  assert.equal(p.document.activeElement.id, 'discard-keep');
+  assert.equal((await drafts(w)).length, 1);
+  p.$('discard-ok').click();
+  await flush();
+  assert.equal(p.$('ti-f-card-cardholder-name').value, 'Mine');
+
+  p.$('ti-cancel').click();
+  await flush();
+  assert.equal(p.$('discard-title').textContent, 'Discard your changes?');
+  submit(p, p.$('ti-form'));
+  await flush();
+  assert.equal(p.of('popup.typed-save').length, 0);
+  p.key('Escape');
+  await flush();
+  assert.equal(p.$('discard-title'), null, 'Esc still means: keep editing');
+});
+
 test('the password changed meanwhile and only the title was typed: Save sends only the title', async () => {
   const w = await keptVault({ logins: LOGINS });
   const versions = { r1: 100 };
