@@ -516,7 +516,9 @@ test('generated while locked: the notice says it is saved at the unlock and offe
   await tick(10);
   assert.equal(sent.filter((m) => m.type === 'draft.unlock').length, 1);
   assert.equal(rootOf('pass-action-toast'), null);
-  await command({ type: 'draft.saved', id: 'd-77', change: false });
+  await command({ type: 'draft.saved', id: 'd-66', change: false, origin: 'https://other.example' });
+  assert.equal(rootOf('pass-action-toast'), null, 'not of this site');
+  await command({ type: 'draft.saved', id: 'd-77', change: false, origin: w.location.origin });
   await tick(VISIBLE + 30);
   toast = rootOf('pass-action-toast');
   assert.match(toast.textContent, /Saved to Passyble/);
@@ -565,7 +567,41 @@ test('only the user\'s own typing and presses count: a page\'s script can\'t hav
   await click(doc.getElementById('go'));
   assert.ok(!sent.some((m) => m.type === 'save.capture'), 'not before the page took it');
   doc.querySelector('main').remove();
-  await tick(900);
+  await tick(2400); // it has to stay away
   assert.deepEqual(sent.filter((m) => m.type === 'save.capture').map((m) => [m.username, m.password, m.kind]), [['ann', 'typed-pw', 'login']]);
   assert.ok(sent.some((m) => m.type === 'save.query' && m.sameDocument === true));
+});
+
+test('the save at the unlock was declined: the page says so and tries again on request', async () => {
+  reset(SIGNUP);
+  await tick(300);
+  await command({ type: 'draft.failed', error: { code: 'cancelled', message: 'raw text' }, origin: 'https://other.example' });
+  assert.doesNotMatch(rootOf('pass-action-toast')?.textContent || '', /not saved yet/);
+  await command({ type: 'draft.failed', error: { code: 'cancelled', message: 'raw text' }, origin: w.location.origin });
+  await tick(VISIBLE + 30);
+  const toast = rootOf('pass-action-toast');
+  assert.match(toast.textContent, /Password filled, not saved yet\./);
+  assert.doesNotMatch(toast.textContent, /raw text/);
+  await click([...toast.querySelectorAll('button')].find((b) => b.textContent === 'Try again'));
+  await tick(10);
+  assert.equal(sent.filter((m) => m.type === 'draft.retry').length, 1);
+});
+
+test('a form sent by a script, without an action of the user, is not captured', async () => {
+  reset(SIGNUP);
+  await tick(300);
+  const form = doc.querySelector('form');
+  doc.querySelector('[name=password]').value = 'Whatever-1';
+  const submit = () => dispatchTrusted(form, new w.Event('submit', { bubbles: true, cancelable: true }));
+  form.addEventListener('submit', (e) => e.preventDefault());
+  Object.defineProperty(globalThis.navigator, 'userActivation', { configurable: true, value: { isActive: false } });
+  try {
+    await submit();
+    assert.ok(!sent.some((m) => m.type === 'save.capture'));
+    Object.defineProperty(globalThis.navigator, 'userActivation', { configurable: true, value: { isActive: true } });
+    await submit();
+    assert.equal(sent.filter((m) => m.type === 'save.capture').length, 1);
+  } finally {
+    delete globalThis.navigator.userActivation;
+  }
 });

@@ -1,6 +1,7 @@
-// Generated passwords that couldn't be saved yet: Passyble was locked, or the app wasn't running. In memory only, one
-// per tab and site, for 30 minutes, and gone with the tab unless the form was sent: then the site has the password and
-// it exists nowhere else.
+// Passwords Passyble generated that couldn't be saved yet: it was locked, or the app wasn't running, or that save was
+// declined. In memory only, for 30 minutes, and gone with the tab unless the form was sent: then the site has the
+// password and it exists nowhere else. One per tab and site, the last one generated, and beside it those already sent.
+// A password the user typed is never in here.
 
 export const HELD_TTL_MS = 30 * 60_000;
 const MAX_HELD = 20;
@@ -11,41 +12,59 @@ export function createHeldPasswords({ now = () => Date.now() } = {}) {
     list = list.filter((x) => now() - x.at < HELD_TTL_MS);
     return list;
   };
-  const find = (tabId, origin) => live().find((x) => x.tabId === tabId && x.origin === origin && !x.closed);
+  const here = (tabId, origin) => live().filter((x) => x.tabId === tabId && x.origin === origin && !x.closed);
+  const drop = (gone) => { list = list.filter((x) => !gone.includes(x)); };
 
   return {
-    /** `{ tabId, frameId, origin, url, username, password, kind }`; a newer one of the tab and site replaces it. */
+    /** `{ tabId, frameId, origin, url, username, password, kind, vault }`; a newer one of the tab and site replaces it, unless its form was sent. */
     keep(entry) {
-      list = live().filter((x) => x.closed || x.tabId !== entry.tabId || x.origin !== entry.origin);
-      list.push({ used: false, closed: false, at: now(), ...entry });
+      drop(here(entry.tabId, entry.origin).filter((x) => !x.used || x.password === entry.password));
+      const kept = { used: false, closed: false, replaced: null, at: now(), ...entry };
+      list.push(kept);
       if (list.length > MAX_HELD) list = list.slice(-MAX_HELD);
+      return kept;
     },
-    /** The form was sent: its values count, also when the user typed another password into a sign-up. */
-    used(tabId, origin, { password, username, generated, kind }) {
-      const x = find(tabId, origin);
-      if (!x || (!generated && kind !== 'signup')) return;
-      Object.assign(x, { used: true, password, username: username || x.username });
+    /**
+     * A form was sent. `cap`: the id of that login: with a password the user typed into the sign-up instead, the generated
+     * one waits for what comes of it.
+     */
+    used(tabId, origin, { password, username, kind, cap }) {
+      const all = here(tabId, origin);
+      const same = all.find((x) => x.password === password);
+      if (same) Object.assign(same, { used: true, replaced: null, username: username || same.username });
+      else if (kind === 'signup') for (const x of all) if (!x.used) x.replaced = cap;
     },
     name(tabId, origin, username) {
-      const x = find(tabId, origin);
+      const x = here(tabId, origin).at(-1);
       if (x && (!x.username || x.guessed) && x.kind !== 'change') Object.assign(x, { username, guessed: false });
     },
-    /** Takes one out: it is saved, or not wanted. */
-    pull(tabId, origin) {
-      const x = find(tabId, origin) || null;
-      if (x) list = list.filter((y) => y !== x);
+    /** Takes out what `save` is the save of: the same password, or the one its password was typed over. */
+    pullFor(tabId, origin, save) {
+      const mine = here(tabId, origin).filter((x) => x.password === save.password || (x.replaced && x.replaced === save.cap));
+      drop(mine);
+      return mine;
+    },
+    putBack(entries) { list.push(...entries); },
+    /** The user doesn't want this password saved. */
+    forget(tabId, origin, password) {
+      drop(here(tabId, origin).filter((x) => x.password === password));
+    },
+    /** Takes out the last one whose form wasn't sent (`unused`), or the last one. */
+    pullLast(tabId, origin, { unused = false } = {}) {
+      const x = here(tabId, origin).filter((y) => !unused || !y.used).at(-1) || null;
+      if (x) drop([x]);
       return x;
     },
+    remove(x) { drop([x]); },
+    has: (x) => live().includes(x),
     tabClosed(tabId) {
       list = live().filter((x) => x.tabId !== tabId || x.used);
       for (const x of list) if (x.tabId === tabId) x.closed = true;
     },
-    /** All of them, to be saved now. */
-    take() {
-      const all = live();
-      list = [];
-      return all;
-    },
+    /** A newer one of the same tab and site waits too. */
+    newerThan: (x) => live().slice(live().indexOf(x) + 1).some((y) => y.tabId === x.tabId && y.origin === x.origin),
+    all: () => [...live()],
+    clear() { list = []; },
     get size() { return live().length; },
   };
 }

@@ -5,14 +5,34 @@
 
 // Only a hint, on top of a button's place and type: a button with one of these words sends the form.
 export const SUBMIT_TEXT_RE = /(log ?in|sign ?in|log ?on|continue|next|submit|sign ?up|register|create|save|change|update|confirm|verify|weiter|anmelden|einloggen|speichern|connexion|se connecter|suivant|continuer|entrar|siguiente|iniciar|accedi|avanti|inloggen|volgende|zaloguj|dalej|войти|далее|ログイン|次へ|登录|下一步|로그인|다음)/i;
-// What closes or leaves a form, as the whole text of the button.
-const LEAVE_TEXT_RE = /^(x|×|✕|✖|cancel|close|back|go back|dismiss|skip|not now|clear|reset|abbrechen|schließen|zurück|überspringen|annuler|fermer|retour|ignorer|passer|cancelar|cerrar|volver|atrás|omitir|fechar|voltar|pular|annulla|chiudi|indietro|salta|annuleren|sluiten|terug|anuluj|zamknij|wstecz|отмена|закрыть|назад|キャンセル|閉じる|戻る|スキップ|取消|关闭|返回|跳过|취소|닫기|뒤로|건너뛰기|batal|tutup|kembali|lewati|रद्द करें|बंद करें|वापस|छोड़ें)$/i;
+// What closes or leaves a form, as the whole text of the button (lower case, without punctuation).
+const LEAVE_WORDS = [
+  'x|×|✕|✖|cancel|close|back|go back|dismiss|skip|skip for now|not now|clear|reset|discard|discard changes|do ?n[o\']t save|never ?mind|later|maybe later|do it later|remind me later|ask me later|no|no thanks|no thank you',
+  'abbrechen|schließen|zurück|überspringen|verwerfen|änderungen verwerfen|nicht speichern|nicht jetzt|jetzt nicht|später|vielleicht später|nein|nein danke',
+  'annuler|fermer|retour|ignorer|passer|abandonner|abandonner les modifications|ne pas enregistrer|pas maintenant|plus tard|peut-être plus tard|non|non merci',
+  'cancelar|cerrar|volver|atrás|omitir|descartar|descartar cambios|no guardar|ahora no|más tarde|quizás? más tarde|tal vez más tarde|no gracias',
+  'fechar|voltar|pular|descartar alterações|não salvar|agora não|mais tarde|talvez mais tarde|não|não obrigad[oa]',
+  'annulla|chiudi|indietro|salta|scarta|non salvare|non ora|più tardi|forse più tardi|no grazie',
+  'annuleren|sluiten|terug|verwerpen|niet opslaan|niet nu|misschien later|nee|nee bedankt',
+  'anuluj|zamknij|wstecz|odrzuć|nie zapisuj|nie teraz|później|może później|nie|nie dziękuję',
+  'отмена|закрыть|назад|отменить|не сохранять|не сейчас|позже|нет|нет спасибо',
+  'キャンセル|閉じる|戻る|スキップ|破棄|破棄する|変更を破棄|保存しない|後で|あとで|また後で|今はしない|やめる|いいえ|結構です',
+  '取消|关闭|返回|跳过|放弃|放弃更改|丢弃|不保存|稍后|稍后再说|以后再说|下次再说|暂不|不用了|不用了谢谢|不谢谢|關閉|跳過|放棄|捨棄|不儲存|稍後|稍後再說|以後再說',
+  '취소|닫기|뒤로|건너뛰기|버리기|변경 ?사항 버리기|변경 ?사항 취소|저장 ?안 ?함|저장하지 않음|나중에|나중에 하기|다음에|다음에 하기|아니요|아니오|괜찮습니다|괜찮아요',
+  'batal|tutup|kembali|lewati|buang|buang perubahan|jangan simpan|jangan sekarang|nanti|nanti saja|mungkin nanti|lain kali|abaikan|tidak|tidak terima kasih',
+  'रद्द करें|बंद करें|वापस|छोड़ें|खारिज करें|बदलाव खारिज करें|सेव न करें|अभी नहीं|बाद में|शायद बाद में|रहने दें|नहीं|नहीं धन्यवाद',
+];
+const LEAVE_TEXT_RE = new RegExp(`^(${LEAVE_WORDS.join('|')})$`, 'i');
+// The eye in or beside a password field.
+const SHOW_TEXT_RE = /\b(show|hide|reveal|toggle|view|unmask|mask)\b.{0,16}(pass|pw)|^(show|hide|reveal|view)$|(pass|pw)[\w ]{0,8}[-_ ]?(toggle|visib|eye|reveal)|(anzeigen|einblenden|ausblenden|verbergen)$|^(afficher|masquer|mostrar|ocultar|mostra|nascondi|toon|tonen|verberg|pokaż|ukryj|показать|скрыть|tampilkan|sembunyikan)|パスワード.{0,4}表示|^(非?表示|表示する|隠す|显示|隐藏|顯示|隱藏|표시|숨기기|보기)$|(显示|隐藏|顯示|隱藏)密[码碼]|비밀번호.{0,3}(표시|숨기기|보기)|(दिखाएं|दिखाएँ|छिपाएं|छिपाएँ|छुपाएं)$/i;
 // "Continue with Google": another way in, so the password typed here is not used.
 const OTHER_WAY_RE = /\b(with|mit|avec|con|com|met|dengan)\b.{0,12}\b(google|apple|facebook|microsoft|github|linkedin|amazon|passkey|sso)\b|(google|apple|facebook|microsoft|github|line)\s?(で|로|으로|से|के साथ)/i;
 const AUTH_PATH_RE = /(log[-_ ]?in|sign[-_ ]?in|sign[-_ ]?up|regist|forgot|recover|reset|join|create[-_ ]?account)/i;
 const AUTH_REQUEST_RE = /(auth|log[-_]?in|sign|session|token|account|user|passw|regist|identity|join)/i;
 
 const PRESSABLE = 'button, input[type=submit], input[type=image], input[type=button], input[type=reset], [role=button], [role=link], [role=tab], a, summary, [onclick]';
+/** Pointer down and click of one press. */
+const SAME_PRESS_MS = 1000;
 const NEAR_LEVELS = 8;
 const NEAR_INPUTS = 8;
 const NEAR_TEXT = 3000;
@@ -23,10 +43,14 @@ const LIFE_MS = 300_000;
 const HOLD_MS = 60_000;
 /** A page left this soon after such an action was left by it. */
 const LEFT_BY_MS = 10_000;
-/** An emptied field, or an error, has to stay this long: some pages empty it and go on. */
+/** A field that is gone or emptied, or an error, has to stay so this long: some pages empty it and go on. */
 const SETTLE_MS = 1500;
+/** A field that is gone waits no longer than this for a page that never stops asking its server. */
+const GONE_MS = 4000;
 const RANK = { weak: 0, likely: 1, strong: 2 };
 
+const plain = (text) => String(text || '').toLowerCase().replace(/’/g, "'").replace(/[.,!\u2026\u3001\u3002\uFF01\uFF0C]/g, '').replace(/\s+/g, ' ')
+  .replace(/^[^\p{L}\p{N}×✕✖]+|[^\p{L}\p{M}\p{N}×✕✖]+$/gu, '').replace(/^[×✕✖] (?=\p{L})/u, '');
 const parentAcross = (node) => node?.parentNode || node?.host || null;
 
 function contains(box, el) {
@@ -97,7 +121,9 @@ export function pressMeans(btn, field) {
   const link = otherPage(btn);
   const closeBy = near(field, btn);
   if (link && (!says || AUTH_PATH_RE.test(link.pathname))) return 'leave';
-  if (typeOf(btn) === 'reset' || LEAVE_TEXT_RE.test(text) || LEAVE_TEXT_RE.test((btn.getAttribute('aria-label') || '').trim())) return closeBy ? 'leave' : null;
+  const label = btn.getAttribute('aria-label') || btn.getAttribute('title') || '';
+  if (typeOf(btn) === 'reset' || LEAVE_TEXT_RE.test(plain(text)) || LEAVE_TEXT_RE.test(plain(label))) return closeBy ? 'leave' : null;
+  if (!isSubmitType(btn) && [text, label, btn.id, btn.getAttribute('name')].some((s) => SHOW_TEXT_RE.test(plain(s)))) return null;
   if (btn.getAttribute('role') === 'tab') return closeBy ? 'leave' : null;
   if (closeBy && OTHER_WAY_RE.test(text)) return 'leave';
   const after = follows(field, btn);
@@ -125,15 +151,17 @@ const ERRORS = '[aria-invalid=true], [class*=error i], [class*=invalid i], [clas
 /**
  * `read(group)`: `{ field, username, password, kind, ... }` of a group to save, or null. `send(capture)` hands it to the
  * background and gives its id, `drop(id)` takes it back, `identify(group)` tells the username of a step without a
- * password, `used(id)`: that login was used, ask about it. `lastAction()`: when the user last pressed something.
+ * password, `used(id, sure)`: that login was used, ask about it; `sure`: after a clear submit whose outcome is settled,
+ * so a login that is saved already may be updated without asking. `lastAction()`: when the user last pressed something.
  */
 export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, send, drop, identify, used, enabled, isOwn, isPassword, lastAction = () => 0, now = () => Date.now() }) {
   const view = doc.defaultView;
-  let typed = null;      // { el, key } of the password field the user typed into last
+  let typed = null;      // { el, key } of the password field the user typed into last; no element once that is over
   let named = null;      // the username field the user typed into last
   let pending = null;    // the login of the last action, until it was used or not
   let timer = 0;
   let soon = 0;
+  let scannedAt = 0;     // when the pointer went down: the click of that press scans no second time
 
   /** The errors on the page. */
   const errors = (kind) => {
@@ -149,7 +177,7 @@ export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, s
     clearTimeout(timer);
     clearTimeout(soon);
     pending?.watch?.disconnect();
-    if (pending) pending.capture = null;
+    if (pending) { pending.capture = null; pending.el = null; }
     pending = null;
   }
 
@@ -157,6 +185,7 @@ export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, s
   function abandon() {
     const p = pending;
     forget();
+    if (typed) typed = { el: null, key: typed.key };
     if (p?.sent) p.sent.then((id) => { if (id) drop(id); }, () => {});
   }
 
@@ -188,7 +217,7 @@ export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, s
   }
 
   function hand(p) {
-    p.sent ??= Promise.resolve(send(p.capture)).catch(() => null);
+    p.sent ??= Promise.resolve(send({ ...p.capture, strength: p.strength })).catch(() => null);
     return p.sent;
   }
 
@@ -208,11 +237,11 @@ export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, s
     const same = pending && !pending.refused && ['password', 'username', 'kind'].every((k) => pending.capture[k] === values[k]);
     if (!same) {
       forget();
-      pending = { el, key: fieldKey(el), capture: values, strength, answered: 0, sent: null, off: 0 };
+      pending = { el, key: fieldKey(el), capture: values, type: typeOf(el), strength, answered: 0, sent: null, off: 0, gone: 0 };
       pending.watch = watchRequests(pending);
     }
     if (!same || strength === 'strong' || RANK[strength] > RANK[pending.strength]) {
-      Object.assign(pending, { strength, at: now(), next: 0, errors: errors(values.kind) });
+      Object.assign(pending, { strength, at: now(), next: 0, errors: errors(values.kind), gone: 0 });
       schedule(pending);
     }
     if (strength === 'strong') hand(pending);
@@ -233,6 +262,9 @@ export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, s
     return holds(next.el);
   }
 
+  /** The field stayed as it was, only readable now: the button was its eye. (Many forms hide it again as they send.) */
+  const wasEye = (p, state) => p.strength !== 'strong' && state === 'there' && p.el.value === p.capture.password && p.type === 'password' && typeOf(p.el) !== p.type;
+
   const over = (p) => p.refused && lastAction() > p.off;
 
   /** Decides about the waiting login. `fresh`: the page was just scanned. */
@@ -242,16 +274,23 @@ export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, s
     const age = now() - p.at;
     if (age > (p.strength === 'strong' ? LIFE_MS : HOLD_MS)) { forget(); return; }
     const state = look(p, fresh);
-    if (state === 'gone') {
-      if (over(p)) forget();
-      else if (p.strength !== 'weak' || p.answered) finish(p);
-      return;
-    }
     const answered = p.answered && now() - p.answered >= SETTLE_MS;
     const failed = [...errors(p.capture.kind)].some((text) => !p.errors.has(text));
+    if (state === 'gone') {
+      if (over(p)) { forget(); return; }
+      if (p.strength === 'weak' && !p.answered) return;
+      // A spinner takes the form's place too: it has to stay away, and an answer that just came may bring it back.
+      p.gone ||= now();
+      const away = now() - p.gone;
+      if (away < SETTLE_MS || (p.answered && !answered && away < GONE_MS)) again(p);
+      else finish(p, p.strength === 'strong' && !!answered && !failed);
+      return;
+    }
+    p.gone = 0;
+    if (wasEye(p, state)) { forget(); return; }
     if (state === 'emptied' && p.capture.kind !== 'login' && !failed) {
       // A sign-up or a password change that worked, with the form still there.
-      if (answered) finish(p);
+      if (answered) finish(p, p.strength === 'strong');
       else if (p.answered) again(p);
       return;
     }
@@ -270,31 +309,35 @@ export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, s
     soon = setTimeout(() => { if (pending === p) check(); }, 300);
   }
 
-  /** The field the user typed the password into, also when the page has made it anew since. */
+  /** The field the user typed the password into, also when the page has made it anew since. From the last scan. */
   function typedField() {
     if (!typed) return null;
-    if (!typed.el.isConnected || !isPassword(typed.el)) {
-      const next = groups().flatMap((g) => g.passwords).find((x) => fieldKey(x.el) === typed.key && x.el.value);
-      if (!next) return null;
-      typed = { el: next.el, key: typed.key };
+    if (!typed.el?.isConnected || !isPassword(typed.el)) {
+      const next = groups().flatMap((g) => g.passwords).find((x) => fieldKey(x.el) === typed.key && x.el.value && x.el.isConnected);
+      typed = { el: next?.el || null, key: typed.key }; // an element that is gone keeps its value: not in memory here
     }
-    return typed.el.value && groupOf(typed.el) ? typed.el : null;
+    return typed.el?.value && groupOf(typed.el) ? typed.el : null;
   }
 
-  function finish(p) {
+  function finish(p, sure = false) {
     const sent = hand(p);
     forget();
-    sent.then((id) => { if (id) used(id); }, () => {});
+    typed = null;
+    sent.then((id) => { if (id) used(id, sure); }, () => {});
   }
 
   return {
     /** Trusted typing (or a paste, or a password Passyble generated) in `field`. */
     input(field) {
       if (isPassword(field)) {
+        const p = pending;
+        if (p) {
+          check();
+          // The next step's field: the last one is gone and went through. Else that try didn't work, or isn't over: this one counts now.
+          if (pending === p && p.gone && !p.refused) finish(p);
+          else if (pending === p) abandon();
+        }
         typed = { el: field, key: fieldKey(field) };
-        if (!pending) return;
-        check();
-        if (pending) abandon(); // the last try didn't work, or isn't over: this one counts now
       } else if (groupOf(field)?.username === field) named = field;
     },
     /** A press (`early`: the pointer went down, a click may follow). True when it is dealt with. */
@@ -302,36 +345,50 @@ export function createCapture({ doc, isVisible, groups, groupOf, rescan, read, s
       if (!typed && !named && !pending) return false;
       const btn = pressable(target);
       if (!btn || isOwn(btn)) return false;
-      if (typed) rescan();
+      // One scan per press at most, and none on a page where no password was typed into a field that is still there.
+      let scanned = !early && now() - scannedAt < SAME_PRESS_MS;
+      scannedAt = 0;
+      const scan = () => { if (!scanned) rescan(); scanned = true; if (early) scannedAt = now(); };
+      if (typedField()) scan();
       const field = typedField();
       if (field) {
         const means = pressMeans(btn, field);
         if (means === 'leave') { if (!early) abandon(); return true; }
         return !!means && act(groupOf(field), means, early);
       }
-      if (pending && !early) check({ fresh: !!typed });
-      if (pending?.el.isConnected) {
+      if (pending && !early) check({ fresh: scanned });
+      if (pending?.el?.isConnected) {
         if (!early && pressMeans(btn, pending.el) === 'leave') abandon();
         return false;
       }
       if (early || !named?.isConnected || !named.value) return false;
-      if (!typed) rescan();
+      scan();
       const group = groupOf(named);
       const means = group && !group.passwords.length ? pressMeans(btn, named) : null;
-      if (means && means !== 'leave') act(group, means);
+      if (means && means !== 'leave') {
+        // The user went on with the next step: the password before it was used. Its login first, then its name.
+        if (pending?.gone && !pending.refused) finish(pending);
+        act(group, means);
+      }
       return means === 'leave';
     },
     act,
     check,
-    /** The page is being left: a login used by leaving it goes to the background now. True when one is on its way. */
+    /**
+     * The page is being left: a login used by leaving it goes to the background now. Null, or `{ sure }` when one is on
+     * its way: whether that was the clear submit itself (the next page still has to do without the form).
+     */
     leaving() {
       const p = pending;
-      if (!p) return false;
+      if (!p) return null;
       const age = now() - p.at;
       if (!over(p) && !p.sent && (p.strength === 'weak' ? p.answered : age < LEFT_BY_MS || p.answered)) hand(p);
+      const stayed = p.answered && !p.gone && now() - p.answered >= SETTLE_MS;
+      const sure = p.strength === 'strong' && !p.refused && age < LEFT_BY_MS && lastAction() <= p.at && !stayed;
       const sent = !!p.sent;
       forget();
-      return sent;
+      typed = null;
+      return sent ? { sure } : null;
     },
     get waiting() { return !!pending; },
     stop: forget,

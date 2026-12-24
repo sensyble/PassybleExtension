@@ -996,6 +996,11 @@ function signupStepAround(g) {
   return false;
 }
 
+/** A group with a username only: whether it is the first step of a sign-up, by its words, its address or what is around it. */
+export function isSignupStep(g) {
+  return g.intent === 'signup' || (g.intent !== 'login' && signupStepAround(g));
+}
+
 // Sites often mark a sign-in's only password as new-password. A form with just a username and that
 // password, or the password alone, is treated as a sign-in unless something says otherwise.
 function loneNewPasswordIsLogin(pw, rest, g, otpEls, visible) {
