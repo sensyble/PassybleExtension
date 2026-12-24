@@ -2029,6 +2029,15 @@
       }
     }
   },
+  "toastSavedInVault": {
+    "message": "Enregistré dans $VAULT$",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Supprimé de Passyble"
   },

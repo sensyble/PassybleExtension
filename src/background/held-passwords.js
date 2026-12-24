@@ -24,12 +24,18 @@ export function createHeldPasswords({ now = () => Date.now() } = {}) {
       if (list.length > MAX_HELD) list = list.slice(-MAX_HELD);
       return kept;
     },
-    /** A form was sent. `over`: with a password typed over the generated one, which waits for what comes of that login (`cap`). */
+    /**
+     * A form was sent. `over`: with a password typed over the generated one, which waits for what comes of that login (`cap`).
+     * True when its page was asked about the vault: a sent one is saved without that.
+     */
     used(tabId, origin, { password, username, over, cap }) {
       const all = here(tabId, origin);
       const same = all.find((x) => x.password === password);
       if (same) Object.assign(same, { used: true, replaced: null, ...(username ? { username, guessed: false } : {}) });
       else if (over) for (const x of all) if (!x.used) x.replaced = cap;
+      if (!same?.asked || same.vault) return false;
+      same.failedAt = 0;
+      return true;
     },
     name(tabId, origin, username) {
       const x = here(tabId, origin).at(-1);
@@ -70,8 +76,8 @@ export function createHeldPasswords({ now = () => Date.now() } = {}) {
     /** A newer one of the same tab and site waits too. */
     newerThan: (x) => live().slice(live().indexOf(x) + 1).some((y) => y.tabId === x.tabId && y.origin === x.origin),
     all: () => [...live()],
-    /** `known`: those made for a vault that is known stay, and wait for it. */
-    clear({ known = false } = {}) { list = known ? list.filter((x) => x.vault) : []; },
+    /** `known`: those made for a vault that is known stay, and wait for it. A sent one of an unknown vault stays too. */
+    clear({ known = false } = {}) { list = known ? list.filter((x) => x.vault || x.used) : []; },
     get size() { return live().length; },
   };
 }

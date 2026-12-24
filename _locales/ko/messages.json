@@ -1884,6 +1884,15 @@
       }
     }
   },
+  "toastSavedInVault": {
+    "message": "$VAULT$에 저장했어요",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Passyble에서 삭제했어요"
   },

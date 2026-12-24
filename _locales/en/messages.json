@@ -2503,6 +2503,16 @@
       }
     }
   },
+  "toastSavedInVault": {
+    "message": "Saved to $VAULT$",
+    "description": "In-page notice after a password generated while Passyble wasn't running was saved: it names the vault. Its button is Undo. $VAULT$ is a vault name.",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Removed from Passyble",
     "description": "In-page notice after Undo."
