@@ -1014,8 +1014,12 @@ async function tellAfterPopup(sender, tabId, text) {
  */
 async function tellFailure(tab, err) {
   const e = PassError.from(err);
-  if (e.code === ErrorCode.CANCELLED || typeof tab?.id !== 'number') return;
-  const text = friendlyError(e);
+  if (e.code !== ErrorCode.CANCELLED) await tellResult(tab, friendlyError(e));
+}
+
+/** The same way for any text. */
+async function tellResult(tab, text) {
+  if (typeof tab?.id !== 'number') return;
   const res = isWebUrl(tab.url) ? await Promise.resolve().then(() => sendToFrame(tab.id, { type: 'cmd.notice', text }, 0)).catch(() => null) : null;
   if (res?.ok) return;
   popupFeedback = { text, at: Date.now() };
@@ -4228,6 +4232,7 @@ const commands = createCommands({
   sendToFillFrame,
   notify: (tabId, text) => sendToFrame(tabId, { type: 'cmd.notice', text }, 0),
   failed: tellFailure,
+  tell: tellResult,
   lock: () => pageHandlers['popup.lock'](),
   generate: async (url) => {
     const symbols = !(url && await prefersNoSymbols(url).catch(() => false));

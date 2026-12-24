@@ -9,7 +9,7 @@ export const POPUP_ACTION_TTL_MS = 60_000;
 
 const POPUP_ACTIONS = Object.freeze({ 'scan-qr': 'scan', 'new-note': 'note' });
 
-export function createCommands({ ext, isWebUrl, blocked, sendToFillFrame, notify, failed = async () => {}, lock, generate, copy, sync, syncText, t,
+export function createCommands({ ext, isWebUrl, blocked, sendToFillFrame, notify, failed = async () => {}, tell = async () => {}, lock, generate, copy, sync, syncText, t,
   errorText, now = Date.now }) {
   let popupAction = null;
 
@@ -56,10 +56,10 @@ export function createCommands({ ext, isWebUrl, blocked, sendToFillFrame, notify
     const { password, byAgent } = await generate(isWebUrl(url) ? url : '');
     const res = await copy(password, byAgent);
     if (!res?.ok) {
-      await say(target, t('cmdGenerateCopyFailed'));
+      await tell(target, t('cmdGenerateCopyFailed'));
       return { done: false };
     }
-    await say(target, res.byApp ? t('cmdGeneratedCopiedByApp') : t('cmdGeneratedCopied'));
+    await tell(target, res.byApp ? t('cmdGeneratedCopiedByApp') : t('cmdGeneratedCopied'));
     return { done: 'copied' };
   }
 
@@ -69,9 +69,10 @@ export function createCommands({ ext, isWebUrl, blocked, sendToFillFrame, notify
     try {
       await lock();
     } catch (err) {
-      await say(target, errorText(err));
+      await tell(target, errorText(err));
       return { done: false };
     }
+    // Only on the page: the popup, opened to say it, would ask to unlock again.
     await say(target, t('cmdLocked'));
     return { done: 'locked' };
   }

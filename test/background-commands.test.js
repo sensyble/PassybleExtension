@@ -11,7 +11,7 @@ const NEW_TAB = { id: 8, windowId: 3, url: 'chrome://newtab/' };
 function setup({ openPopup = async () => {}, frame = async () => ({ ok: true }), blocked = false, lock = async () => ({ locked: true }),
   generated = { password: 'Gen-Pass-123!', byAgent: true }, copied = { ok: true, byApp: true }, active = WEB_TAB,
   sync = async () => ({ synced: 2, failed: [], no_sync: false }) } = {}) {
-  const log = { opened: [], frames: [], notices: [], failures: [], generated: [], copied: [], locks: 0, syncs: 0 };
+  const log = { opened: [], frames: [], notices: [], told: [], failures: [], generated: [], copied: [], locks: 0, syncs: 0 };
   let clock = 1_000;
   const ext = {
     action: openPopup ? { openPopup: (opts) => { log.opened.push(opts); return openPopup(opts); } } : {},
@@ -23,6 +23,7 @@ function setup({ openPopup = async () => {}, frame = async () => ({ ok: true }),
     blocked: async () => blocked,
     sendToFillFrame: async (tabId, message) => { log.frames.push([tabId, message]); return frame(tabId, message); },
     notify: async (tabId, text) => { log.notices.push([tabId, text]); },
+    tell: async (tab, text) => { log.told.push([tab.id, text]); },
     failed: async (tab, err) => { log.failures.push([tab.id, err.code, err.reason]); },
     lock: async () => { log.locks++; return lock(); },
     generate: async (url) => { log.generated.push(url); return generated; },
@@ -111,25 +112,25 @@ test('generate-password: no password field in focus, so it is copied (by the des
   assert.deepEqual(await commands.handle('generate-password', WEB_TAB), { done: 'copied' });
   assert.deepEqual(log.generated, ['https://github.com/settings/security'], 'generated with the site\'s choice');
   assert.deepEqual(log.copied, [['Gen-Pass-123!', true]]);
-  assert.deepEqual(log.notices, [[7, '<cmdGeneratedCopiedByApp>']]);
+  assert.deepEqual(log.told, [[7, '<cmdGeneratedCopiedByApp>']]);
 
   const local = setup({ frame: async () => { throw new Error('no content script'); }, generated: { password: 'Here-1', byAgent: false },
     copied: { ok: true, byApp: false } });
   await local.commands.handle('generate-password', WEB_TAB);
   assert.deepEqual(local.log.copied, [['Here-1', false]]);
-  assert.deepEqual(local.log.notices, [[7, '<cmdGeneratedCopied>']]);
+  assert.deepEqual(local.log.told, [[7, '<cmdGeneratedCopied>']]);
 
   const failed = setup({ frame: async () => ({ ok: false }), copied: { ok: false, byApp: false } });
   assert.deepEqual(await failed.commands.handle('generate-password', WEB_TAB), { done: false });
-  assert.deepEqual(failed.log.notices, [[7, '<cmdGenerateCopyFailed>']]);
+  assert.deepEqual(failed.log.told, [[7, '<cmdGenerateCopyFailed>']]);
 });
 
-test('generate-password on a browser page: copied (no site, no page to tell)', async () => {
+test('generate-password on a browser page: copied (no site), and the popup says so', async () => {
   const { commands, log } = setup({ active: NEW_TAB });
   assert.deepEqual(await commands.handle('generate-password', NEW_TAB), { done: 'copied' });
   assert.deepEqual(log.frames, []);
   assert.deepEqual(log.generated, ['']);
-  assert.deepEqual(log.notices, []);
+  assert.deepEqual(log.told, [[8, '<cmdGeneratedCopiedByApp>']]);
 });
 
 test('lock: locks the vault and says so; an error is shown as such', async () => {
@@ -140,7 +141,15 @@ test('lock: locks the vault and says so; an error is shown as such', async () =>
 
   const offline = setup({ lock: async () => { throw Object.assign(new Error('x'), { code: 'agent_unavailable' }); } });
   assert.deepEqual(await offline.commands.handle('lock', WEB_TAB), { done: false });
-  assert.deepEqual(offline.log.notices, [[7, 'error: agent_unavailable']]);
+  assert.deepEqual(offline.log.told, [[7, 'error: agent_unavailable']]);
+
+  // On a browser page a lock is quiet (the popup, opened to say it, would ask to unlock again); a failure isn't.
+  const quiet = setup({ active: NEW_TAB });
+  assert.deepEqual(await quiet.commands.handle('lock', NEW_TAB), { done: 'locked' });
+  assert.deepEqual([quiet.log.notices, quiet.log.told, quiet.log.opened], [[], [], []]);
+  const broken = setup({ active: NEW_TAB, lock: async () => { throw Object.assign(new Error('x'), { code: 'agent_unavailable' }); } });
+  await broken.commands.handle('lock', NEW_TAB);
+  assert.deepEqual(broken.log.told, [[8, 'error: agent_unavailable']]);
 });
 
 test('fill-login / fill-otp: sent to the frame with the user\'s field, on web pages only', async () => {
