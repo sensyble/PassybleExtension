@@ -148,7 +148,7 @@ test('a generated password shows once with Copy: the desktop app copies, an olde
     assert.ok(button?.hits > 2, 'Copy takes clicks');
     await page.mouse.click(button.x, button.y);
     await waitFor(() => callsOf('generate.copy').length, { what: 'generate.copy' });
-    assert.deepEqual(callsOf('generate.copy'), [{ password: GENERATED }]);
+    assert.deepEqual(callsOf('generate.copy'), [{ password: GENERATED, url: `${base}/signup` }]);
     assert.ok(await page.evaluate(() => !!document.querySelector('pass-reveal')), 'the callout stays');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'confirm', 'the field keeps the focus');
     assert.notEqual(new URL(page.url()).pathname, '/done', 'the form is not submitted');

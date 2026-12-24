@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { STATE, answers, fail, flush, ok, openPopup, wait } from './helpers/popup.js';
+import { fakeIndexedDb, sessionArea } from './helpers/session-area.js';
 
 const login = (id, title, more = {}) => ({ id, title, username: `${id}@example.com`, has_totp: false, has_passkey: false, ...more });
 const CHANGED = { type: 'vault_changed' };
@@ -42,6 +43,7 @@ test('a login saved in the app is in the open list at once, under the person\'s 
   assert.equal(p.document.activeElement, p.$('list').querySelector('[data-id="b"] button[title="More"]'));
   assert.equal(loadingShown, false, 'no spinner');
   assert.equal(p.of('popup.state').at(-1).again, true, 'what is said to a popup once is left alone');
+  assert.deepEqual(p.of('popup.search').map((m) => m.again), [undefined, true], 'reading the results again is not a person typing');
 
   // Deleted in the app: gone here, the focus goes to the search.
   db.items = db.items.filter((i) => i.id !== 'b');
@@ -114,6 +116,51 @@ test('the login open in the editor changes in the app: it says so, what was type
   assert.deepEqual(p.of('popup.edit-save').map((m) => m.fields), [{ notes: 'typed here' }], 'not the old password');
   assert.equal(p.view(), 'list');
   assert.equal(p.$('changed-tip').hidden, true);
+});
+
+/** The form left in the popup, which closes; then the login changes in the app and the popup opens again. */
+async function leftAndChanged(typeIn) {
+  globalThis.indexedDB = fakeIndexedDb();
+  const session = sessionArea();
+  const db = { items: [login('a', 'Alpha')], versions: { a: 100 }, password: 'old-demo-1' };
+  const more = { 'popup.login-get': () => ok({ ...EDIT, password: db.password }), 'popup.edit-get': () => ok({ ...EDIT, password: db.password }),
+    'popup.login-save': () => ok({ id: 'a' }), 'popup.edit-save': () => ok({ id: 'a' }) };
+  let p = await openPopup(app(db, more), { session });
+  p.$('list').querySelector('[data-id="a"] button[title="More"]').click();
+  p.$('row-edit').click();
+  await flush();
+  typeIn(p);
+  p.closePage();
+  await wait(200);
+  await flush();
+  Object.assign(db, { versions: { a: 200 }, password: 'new-demo-2' });
+  p = await openPopup(app(db, more), { session });
+  p.$('draft-tip-continue').click();
+  await flush();
+  return { p, db, saved: () => [...p.of('popup.login-save'), ...p.of('popup.edit-save')].map((m) => m.fields) };
+}
+
+test('a form that was left open and restored after the password changed in the app: Save sends only what was typed', async () => {
+  const { p, saved } = await leftAndChanged((form) => form.type('ed-title', 'Alpha renamed'));
+  assert.deepEqual([p.$('ed-title').value, p.$('ed-password').value], ['Alpha renamed', 'new-demo-2']);
+  p.$('ed-save').click();
+  await flush();
+  assert.deepEqual(saved(), [{ title: 'Alpha renamed' }], 'not the password of the old form');
+  delete globalThis.indexedDB;
+});
+
+test('restored, then "Show new version": what was typed is gone, also from what is kept', async () => {
+  const { p, db, saved } = await leftAndChanged((form) => form.type('ed-title', 'Alpha renamed'));
+  db.versions = { a: 300 };
+  await p.tell(CHANGED);
+  p.$('changed-tip-show').click();
+  await flush();
+  assert.equal(p.$('ed-title').value, 'Alpha');
+  p.$('ed-save').click();
+  await flush();
+  assert.deepEqual(saved(), [], 'nothing to write');
+  assert.equal(p.$('draft-tip').hidden, true);
+  delete globalThis.indexedDB;
 });
 
 test('"Show new version" reads the login again; a deleted one says so; the own save is no change made elsewhere', async () => {

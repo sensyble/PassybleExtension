@@ -370,7 +370,7 @@ test('Generate: the desktop app\'s password, New password, Copy by the desktop a
   assert.equal($('qa-password').textContent, 'Generated-Pw-2');
   $('qa-copy').click();
   await flush();
-  assert.deepEqual(sent('popup.generate-copy'), [{ type: 'popup.generate-copy', password: 'Generated-Pw-2' }]);
+  assert.deepEqual(sent('popup.generate-copy'), [{ type: 'popup.generate-copy', password: 'Generated-Pw-2', tabId: 1 }]);
   assert.equal($('snack').textContent, 'Password copied by Passyble, clears in 45 s');
   assert.deepEqual(clipboard, [], 'the desktop app copied it, not the popup');
   $('qa-back').click();
@@ -389,7 +389,7 @@ test('Generate: the desktop app\'s password, New password, Copy by the desktop a
   await flush();
   assert.deepEqual(clipboard, [made]);
   assert.equal(sent('popup.generate-copy').length, 0);
-  assert.deepEqual(sent('clipboard.copied'), [{ type: 'clipboard.copied', value: made, generated: true }]);
+  assert.deepEqual(sent('clipboard.copied'), [{ type: 'clipboard.copied', value: made, generated: true, tabId: 1 }]);
   assert.equal(here.$('snack').textContent, 'Password copied, clears in 45 s');
   assert.ok(!JSON.stringify(storageWrites).includes(made), 'never in extension storage');
 });

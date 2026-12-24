@@ -10,7 +10,8 @@ import { friendlyError, isAppFrozen, isAppStuck, isHostMissing, MSG, moveResultT
 import { icon, hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
 import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountEditor } from './editor.js';
-import { mountFormKeeper } from './form-keeper.js';
+import { askDiscard, mountFormKeeper } from './form-keeper.js';
+import { momentText } from './generated-list.js';
 import { createDrafts } from '../shared/drafts.js';
 import { mountQuickActions } from './quick-actions.js';
 import { brandBadge, brandName, cardSummary, identitySummary, shortExpiry } from '../shared/cards.js';
@@ -29,7 +30,7 @@ import { mountTypeFilter } from './type-filter.js';
 import { mountFilterMenu } from './filter-menu.js';
 import { mountNoteViewer } from './note-viewer.js';
 import { mountItemViewer } from './item-viewer.js';
-import { filterLabel, kindIcon, kindLabel, subtitle as typedSubtitle } from '../shared/item-types.js';
+import { editorHeading, filterLabel, kindIcon, kindLabel, subtitle as typedSubtitle } from '../shared/item-types.js';
 import { isQuarantined, mountQuarantineReview, quarantineMarker } from './quarantine.js';
 import { mountOldCopy } from './old-copy.js';
 import { mountVaultSwitch } from './vault-switch.js';
@@ -315,7 +316,7 @@ async function copy(text, kind, { secret = true, generated = false } = {}) {
   }
   let clears = false;
   if (secret && text) {
-    try { clears = !!(await send('clipboard.copied', { value: text, ...(generated ? { generated } : {}) }))?.scheduled; } catch { /* still copied */ }
+    try { clears = !!(await send('clipboard.copied', { value: text, ...(generated ? { generated, tabId: tab?.id } : {}) }))?.scheduled; } catch { /* still copied */ }
   }
   const what = COPIED[kind];
   snack(clears && what.clears ? what.clears() : what.done());
@@ -887,7 +888,7 @@ async function runSearch(query) {
 }
 
 /** The tab: results whose site this page looks like without being it come back marked (`lookalike`). */
-const searchVault = (query) => send('popup.search', { query, ...(vaultOnly || tab?.id === undefined ? {} : { tabId: tab.id }) });
+const searchVault = (query, again = false) => send('popup.search', { query, ...(again ? { again } : {}), ...(vaultOnly || tab?.id === undefined ? {} : { tabId: tab.id }) });
 const foundOf = (res) => (Array.isArray(res?.items) ? res.items.filter(Boolean) : []);
 
 function renderResults() {
@@ -1456,6 +1457,7 @@ async function load() {
   $('search').closest('.search-row').hidden = false;
   $('add-login').hidden = true;
   $('draft-tip').hidden = true;
+  $('draft-list').hidden = true;
   $('results').hidden = true;
   $('result-list').replaceChildren();
   searchFound = null;
@@ -1540,7 +1542,7 @@ async function refreshLists() {
     typedData ? send('popup.items') : null,
     notesData ? send('popup.notes') : null,
     formsData ? send('popup.forms', { tabId: tab.id }) : null,
-    searchFound && query.length >= 2 ? searchVault(query) : null,
+    searchFound && query.length >= 2 ? searchVault(query, true) : null,
   ]);
   if (run !== loads || !fresh || typeof fresh !== 'object') return;
   if (viewOf(fresh) !== viewOf(state) || !Array.isArray(fresh.items)) {
@@ -1744,6 +1746,9 @@ $('ro-back').addEventListener('click', backToUpdate);
 $('ro-search').addEventListener('input', scheduleRoSearch);
 
 const keeper = mountFormKeeper({
+  // A private window leaves nothing on disk, not even sealed.
+  kept: () => state?.browser === true && tab?.incognito !== true,
+  send,
   drafts: createDrafts({ ext }),
   tabId: () => tab?.id,
   origin: () => { try { return new URL(state?.url || tab?.url || '').origin; } catch { return ''; } },
@@ -1766,19 +1771,112 @@ const DRAFT_FORMS = {
  * Editing an existing one may ask the user first (the app's check), so its line waits for a click.
  */
 async function offerDraft() {
+  $('draft-list').hidden = true;
+  $('draft-tip-discard').hidden = true;
+  if (keeper.inVault) { await offerKept(); return; }
   const found = await keeper.peek();
   const on = !!found && currentView === 'list' && !state?.read_only && !!DRAFT_FORMS[found.kind]?.can();
   $('draft-tip').hidden = !on;
   if (on && found.fresh && !state.locked) await continueDraft();
 }
 
+/** The kept form `popup.draft-list` answers with goes on in the view of its kind. */
+const canContinue = (d) => (d.kind === 'login' ? DRAFT_FORMS.login : !d.item_id && d.kind === 'note' ? DRAFT_FORMS.note : DRAFT_FORMS.typed).can();
+
+let keptForms = [];
+
+/** The forms the vault in this browser keeps (7 days): this tab's new item opens again by itself, the others have a line. */
+async function offerKept() {
+  const found = await keeper.list();
+  keptForms = (found?.drafts || []).filter(canContinue);
+  const on = currentView === 'list' && !state?.read_only && (keptForms.length > 0 || (found?.locked === true && !!found.here));
+  $('draft-tip').hidden = !on;
+  if (!on) return;
+  const here = keptForms.find((d) => d.id === found.here && !d.item_id);
+  if (here) { await continueKept(here); return; }
+  renderKept();
+}
+
+const keptTitle = (d) => d.title || (d.kind === 'login' ? t('popupUntitledLogin') : kindLabel(d.kind));
+
+function discardButton(d, id) {
+  const label = t('draftDiscard', keptTitle(d));
+  return el('button', { class: 'icon-btn', type: 'button', id, title: label, 'aria-label': label,
+    onclick: (e) => discardKept(d, e.currentTarget.closest('li, .app-tip')) }, icon('trash', { size: 16 }));
+}
+
+function renderKept() {
+  const several = keptForms.length > 1;
+  const one = several ? null : keptForms[0];
+  $('draft-tip-text').textContent = one ? `${t('draftWaiting')}: ${keptTitle(one)}` : t('draftWaiting');
+  $('draft-tip-continue').firstElementChild.textContent = t(several ? 'draftShow' : 'draftContinue');
+  if (several) $('draft-tip-continue').setAttribute('aria-expanded', String(!$('draft-list').hidden));
+  else $('draft-tip-continue').removeAttribute('aria-expanded');
+  $('draft-tip-discard').hidden = !one;
+  if (one) $('draft-tip-discard').replaceWith(discardButton(one, 'draft-tip-discard'));
+  $('draft-list').replaceChildren(...(several ? keptForms : []).map((d) => el('li', { class: 'app-tip', 'data-id': d.id },
+    el('span', { class: 'app-tip-text' }, el('span', { class: 'draft-title' }, keptTitle(d)),
+      el('span', { class: 'muted small' }, [!d.item_id ? t('draftNew') : d.kind === 'login' ? t('editorLoginFallback') : kindLabel(d.kind), momentText(d.changed_at)].join(' \u00b7 '))),
+    discardButton(d), el('button', { class: 'btn ghost', type: 'button', onclick: () => continueKept(d) }, t('draftContinue')))));
+}
+
+async function discardKept(d, line) {
+  if (!(await askDiscard(line, { no: t('commonCancel') }))) return;
+  await send('popup.draft-discard', { id: d.id }).catch(report);
+  const open = !$('draft-list').hidden;
+  await offerKept();
+  if (open && keptForms.length > 1) { $('draft-list').hidden = false; renderKept(); }
+}
+
+/** Opens `d` with its item as it is today. True when its form is on screen. */
+async function continueKept(d) {
+  let got;
+  try {
+    if (d.item_id) watchItem(d.item_id);
+    got = await unlocking((inline) => send('popup.draft-open', { id: d.id, ...inlineFlag(inline) }));
+    const { draft, item } = got;
+    let on;
+    if (draft.kind === 'login') { on = await editor.continueDraft(got); if (on) show('edit'); }
+    else if (draft.kind === 'note' && !item) on = await quick.resume({ values: draft.mine }, draft.id);
+    else on = await itemViewer.continueDraft(got);
+    if (on) { $('draft-tip').hidden = true; $('draft-list').hidden = true; if (!$('discard-ok')) snack(t('draftBack')); }
+    return !!on;
+  } catch (err) {
+    if (err?.code !== 'cancelled') report(err);
+    if (err?.code === 'not_found') await offerKept();
+    return false;
+  }
+}
+
+/**
+ * Before item `id` opens in its editor: the first change there takes the place of its unsaved ones, so these are offered.
+ * True when nothing is to be opened any more (they were continued, or the user went back).
+ */
+async function offerDraftOf(id) {
+  if (!keeper.inVault) return false;
+  try { await ensureUnlocked(); } catch (err) { report(err); return true; }
+  const d = (await keeper.list())?.drafts.find((x) => x.item_id === id);
+  if (!d) return false;
+  const answer = await quick.offer(d, d.kind === 'login' ? t('editorEditLogin') : editorHeading(d.kind, true));
+  if (answer === 'discard') { await send('popup.draft-discard', { id: d.id }).catch(report); return false; }
+  if (answer === 'continue' && !(await continueKept(d)) && currentView === 'qa') quick.back();
+  return true;
+}
+
 async function continueDraft() {
+  if (keeper.inVault && keptForms.length > 1) {
+    $('draft-list').hidden = !$('draft-list').hidden;
+    renderKept();
+    return;
+  }
+  if (keeper.inVault && keptForms.length) { await continueKept(keptForms[0]); return; }
   try {
     await ensureUnlocked();
   } catch (err) {
     report(err);
     return;
   }
+  if (keeper.inVault) { await offerKept(); return; }
   const draft = await keeper.take();
   $('draft-tip').hidden = true;
   if (draft && await DRAFT_FORMS[draft.kind]?.resume(draft)) snack(t('draftBack'));
@@ -1813,7 +1911,8 @@ const editor = mountEditor($('editor'), {
 
 async function openEditor(item) {
   if (state?.can_edit === false && !item?.any) { snack(MSG.editNeedsUpdate); return; }
-  if (!(await editor.open(item))) return;
+  if (state?.browser && item?.id && await offerDraftOf(item.id)) return;
+  if (!(await editor.open(item))) { if (currentView === 'qa') quick.back(); return; }
   show('edit');
   editor.focus();
 }
@@ -1859,7 +1958,11 @@ const quick = mountQuickActions({
   snack,
   copy,
   canEdit: (item) => itemRights(item, vaults).edit,
-  onSaveLogin: async (password) => { if (await editor.openWith({ password })) show('edit'); },
+  onSaveLogin: async (password, site = '') => {
+    // Generated for another website than this tab's: the new login is for that one.
+    const elsewhere = site && site !== hostOf(state?.url || tab?.url || '');
+    if (await editor.openWith({ password, ...(elsewhere ? { title: site.replace(/^www\./, ''), urls: [{ url: `https://${site}`, rule: 'subdomains' }] } : {}) })) show('edit');
+  },
 });
 
 const noteViewer = mountNoteViewer({
@@ -1898,6 +2001,7 @@ const itemViewer = mountItemViewer({
   canEdit: () => !!(state?.browser && state?.can_typed_edit),
   canFiles: () => !!(state?.can_attachments && !state?.browser),
   inBrowser: () => !!state?.browser,
+  offerDraft: offerDraftOf,
   onChanged: () => {
     formsData = null;
     formsLoading = null;

@@ -19,6 +19,7 @@ import { generateNow } from './shared/generate-now.js';
 import { createCommands } from './background/commands.js';
 import { MENU_SAVE_SELECTION, createNoteClip } from './background/note-clip.js';
 import { createOwnItems } from './background/local/own-items.js';
+import { createKept } from './background/local/kept.js';
 import { createHttpAuth } from './background/http-auth.js';
 import { generatePassword, isPlainPassword, DEFAULT_LENGTH, PIN_DEFAULT_LENGTH, PIN_MIN_LENGTH, PIN_MAX_LENGTH, wordsOf } from './shared/generator.js';
 import { mayAutoSave, createGeneratedPasswords, passwordHash } from './background/generated.js';
@@ -1176,6 +1177,7 @@ ext.tabs.onRemoved.addListener((tabId) => {
   held.tabClosed(tabId);
   forgetPrivateNames(tabId);
   drafts.drop(tabId).catch(() => {});
+  kept.tabClosed(tabId).catch(() => {});
 });
 
 // Generated passwords that couldn't be saved yet (background/held-passwords.js), and hashes of those copied to paste.
@@ -1214,7 +1216,8 @@ let timesCleared = 0;
 
 /**
  * Another account, vault or mode: nothing typed, generated or half filled in before may land there. Unsaved forms of the
- * popup go too (shared/drafts.js). `switched`: only another vault of the same user, so a generated password whose vault
+ * popup go too (shared/drafts.js); those of the vault in this browser stay sealed in it.
+ * `switched`: only another vault of the same user, so a generated password whose vault
  * is known waits for it.
  */
 async function forgetUnsaved({ switched = false } = {}) {
@@ -1228,6 +1231,7 @@ async function forgetUnsaved({ switched = false } = {}) {
     if (s.crossOffer) forgetCrossSecrets(s.crossOffer);
     s.crossOffer = null;
   }
+  await kept.forgetTabs().catch(() => {});
   await drafts.dropAll().catch(() => {});
 }
 
@@ -1475,6 +1479,46 @@ async function rememberFilled(sender, itemId, result, cross) {
 }
 
 /** A PIN from the agent; the browser's own wasm makes it when the desktop app is not running. */
+// A passphrase of 20 long words.
+const MAX_GENERATED = 256;
+
+/** `generate` parameters only the feature `generate.shapes` knows (agentParams in generate-plan.js), or null for a plain request. */
+function generateShape(msg) {
+  const whole = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+  const symbols = msg.symbols === false ? { symbols: false } : {};
+  if (msg.mode === 'passphrase') {
+    const out = { mode: 'passphrase', ...symbols };
+    if (whole(msg.words, 1, 64)) out.words = msg.words;
+    for (const key of ['min_chars', 'max_chars']) if (whole(msg[key], 1, 4096)) out[key] = msg[key];
+    return out;
+  }
+  const out = { ...symbols };
+  for (const key of ['uppercase', 'lowercase', 'digits']) if (msg[key] === false) out[key] = false;
+  if (typeof msg.symbol_set === 'string' && /^[!-/:-@[-`{-~]{1,40}$/.test(msg.symbol_set)) out.symbol_set = msg.symbol_set;
+  if (Object.keys(out).length === Object.keys(symbols).length) return null;
+  if (whole(msg.length, 8, 128)) out.length = msg.length;
+  return out;
+}
+
+/** The site for "Recently generated", from the browser's own tab, never the page's word. Not of a private window. */
+function siteOfUse(tab) {
+  return tab && !tab.incognito && isWebUrl(tab.url) ? { url: tab.url } : {};
+}
+
+/**
+ * A generated password was used (filled, or copied by the browser), so it shows in "Recently generated" of the app or of the
+ * vault here; `generate.copy` records its own. Best effort: only what the agent made a moment ago counts, and an older app has no such list.
+ */
+async function noteGenerated(password, tab) {
+  if (typeof password !== 'string' || !password || password.length > MAX_GENERATED) return;
+  await agent('generate.used', { password, ...siteOfUse(tab) }, { automatic: true }).catch(() => {});
+}
+
+/** The tab a popup message names, or null. */
+async function namedTab(tabId) {
+  try { return Number.isInteger(tabId) ? await ext.tabs.get(tabId) : null; } catch { return null; }
+}
+
 async function generatePin(msg) {
   const length = Number.isInteger(msg.length) && msg.length >= PIN_MIN_LENGTH && msg.length <= PIN_MAX_LENGTH ? msg.length : PIN_DEFAULT_LENGTH;
   const avoidWeak = msg.avoid_weak !== false;
@@ -1618,6 +1662,11 @@ const contentHandlers = {
    */
   async generate(msg) {
     if (msg.mode === 'pin') return generatePin(msg);
+    const shape = generateShape(msg);
+    if (shape) {
+      if (!(await agentFeatures({ automatic: !!msg.automatic })).includes('generate.shapes')) throw new PassError(ErrorCode.NOT_SUPPORTED, 'Made in the browser');
+      return agent('generate', shape, { automatic: !!msg.automatic });
+    }
     const params = {};
     if (Number.isInteger(msg.length) && msg.length >= 8 && msg.length <= 128) params.length = msg.length;
     if (msg.symbols === false) params.symbols = false;
@@ -1634,11 +1683,11 @@ const contentHandlers = {
   },
 
   /** The desktop app copies a password it just generated, out of clipboard history; on error the callout copies it. */
-  async 'generate.copy'(msg) {
-    if (typeof msg.password !== 'string' || !msg.password || msg.password.length > 128) {
+  async 'generate.copy'(msg, sender) {
+    if (typeof msg.password !== 'string' || !msg.password || msg.password.length > MAX_GENERATED) {
       throw new PassError(ErrorCode.INVALID_PARAMS, 'password must be a generated password');
     }
-    return callNew(() => agent('generate.copy', { password: msg.password }));
+    return callNew(() => agent('generate.copy', { password: msg.password, ...siteOfUse(sender?.tab) }));
   },
 
   /** A frame has a sign-in form in view (`cmd.login-frame`). Only its sender info says which site it is. */
@@ -1927,6 +1976,7 @@ const contentHandlers = {
     // A PIN is no login's password: only the options are kept.
     if (msg.mode !== 'pin') {
       await rememberGenerated(tabState(sender.tab.id), url, password);
+      noteGenerated(password, sender.tab).catch(() => {});
       if (typeof msg.symbols === 'boolean') await rememberSymbols(url, msg.symbols).catch(() => {});
     }
     if (msg.options && typeof msg.options === 'object' && !Array.isArray(msg.options)) await rememberOptions(msg.options).catch(() => {});
@@ -2175,7 +2225,8 @@ const contentHandlers = {
     return {};
   },
 
-  async 'clipboard.copied'(msg) {
+  async 'clipboard.copied'(msg, sender) {
+    if (msg.generated === true) noteGenerated(msg.value, sender.tab).catch(() => {});
     return clipboardCopied(msg);
   },
 
@@ -3446,7 +3497,8 @@ const pageHandlers = {
   async 'popup.search'(msg) {
     const query = typeof msg.query === 'string' ? msg.query.trim() : '';
     if (query.length < 2 || query.length > 128) throw badParams('Search for 2 to 128 characters');
-    const params = { query, limit: SEARCH_LIMIT };
+    // `again`: an open popup's own refresh, which must not keep the vault unlocked.
+    const params = { query, limit: SEARCH_LIMIT, ...(msg.again === true ? { background: true } : {}) };
     const url = msg.tabId !== undefined ? await tabUrl(msg.tabId).catch(() => '') : '';
     if (isWebUrl(url)) params.url = url;
     return callNew(() => agent('logins.search', params));
@@ -3636,7 +3688,10 @@ const pageHandlers = {
   },
 
   async 'clipboard.copied'(msg) {
-    if (msg.generated === true) await copied.remember(COPIED, msg.value);
+    if (msg.generated === true) {
+      await copied.remember(COPIED, msg.value);
+      noteGenerated(msg.value, await namedTab(msg.tabId)).catch(() => {});
+    }
     return clipboardCopied(msg);
   },
 
@@ -3753,7 +3808,13 @@ const pageHandlers = {
 
   async 'popup.generate-copy'(msg) {
     await copied.remember(COPIED, msg.password);
-    return contentHandlers['generate.copy'](msg);
+    return contentHandlers['generate.copy'](msg, { tab: await namedTab(msg.tabId) });
+  },
+
+  /** The popup's generator hands its password to a new login. */
+  async 'popup.generate-used'(msg) {
+    await noteGenerated(msg.password, await namedTab(msg.tabId));
+    return {};
   },
 
   async 'popup.password-check'(msg) {
@@ -3985,6 +4046,7 @@ const account = createAccount({
   // The Passyble app signed this browser out: the shared vaults of that account close.
   onSignedOut: async () => {
     await forgetUnsaved();
+    await local.forgetBadDrafts().catch(() => {});
     return teamsInstance?.signedOut();
   },
 });
@@ -4038,6 +4100,7 @@ function browserTeams() {
       set: (v) => ext.storage.local.set({ [TEAMS_SEEN_KEY]: v }),
     },
     deviceName: () => deviceName(),
+    dropDrafts: async (ids) => { await requireBrowserMode(); await local.keptCall(`draftsDropVaults`, [JSON.stringify(ids)]); },
     homeName: () => t('bannerMyVault'),
     settings: async () => vaultConfig(),
     cloudState: ext.storage?.session ? {
@@ -4197,6 +4260,7 @@ Object.assign(pageHandlers, {
     const out = await account.signOut({ alsoApp: msg?.also_app === true });
     await teamsInstance?.signedOut({ dropKept: true }).catch(() => {});
     await forgetUnsaved();
+    await local.forgetBadDrafts().catch(() => {});
     return out;
   },
   async 'account.use-app-account'() {
@@ -4408,10 +4472,11 @@ Object.assign(pageHandlers, {
     if (!ask || typeof msg.token !== 'string' || msg.token !== ask.token) throw new PassError(ErrorCode.NOT_FOUND, 'Nothing to answer');
     if (msg.cancel === true) { ask.reject(cancelledError()); return { done: true }; }
     if (ask.kind === 'verify') {
-      const { grant } = await linkedBrowserVault()
-        ? await accountKeys.verify(accountPasswordParams(msg))
-        : await local.verifyPassword(masterPassword(msg.password));
-      ask.resolve({ grant });
+      const linked = await linkedBrowserVault();
+      const verify = () => (linked ? accountKeys.verify(accountPasswordParams(msg)) : local.verifyPassword(masterPassword(msg.password)));
+      const grants = [];
+      while (grants.length < (ask.info.grants || 1)) grants.push((await verify()).grant);
+      ask.resolve({ grant: grants[0], grants });
       return { done: true };
     }
     if ((ask.kind === 'card' || ask.kind === 'cross' || ask.kind === 'lookalike') && msg.yes === true) { ask.resolve({ yes: true }); return { done: true }; }
@@ -4456,15 +4521,18 @@ async function requireBrowserMode() {
   if (!(await inBrowserMode())) throw new PassError(ErrorCode.NOT_SUPPORTED, 'Edit this item in the Passyble app');
 }
 
-/** The browser vault asks "Confirm it's you" in the popup when each use is confirmed, then the call goes again with the grant. */
-async function withGrant(fn) {
+/**
+ * The browser vault asks "Confirm it's you" in the popup when each use is confirmed, then the call goes again with the grant.
+ * `grants`: how many secrets the one call reads, each used up with a grant of its own.
+ */
+async function withGrant(fn, { grants = 1 } = {}) {
   try {
     return await fn(null);
   } catch (err) {
     const e = PassError.from(err);
     if (e.code !== ErrorCode.VERIFICATION_REQUIRED) throw e;
-    const { grant } = await askUser('verify', {});
-    return fn(grant);
+    const res = await askUser('verify', { grants });
+    return fn(...res.grants);
   }
 }
 const FIELD_LIMITS = Object.freeze({ title: 256, username: 512, password: 4096, notes: 20_000 });
@@ -4601,12 +4669,30 @@ const cardSave = createCardSave({
 Object.assign(contentHandlers, cardSave.contentHandlers);
 Object.assign(pageHandlers, cardSave.pageHandlers);
 
+async function openSharedVaults() {
+  const teams = browserTeams();
+  return (await teams.ensureOpen().catch(() => false)) ? teams : null;
+}
+
 const ownItems = createOwnItems({
   local, browserOnly: requireBrowserMode, itemId, editFields, totpParam, changed: () => vaultChanged(),
-  teams: async () => { const teams = browserTeams(); return (await teams.ensureOpen().catch(() => false)) ? teams : null; },
+  teams: openSharedVaults,
   run: (fn, msg) => withUnlock(() => withGrant(fn), promptFor(msg)),
 });
 Object.assign(pageHandlers, ownItems.pageHandlers);
+
+const kept = createKept({
+  session: ext.storage?.session, local, browserOnly: requireBrowserMode, teams: openSharedVaults,
+  run: (fn, msg, grants) => withUnlock(() => withGrant(fn, { grants }), promptFor(msg)),
+  itemOf: (kind, id, grant) => (kind === 'login' ? ownItems.login(id, grant) : local.typedItem(id, grant)),
+  merge: async (draft, current) => {
+    const { glue } = await loadWasm((p) => ext.runtime.getURL(p));
+    const out = JSON.parse(glue.draftMerge(JSON.stringify(draft), JSON.stringify(current)));
+    if (out.error) throw new PassError(out.error.code, out.error.message);
+    return out.result;
+  },
+});
+Object.assign(pageHandlers, kept.pageHandlers);
 
 const noteClip = createNoteClip({ ext, agent, editCall, noteFields, itemId });
 Object.assign(pageHandlers, noteClip.pageHandlers);
@@ -4623,6 +4709,7 @@ const REFUSED_WHILE_READ_ONLY = new Set([
   'popup.edit-restore', 'popup.totp-check', 'popup.totp-scan', 'popup.totp-attach', 'popup.note-create', 'popup.generate-email', 'popup.server-pair',
   'popup.identity-copy', 'popup.typed-get', 'popup.typed-save', 'popup.typed-delete',
   'popup.login-get', 'popup.login-code', 'popup.login-save', 'popup.login-delete', 'popup.login-totp-check', 'popup.trash-restore', 'popup.trash-delete',
+  'popup.draft-put', 'popup.draft-open', 'popup.generated-delete', 'popup.generated-clear',
   'clip.append', 'clip.create', 'save.edit-get', 'save.edit-set', 'card.edit-get', 'card.edit-set', 'vault.create', 'vault.open-file',
 ]);
 
@@ -4736,10 +4823,10 @@ const commands = createCommands({
     const symbols = !(url && await prefersNoSymbols(url).catch(() => false));
     return generateNow({ options: await generatorOptions(), symbols, ask: (params) => contentHandlers.generate(params), words: passphraseWords });
   },
-  copy: async (password, byAgent) => {
+  copy: async (password, byAgent, tab) => {
     if (byAgent) {
       try {
-        await contentHandlers['generate.copy']({ password });
+        await contentHandlers['generate.copy']({ password }, { tab });
         await copied.remember(COPIED, password);
         return { ok: true, byApp: true };
       } catch { /* an older desktop app: the browser's clipboard */ }
@@ -4747,6 +4834,7 @@ const commands = createCommands({
     const ok = await writeClipboard(ext, password).catch(() => false);
     if (ok) await clipboardClearer.schedule(password).catch(() => {});
     if (ok) await copied.remember(COPIED, password);
+    if (ok && byAgent) noteGenerated(password, tab).catch(() => {});
     return { ok, byApp: false };
   },
   sync: () => vaultSync.syncNow(),

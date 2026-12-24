@@ -220,6 +220,7 @@ test('a change saved in the app is in the open popup at once; an open login says
   } finally {
     delete agent.call;
     await page.close();
+    await sleep(500); // the badge asks once more for the page just closed: not a request of the next test
   }
 });
 

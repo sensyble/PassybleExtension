@@ -411,8 +411,26 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 .sync-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .app-tip { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 8px; padding: 4px 4px 4px 12px;
   border-radius: var(--r-lg); background: var(--surface); font-size: var(--fs-sm); }
-.app-tip-text { flex: 1; }
+.app-tip-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .app-tip .btn { min-height: 32px; padding: 0 12px; }
+.draft-list { margin: 0 0 8px; padding: 0; list-style: none; }
+.draft-list[hidden] { display: none; }
+.draft-list .app-tip { margin-bottom: 4px; }
+.draft-title { display: block; font-weight: 600; }
+.app-tip + .ed-confirm, .draft-list .ed-confirm, .gen-recent + .ed-confirm { margin-bottom: 8px; padding: 4px 12px 12px; border-radius: var(--r-lg); background: var(--surface); }
+.app-tip + .ed-confirm .ed-actions, .draft-list .ed-confirm .ed-actions, .gen-recent + .ed-confirm .ed-actions { position: static; margin: 8px 0 0; padding: 0; background: none; }
+.gen-recent { margin-top: 8px; }
+.gen-recent[hidden] { display: none; }
+.gen-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gen-head .section-title { margin: 0; }
+.gen-head .btn { margin-right: -12px; }
+.gen-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.gen-row { padding: 4px 4px 8px 12px; border-radius: var(--r); background: var(--surface-2); }
+.gen-line { display: flex; align-items: center; }
+.gen-secret { flex: 1; min-width: 0; overflow-wrap: anywhere; user-select: all; }
+.gen-secret.masked { user-select: none; }
+.gen-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; overflow-wrap: anywhere; }
+.gen-save { height: 24px; border: 0; cursor: pointer; font: inherit; font-size: var(--fs-xs); font-weight: 600; }
 .app-tip:not(:has(.btn:not([hidden]))) { padding: 8px 12px; }
 .move-form { display: flex; flex-direction: column; gap: var(--sp-2); margin-bottom: 8px; padding: 12px;
   border-radius: var(--r-lg); background: var(--surface); font-size: var(--fs-sm); }

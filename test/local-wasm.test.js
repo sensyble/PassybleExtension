@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { LocalBackend } from '../src/background/local/local-backend.js';
 import { memoryVaultStore } from '../src/background/local/vault-store.js';
 import { keySession, SESSION_KEY } from '../src/background/local/session.js';
+import { createKept } from '../src/background/local/kept.js';
 import { autoLockSecs } from '../src/shared/vault-mode.js';
 
 const dir = new URL('../src/wasm/', import.meta.url);
@@ -23,7 +24,7 @@ before(async () => {
   await glue.default({ module_or_path: readFileSync(new URL('pass_wasm_bg.wasm', dir)) });
   const { loadKdf } = await import(new URL('kdf.js', dir));
   glue.setKdf(await loadKdf(readFileSync(new URL('pass_wasm_kdf.wasm', dir))));
-  wasm = { BrowserAgent: glue.BrowserAgent };
+  wasm = { BrowserAgent: glue.BrowserAgent, draftMerge: glue.draftMerge };
 });
 
 function sessionArea() {
@@ -102,6 +103,46 @@ test('a restarted service worker opens the vault from IndexedDB with the key in 
   const ms = performance.now() - start;
   console.log(`restart with the kept key: ${ms.toFixed(1)} ms`);
   assert.deepEqual(again.events, []);
+});
+
+test('unsaved forms and generated passwords: sealed with the vault, back after a restart, merged into the changed item', { skip }, async () => {
+  const world = make();
+  const keep = (local) => createKept({ session: world.area, local, teams: async () => null, browserOnly: async () => {}, run: (fn) => fn(null),
+    itemOf: (kind, id) => local.loginItem(id),
+    merge: async (draft, current) => { const out = JSON.parse(wasm.draftMerge(JSON.stringify(draft), JSON.stringify(current))); assert.ok(out.result, JSON.stringify(out)); return out.result; } });
+  await world.backend.create(MASTER);
+  const { id } = await world.backend.request('logins.save', { url: URL_, username: 'octo', password: 'hunter2-Long-enough' });
+  let call = keep(world.backend).pageHandlers;
+  const base = { title: 'GitHub', username: 'octo', password: 'hunter2-Long-enough', notes: '', urls: ['https://github.com'], totp: { kind: 'none' } };
+  await call['popup.draft-put']({ form: 'a', tabId: 1, origin: URL_, draft: { id: '', vault: '', item_id: id, kind: 'login', title: 'GitHub', base,
+    mine: { ...base, password: 'Draft-Secret-77', notes: 'mine' } } });
+  await call['popup.draft-put']({ form: 'b', tabId: 1, origin: URL_, draft: { id: '', vault: '', item_id: '', kind: 'note', title: 'Shed', base: {}, mine: { title: 'Shed', notes: 'line' } } });
+  await assert.rejects(world.backend.request('generate.used', { password: 'Not-From-Here-1' }), (e) => e.code === 'not_found');
+  const { password: lost } = await world.backend.request('generate', { length: 20 });
+  await world.backend.request('generate.used', { password: lost, url: 'https://shop.example/join' });
+  const { password: saved } = await world.backend.request('generate', { length: 24 });
+  await world.backend.request('generate.used', { password: saved, url: URL_ });
+  const { id: other } = await world.backend.request('logins.save', { url: URL_, username: 'second', password: saved });
+  const { drafts: file } = await world.store.load();
+  for (const secret of ['Draft-Secret-77', lost, 'Shed', 'shop.example']) assert.ok(!Buffer.from(file).toString('latin1').includes(secret), secret);
+
+  const again = make({ store: world.store, area: world.area });
+  call = keep(again.backend).pageHandlers;
+  const { drafts } = await call['popup.draft-list']({ tabId: 1, origin: URL_ });
+  assert.deepEqual(drafts.map((d) => [d.kind, d.item_id, d.title]).sort(), [['login', id, drafts.find((d) => d.item_id).title], ['note', '', 'Shed']].sort());
+  const { draft, item } = await call['popup.draft-open']({ id: drafts.find((d) => d.item_id).id });
+  assert.deepEqual([draft.mine, item.password], [{ password: 'Draft-Secret-77', notes: 'mine' }, 'hunter2-Long-enough'], 'only what was changed');
+  assert.deepEqual(await call['popup.draft-merge']({ draft, current: { ...base, title: 'Renamed' } }).then((r) => [r.item.title, r.item.password, r.item.notes, r.conflicts]),
+    ['Renamed', 'Draft-Secret-77', 'mine', []]);
+  const both = await call['popup.draft-merge']({ draft, current: { ...base, password: 'Changed-Elsewhere-1' } });
+  assert.deepEqual([both.item.password, both.item.notes, both.conflicts], ['Changed-Elsewhere-1', 'mine', ['password']]);
+
+  const { generated } = await call['popup.generated-list']();
+  assert.deepEqual(generated.map((g) => [g.site, g.length, g.saved_in?.item_id ?? null]), [['github.com', 24, other], ['shop.example', 20, null]]);
+  assert.equal((await call['popup.generated-password']({ id: generated[1].id })).password, lost);
+  await call['popup.generated-clear']({});
+  for (const d of drafts) await call['popup.draft-discard']({ id: d.id });
+  assert.equal((await world.store.load()).drafts, null);
 });
 
 test('the browser-only answers: unlock, desktop windows, confirmations, grants, copies', { skip }, async () => {

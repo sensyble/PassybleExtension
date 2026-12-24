@@ -8,6 +8,7 @@ import { friendlyError, MSG } from '../shared/messages.js';
 import { mountPasswordOptions } from './password-options.js';
 import { decodeQrImage } from '../shared/qr-decode.js';
 import { askDiscard } from './form-keeper.js';
+import { generatedList, momentText } from './generated-list.js';
 import { matchLogins, newLoginFields, pickAuthenticator } from '../shared/otpauth.js';
 
 /** The radio value of "New login for <site>" (login ids are UUIDs: never this). */
@@ -46,6 +47,8 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
   let busy = false;
   let scanState = null;
   let generated = null;
+  let recent = null; // "Recently generated" under the generator
+  let answer = null; // the question of `offer`
 
   const button = (id, name, label, title, onclick) => el('button', { class: 'btn tonal qa-btn', type: 'button', id, title, onclick },
     icon(name, { size: 16 }), el('span', {}, label));
@@ -64,6 +67,8 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
   }
 
   function clear() {
+    answer?.(null);
+    answer = null;
     if (open === 'note') keeper.pause();
     for (const input of body.querySelectorAll('input, textarea, output')) {
       if ('value' in input) input.value = '';
@@ -225,7 +230,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
   }
 
   /** `values`: the note as it was left (form-keeper.js). */
-  async function note(values = null) {
+  async function note(values = null, draftId = '') {
     if (busy || !(await unlockedFor('note'))) return false;
     const site = hostOf(state()?.url || tab()?.url || '');
     const title = el('input', { id: 'qa-note-title', type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: 256,
@@ -244,12 +249,12 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
       el('div', { class: 'ed-field' }, el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('qaNoteText')), text, notesCounter(text)),
       el('p', { class: 'ed-note' }, t('qaNoteHint')),
     ], foot);
-    keeper.start({ kind: 'note', root: body, read: () => ({ title: title.value, text: text.value }) });
+    keeper.start({ kind: 'note', root: body, read: () => ({ title: title.value, notes: text.value }) });
     if (values) {
       title.value = values.title || '';
-      text.value = values.text || '';
+      text.value = values.notes || '';
       text.dispatchEvent(new Event('input', { bubbles: true }));
-      keeper.restored();
+      keeper.restored(draftId);
     }
     update();
     (values ? text : title).focus();
@@ -282,16 +287,41 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     const copyBtn = el('button', { class: 'btn primary', type: 'submit', id: 'qa-copy' }, t('qaCopy'));
     const st = state() || {};
     const saveBtn = (st.supported === false ? st.can_add : st.can_edit)
-      ? el('button', { class: 'btn', type: 'button', id: 'qa-save-login', onclick: () => { if (!busy && generated) onSaveLogin(generated.password); } }, t('qaSaveAsLogin'))
+      ? el('button', { class: 'btn', type: 'button', id: 'qa-save-login', onclick: () => { if (!busy && generated) saveGenerated(generated); } }, t('qaSaveAsLogin'))
       : el('button', { class: 'btn', type: 'button', onclick: () => leave() }, t('commonCancel'));
     await options.ready();
+    recent = st.browser ? generatedList({ el, request, call, copy: (text) => copy(text, 'password', { generated: true }), failed,
+      onSave: saveBtn.id ? onSaveLogin : null }) : null;
     mount('generate', t('qaGenerateHeading'), [
       el('div', { class: 'qa-generated' }, out, again),
       options.panel,
       el('p', { class: 'ed-note' }, t('qaGenerateHint')),
+      recent?.el,
     ], { primary: copyBtn, bar: el('div', { class: 'ed-actions qa-actions' }, saveBtn, copyBtn), onPrimary: (btn) => copyPassword(btn) });
+    recent?.load();
     await options.make();
     copyBtn.focus();
+  }
+
+  const failed = (err) => { if (err?.code !== 'cancelled') snack(friendlyError(err)); };
+
+  /** An item with unsaved changes (`popup.draft-list`), before its editor opens: 'continue', 'discard', or null for back. */
+  function offer(draft, heading) {
+    return new Promise((resolve) => {
+      const done = (value) => { const tell = answer; answer = null; tell?.(value); };
+      const go = el('button', { class: 'btn primary', type: 'submit', id: 'qa-draft-continue' }, t('draftContinue'));
+      const no = el('button', { class: 'btn danger', type: 'button', id: 'qa-draft-discard', onclick: () => done('discard') }, t('discardOk'));
+      clear();
+      mount('draft', heading, [el('div', {}, el('p', { class: 'ed-confirm-title' }, t('draftWaiting')), el('p', { class: 'muted' }, t('draftOffer', momentText(draft.changed_at))))],
+        { primary: go, bar: el('div', { class: 'ed-actions qa-actions' }, no, go), onPrimary: () => done('continue') });
+      answer = resolve;
+      go.focus();
+    });
+  }
+
+  function saveGenerated({ password, byAgent }) {
+    if (byAgent) request('popup.generate-used', { password, tabId: tab()?.id }).catch(() => {});
+    return onSaveLogin(password);
   }
 
   async function copyPassword(btn) {
@@ -301,13 +331,14 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     try {
       if (got.byAgent) {
         try {
-          await request('popup.generate-copy', { password: got.password });
+          await request('popup.generate-copy', { password: got.password, tabId: tab()?.id });
           snack(t('popupCopiedByAppPassword'));
           return;
         } catch { /* an older desktop app, or none: the browser's clipboard */ }
       }
       await copy(got.password, 'password', { generated: true });
     } finally {
+      recent?.load();
       setBusy(btn, false);
     }
   }
@@ -337,7 +368,8 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     run,
     get isOpen() { return open !== null; },
     clear,
-    resume: (draft) => note(draft.values || {}),
+    resume: (draft, draftId) => note(draft.values || {}, draftId),
+    offer,
     back: leave,
   };
 }

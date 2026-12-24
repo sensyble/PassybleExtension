@@ -379,6 +379,37 @@ test('the vault waiting to be moved locks as ever: with the computer, with the a
   assert.equal((await ok({ type: 'vault.move', password: MASTER })).move.state, 'moved', 'the password still works');
 });
 
+test('unsaved forms and generated passwords of the vault waiting to be moved: neither offered nor written, and locked with it', async () => {
+  await appAppears();
+  await ok({ type: 'vault.move-later' });
+  native.answer = null;
+  await later(3_100);
+  Object.assign(local, { vaultHostSeen: 'missing', vaultAppGone: true });
+  await ok({ type: 'vault.set-mode', mode: 'browser' });
+  await ok({ type: 'popup.unlock-password', password: MASTER });
+  const draft = { id: '', vault: '', item_id: '', kind: 'login', title: 'Left open', base: {}, mine: { title: 'Left open' } };
+  const { id } = await ok({ type: 'popup.draft-put', form: 'f', tabId: 1, origin: 'https://github.com', draft });
+  assert.equal((await ok({ type: 'popup.draft-list', tabId: 1, origin: 'https://github.com' })).drafts.length, 1);
+
+  await appAppears();
+  assert.deepEqual(held(), [true, true]);
+  for (const msg of [{ type: 'popup.draft-list', tabId: 1 }, { type: 'popup.draft-put', form: 'f', draft: { ...draft, mine: { title: 'Later' } } }, { type: 'popup.draft-open', id },
+    { type: 'popup.draft-discard', id }, { type: 'popup.generated-list' }, { type: 'popup.generated-password', id }, { type: 'popup.generated-clear' }]) {
+    assert.equal((await fails(msg)).code, 'not_supported', msg.type);
+  }
+  assert.ok(!JSON.stringify(await ok({ type: 'popup.state', tabId: 1 })).includes('Left open'));
+  await ok({ type: 'vault.move-later' });
+  assert.deepEqual(held(), [false, false]);
+
+  native.answer = null;
+  await later(3_100);
+  Object.assign(local, { vaultHostSeen: 'missing', vaultAppGone: true });
+  await ok({ type: 'vault.set-mode', mode: 'browser' });
+  assert.deepEqual((await ok({ type: 'popup.draft-list', tabId: 1 })), { locked: true, drafts: [], here: '' });
+  await ok({ type: 'popup.unlock-password', password: MASTER });
+  assert.deepEqual((await ok({ type: 'popup.draft-list', tabId: 1 })).drafts.map((d) => [d.id, d.title]), [[id, 'Left open']], 'as it was before');
+});
+
 test('a vault that confirms each use is never kept unlocked for the move', async () => {
   await appAppears({ settings: { vaultVerifyEachFill: true } });
   delete local.vaultVerifyEachFill;

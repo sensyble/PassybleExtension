@@ -17,6 +17,8 @@ export function createOwnItems({ local, teams, browserOnly, run, itemId, editFie
     return shared ? shared.handle(method, params, home, { grant }) : home();
   }
 
+  const login = (id, grant) => onLogin('logins.get_for_edit', { id }, () => local.loginItem(id, grant), grant);
+
   async function trash() {
     const own = await local.trash();
     const shared = await teams();
@@ -42,7 +44,7 @@ export function createOwnItems({ local, teams, browserOnly, run, itemId, editFie
     async 'popup.login-get'(msg) {
       await browserOnly();
       const id = itemId(msg.id);
-      return run((grant) => onLogin('logins.get_for_edit', { id }, () => local.loginItem(id, grant), grant), msg);
+      return run((grant) => login(id, grant), msg);
     },
 
     /** Its current 2FA code, for the open editor. */
@@ -89,5 +91,5 @@ export function createOwnItems({ local, teams, browserOnly, run, itemId, editFie
     'popup.trash-restore': (msg) => onTrashed(msg, (vault, _grant, ...of) => vault.trashRestore(...of)),
     'popup.trash-delete': (msg) => onTrashed(msg, (vault, grant, ...of) => vault.trashPurge(...of, grant)),
   };
-  return { pageHandlers };
+  return { pageHandlers, login };
 }

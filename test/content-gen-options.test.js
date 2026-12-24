@@ -268,7 +268,7 @@ test('the menu\'s "Password options" row opens the card with the focus inside, a
   assert.equal(sent.filter((m) => m.type === 'draft.save').length, 1, 'the password in the field is saved, also from the menu');
 });
 
-test('saved options decide what the generate button makes: a passphrase, made here', async () => {
+test('saved options decide what the generate button makes: a passphrase, made here when the app cannot', async () => {
   reset(signup(), { [OPTIONS_KEY]: { mode: 'passphrase', length: 20, lowercase: true, uppercase: true, digits: true, words: 5 } });
   await tick(300);
   const pw = doc.querySelector('[name=password]');
@@ -278,7 +278,7 @@ test('saved options decide what the generate button makes: a passphrase, made he
   await click(rootOf('pass-icon').querySelector('.gen'));
   await tick(60);
   assert.match(pw.value, /^[a-z-]+\d?(?:-[a-z-]+\d?){4}$/, pw.value);
-  assert.ok(!sent.some((m) => m.type === 'generate'), 'the desktop app makes passwords only');
+  assert.deepEqual(sent.find((m) => m.type === 'generate'), { type: 'generate', mode: 'passphrase', words: 5, symbols: true, automatic: true }, 'the app is asked first');
   assert.equal(sent.find((m) => m.type === 'draft.save')?.password, pw.value);
   assert.equal(filled().at(-1).options, undefined, 'the button itself changes no options');
 });

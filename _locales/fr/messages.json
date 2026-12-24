@@ -976,6 +976,45 @@
   "draftBack": {
     "message": "Vos modifications non enregistrées sont de retour"
   },
+  "draftNew": {
+    "message": "Pas encore enregistré"
+  },
+  "draftShow": {
+    "message": "Afficher"
+  },
+  "draftDiscard": {
+    "message": "Abandonner les modifications : $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftOffer": {
+    "message": "Elles datent du $TIME$. Si vous les abandonnez, vous modifiez la version enregistrée.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftConflictTitle": {
+    "message": "Cet élément a été modifié entre-temps"
+  },
+  "draftConflictText": {
+    "message": "Vous avez aussi modifié ceci : $FIELDS$. Choisissez ce qui reste dans le formulaire.",
+    "placeholders": {
+      "fields": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftKeepSaved": {
+    "message": "Garder l’enregistré"
+  },
+  "draftUseMine": {
+    "message": "Utiliser les miennes"
+  },
   "editorLoginFallback": {
     "message": "Identifiant"
   },
@@ -1815,6 +1854,64 @@
   },
   "genRegenerate": {
     "message": "Régénérer"
+  },
+  "generatedTitle": {
+    "message": "Générés récemment"
+  },
+  "generatedHint": {
+    "message": "Mots de passe copiés ou remplis ces 30 derniers jours, conservés uniquement dans ce navigateur."
+  },
+  "generatedClear": {
+    "message": "Tout effacer"
+  },
+  "generatedClearTitle": {
+    "message": "Effacer les mots de passe générés récemment ?"
+  },
+  "generatedClearText": {
+    "message": "Les mots de passe qui ne sont enregistrés dans aucun identifiant sont perdus. Vos éléments enregistrés restent."
+  },
+  "generatedSavedIn": {
+    "message": "Enregistré dans $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedShow": {
+    "message": "Afficher le mot de passe : $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedHide": {
+    "message": "Masquer le mot de passe : $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedCopy": {
+    "message": "Copier le mot de passe : $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedDelete": {
+    "message": "Supprimer le mot de passe : $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedNoSite": {
+    "message": "Aucun site web"
   },
   "genDone": {
     "message": "Terminé"

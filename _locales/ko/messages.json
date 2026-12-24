@@ -893,6 +893,45 @@
   "draftBack": {
     "message": "저장하지 않은 변경 사항을 되살렸어요"
   },
+  "draftNew": {
+    "message": "아직 저장하지 않음"
+  },
+  "draftShow": {
+    "message": "표시"
+  },
+  "draftDiscard": {
+    "message": "변경 사항 버리기: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftOffer": {
+    "message": "$TIME$에 변경한 내용이에요. 버리면 저장된 버전을 편집해요.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftConflictTitle": {
+    "message": "그동안 이 항목이 변경됐어요"
+  },
+  "draftConflictText": {
+    "message": "이 항목도 변경했어요: $FIELDS$. 양식에 남길 쪽을 선택하세요.",
+    "placeholders": {
+      "fields": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftKeepSaved": {
+    "message": "저장된 값 유지"
+  },
+  "draftUseMine": {
+    "message": "내 변경 사용"
+  },
   "editorLoginFallback": {
     "message": "로그인 정보"
   },
@@ -1732,6 +1771,64 @@
   },
   "genRegenerate": {
     "message": "다시 생성"
+  },
+  "generatedTitle": {
+    "message": "최근 생성"
+  },
+  "generatedHint": {
+    "message": "지난 30일 동안 복사하거나 입력한 비밀번호예요. 이 브라우저에만 보관돼요."
+  },
+  "generatedClear": {
+    "message": "모두 지우기"
+  },
+  "generatedClearTitle": {
+    "message": "최근 생성한 비밀번호를 지울까요?"
+  },
+  "generatedClearText": {
+    "message": "로그인 정보에 저장하지 않은 비밀번호는 사라져요. 저장한 항목은 그대로 있어요."
+  },
+  "generatedSavedIn": {
+    "message": "$TITLE$에 저장됨",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedShow": {
+    "message": "비밀번호 표시: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedHide": {
+    "message": "비밀번호 숨기기: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedCopy": {
+    "message": "비밀번호 복사: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedDelete": {
+    "message": "비밀번호 삭제: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedNoSite": {
+    "message": "웹사이트 없음"
   },
   "genDone": {
     "message": "완료"

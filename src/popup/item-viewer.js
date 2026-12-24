@@ -8,7 +8,7 @@ import { t, tp } from '../shared/i18n.js';
 import { icon } from '../shared/svg-icon.js';
 import { friendlyError } from '../shared/messages.js';
 import { fetchAttachment, formatSize, safeFileName } from '../shared/attachments.js';
-import { askDiscard } from './form-keeper.js';
+import { askConflict, askDiscard } from './form-keeper.js';
 import {
   EDITOR_KINDS, badYear, choices, detailRows, editorHeading, formValues, kindIcon, kindLabel, namedByField, sshErrorKey, titleHint, typedEdit,
   typedForm, urlLabel,
@@ -38,7 +38,7 @@ function iconButton(name, label, onclick, extra = {}) {
  * `onChanged()`: an item was saved or deleted.
  */
 export function mountItemViewer({ body, setHeading, call, showView, onClose, snack, copyText, keeper, canEdit = () => false, onChanged = () => {},
-  canFiles = () => false, inBrowser = () => false }) {
+  canFiles = () => false, inBrowser = () => false, offerDraft = async () => false }) {
   let current = null; // { mode: 'detail' | 'edit' | 'pick', entry?, item? } on screen
   let seq = 0;        // the latest open wins; Close calls off one still on its way
   const shownSecrets = new Set(); // what hides each value or QR code on screen again
@@ -348,11 +348,15 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
 
   // ---- Editor (the vault in this browser) ---------------------------------------------------------
 
-  /** `values`: the form as it was left (form-keeper.js). Whether the form is on screen. */
-  async function openEditor(kind, id, values = null) {
+  /**
+   * `values`: the form as it was left (form-keeper.js). `kept`: `{ draft, item }` from the vault's drafts. Whether the form is on screen.
+   * `offerDraft(id)`: true when the user went on with unsaved changes of the item, or went back.
+   */
+  async function openEditor(kind, id, values = null, kept = null) {
+    if (id && !values && !kept && await offerDraft(id)) return false;
     const mine = ++seq;
-    let item = null;
-    if (id) {
+    let item = kept?.item ?? null;
+    if (id && !item) {
       try {
         item = await call('popup.typed-get', { id });
       } catch (err) {
@@ -360,12 +364,22 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         return false;
       }
       if (mine !== seq) return false;
-      kind = item.kind;
     }
+    if (item) kind = item.kind;
     // Opened from its details, Cancel goes back there; from a list, back to the list.
     current = { mode: 'edit', kind, item, back: current?.mode === 'detail' };
-    renderEditor(kind, item, values);
+    const put = renderEditor(kind, item, values);
     showView();
+    if (kept) {
+      const { values: merged, conflicts } = await keeper.merge(kept.draft);
+      if (mine !== seq) return false;
+      put(merged, kept.draft.id);
+      if (conflicts.length) {
+        const labels = { title: t('editorTitle'), notes: t('editorNotes'), ...Object.fromEntries(typedForm(kind).map((f) => [`f:${f.key}`, t(f.label)])) };
+        askConflict(body.querySelector('.ed-actions'), conflicts.map((c) => labels[c] || c))
+          .then((own) => { if (own && mine === seq) put(Object.fromEntries(conflicts.map((c) => [c, kept.draft.mine[c] ?? '']))); });
+      }
+    }
     return true;
   }
 
@@ -405,6 +419,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     return el('div', { class: 'ed-field' }, ...parts);
   }
 
+  /** Returns `put(values, draftId)`, which puts kept values into the form. */
   function renderEditor(kind, item, kept) {
     const { back } = current;
     setHeading(editorHeading(kind, !!item));
@@ -445,17 +460,18 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
 
     keeper.start({ kind: 'typed', id: item?.id ?? null, about: { itemKind: kind }, root: body,
       read: () => ({ title: title.value, notes: notes.value, ...Object.fromEntries(Object.entries(read()).map(([k, v]) => [`f:${k}`, v])) }) });
-    if (kept) {
-      if (typeof kept.title === 'string') title.value = kept.title;
-      if (typeof kept.notes === 'string') notes.value = kept.notes;
+    function put(was, draftId) {
+      if (typeof was.title === 'string') title.value = was.title;
+      if (typeof was.notes === 'string') notes.value = was.notes;
       for (const node of form.querySelectorAll('[data-key]')) {
-        const value = kept[`f:${node.dataset.key}`];
+        const value = was[`f:${node.dataset.key}`];
         if (value === undefined) continue;
         if (node.type === 'checkbox') node.checked = value === true;
         else node.value = String(value);
       }
-      keeper.restored();
+      if (draftId !== undefined) keeper.restored(draftId);
     }
+    if (kept) put(kept, '');
 
     async function save() {
       const now = read();
@@ -520,6 +536,8 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
       onChanged();
       snack(t('popupRestored'));
     }
+
+    return put;
   }
 
   // Never leave a shown secret or a form behind (popup closed or put in the back/forward cache).
@@ -537,6 +555,8 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     openPicker,
     openEditor,
     resume: (draft) => (EDITOR_KINDS.includes(draft.itemKind) ? openEditor(draft.itemKind, draft.id, draft.values || {}) : false),
+    /** Opens an unsaved item from the vault's drafts: `{ draft, item }` of `popup.draft-open`. */
+    continueDraft: (kept) => (EDITOR_KINDS.includes(kept.draft.kind) ? openEditor(kept.draft.kind, kept.item?.id ?? null, null, kept) : false),
     close: () => leave(),
     clear,
     mask,

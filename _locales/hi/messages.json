@@ -941,6 +941,45 @@
   "draftBack": {
     "message": "आपके बिना सेव किए बदलाव वापस आ गए"
   },
+  "draftNew": {
+    "message": "अभी सेव नहीं हुआ"
+  },
+  "draftShow": {
+    "message": "दिखाएं"
+  },
+  "draftDiscard": {
+    "message": "बदलाव छोड़ें: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftOffer": {
+    "message": "ये $TIME$ के हैं। इन्हें छोड़ने पर आप सेव किए गए वर्शन को बदलेंगे।",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftConflictTitle": {
+    "message": "इस बीच यह आइटम बदल गया"
+  },
+  "draftConflictText": {
+    "message": "आपने इसे भी बदला था: $FIELDS$। चुनें कि फ़ॉर्म में क्या रहे।",
+    "placeholders": {
+      "fields": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftKeepSaved": {
+    "message": "सेव किया हुआ रखें"
+  },
+  "draftUseMine": {
+    "message": "मेरा इस्तेमाल करें"
+  },
   "editorLoginFallback": {
     "message": "लॉगिन"
   },
@@ -1780,6 +1819,64 @@
   },
   "genRegenerate": {
     "message": "फिर से बनाएँ"
+  },
+  "generatedTitle": {
+    "message": "हाल में बनाए गए"
+  },
+  "generatedHint": {
+    "message": "पिछले 30 दिनों में कॉपी किए या भरे गए पासवर्ड, सिर्फ़ इस ब्राउज़र में।"
+  },
+  "generatedClear": {
+    "message": "सभी साफ़ करें"
+  },
+  "generatedClearTitle": {
+    "message": "हाल में बनाए गए पासवर्ड साफ़ करें?"
+  },
+  "generatedClearText": {
+    "message": "जो पासवर्ड किसी लॉगिन में सेव नहीं हैं, वे खो जाएंगे। आपके सेव किए आइटम बने रहेंगे।"
+  },
+  "generatedSavedIn": {
+    "message": "$TITLE$ में सेव है",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedShow": {
+    "message": "पासवर्ड दिखाएं: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedHide": {
+    "message": "पासवर्ड छिपाएं: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedCopy": {
+    "message": "पासवर्ड कॉपी करें: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedDelete": {
+    "message": "पासवर्ड हटाएं: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedNoSite": {
+    "message": "कोई वेबसाइट नहीं"
   },
   "genDone": {
     "message": "हो गया"

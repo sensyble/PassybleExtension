@@ -208,6 +208,21 @@ export function checkMasterPassword(password, namesJson) {
   return answer({ ok: true, score: strong ? 4 : 3, label: strong ? 'strong' : 'good', entropy_bits: Math.max(60, bits) });
 }
 
+/** `draftMerge` of the core, whole parts only. */
+export function draftMerge(draft, current) {
+  const { base, mine } = JSON.parse(draft);
+  const item = JSON.parse(current);
+  const same = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
+  const conflicts = [];
+  for (const k of new Set([...Object.keys(base), ...Object.keys(mine)])) {
+    if (same(item[k], mine[k])) continue;
+    if (!same(item[k], base[k])) conflicts.push(k);
+    else if (mine[k] === undefined) delete item[k];
+    else item[k] = mine[k];
+  }
+  return ok({ item, conflicts });
+}
+
 const keyOf = (password) => {
   kdfCalls++;
   const k = new Uint8Array(32);
@@ -237,6 +252,11 @@ export class BrowserAgent {
     this.saveDueAt = 0;
     this.grants = new Set();
     this.freed = false;
+    this.kept = { drafts: [], generated: [] }; // the drafts file: { vault_id, key, drafts, generated }
+    this.keptFile = null;  // what loadDrafts got, opened with the vault
+    this.keptOut = null;
+    this.badOut = null;
+    this.keptLoaded = false;
     fakeStats.instances++;
     fakeAgents.push(this);
   }
@@ -246,6 +266,108 @@ export class BrowserAgent {
   idleMs() { return Math.max(0, Date.now() - this.lastUse); }
   takeEffects() { const out = JSON.stringify(this.effects); this.effects = []; return out; }
   takeSave() { const s = this.saved; this.saved = null; return s ?? undefined; }
+
+  // ---- The drafts file (wasm/src/drafts.rs), without its limits: a form's parts are compared one by one ----
+  loadDrafts(file, bad) {
+    if (this.keptOut) return err('invalid_state');
+    this.keptFile = { file, bad };
+    this.keptLoaded = true;
+    return ok({});
+  }
+  takeDrafts() {
+    if (!this.keptLoaded) throw new Error('not_loaded');
+    const out = this.keptOut;
+    this.keptOut = null;
+    return out ?? undefined;
+  }
+  takeDamagedDrafts() { const out = this.badOut; this.badOut = null; return out ?? undefined; }
+  _readKept() {
+    for (const [name, file] of Object.entries(this.keptFile || {})) {
+      if (!file) continue;
+      try {
+        const got = JSON.parse(dec.decode(file));
+        if (got.vault_id !== this.vault.id || got.key !== this.vault.keyHex) throw new Error('other key');
+        this.kept = { drafts: got.drafts, generated: got.generated };
+        if (name === 'bad') this.badOut = new Uint8Array();
+      } catch {
+        if (name === 'file') { this.badOut = file; this.keptOut = new Uint8Array(); }
+      }
+    }
+    this.keptFile = null;
+  }
+  _keep() {
+    const some = this.kept.drafts.length + this.kept.generated.length;
+    this.keptOut = some ? enc.encode(JSON.stringify({ vault_id: this.vault.id, key: this.vault.keyHex, ...this.kept })) : new Uint8Array();
+    return ok({});
+  }
+  _of(shared) { return shared ? shared.vault_id : this.vault.id; }
+  draftPut(json, shared) {
+    if (!this.unlocked) return err('locked');
+    const d = JSON.parse(json);
+    const blank = (v) => v === undefined || v === '' || JSON.stringify(v) === '[]' || JSON.stringify(v) === '{}';
+    const keys = [...new Set([...Object.keys(d.base), ...Object.keys(d.mine)])]
+      .filter((k) => !(blank(d.base[k]) && blank(d.mine[k])) && JSON.stringify(d.base[k]) !== JSON.stringify(d.mine[k]));
+    const part = (o) => Object.fromEntries(keys.filter((k) => !blank(o[k])).map((k) => [k, o[k]]));
+    const vault_id = this._of(shared);
+    const old = this.kept.drafts.find((x) => (d.item_id ? x.item_id === d.item_id && x.vault_id === vault_id : !x.item_id && x.id === d.id));
+    this.kept.drafts = this.kept.drafts.filter((x) => x !== old);
+    const id = old?.id ?? `draft-${++grantSeq}`;
+    if (keys.length) this.kept.drafts.unshift({ id, vault_id, item_id: d.item_id, kind: d.kind, title: d.title, changed_at: Date.now(), base: part(d.base), mine: part(d.mine) });
+    if (keys.length || old) this._keep();
+    return ok({ id: keys.length ? id : null });
+  }
+  drafts(shared) {
+    if (!this.unlocked) return err('locked');
+    const items = [...this.vault.logins, ...this._typed()];
+    return ok({ drafts: this.kept.drafts.filter((d) => d.vault_id === this._of(shared) && (shared || !d.item_id || items.some((i) => i.id === d.item_id)))
+      .map(({ base, mine, ...rest }) => ({ ...rest, item_title: items.find((i) => i.id === rest.item_id)?.title || '', base_changed: true })) });
+  }
+  draftOpen(id, shared, grant) {
+    if (!this.unlocked) return err('locked');
+    if (this.cfg.verify_each_fill && !(grant && this.grants.delete(grant))) return err('verification_required');
+    const d = this.kept.drafts.find((x) => x.id === id && x.vault_id === this._of(shared));
+    return d ? ok({ summary: { ...d }, base_updated_at: 0, base: d.base, mine: d.mine }) : err('not_found');
+  }
+  draftDiscard(id) {
+    if (!this.unlocked) return err('locked');
+    this.kept.drafts = this.kept.drafts.filter((d) => d.id !== id);
+    return this._keep();
+  }
+  draftsDropVaults(json) {
+    if (!this.unlocked) return err('locked');
+    const ids = JSON.parse(json);
+    this.kept.drafts = this.kept.drafts.filter((d) => !ids.includes(d.vault_id));
+    return this._keep();
+  }
+  /** What `generate.used` and `generate.copy` do in the core. */
+  _generated(password, site) {
+    this.kept.generated = [{ id: `gen-${++grantSeq}`, password, site, at: Date.now() }, ...this.kept.generated.filter((g) => g.password !== password)];
+    this._keep();
+  }
+  generatedList() {
+    if (!this.unlocked) return err('locked');
+    return ok({ generated: this.kept.generated.map(({ password, ...g }) => {
+      const has = this.vault.logins.find((l) => l.password === password);
+      return { ...g, length: password.length, source: 'page', saved_in: has ? { vault_id: this.vault.id, item_id: has.id, title: has.title } : null };
+    }) });
+  }
+  generatedSaved(shared) {
+    const at = (g) => shared?.logins.find((l) => l.password === g.password);
+    return ok({ saved: this.kept.generated.filter(at).map((g) => ({ id: g.id, vault_id: shared.vault_id, item_id: at(g).id, title: at(g).title })) });
+  }
+  generatedPassword(id, grant) {
+    if (!this.unlocked) return err('locked');
+    if (this.cfg.verify_each_fill && !(grant && this.grants.delete(grant))) return err('verification_required');
+    const g = this.kept.generated.find((x) => x.id === id);
+    return g ? ok({ password: g.password }) : err('not_found');
+  }
+  generatedDelete(id) {
+    if (!this.unlocked) return err('locked');
+    this.kept.generated = this.kept.generated.filter((g) => g.id !== id);
+    return this._keep();
+  }
+  generatedClear() { if (!this.unlocked) return err('locked'); this.kept.generated = []; this.badOut = new Uint8Array(); return this._keep(); }
+
   vaultKey() { return this.unlocked ? new Uint8Array(this.vault.keyHex.match(/../g).map((h) => parseInt(h, 16))) : undefined; }
 
   nextTickMs() {
@@ -264,6 +386,7 @@ export class BrowserAgent {
   _grant() { const g = `grant-${++grantSeq}-${'x'.repeat(30)}`; this.grants.add(g); return g; }
   _open() {
     this.unlocked = true;
+    this._readKept();
     this.soft = null;
     this.lastUse = Date.now();
     this.effects.push({ type: 'lock_state', locked: false });
@@ -285,6 +408,7 @@ export class BrowserAgent {
     if (!password) return err('invalid_params');
     this.vault = { id: `vault-${Math.random().toString(16).slice(2)}`, keyHex: hex(keyOf(password)), logins: [], cards: [{ id: 'card1', title: 'Visa', last4: '4242', number: '4242424242424242', security_code: '123' }] };
     this._write();
+    this.keptLoaded = true;
     this._open();
     return ok({ vault_id: this.vault.id, grant: this._grant() });
   }
@@ -619,7 +743,8 @@ export class BrowserAgent {
         this.effects.push({ type: 'copy', text: p.field === 'username' ? l.username : l.password });
         return out(ok({ copied: true, field: p.field }));
       }
-      case 'generate.copy': this.effects.push({ type: 'copy', text: p.password }); return out(ok({ copied: true }));
+      case 'generate.copy': this.effects.push({ type: 'copy', text: p.password }); this._generated(p.password, p.url ? new URL(p.url).hostname : ''); return out(ok({ copied: true }));
+      case 'generate.used': this._generated(p.password, p.url ? new URL(p.url).hostname : ''); return out(ok({ recorded: true }));
       case 'cards.list': return out(ok({ items: this.vault.cards.map(({ number, security_code, ...rest }) => rest), locked: false }));
       case 'cards.fill': {
         if (req.confirmed !== true) return out(err('cancelled'));
