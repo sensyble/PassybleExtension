@@ -18,6 +18,7 @@ import { generatorOptions, prefersNoSymbols, rememberSymbols, rememberOptions } 
 import { generateNow } from './shared/generate-now.js';
 import { createCommands } from './background/commands.js';
 import { MENU_SAVE_SELECTION, createNoteClip } from './background/note-clip.js';
+import { createOwnItems } from './background/local/own-items.js';
 import { createHttpAuth } from './background/http-auth.js';
 import { generatePassword, isPlainPassword, DEFAULT_LENGTH, PIN_DEFAULT_LENGTH, PIN_MIN_LENGTH, PIN_MAX_LENGTH, wordsOf } from './shared/generator.js';
 import { mayAutoSave, createGeneratedPasswords, passwordHash } from './background/generated.js';
@@ -30,7 +31,7 @@ import { friendlyError, isHostMissing } from './shared/messages.js';
 import { LocalBackend, TICK_ALARM } from './background/local/local-backend.js';
 import { loadWasm } from './background/local/wasm.js';
 import { BREACH_NOTIFICATION, breachNotice, createBreachWatch } from './background/local/breach-watch.js';
-import { TYPED_KINDS } from './shared/item-types.js';
+import { EDITOR_KINDS, TYPED_KINDS } from './shared/item-types.js';
 import { defaultVaultStore } from './background/local/vault-store.js';
 import { keySession } from './background/local/session.js';
 import { createAccount, deviceName, DEV_BASE_KEY } from './background/account.js';
@@ -1021,8 +1022,12 @@ async function tellAfterPopup(sender, tabId, text) {
  */
 async function tellFailure(tab, err) {
   const e = PassError.from(err);
-  if (e.code === ErrorCode.CANCELLED || typeof tab?.id !== 'number') return;
-  const text = friendlyError(e);
+  if (e.code !== ErrorCode.CANCELLED) await tellResult(tab, friendlyError(e));
+}
+
+/** The same way for any text. */
+async function tellResult(tab, text) {
+  if (typeof tab?.id !== 'number') return;
   const res = isWebUrl(tab.url) ? await Promise.resolve().then(() => sendToFrame(tab.id, { type: 'cmd.notice', text }, 0)).catch(() => null) : null;
   if (res?.ok) return;
   popupFeedback = { text, at: Date.now() };
@@ -2026,13 +2031,25 @@ const contentHandlers = {
   async 'changed.save'(msg, sender) {
     const { s, save, changed } = changedFor(sender, msg);
     if (!changed.canCopy) throw new PassError(ErrorCode.FILL_ONLY, 'This login can be filled but not shown or copied');
-    const params = { url: save.url, username: save.username, password: save.password };
+    const params = { url: save.url, username: save.username, password: save.password, only_new: true };
     if (save.canonical) params.canonical_url = save.canonical;
-    const res = await committing(s, save, () => withUnlock(() => agent('logins.save', params)));
+    const forgotten = timesForgotten;
+    let res;
+    let ask = null;
+    try {
+      res = await committing(s, save, () => withUnlock(() => agent('logins.save', params)));
+    } catch (err) {
+      if (PassError.from(err).code !== ErrorCode.ALREADY_EXISTS) throw err;
+      ask = await updateInstead(save);
+      if (!ask || expired(save) || forgotten !== timesForgotten) throw err;
+      if (s.save) setAside(s, s.save);
+      s.save = save;
+    }
     if (changed.offer) {
       changed.offer.answered = 'copied';
       forgetCrossSecrets(changed.offer);
     }
+    if (ask) return { ask };
     refreshActiveBadges();
     return { id: res?.id ?? null, unchanged: res?.unchanged === true };
   },
@@ -2197,6 +2214,30 @@ async function committing(s, save, run) {
   }
 }
 
+/** Only adds: a login of this username that came since the question (a sync) is answered as `{ ask: decided }`, unchanged. */
+async function addLogin(save, params) {
+  try {
+    return await agent('logins.save', { ...params, only_new: true });
+  } catch (err) {
+    if (PassError.from(err).code !== ErrorCode.ALREADY_EXISTS) throw err;
+    const decided = await saveDecision(save);
+    if (decided?.action === 'update_password' && decided.id) return { ask: decided };
+    if (!save.ignoreId || decided?.action !== 'save_new') throw err;
+    // It is the draft of this same form.
+    await save.stillWanted?.();
+    const { vault, ...rest } = params;
+    return agent('logins.save', { ...rest, id: save.ignoreId });
+  }
+}
+
+/** A saved login changes only by its own Update: `save.commit` asks that question next. */
+async function askInstead(save, target, decided) {
+  await save.stillWanted();
+  const own = target.password !== save.password;
+  Object.assign(save, { username: target.username, password: target.password, decided: false, ...(own ? { generated: false } : {}) });
+  return { ask: decided };
+}
+
 async function commitSave(s, save, edited, chosen) {
   const target = { ...save, ...edited };
   const params = { url: save.url, username: target.username, password: target.password };
@@ -2212,11 +2253,8 @@ async function commitSave(s, save, edited, chosen) {
     }
     if ((decided.action === 'update_password' || decided.action === 'update_username') && decided.id) {
       if (!save.decided || save.action !== decided.action || save.id !== decided.id) {
-        // The click was on another question. A saved login changes only by its own Update.
-        await save.stillWanted();
-        const own = target.password !== save.password;
-        Object.assign(save, { username: target.username, password: target.password, decided: false, ...(own ? { generated: false } : {}) });
-        return { ask: decided };
+        // The click was on another question.
+        return askInstead(save, target, decided);
       }
       params.id = decided.id;
     }
@@ -2231,7 +2269,8 @@ async function commitSave(s, save, edited, chosen) {
   const { draft } = s;
   if (!vault && !params.id && save.ignoreId && draft?.id === save.ignoreId && save.kind === 'signup' && draft.kind === 'signup'
     && (save.over || draft.hash === await passwordHash(draft.origin, save.password))) params.id = draft.id;
-  const res = await withUnlock(async () => { await save.stillWanted(); return agent('logins.save', params); });
+  const res = await withUnlock(async () => { await save.stillWanted(); return params.id ? agent('logins.save', params) : addLogin(target, params); });
+  if (res.ask) return askInstead(save, target, res.ask);
   // A change saves to its login, so its draft copy goes, unless the draft is that login now.
   if (save.ignoreId && res?.id != null && String(res.id) === save.ignoreId) keepDraft(s, save.url, save.ignoreId);
   else await dropDraft(s, save, { id: res?.id, ignored: save.ignoreId }, target.password);
@@ -2689,10 +2728,11 @@ async function autoSave(s, save, decided) {
   if (save.canonical) params.canonical_url = save.canonical;
   let res;
   try {
-    res = await agent('logins.save', params);
+    res = await addLogin(save, params);
   } catch {
     return null;
   }
+  if (res?.ask) { Object.assign(decided, res.ask); return null; } // the banner asks about that login
   if (s.save === save) s.save = null; // the password leaves memory with the save
   const id = res?.id != null ? String(res.id) : null;
   if (save.ignoreId && id === save.ignoreId) keepDraft(s, save.url, save.ignoreId);
@@ -2829,6 +2869,15 @@ async function loginTitle(url, id) {
   } catch {
     return '';
   }
+}
+
+/** "Save as new login" for a username that has a login here: the usual "Update password?" banner for it, or null. */
+async function updateInstead(save) {
+  const decided = await saveDecision({ ...save, filledItemId: null }).catch(() => null);
+  if (decided?.action !== 'update_password') return null;
+  save.changed = null;
+  save.token = crypto.randomUUID();
+  return bannerInfo(save, decided);
 }
 
 function changedFor(sender, msg) {
@@ -4288,7 +4337,7 @@ function typedEditParam(edit) {
     if (!TYPED_EDIT_KEYS.has(key)) throw badParams('Bad item');
     out[key] = value;
   }
-  if (!TYPED_KINDS.includes(out.kind)) throw badParams('Bad kind');
+  if (!EDITOR_KINDS.includes(out.kind)) throw badParams('Bad kind');
   if (out.id !== undefined) out.id = itemId(out.id);
   for (const key of ['title', 'notes', 'username', 'password', 'passphrase']) {
     if (out[key] !== undefined && typeof out[key] !== 'string') throw badParams(`Bad ${key}`);
@@ -4449,6 +4498,13 @@ const cardSave = createCardSave({
 Object.assign(contentHandlers, cardSave.contentHandlers);
 Object.assign(pageHandlers, cardSave.pageHandlers);
 
+const ownItems = createOwnItems({
+  local, browserOnly: requireBrowserMode, itemId, editFields, totpParam, changed: () => vaultChanged(),
+  teams: async () => { const teams = browserTeams(); return (await teams.ensureOpen().catch(() => false)) ? teams : null; },
+  run: (fn, msg) => withUnlock(() => withGrant(fn), promptFor(msg)),
+});
+Object.assign(pageHandlers, ownItems.pageHandlers);
+
 const noteClip = createNoteClip({ ext, agent, editCall, noteFields, itemId });
 Object.assign(pageHandlers, noteClip.pageHandlers);
 
@@ -4462,7 +4518,9 @@ const CONTENT_WHILE_READ_ONLY = new Set(['ui.font', 'menu.target', 'clipboard.co
 const REFUSED_WHILE_READ_ONLY = new Set([
   'popup.fill', 'popup.fill-cross', 'popup.copy', 'popup.totp', 'popup.edit-get', 'popup.edit-save', 'popup.edit-move', 'popup.edit-delete',
   'popup.edit-restore', 'popup.totp-check', 'popup.totp-scan', 'popup.totp-attach', 'popup.note-create', 'popup.generate-email', 'popup.server-pair',
-  'popup.identity-copy', 'popup.typed-get', 'popup.typed-save', 'popup.typed-delete', 'clip.append', 'clip.create', 'save.edit-get', 'save.edit-set', 'card.edit-get', 'card.edit-set', 'vault.create', 'vault.open-file',
+  'popup.identity-copy', 'popup.typed-get', 'popup.typed-save', 'popup.typed-delete',
+  'popup.login-get', 'popup.login-code', 'popup.login-save', 'popup.login-delete', 'popup.login-totp-check', 'popup.trash-restore', 'popup.trash-delete',
+  'clip.append', 'clip.create', 'save.edit-get', 'save.edit-set', 'card.edit-get', 'card.edit-set', 'vault.create', 'vault.open-file',
 ]);
 
 ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -4569,6 +4627,7 @@ const commands = createCommands({
   sendToFillFrame,
   notify: (tabId, text) => sendToFrame(tabId, { type: 'cmd.notice', text }, 0),
   failed: tellFailure,
+  tell: tellResult,
   lock: () => pageHandlers['popup.lock'](),
   generate: async (url) => {
     const symbols = !(url && await prefersNoSymbols(url).catch(() => false));

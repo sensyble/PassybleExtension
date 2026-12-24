@@ -164,6 +164,22 @@ test('Scan QR without a QR code in view: the clear message; one screenshot, read
   assert.equal(sent('popup.totp-attach').length + sent('popup.edit-save').length, 0);
 });
 
+test('a Google Authenticator export with the vault in this browser: the message has a way to the Passyble app', async () => {
+  const opened = [];
+  chrome.tabs.create = async (o) => { opened.push(o.url); };
+  for (const [state, there] of [[{ ...STATE, browser: true }, true], [STATE, false]]) {
+    reply = agent({}, state);
+    const { $ } = await openPopup();
+    qrTexts = ['otpauth-migration://offline?data=CjEK'];
+    fromMenu($, 'menu-scan');
+    await flush();
+    assert.equal(!!$('snack').querySelector('button'), there);
+    $('snack').querySelector('button')?.click();
+  }
+  assert.deepEqual(opened, ['https://www.passyble.com/download']);
+  delete chrome.tabs.create;
+});
+
 test('Scan QR with the site\'s only login: chosen at once; Add 2FA attaches the code there and says so', async () => {
   reply = agent();
   const { $, document } = await openPopup();

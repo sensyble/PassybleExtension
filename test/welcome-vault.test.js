@@ -232,6 +232,8 @@ test('create a vault in this browser: the "only on this device" notice on the st
   assert.equal($('ready-notice').hidden, false);
   assert.equal($('ready-notice-title').textContent, LOCAL_TITLE);
   assert.equal($('ready-notice-text').textContent, LOCAL_BODY);
+  assert.match($('ready-import').textContent, /^To bring passwords from another password manager or browser, use the Passyble app\. /);
+  assert.equal($('ready-import').querySelector('a').href, 'https://www.passyble.com/download');
   await click('ready-sync');
   assert.equal($('vault-drive').hidden, false);
   assert.equal($('drive-move-hint').hidden, false);

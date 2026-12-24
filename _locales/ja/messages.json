@@ -2308,6 +2308,68 @@
   "optionsDeleteForGood": {
     "message": "完全に削除"
   },
+  "trashTitle": {
+    "message": "ゴミ箱"
+  },
+  "trashIntroText": {
+    "message": "削除したアイテムは 30 日間ここに残り、その後完全に削除されます。復元すると、すべてのデバイスでアイテムが元に戻ります。"
+  },
+  "trashEmpty": {
+    "message": "ゴミ箱は空です"
+  },
+  "trashRestore": {
+    "message": "復元"
+  },
+  "trashRestored": {
+    "message": "「$TITLE$」を復元しました",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmTitle": {
+    "message": "完全に削除しますか？"
+  },
+  "trashConfirmText": {
+    "message": "「$TITLE$」はすべてのデバイスで削除されます。この操作は元に戻せません。",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashGone": {
+    "message": "「$TITLE$」を完全に削除しました",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashToday": {
+    "message": "今日完全に削除されます"
+  },
+  "trashTomorrow": {
+    "message": "明日完全に削除されます"
+  },
+  "trashInDays_other": {
+    "message": "$COUNT$ 日後に完全に削除されます",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashLocked": {
+    "message": "削除したアイテムを見るには保管庫のロックを解除してください"
+  },
+  "importTitle": {
+    "message": "パスワードをインポート"
+  },
+  "importNeedsAppText": {
+    "message": "別のパスワードマネージャーやブラウザーからパスワードを移すには、Passyble アプリを使ってください。"
+  },
   "optionsDeleted": {
     "message": "このブラウザーから保管庫を削除しました"
   },
@@ -4151,6 +4213,105 @@
   "typedDownloadPage": {
     "message": "ダウンロードページ"
   },
+  "typedNewCard": {
+    "message": "新しいカード"
+  },
+  "typedNewIdentity": {
+    "message": "新しい個人情報"
+  },
+  "typedEditNote": {
+    "message": "メモを編集"
+  },
+  "typedEditCard": {
+    "message": "カードを編集"
+  },
+  "typedEditIdentity": {
+    "message": "個人情報を編集"
+  },
+  "typedTitleHintNote": {
+    "message": "例: 自宅の Wi-Fi"
+  },
+  "typedTitleHintCard": {
+    "message": "任意: 空欄の場合は Visa •••• 1234 のように表示されます"
+  },
+  "typedTitleHintIdentity": {
+    "message": "任意: 空欄の場合は氏名になります"
+  },
+  "typedCardholder": {
+    "message": "カード名義人"
+  },
+  "typedCardNumber": {
+    "message": "カード番号"
+  },
+  "typedCardExpires": {
+    "message": "有効期限"
+  },
+  "typedMonth": {
+    "message": "月"
+  },
+  "typedExpiryMonth": {
+    "message": "有効期限の月"
+  },
+  "typedExpiryYear": {
+    "message": "有効期限の年"
+  },
+  "typedYearDigits": {
+    "message": "有効期限の年を 4 桁で入力してください（例: 2031）"
+  },
+  "typedSecurityCode": {
+    "message": "セキュリティコード（CVV）"
+  },
+  "typedGroupName": {
+    "message": "氏名"
+  },
+  "typedHonorific": {
+    "message": "敬称"
+  },
+  "typedFirstName": {
+    "message": "名"
+  },
+  "typedMiddleName": {
+    "message": "ミドルネーム"
+  },
+  "typedLastName": {
+    "message": "姓"
+  },
+  "typedGroupContact": {
+    "message": "連絡先"
+  },
+  "typedEmail": {
+    "message": "メール"
+  },
+  "typedPhone": {
+    "message": "電話番号"
+  },
+  "typedGroupAddress": {
+    "message": "住所"
+  },
+  "typedStreet": {
+    "message": "住所"
+  },
+  "typedAddress2": {
+    "message": "住所 2 行目"
+  },
+  "typedAddress3": {
+    "message": "住所 3 行目"
+  },
+  "typedCity": {
+    "message": "市区町村"
+  },
+  "typedProvince": {
+    "message": "都道府県"
+  },
+  "typedPostalCode": {
+    "message": "郵便番号"
+  },
+  "typedCountry": {
+    "message": "国"
+  },
+  "typedGroupOther": {
+    "message": "その他"
+  },
   "typedWalletType": {
     "message": "ウォレットの種類"
   },
@@ -4279,15 +4440,6 @@
   },
   "typedDelete": {
     "message": "ゴミ箱に移動"
-  },
-  "typedDeleteConfirm": {
-    "message": "「$TITLE$」をゴミ箱に移動しますか？ここでは元に戻せません。",
-    "placeholders": {
-      "title": {
-        "content": "$1",
-        "example": "Home Wi-Fi"
-      }
-    }
   },
   "typedTitleNeeded": {
     "message": "タイトルを入力してください"

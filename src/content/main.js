@@ -2374,7 +2374,11 @@ function openChangedBanner(info) {
     saveBanner = showChangedBanner({
       ...info,
       onUpdate: () => bg('changed.update', { token: info.token }),
-      onSaveNew: () => bg('changed.save', { token: info.token }),
+      onSaveNew: async () => {
+        const res = await bg('changed.save', { token: info.token });
+        if (res?.ask) openSaveBanner(res.ask); // that username has a login already: Update asks first
+        return res;
+      },
       onDismiss: () => { bg('changed.dismiss', { token: info.token }).catch(() => {}); },
     });
   }).catch(() => { if (saveBanner === pending) saveBanner = null; });

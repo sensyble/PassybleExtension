@@ -30,6 +30,8 @@ function hostOf(url) {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
 }
 
+const APP_DOWNLOAD_URL = 'https://www.passyble.com/download';
+
 const PROBLEMS = {
   none: () => t('qaNoQr'),
   not_otp: () => t('qaNotAuthenticator'),
@@ -143,7 +145,12 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     }
     if (!texts) { snack(t('editorCantReadPage')); return; }
     const found = pickAuthenticator(texts);
-    if (!found.totp) { snack(PROBLEMS[found.problem]()); return; }
+    if (!found.totp) {
+      // Only the Passyble app reads this one: the vault in this browser says where to get it.
+      const app = found.problem === 'migration' && state()?.browser;
+      snack(PROBLEMS[found.problem](), app ? { action: t('welcomeDownload'), onAction: () => { ext.tabs.create({ url: APP_DOWNLOAD_URL }); } } : {});
+      return;
+    }
     showScan(found.totp);
   }
 

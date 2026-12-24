@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { ICONS } from '../src/shared/icons.js';
 import {
-  KIND_ICONS, NESTED_KEY, TYPED_KINDS, bankLast4, choices, detailRows, editorHeading, fieldLabel, filterLabel, formValues, kindLabel,
+  EDITOR_KINDS, KIND_ICONS, NESTED_KEY, badYear, TYPED_KINDS, bankLast4, choices, detailRows, editorHeading, fieldLabel, filterLabel, formValues, kindLabel,
   maskOf, namedByField, sshErrorKey, subtitle, titleHint, typedEdit, typedForm, urlLabel,
 } from '../src/shared/item-types.js';
 
@@ -20,6 +20,39 @@ test('every kind has an icon from icons.js, a name, a filter, headings and a for
   assert.equal(editorHeading('bank_account', true), 'Edit bank account');
   assert.equal(titleHint('passport'), 'Optional: the full name if left empty');
   assert.equal(kindLabel('login'), '');
+});
+
+test('notes, cards and identities: the editor of the vault in this browser has the desktop\'s fields, numbers saved as numbers', () => {
+  assert.deepEqual(EDITOR_KINDS, ['note', 'card', 'identity', ...TYPED_KINDS]);
+  for (const kind of ['note', 'card', 'identity']) {
+    assert.ok(Object.hasOwn(ICONS, KIND_ICONS[kind]) && kindLabel(kind) && editorHeading(kind, false) && editorHeading(kind, true) && titleHint(kind), kind);
+  }
+  const desktop = new URL('../../Core/desktop-app/ui/views/editor.js', import.meta.url);
+  if (existsSync(desktop)) {
+    const src = readFileSync(desktop, 'utf8');
+    const groups = src.slice(src.indexOf('IDENTITY_GROUPS'), src.indexOf('function blank'));
+    assert.deepEqual(typedForm('identity').map((f) => f.key), [...groups.matchAll(/\["(\w+)", t\("identity\./g)].map((m) => `identity.${m[1]}`));
+  }
+  const empty = formValues(null, 'card');
+  assert.equal(empty['card.expiry_month'], '0');
+  const item = { id: 'c1', data: { cardholder_name: 'Ann', number: '4111111111111111', expiry_month: 4, expiry_year: 0, security_code: '', pin: '', brand: 'visa' } };
+  const values = formValues(item, 'card');
+  assert.deepEqual([values['card.expiry_month'], values['card.expiry_year']], ['4', '']);
+  const edit = typedEdit(item, 'card', { ...values, 'card.expiry_year': '2031' }, { title: 'Visa' });
+  assert.deepEqual([edit.data.expiry_month, edit.data.expiry_year], [4, 2031]);
+  assert.equal('brand' in edit.data, false, 'the vault keeps it');
+  assert.equal(typedEdit(item, 'card', values).data.expiry_year, 0);
+  for (const [year, bad] of [['', false], ['31', false], ['2031', false], ['203', true], ['20311', true], ['soon', true]]) {
+    assert.equal(badYear('card', { 'card.expiry_year': year }), bad, year);
+  }
+  assert.equal(namedByField('card', { 'card.number': '4111' }), true);
+  assert.equal(namedByField('identity', { 'identity.last_name': 'Demo' }), true);
+  assert.equal(namedByField('note', {}), false);
+  assert.deepEqual(typedEdit(null, 'note', {}, { title: ' Door ', notes: '4711' }), { kind: 'note', title: 'Door', notes: '4711', data: {} });
+
+  const rows = detailRows('card', [{ name: 'card.expiry', value: '04/2031', secret: false }, { name: 'card.number', secret: true },
+    { name: 'card.pin', secret: true }], '•••• 1111');
+  assert.deepEqual(rows.map((r) => [r.label, r.value ?? r.mask]), [['Card number', '•••• 1111'], ['Expires', '04/2031'], ['PIN', '••••']]);
 });
 
 test('the icons are the desktop app\'s (item-types-model.js KIND_ICONS)', () => {

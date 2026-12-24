@@ -2471,6 +2471,84 @@
   "optionsDeleteForGood": {
     "message": "Supprimer définitivement"
   },
+  "trashTitle": {
+    "message": "Corbeille"
+  },
+  "trashIntroText": {
+    "message": "Les éléments supprimés restent ici 30 jours, puis sont supprimés définitivement. Restaurer remet un élément en place sur tous vos appareils."
+  },
+  "trashEmpty": {
+    "message": "La corbeille est vide"
+  },
+  "trashRestore": {
+    "message": "Restaurer"
+  },
+  "trashRestored": {
+    "message": "« $TITLE$ » restauré",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmTitle": {
+    "message": "Supprimer définitivement ?"
+  },
+  "trashConfirmText": {
+    "message": "« $TITLE$ » sera supprimé sur tous vos appareils. Cette action est irréversible.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashGone": {
+    "message": "« $TITLE$ » supprimé définitivement",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashToday": {
+    "message": "Suppression définitive aujourd’hui"
+  },
+  "trashTomorrow": {
+    "message": "Suppression définitive demain"
+  },
+  "trashInDays_one": {
+    "message": "Suppression définitive dans $COUNT$ jour",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashInDays_many": {
+    "message": "Suppression définitive dans $COUNT$ jours",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashInDays_other": {
+    "message": "Suppression définitive dans $COUNT$ jours",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashLocked": {
+    "message": "Déverrouillez le coffre pour voir les éléments supprimés"
+  },
+  "importTitle": {
+    "message": "Importer des mots de passe"
+  },
+  "importNeedsAppText": {
+    "message": "Pour reprendre les mots de passe d’un autre gestionnaire ou navigateur, utilisez l’application Passyble."
+  },
   "optionsDeleted": {
     "message": "Coffre supprimé de ce navigateur"
   },
@@ -4408,6 +4486,105 @@
   "typedDownloadPage": {
     "message": "Page de téléchargement"
   },
+  "typedNewCard": {
+    "message": "Nouvelle carte"
+  },
+  "typedNewIdentity": {
+    "message": "Nouvelle identité"
+  },
+  "typedEditNote": {
+    "message": "Modifier la note"
+  },
+  "typedEditCard": {
+    "message": "Modifier la carte"
+  },
+  "typedEditIdentity": {
+    "message": "Modifier l’identité"
+  },
+  "typedTitleHintNote": {
+    "message": "p. ex. Wi-Fi de la maison"
+  },
+  "typedTitleHintCard": {
+    "message": "Facultatif : Visa •••• 1234 si vide"
+  },
+  "typedTitleHintIdentity": {
+    "message": "Facultatif : le nom si vide"
+  },
+  "typedCardholder": {
+    "message": "Nom du titulaire"
+  },
+  "typedCardNumber": {
+    "message": "Numéro de carte"
+  },
+  "typedCardExpires": {
+    "message": "Expire le"
+  },
+  "typedMonth": {
+    "message": "Mois"
+  },
+  "typedExpiryMonth": {
+    "message": "Mois d’expiration"
+  },
+  "typedExpiryYear": {
+    "message": "Année d’expiration"
+  },
+  "typedYearDigits": {
+    "message": "Saisissez l’année d’expiration à quatre chiffres (p. ex. 2031)"
+  },
+  "typedSecurityCode": {
+    "message": "Code de sécurité (CVV)"
+  },
+  "typedGroupName": {
+    "message": "Nom"
+  },
+  "typedHonorific": {
+    "message": "Civilité"
+  },
+  "typedFirstName": {
+    "message": "Prénom"
+  },
+  "typedMiddleName": {
+    "message": "Deuxième prénom"
+  },
+  "typedLastName": {
+    "message": "Nom de famille"
+  },
+  "typedGroupContact": {
+    "message": "Contact"
+  },
+  "typedEmail": {
+    "message": "E-mail"
+  },
+  "typedPhone": {
+    "message": "Téléphone"
+  },
+  "typedGroupAddress": {
+    "message": "Adresse"
+  },
+  "typedStreet": {
+    "message": "Adresse"
+  },
+  "typedAddress2": {
+    "message": "Complément d’adresse"
+  },
+  "typedAddress3": {
+    "message": "Complément d’adresse 2"
+  },
+  "typedCity": {
+    "message": "Ville"
+  },
+  "typedProvince": {
+    "message": "Région, département ou province"
+  },
+  "typedPostalCode": {
+    "message": "Code postal"
+  },
+  "typedCountry": {
+    "message": "Pays"
+  },
+  "typedGroupOther": {
+    "message": "Autre"
+  },
   "typedWalletType": {
     "message": "Type de portefeuille"
   },
@@ -4536,15 +4713,6 @@
   },
   "typedDelete": {
     "message": "Mettre à la corbeille"
-  },
-  "typedDeleteConfirm": {
-    "message": "Mettre « $TITLE$ » à la corbeille ? Vous ne pourrez pas annuler ici.",
-    "placeholders": {
-      "title": {
-        "content": "$1",
-        "example": "Home Wi-Fi"
-      }
-    }
   },
   "typedTitleNeeded": {
     "message": "Saisissez un titre"

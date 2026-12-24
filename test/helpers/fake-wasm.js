@@ -217,7 +217,7 @@ const keyOf = (password) => {
 };
 const hex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, '0')).join('');
 const ok = (result) => JSON.stringify({ result });
-const TYPED = ['ssh_key', 'api_credential', 'bank_account', 'passport', 'driver_licence', 'wifi', 'software_licence', 'crypto_wallet'];
+const TYPED = ['note', 'card', 'identity', 'ssh_key', 'api_credential', 'bank_account', 'passport', 'driver_licence', 'wifi', 'software_licence', 'crypto_wallet'];
 const err = (code, message = code) => JSON.stringify({ error: { code, message } });
 let grantSeq = 0;
 /** Every BrowserAgent made, so a test can reach the vault the background holds. */
@@ -406,7 +406,7 @@ export class BrowserAgent {
     if (e.id && !item) return err('not_found', 'no such item');
     if (item && item.kind !== e.kind) return err('invalid_params', "the type of an item can't change");
     if (!item) {
-      item = { id: `typed-${this._typed().length + 1}`, kind: e.kind, title: '', notes: '', username: '', password: '', urls: [], favorite: false, data: {} };
+      item = { id: `typed-${this._typed().length + this._trash().length + 1}`, kind: e.kind, title: '', notes: '', username: '', password: '', urls: [], favorite: false, data: {} };
       this._typed().push(item);
     }
     for (const k of ['title', 'notes', 'username', 'password', 'urls', 'favorite']) if (e[k] !== undefined) item[k] = e[k];
@@ -419,11 +419,58 @@ export class BrowserAgent {
 
   deleteTypedItem(id) {
     if (!this.unlocked) return err('locked');
-    if (!this._typed().some((x) => x.id === id)) return err('not_found');
+    const item = this._typed().find((x) => x.id === id);
+    if (!item) return err('not_found');
     this.vault.typed = this._typed().filter((x) => x.id !== id);
+    this._trash().push({ item, to: 'typed' });
     this._changed();
     return ok({ deleted: true });
   }
+
+  // Logins of whatever site (wasm/src/edit.rs) and the trash: `vault.trash` holds { item, to } of what was deleted.
+  _trash() { return (this.vault.trash ??= []); }
+  _login(id, grant, use) {
+    if (!this.unlocked) return err('locked');
+    const l = this.vault.logins.find((x) => x.id === id);
+    if (!l) return err('not_found');
+    if (this.cfg.verify_each_fill && !(grant && this.grants.delete(grant))) return err('verification_required');
+    return use(l);
+  }
+  getLogin(id, grant) {
+    return this._login(id, grant, (l) => ok({ id, title: l.title, username: l.username, password: l.password, urls: l.url ? [l.url] : [],
+      url_rules: [], notes: '', totp: null, read_only: false }));
+  }
+  getLoginCode(id, grant) { return this._login(id, grant, (l) => (l.has_totp ? ok({ code: '123456', remaining_secs: 20 }) : err('not_found'))); }
+  saveLogin(id, json, grant) {
+    return this._login(id, grant, (l) => { Object.assign(l, JSON.parse(json)); this._changed(); return ok({ id, title: l.title }); });
+  }
+  deleteLogin(id, grant) {
+    return this._login(id, grant, (item) => {
+      this.vault.logins = this.vault.logins.filter((x) => x !== item);
+      this._trash().push({ item, to: 'logins' });
+      this._changed();
+      return ok({ deleted: true });
+    });
+  }
+  totpPreview(text) { return /^[A-Z2-7]{16,}$/i.test(text) ? ok({ code: '123456', remaining_secs: 20 }) : err('invalid_params', '2FA secret is not valid'); }
+  trash() {
+    if (!this.unlocked) return err('locked');
+    return ok({ items: this._trash().map(({ item }) => ({ id: item.id, kind: item.kind || 'login', title: item.title, detail: item.username || '',
+      trashed_at: 1, purge_at: 2 })), retention_ms: 2_592_000_000 });
+  }
+  _fromTrash(id, use) {
+    if (!this.unlocked) return err('locked');
+    const found = this._trash().find((x) => x.item.id === id);
+    if (!found) return err('not_found');
+    this.vault.trash = this._trash().filter((x) => x !== found);
+    const res = use(found);
+    this._changed();
+    return res;
+  }
+  restoreTrashed(id) {
+    return this._fromTrash(id, ({ item, to }) => { this.vault[to].push(item); return ok({ restored: true, id, kind: item.kind || 'login', title: item.title }); });
+  }
+  purgeTrashed(id) { return this._fromTrash(id, () => ok({ purged: true })); }
 
   // Breach watch: one range per login with a password, prefix `PFX` + its index; a body with `FOUND` finds it.
   _bw() { return (this.vault.breach ??= { enabled: false, checked: {}, found: {}, notified: {} }); }
@@ -518,6 +565,8 @@ export class BrowserAgent {
     const needsCheck = () => this.cfg.verify_each_fill && !grant;
     switch (m) {
       case 'logins.save': {
+        const same = p.username && this.vault.logins.find((l) => l.url && host(l.url) === host(p.url) && l.username === p.username);
+        if (p.only_new && same && same.password !== p.password) return out(err('already_exists'));
         const id = `login-${this.vault.logins.length + 1}-${this.cfg.device_id.slice(0, 8)}`;
         this.vault.logins.push({ id, title: host(p.url), username: p.username || '', password: p.password, url: p.url, has_totp: false, has_passkey: false });
         this._changed();
@@ -540,7 +589,7 @@ export class BrowserAgent {
       case 'logins.delete': {
         const i = this.vault.logins.findIndex((l) => l.id === p.id);
         if (i < 0) return out(err('not_found'));
-        this.vault.logins.splice(i, 1);
+        this._trash().push({ item: this.vault.logins.splice(i, 1)[0], to: 'logins' });
         this._changed();
         return out(ok({ deleted: true }));
       }
@@ -603,7 +652,7 @@ export class BrowserAgent {
         return out(ok({ items, truncated: false, locked: false, vaults: [] }));
       }
       case 'items.list': {
-        const kinds = Array.isArray(p.kinds) && p.kinds.length ? p.kinds : TYPED;
+        const kinds = Array.isArray(p.kinds) && p.kinds.length ? p.kinds : TYPED.slice(3);
         const items = this._typed().filter((x) => kinds.includes(x.kind)).map((x) => ({ id: x.id, kind: x.kind, title: x.title,
           detail: x.data.ssid || x.data.bank_name || '', favorite: !!x.favorite, updated: 0, attachments: 0, vault_id: this.vault.id }));
         return out(ok({ items, truncated: false, locked: false, vaults: [] }));

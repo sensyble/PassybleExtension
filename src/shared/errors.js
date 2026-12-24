@@ -27,6 +27,8 @@ export const ErrorCode = Object.freeze({
   UPDATE_REQUIRED: 'update_required',
   READ_ONLY: 'read_only',
   FILL_ONLY: 'fill_only',
+  // `logins.save` with `only_new`: the site has a login with this username, which only a click on Update may change.
+  ALREADY_EXISTS: 'already_exists',
 });
 
 // A finer cause than the protocol code, set by the background; friendlyError picks the text by `reason` first.

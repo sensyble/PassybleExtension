@@ -1,5 +1,6 @@
 // Popup login editor: edit, add or delete a login of the current site, or open it in Passyble.
-// Requests go through the background (`popup.edit-*`), which takes the page from the tab. The password and
+// Requests go through the background (`popup.edit-*`), which takes the page from the tab. A login found by the search
+// (`any`, only for the vault in this browser) may be of another site or none: `popup.login-*`. The password and
 // any scanned 2FA secret live only in this page and the form, and are cleared when the editor closes.
 import { icon } from '../shared/svg-icon.js';
 import { openMenu, closeMenu, menuIsOpen } from '../ui/popover.js';
@@ -238,14 +239,20 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     if (err?.reason === 'website_needed') inputs.urls?.querySelector('.ed-url-row input')?.focus();
   }
 
+  const checkTotp = (totp) => (current.any
+    ? send('popup.login-totp-check', { totp })
+    : send('popup.totp-check', { tabId: tab().id, totp, ...typedSite() }));
+
   async function refreshCode() {
     const totp = current?.totp;
     if (!totp) return;
     try {
       if (totp.kind === 'new') {
-        totp.info = { ...totp.info, ...(await send('popup.totp-check', { tabId: tab().id, totp: totp.value, ...typedSite() })) };
+        totp.info = { ...totp.info, ...(await checkTotp(totp.value)) };
       } else if (totp.kind === 'saved' && current.id) {
-        const res = await send('popup.totp', { tabId: tab().id, id: current.id });
+        const res = current.any
+          ? await send('popup.login-code', { id: current.id })
+          : await send('popup.totp', { tabId: tab().id, id: current.id });
         totp.info = { ...totp.info, code: res.code, remaining_secs: res.remaining_secs };
       }
       renderTotp();
@@ -262,7 +269,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
       const value = secret.value.trim();
       if (!value) { secret.focus(); return; }
       try {
-        const info = await send('popup.totp-check', { tabId: tab().id, totp: value, ...typedSite() });
+        const info = await checkTotp(value);
         secret.value = '';
         current.totp = { kind: 'new', value, info };
         renderTotp();
@@ -739,7 +746,8 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     }
     if (current !== opened) return;
     try {
-      await send('popup.edit-save', { tabId: tab().id, id: opened.id || undefined, fields: collect(), ...(isNew && target ? { vault: target.id } : {}) });
+      if (opened.any) await send('popup.login-save', { id: opened.id, fields: collect() });
+      else await send('popup.edit-save', { tabId: tab().id, id: opened.id || undefined, fields: collect(), ...(isNew && target ? { vault: target.id } : {}) });
     } catch (err) {
       editError(err);
       button.disabled = false;
@@ -779,11 +787,11 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
 
   async function remove() {
     if (!current?.id) return;
-    const { id } = current;
+    const { id, any } = current;
     const title = inputs.title.value || t('editorLoginFallback');
     try {
-      await send('popup.edit-delete', { tabId: tab().id, id });
-      close(true, { deleted: { id, title } });
+      const res = any ? await send('popup.login-delete', { id }) : await send('popup.edit-delete', { tabId: tab().id, id });
+      close(true, { deleted: { id, title, vault: res?.vault?.id } });
     } catch (err) {
       snack(friendlyError(err, { context: 'edit' }));
     }
@@ -822,7 +830,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
   // Never leave the form's contents behind (popup closed, navigated, or put in the back/forward cache).
   document.defaultView?.addEventListener('pagehide', clear);
 
-  const watch = () => keeper.start({ kind: 'login', id: current.id, siteBound: true, root, read });
+  const watch = () => keeper.start({ kind: 'login', id: current.id, siteBound: !current.any, about: current.any ? { any: true } : {}, root, read });
 
   const api = {
     get isOpen() { return !!current; },
@@ -850,10 +858,10 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
         return true;
       }
       try {
-        const data = await send('popup.edit-get', { tabId: tab().id, id: item.id });
+        const data = item.any ? await send('popup.login-get', { id: item.id }) : await send('popup.edit-get', { tabId: tab().id, id: item.id });
         const vault = typeof data.vault?.id === 'string' ? data.vault.id : item.vault_id;
         const targets = state()?.can_move && !data.read_only ? vaults() : [];
-        current = { id: data.id || item.id, hadTotp: !!data.totp,
+        current = { id: data.id || item.id, any: item.any === true, hadTotp: !!data.totp,
           totp: data.totp ? { kind: 'saved', info: data.totp.invalid ? null : data.totp } : { kind: 'none' },
           vault, targets: targets.some((v) => v.id === vault) ? targets : [], rules: !!state()?.can_url_rules };
         render({ ...data, id: current.id });
@@ -866,14 +874,14 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
       }
     },
     /** Opens the form as it was left (form-keeper.js). A login deleted meanwhile comes back as a new one. */
-    async resume({ id, values }) {
+    async resume({ id, any, values }) {
       let gone = false;
       const failed = (err) => {
         gone = err?.code === 'not_found';
         if (!gone && err?.code !== 'cancelled') snack(friendlyError(err, { context: 'edit' }));
         return false;
       };
-      if (!(await api.open(id ? { id, failed } : null)) && !(gone && await api.open(null))) return false;
+      if (!(await api.open(id ? { id, any, failed } : null)) && !(gone && await api.open(null))) return false;
       apply(values || {});
       keeper.restored();
       return true;

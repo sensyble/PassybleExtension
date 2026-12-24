@@ -240,7 +240,7 @@ test('the vault in this browser: New item picks a type, the form saves the kind\
   await flush();
   assert.equal($('view-item').hidden, false);
   const kinds = [...$('ti-picker').querySelectorAll('button[data-kind]')].map((b) => b.dataset.kind);
-  assert.deepEqual(kinds, ['ssh_key', 'api_credential', 'bank_account', 'passport', 'driver_licence', 'wifi', 'software_licence', 'crypto_wallet']);
+  assert.deepEqual(kinds, ['note', 'card', 'identity', 'ssh_key', 'api_credential', 'bank_account', 'passport', 'driver_licence', 'wifi', 'software_licence', 'crypto_wallet']);
   $('ti-picker').querySelector('button[data-kind="wifi"]').click();
   await flush();
   assert.equal($('item-heading').textContent, 'New Wi-Fi network');
@@ -273,20 +273,17 @@ test('the vault in this browser: New item picks a type, the form saves the kind\
 
   $('ti-edit').click();
   await flush();
-  // No undo for these: it asks first, and Cancel goes back to the form.
   $('ti-delete').click();
-  await flush();
-  assert.deepEqual(deleted, []);
-  assert.match($('ti-delete-text').textContent, /^Move “Home\b.*” to trash\? You can't undo this here\.$/);
-  $('ti-delete-cancel').click();
-  assert.equal($('ti-delete-text'), null);
-  assert.equal($('ti-save').closest('.ed-actions').hidden, false);
-  $('ti-delete').click();
-  $('ti-delete-ok').click();
   await flush();
   assert.deepEqual(deleted, ['n1']);
   assert.equal($('view-item').hidden, true);
-  assert.match(snackText($), /^Moved “Home Wi-Fi” to trash$/);
+  assert.match(snackText($), /^Moved “Home Wi-Fi” to trash Undo$/);
+
+  // Undo takes it out of the trash again.
+  $('snack').querySelector('button').click();
+  await flush();
+  assert.deepEqual(sent.filter((m) => m.type === 'popup.trash-restore').map((m) => m.id), ['n1']);
+  assert.equal(snackText($), 'Restored');
 });
 
 test('editor: a title is needed when no field names the item; an SSH key that needs a passphrase asks for it', async () => {

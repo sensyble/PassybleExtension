@@ -870,6 +870,9 @@ function resultRow(item) {
   const label = item.title || t('popupUntitledLogin');
   const rights = itemRights(item, vaults);
   const menuItems = () => [
+    // The vault in this browser has no app to edit it in: every login is edited here, whatever its site.
+    state?.browser && state?.can_typed_edit && rights.edit
+      ? { id: 'row-edit', icon: 'edit', label: t('popupEdit'), onSelect: () => openEditor({ ...item, any: true }) } : null,
     item.has_totp ? { icon: 'clock', label: t('popupCopyOtp'), onSelect: () => copyItem(item, 'totp') } : null,
     (vaultOnly && !state?.no_site) || state?.browser ? null : { icon: 'external', label: t('commonOpenInPassyble'), onSelect: () => showItem(item) },
   ].filter(Boolean);
@@ -973,6 +976,12 @@ function openInAppItems(item) {
     ? [{ icon: 'external', label: t('commonOpenInPassyble'), onSelect: () => showItem(item, { any: true }) }] : [];
 }
 
+/** "Edit" for a note, card, address or typed item of the vault in this browser: [] where it can't be changed here. */
+function editHereItems(item, kind) {
+  return state?.browser && state.can_typed_edit && itemRights(item, vaults).edit
+    ? [{ id: 'row-edit', icon: 'edit', label: t('popupEdit'), onSelect: () => itemViewer.openEditor(kind, item.id) }] : [];
+}
+
 async function newItemInApp() {
   try {
     await send('popup.new-item');
@@ -1060,13 +1069,14 @@ async function renderForms() {
 }
 
 function cardRow(card) {
+  const menuItems = () => [...editHereItems(card, 'card'), ...openInAppItems(card)];
   const label = card.title || cardSummary(card);
   const exp = shortExpiry(card.expiry_month, card.expiry_year);
   const actions = [
     iconButton('creditCard', t('popupCopyCardNumber'), () => copyCard(card, 'number')),
     exp ? iconButton('timer', t('popupCopyExpiry'), () => copy(exp, 'expiry')) : null,
     iconButton('shield', t('popupCopySecurityCode'), () => copyCard(card, 'security_code')),
-    openInAppItems(card).length ? moreButton(label, () => openInAppItems(card)) : null,
+    menuItems().length ? moreButton(label, menuItems) : null,
   ].filter(Boolean);
   return row({
     item: { id: card.id, title: label, vault_id: card.vault_id }, sub: cardSummary(card), actions,
@@ -1079,6 +1089,7 @@ function cardRow(card) {
 function identityRow(identity) {
   const label = identity.title || identity.full_name || t('commonIdentity');
   const menuItems = () => [
+    ...editHereItems(identity, 'identity'),
     { icon: 'phone', label: t('popupCopyPhone'), onSelect: () => copyIdentity(identity, 'phone') },
     { icon: 'mapPin', label: t('popupCopyAddress'), onSelect: () => copyIdentity(identity, 'address') },
     ...openInAppItems(identity),
@@ -1171,11 +1182,12 @@ async function renderNotes() {
 }
 
 function noteRow(note) {
+  const menuItems = () => [...editHereItems(note, 'note'), ...openInAppItems(note)];
   const label = note.title || t('popupUntitled');
   return row({
     item: { id: note.id, title: label, vault_id: note.vault_id }, sub: t('popupSecureNote'), tag: vaultTag(note),
     actions: [iconButton('copy', t('popupCopyNote'), () => noteViewer.copy(note), { ariaLabel: t('popupCopyNoteOf', label) }),
-      openInAppItems(note).length ? moreButton(label, () => openInAppItems(note)) : null].filter(Boolean),
+      menuItems().length ? moreButton(label, menuItems) : null].filter(Boolean),
     main: { title: t('popupShowNote'), ariaLabel: t('popupShowNoteOf', label), onclick: () => noteViewer.open(note) },
     avatar: el('span', { class: 'avatar' }, icon('note')),
     attrs: { 'data-kind': 'note', 'data-id': note.id },
@@ -1237,10 +1249,11 @@ async function renderTyped() {
 }
 
 function typedRow(entry) {
+  const menuItems = () => [...editHereItems(entry, entry.kind), ...openInAppItems(entry)];
   const label = entry.title || t('popupUntitled');
   return row({
     item: { id: entry.id, title: label, vault_id: entry.vault_id }, sub: typedSubtitle(entry), tag: vaultTag(entry),
-    actions: openInAppItems(entry).length ? [moreButton(label, () => openInAppItems(entry))] : [],
+    actions: menuItems().length ? [moreButton(label, menuItems)] : [],
     main: { title: kindLabel(entry.kind), ariaLabel: `${kindLabel(entry.kind)}: ${label}`, onclick: () => itemViewer.open(entry) },
     avatar: el('span', { class: 'avatar' }, icon(kindIcon(entry.kind))),
     attrs: { 'data-kind': entry.kind, 'data-id': entry.id },
@@ -1591,7 +1604,7 @@ const keeper = mountFormKeeper({
 });
 
 const DRAFT_FORMS = {
-  login: { can: () => state?.can_edit !== false, resume: async (d) => { const on = await editor.resume(d); if (on) show('edit'); return on; } },
+  login: { can: () => state?.can_edit !== false || !!state?.can_typed_edit, resume: async (d) => { const on = await editor.resume(d); if (on) show('edit'); return on; } },
   note: { can: () => state?.can_notes !== false, resume: (d) => quick.resume(d) },
   typed: { can: () => !!(state?.browser && state?.can_typed_edit), resume: (d) => itemViewer.resume(d) },
 };
@@ -1634,8 +1647,8 @@ const editor = mountEditor($('editor'), {
     if (!changed) { show('list'); return; }
     load().then(() => {
       if (info?.deleted) {
-        const { id, title } = info.deleted;
-        snack(t('popupDeleted', title), { action: t('commonUndo'), onAction: () => restore(id) });
+        const { id, title, vault } = info.deleted;
+        snack(t('popupDeleted', title), { action: t('commonUndo'), onAction: () => restore(id, vault) });
       }
       // A moved login has a new id: its row is the selected one.
       if (info?.moved) {
@@ -1647,15 +1660,17 @@ const editor = mountEditor($('editor'), {
 });
 
 async function openEditor(item) {
-  if (state?.can_edit === false) { snack(MSG.editNeedsUpdate); return; }
+  if (state?.can_edit === false && !item?.any) { snack(MSG.editNeedsUpdate); return; }
   if (!(await editor.open(item))) return;
   show('edit');
   editor.focus();
 }
 
-async function restore(id) {
+/** Undo after "Move to trash". `vault`: the shared vault it was in, where the background said one. */
+async function restore(id, vault) {
   try {
-    await send('popup.edit-restore', { tabId: tab.id, id });
+    if (state?.browser) await send('popup.trash-restore', { id, ...(vault ? { vault } : {}) });
+    else await send('popup.edit-restore', { tabId: tab.id, id });
     await load();
     snack(t('popupRestored'));
   } catch (err) {
@@ -1703,6 +1718,7 @@ const noteViewer = mountNoteViewer({
   onClose: () => { show('list'); $('search').focus(); },
   snack,
   copy,
+  editNote: (note) => (editHereItems(note, 'note').length ? () => itemViewer.openEditor('note', note.id) : null),
 });
 $('note-back').addEventListener('click', () => noteViewer.close());
 
@@ -1730,7 +1746,17 @@ const itemViewer = mountItemViewer({
   canEdit: () => !!(state?.browser && state?.can_typed_edit),
   canFiles: () => !!(state?.can_attachments && !state?.browser),
   inBrowser: () => !!state?.browser,
-  onChanged: () => { typedData = null; typedLoading = null; renderTyped(); },
+  onChanged: () => {
+    formsData = null;
+    formsLoading = null;
+    notesData = null;
+    notesLoading = null;
+    typedData = null;
+    typedLoading = null;
+    renderForms();
+    renderNotes();
+    renderTyped();
+  },
 });
 $('item-back').addEventListener('click', () => itemViewer.close());
 

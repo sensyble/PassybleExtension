@@ -2308,6 +2308,68 @@
   "optionsDeleteForGood": {
     "message": "영구 삭제"
   },
+  "trashTitle": {
+    "message": "휴지통"
+  },
+  "trashIntroText": {
+    "message": "삭제한 항목은 30일 동안 여기에 남아 있다가 영구 삭제돼요. 복원하면 모든 기기에서 항목이 돌아와요."
+  },
+  "trashEmpty": {
+    "message": "휴지통이 비어 있어요"
+  },
+  "trashRestore": {
+    "message": "복원"
+  },
+  "trashRestored": {
+    "message": "“$TITLE$”을(를) 복원했어요",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmTitle": {
+    "message": "영구 삭제할까요?"
+  },
+  "trashConfirmText": {
+    "message": "“$TITLE$”이(가) 모든 기기에서 삭제돼요. 이 작업은 되돌릴 수 없어요.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashGone": {
+    "message": "“$TITLE$”을(를) 영구 삭제했어요",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashToday": {
+    "message": "오늘 영구 삭제돼요"
+  },
+  "trashTomorrow": {
+    "message": "내일 영구 삭제돼요"
+  },
+  "trashInDays_other": {
+    "message": "$COUNT$일 뒤 영구 삭제돼요",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashLocked": {
+    "message": "삭제한 항목을 보려면 보관함의 잠금을 해제하세요"
+  },
+  "importTitle": {
+    "message": "비밀번호 가져오기"
+  },
+  "importNeedsAppText": {
+    "message": "다른 비밀번호 관리자나 브라우저에서 비밀번호를 가져오려면 Passyble 앱을 사용하세요."
+  },
   "optionsDeleted": {
     "message": "이 브라우저에서 보관함을 삭제했어요"
   },
@@ -4151,6 +4213,105 @@
   "typedDownloadPage": {
     "message": "다운로드 페이지"
   },
+  "typedNewCard": {
+    "message": "새 카드"
+  },
+  "typedNewIdentity": {
+    "message": "새 신원 정보"
+  },
+  "typedEditNote": {
+    "message": "메모 편집"
+  },
+  "typedEditCard": {
+    "message": "카드 편집"
+  },
+  "typedEditIdentity": {
+    "message": "신원 정보 편집"
+  },
+  "typedTitleHintNote": {
+    "message": "예: 집 Wi-Fi"
+  },
+  "typedTitleHintCard": {
+    "message": "선택 사항: 비워 두면 Visa •••• 1234 형식으로 표시돼요"
+  },
+  "typedTitleHintIdentity": {
+    "message": "선택 사항: 비워 두면 이름이 사용돼요"
+  },
+  "typedCardholder": {
+    "message": "카드 소유자 이름"
+  },
+  "typedCardNumber": {
+    "message": "카드 번호"
+  },
+  "typedCardExpires": {
+    "message": "만료일"
+  },
+  "typedMonth": {
+    "message": "월"
+  },
+  "typedExpiryMonth": {
+    "message": "만료 월"
+  },
+  "typedExpiryYear": {
+    "message": "만료 연도"
+  },
+  "typedYearDigits": {
+    "message": "만료 연도를 네 자리로 입력하세요(예: 2031)"
+  },
+  "typedSecurityCode": {
+    "message": "보안 코드(CVV)"
+  },
+  "typedGroupName": {
+    "message": "이름"
+  },
+  "typedHonorific": {
+    "message": "호칭"
+  },
+  "typedFirstName": {
+    "message": "이름"
+  },
+  "typedMiddleName": {
+    "message": "중간 이름"
+  },
+  "typedLastName": {
+    "message": "성"
+  },
+  "typedGroupContact": {
+    "message": "연락처"
+  },
+  "typedEmail": {
+    "message": "이메일"
+  },
+  "typedPhone": {
+    "message": "전화번호"
+  },
+  "typedGroupAddress": {
+    "message": "주소"
+  },
+  "typedStreet": {
+    "message": "주소"
+  },
+  "typedAddress2": {
+    "message": "주소 2"
+  },
+  "typedAddress3": {
+    "message": "주소 3"
+  },
+  "typedCity": {
+    "message": "시/군/구"
+  },
+  "typedProvince": {
+    "message": "시/도"
+  },
+  "typedPostalCode": {
+    "message": "우편번호"
+  },
+  "typedCountry": {
+    "message": "국가"
+  },
+  "typedGroupOther": {
+    "message": "기타"
+  },
   "typedWalletType": {
     "message": "지갑 유형"
   },
@@ -4279,15 +4440,6 @@
   },
   "typedDelete": {
     "message": "휴지통으로 이동"
-  },
-  "typedDeleteConfirm": {
-    "message": "“$TITLE$”을(를) 휴지통으로 옮길까요? 여기서는 되돌릴 수 없어요.",
-    "placeholders": {
-      "title": {
-        "content": "$1",
-        "example": "Home Wi-Fi"
-      }
-    }
   },
   "typedTitleNeeded": {
     "message": "제목을 입력하세요"

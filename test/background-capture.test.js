@@ -36,7 +36,10 @@ function agent(m, p) {
   if (m === 'logins.update') { Object.assign(vault.find((it) => it.id === p.id), p.fields); return {}; }
   if (m === 'logins.delete') { vault = vault.filter((it) => it.id !== p.id); return {}; }
   if (m === 'logins.save') {
-    const old = vault.find((it) => it.id === p.id);
+    const named = p.id || !p.username ? null : vault.find((it) => site(it) && it.username === p.username);
+    if (named?.password === p.password) return { id: named.id, unchanged: true };
+    if (named && p.only_new) return { __error: { code: 'already_exists', message: 'x' } };
+    const old = named || vault.find((it) => it.id === p.id);
     if (old) Object.assign(old, { password: p.password, username: p.username || old.username });
     else vault.push({ id: `s${vault.length + 1}`, origin: new URL(p.url).origin, username: p.username, password: p.password });
     return { id: (old || vault.at(-1)).id };
@@ -1034,6 +1037,35 @@ test('locked, "Save login?": a click that would change a saved login shows Updat
     await settle();
     assert.deepEqual(names(), [['ann', fields.password || PW]]);
   }
+});
+
+test('"Save login?", then a sync brings a login of that username before the click: nothing is changed, Update asks', async () => {
+  for (const password of [PW, 'Generated-N']) {
+    tab++;
+    vault = [];
+    await capture({ kind: 'signup', password }, at(`${SITE}/join`));
+    const info = await query();
+    assert.equal(info.mode, 'save');
+    vault.push({ id: 'synced', origin: SITE, username: 'ann', password: 'Anns-1' });
+    const home = at(`${SITE}/home`);
+    const { result } = await send({ type: 'save.commit', token: info.token }, home);
+    assert.deepEqual([result.ask?.mode, result.ask?.username], ['update', 'ann']);
+    assert.deepEqual([callsOf('logins.save').at(-1).only_new, names()], [true, [['ann', 'Anns-1']]]);
+    assert.equal((await send({ type: 'save.commit', token: info.token }, home)).ok, false, 'the first click is used up');
+    assert.equal((await send({ type: 'save.commit', token: result.ask.token }, home)).ok, true);
+    assert.deepEqual([callsOf('logins.save').at(-1).id, names()], ['synced', [['ann', password]]]);
+  }
+});
+
+test('Save for a form whose draft has that username already: the draft becomes the login, nothing is asked', async () => {
+  await draft('Generated-D', { username: 'ann' });
+  await capture({ kind: 'login', password: typedOver, over: true });
+  const info = await query();
+  assert.equal(info.mode, 'save');
+  const { result } = await send({ type: 'save.commit', token: info.token }, at(`${SITE}/home`));
+  assert.equal(result.ask, undefined);
+  await settle();
+  assert.deepEqual(names(), [['ann', typedOver]]);
 });
 
 test('the username came after the banner: a click on the old one never changes that person\'s login', async () => {

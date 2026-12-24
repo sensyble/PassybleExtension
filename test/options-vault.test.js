@@ -384,3 +384,59 @@ test('texts say what Passyble can\'t do: a later copy is cleared too, and cards 
   assert.match(en.clipboardClearingDetails.message, /anything you copied since/);
   assert.match(en.settingCardSaveDetails.message, /payment provider/);
 });
+
+const DAY = 86_400_000;
+const TRASHED = [
+  { id: 'l1', kind: 'login', title: 'GitHub', detail: 'octo', trashed_at: 1, purge_at: Date.now() + 12.5 * DAY },
+  { id: 'n1', kind: 'note', title: 'Door', detail: '', trashed_at: 1, purge_at: Date.now() + 1.5 * DAY, vault: { id: 'team', name: 'Demo team' } },
+];
+const rowsOf = ($) => [...$('trash-list').querySelectorAll('.trash-row')];
+const actOf = (node, act) => node.querySelector(`[data-act="${act}"]`);
+
+test('the trash of the vault in this browser: what is in it and until when, Restore, Delete for good after a question', async () => {
+  let items = [...TRASHED];
+  background(LOCAL, {
+    'popup.trash': () => ({ ok: true, result: { items, retention_ms: 30 * DAY } }),
+    'popup.trash-restore': (msg) => { items = items.filter((i) => i.id !== msg.id); return { ok: true, result: { restored: true } }; },
+    'popup.trash-delete': (msg) => { items = items.filter((i) => i.id !== msg.id); return { ok: true, result: { purged: true } }; },
+  });
+  const { $ } = await openOptions();
+  assert.deepEqual(rowsOf($).map((r) => r.querySelector('.row-text').textContent),
+    ['GitHuboctoRemoved for good in 12 days', 'DoorSecure note · Demo teamRemoved for good tomorrow']);
+  assert.equal(sent('popup.trash')[0].inline, true, 'opening Settings asks nothing');
+
+  actOf(rowsOf($)[1], 'restore').click();
+  await settle();
+  assert.deepEqual([sent('popup.trash-restore')[0].id, sent('popup.trash-restore')[0].vault], ['n1', 'team']);
+  assert.equal($('saved').textContent, 'Restored “Door”');
+
+  actOf(rowsOf($)[0], 'delete').click();
+  const ask = $('trash-list').querySelector('[role="alertdialog"]');
+  assert.equal(ask.querySelector('.row-text').textContent, "Delete for good?“GitHub” will be deleted on all your devices. This can't be undone.");
+  assert.ok(actOf(ask, 'confirm').classList.contains('danger-fill'));
+  assert.equal(sent('popup.trash-delete').length, 0);
+  actOf(ask, 'cancel').click();
+  assert.equal(rowsOf($).length, 1);
+  actOf(rowsOf($)[0], 'delete').click();
+  actOf($('trash-list'), 'confirm').click();
+  await settle();
+  assert.equal(sent('popup.trash-delete')[0].id, 'l1');
+  assert.equal($('trash-list').textContent, 'The trash is empty');
+});
+
+test('the trash of a locked vault: nothing is asked until Unlock is clicked', async () => {
+  background({ ...LOCAL, locked: true }, { 'popup.trash': () => ({ ok: true, result: { items: TRASHED } }) });
+  const { $ } = await openOptions();
+  assert.equal(sent('popup.trash').length, 0);
+  assert.match($('trash-list').textContent, /^Unlock the vault to see deleted items/);
+  $('trash-unlock').click();
+  await settle();
+  assert.equal(sent('popup.trash')[0].inline, undefined, 'the unlock window may open now');
+  assert.equal(rowsOf($).length, 2);
+});
+
+test('import needs the Passyble app: Settings says so, with the download', async () => {
+  background(LOCAL);
+  const { $ } = await openOptions();
+  assert.equal($('import-row').querySelector('a').href, 'https://www.passyble.com/download');
+});

@@ -2308,6 +2308,68 @@
   "optionsDeleteForGood": {
     "message": "永久删除"
   },
+  "trashTitle": {
+    "message": "回收站"
+  },
+  "trashIntroText": {
+    "message": "已删除的项目会在这里保留 30 天，之后将被永久删除。恢复会让项目回到你的所有设备上。"
+  },
+  "trashEmpty": {
+    "message": "回收站是空的"
+  },
+  "trashRestore": {
+    "message": "恢复"
+  },
+  "trashRestored": {
+    "message": "已恢复“$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmTitle": {
+    "message": "要永久删除吗？"
+  },
+  "trashConfirmText": {
+    "message": "“$TITLE$”将在你的所有设备上被删除。此操作无法撤销。",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashGone": {
+    "message": "已永久删除“$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashToday": {
+    "message": "今天永久删除"
+  },
+  "trashTomorrow": {
+    "message": "明天永久删除"
+  },
+  "trashInDays_other": {
+    "message": "$COUNT$ 天后永久删除",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashLocked": {
+    "message": "解锁密码库以查看已删除的项目"
+  },
+  "importTitle": {
+    "message": "导入密码"
+  },
+  "importNeedsAppText": {
+    "message": "要从其他密码管理器或浏览器迁移密码，请使用 Passyble 应用。"
+  },
   "optionsDeleted": {
     "message": "已从此浏览器中删除密码库"
   },
@@ -4151,6 +4213,105 @@
   "typedDownloadPage": {
     "message": "下载页面"
   },
+  "typedNewCard": {
+    "message": "新建银行卡"
+  },
+  "typedNewIdentity": {
+    "message": "新建身份信息"
+  },
+  "typedEditNote": {
+    "message": "编辑笔记"
+  },
+  "typedEditCard": {
+    "message": "编辑银行卡"
+  },
+  "typedEditIdentity": {
+    "message": "编辑身份信息"
+  },
+  "typedTitleHintNote": {
+    "message": "例如：家里的 Wi-Fi"
+  },
+  "typedTitleHintCard": {
+    "message": "可选：留空则显示为 Visa •••• 1234"
+  },
+  "typedTitleHintIdentity": {
+    "message": "可选：留空则使用姓名"
+  },
+  "typedCardholder": {
+    "message": "持卡人姓名"
+  },
+  "typedCardNumber": {
+    "message": "卡号"
+  },
+  "typedCardExpires": {
+    "message": "有效期"
+  },
+  "typedMonth": {
+    "message": "月"
+  },
+  "typedExpiryMonth": {
+    "message": "到期月份"
+  },
+  "typedExpiryYear": {
+    "message": "到期年份"
+  },
+  "typedYearDigits": {
+    "message": "请用四位数字输入到期年份（例如 2031）"
+  },
+  "typedSecurityCode": {
+    "message": "安全码（CVV）"
+  },
+  "typedGroupName": {
+    "message": "姓名"
+  },
+  "typedHonorific": {
+    "message": "称谓"
+  },
+  "typedFirstName": {
+    "message": "名"
+  },
+  "typedMiddleName": {
+    "message": "中间名"
+  },
+  "typedLastName": {
+    "message": "姓"
+  },
+  "typedGroupContact": {
+    "message": "联系方式"
+  },
+  "typedEmail": {
+    "message": "电子邮件"
+  },
+  "typedPhone": {
+    "message": "电话"
+  },
+  "typedGroupAddress": {
+    "message": "地址"
+  },
+  "typedStreet": {
+    "message": "地址"
+  },
+  "typedAddress2": {
+    "message": "地址第 2 行"
+  },
+  "typedAddress3": {
+    "message": "地址第 3 行"
+  },
+  "typedCity": {
+    "message": "城市"
+  },
+  "typedProvince": {
+    "message": "省、州或地区"
+  },
+  "typedPostalCode": {
+    "message": "邮政编码"
+  },
+  "typedCountry": {
+    "message": "国家或地区"
+  },
+  "typedGroupOther": {
+    "message": "其他"
+  },
   "typedWalletType": {
     "message": "钱包类型"
   },
@@ -4279,15 +4440,6 @@
   },
   "typedDelete": {
     "message": "移到回收站"
-  },
-  "typedDeleteConfirm": {
-    "message": "将“$TITLE$”移至回收站？此处无法撤销。",
-    "placeholders": {
-      "title": {
-        "content": "$1",
-        "example": "Home Wi-Fi"
-      }
-    }
   },
   "typedTitleNeeded": {
     "message": "请输入标题"

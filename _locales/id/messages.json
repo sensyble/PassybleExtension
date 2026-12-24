@@ -2308,6 +2308,68 @@
   "optionsDeleteForGood": {
     "message": "Hapus permanen"
   },
+  "trashTitle": {
+    "message": "Sampah"
+  },
+  "trashIntroText": {
+    "message": "Item yang dihapus tetap di sini selama 30 hari, lalu dihapus permanen. Pulihkan akan mengembalikan item di semua perangkat Anda."
+  },
+  "trashEmpty": {
+    "message": "Sampah kosong"
+  },
+  "trashRestore": {
+    "message": "Pulihkan"
+  },
+  "trashRestored": {
+    "message": "“$TITLE$” dipulihkan",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmTitle": {
+    "message": "Hapus permanen?"
+  },
+  "trashConfirmText": {
+    "message": "“$TITLE$” akan dihapus di semua perangkat Anda. Tindakan ini tidak dapat dibatalkan.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashGone": {
+    "message": "“$TITLE$” dihapus permanen",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashToday": {
+    "message": "Dihapus permanen hari ini"
+  },
+  "trashTomorrow": {
+    "message": "Dihapus permanen besok"
+  },
+  "trashInDays_other": {
+    "message": "Dihapus permanen dalam $COUNT$ hari",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashLocked": {
+    "message": "Buka kunci brankas untuk melihat item yang dihapus"
+  },
+  "importTitle": {
+    "message": "Impor kata sandi"
+  },
+  "importNeedsAppText": {
+    "message": "Untuk membawa kata sandi dari pengelola kata sandi atau browser lain, gunakan aplikasi Passyble."
+  },
   "optionsDeleted": {
     "message": "Brankas dihapus dari browser ini"
   },
@@ -4151,6 +4213,105 @@
   "typedDownloadPage": {
     "message": "Halaman unduhan"
   },
+  "typedNewCard": {
+    "message": "Kartu baru"
+  },
+  "typedNewIdentity": {
+    "message": "Identitas baru"
+  },
+  "typedEditNote": {
+    "message": "Edit catatan"
+  },
+  "typedEditCard": {
+    "message": "Edit kartu"
+  },
+  "typedEditIdentity": {
+    "message": "Edit identitas"
+  },
+  "typedTitleHintNote": {
+    "message": "mis. Wi-Fi di rumah"
+  },
+  "typedTitleHintCard": {
+    "message": "Opsional: Visa •••• 1234 jika dikosongkan"
+  },
+  "typedTitleHintIdentity": {
+    "message": "Opsional: nama jika dikosongkan"
+  },
+  "typedCardholder": {
+    "message": "Nama pemegang kartu"
+  },
+  "typedCardNumber": {
+    "message": "Nomor kartu"
+  },
+  "typedCardExpires": {
+    "message": "Kedaluwarsa"
+  },
+  "typedMonth": {
+    "message": "Bulan"
+  },
+  "typedExpiryMonth": {
+    "message": "Bulan kedaluwarsa"
+  },
+  "typedExpiryYear": {
+    "message": "Tahun kedaluwarsa"
+  },
+  "typedYearDigits": {
+    "message": "Masukkan tahun kedaluwarsa dengan empat digit (mis. 2031)"
+  },
+  "typedSecurityCode": {
+    "message": "Kode keamanan (CVV)"
+  },
+  "typedGroupName": {
+    "message": "Nama"
+  },
+  "typedHonorific": {
+    "message": "Sapaan"
+  },
+  "typedFirstName": {
+    "message": "Nama depan"
+  },
+  "typedMiddleName": {
+    "message": "Nama tengah"
+  },
+  "typedLastName": {
+    "message": "Nama belakang"
+  },
+  "typedGroupContact": {
+    "message": "Kontak"
+  },
+  "typedEmail": {
+    "message": "Email"
+  },
+  "typedPhone": {
+    "message": "Telepon"
+  },
+  "typedGroupAddress": {
+    "message": "Alamat"
+  },
+  "typedStreet": {
+    "message": "Alamat"
+  },
+  "typedAddress2": {
+    "message": "Alamat baris 2"
+  },
+  "typedAddress3": {
+    "message": "Alamat baris 3"
+  },
+  "typedCity": {
+    "message": "Kota"
+  },
+  "typedProvince": {
+    "message": "Provinsi atau wilayah"
+  },
+  "typedPostalCode": {
+    "message": "Kode pos"
+  },
+  "typedCountry": {
+    "message": "Negara"
+  },
+  "typedGroupOther": {
+    "message": "Lainnya"
+  },
   "typedWalletType": {
     "message": "Jenis dompet"
   },
@@ -4279,15 +4440,6 @@
   },
   "typedDelete": {
     "message": "Pindahkan ke Sampah"
-  },
-  "typedDeleteConfirm": {
-    "message": "Pindahkan “$TITLE$” ke sampah? Ini tidak dapat diurungkan di sini.",
-    "placeholders": {
-      "title": {
-        "content": "$1",
-        "example": "Home Wi-Fi"
-      }
-    }
   },
   "typedTitleNeeded": {
     "message": "Masukkan judul"

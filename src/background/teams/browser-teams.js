@@ -24,6 +24,8 @@ import { memoryStore } from './teams-store.js';
 import { totpCode, totpInfo } from './totp.js';
 
 const REFRESH_MS = 5 * 60_000;
+/** A login opened in the editor after a check is saved without another one (pass-agent's EDIT_GRANT). */
+const EDIT_GRANT_MS = 10 * 60_000;
 const SEARCH_LIMIT = 20;
 const UPLOAD_TRIES = 3;
 const PASSWORD_MODES = Object.freeze(['choice', 'second_password', 'one_password']);
@@ -307,6 +309,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
 
   function lock() {
     closeAll();
+    editsVerified.clear();
     generation = -1;
     Promise.resolve().then(() => cloudAlarm(false)).catch(() => {});
   }
@@ -798,6 +801,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
    */
   async function signedOut({ keepUnsent = false, dropKept = false } = {}) {
     closeAll();
+    editsVerified.clear();
     orgs = [];
     shared = [];
     held = [];
@@ -1882,6 +1886,46 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     return out;
   }
 
+  const editsVerified = new Map(); // login id -> when its edit was confirmed with the master password
+
+  /** "Confirm each fill" counts for showing and changing a login too, as in the home vault. */
+  async function confirmEdit(id, grant) {
+    if (!(await settings().catch(() => ({}))).verify_each_fill) return;
+    for (const [key, at] of editsVerified) if (now() - at >= EDIT_GRANT_MS) editsVerified.delete(key);
+    if (grant) editsVerified.set(id, now());
+    else if (!editsVerified.has(id)) throw new PassError(ErrorCode.VERIFICATION_REQUIRED, 'confirm with the master password');
+  }
+
+  /** The 2FA code of a shared login open in the editor, or null when it is none of the shared vaults'. */
+  async function code(id, { grant = null } = {}) {
+    const ctx = await context().catch(() => null);
+    const o = ctx ? ctx.byVault.get(vaultIdOf(ctx.groups.slice(1), id)) : null;
+    if (!o) return null;
+    if (!o.ref.can_reveal) throw fillOnly();
+    await confirmEdit(id, grant);
+    const item = itemOf(o, id);
+    const res = item?.totp ? await totpCode(item.totp, now()) : null;
+    if (!res) throw new PassError(ErrorCode.NOT_FOUND, 'no 2FA code');
+    return res;
+  }
+
+  /** The trash of every open shared vault this account may change, each item with its `vault`. */
+  async function trash() {
+    if (!(await ensureOpen())) return [];
+    return local.withAgent(async () => [...open.values()].filter((o) => o.ref.can_edit && !isOld(o) && typeof o.sv.trash === 'function')
+      .flatMap((o) => envelope(o.sv.trash()).items.map((i) => ({ ...i, vault: o.ref }))));
+  }
+
+  async function inTrash(vaultId, id, name) {
+    await ensureOpen();
+    const o = open.get(vaultId);
+    if (!o) throw new PassError(ErrorCode.NOT_FOUND, 'no such vault');
+    if (!o.ref.can_edit || isOld(o)) throw readOnly();
+    const res = await local.withAgent(async () => { const r = envelope(o.sv[name](id)); readVault(o); return r; });
+    await upload(o);
+    return res;
+  }
+
   async function editAnswer(o, item) {
     const out = { id: item.id, title: item.title || '', username: item.username || '', password: item.password || '',
       urls: Array.isArray(item.urls) ? item.urls : [], url_rules: urlRulesOf(item), notes: item.notes || '',
@@ -2003,6 +2047,13 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
           return { id, ...summaryAnswer(o, id) };
         }
         if (params.id) return next(stripVault(params));
+        if (params.only_new === true) {
+          // In whichever vault: a login with this username is never doubled or changed.
+          const { url, username, password } = params;
+          const known = await handle('logins.save_check', { url, username, password }, next);
+          if (known?.action === 'none') return { id: known.id, unchanged: true, ...(known.vault ? { vault: known.vault } : {}) };
+          if (known?.action === 'update_password') throw new PassError(ErrorCode.ALREADY_EXISTS, 'a login with this username exists');
+        }
         const target = typeof params.vault === 'string' && params.vault ? params.vault : await defaultVault(ctx, params.url);
         if (target === ctx.homeId) return withHome(await next(stripVault(params)), ctx);
         const to = ctx.byVault.get(target);
@@ -2023,6 +2074,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         const o = sharedOf(params.id);
         if (!o) return withHome(await next(params), ctx);
         if (!o.ref.can_reveal) throw fillOnly();
+        await confirmEdit(String(params.id), grant);
         const item = itemOf(o, String(params.id));
         if (!item) throw new PassError(ErrorCode.NOT_FOUND, 'no such login');
         return editAnswer(o, item);
@@ -2031,6 +2083,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         const o = sharedOf(params.id);
         if (!o) return next(params);
         if (!o.ref.can_edit) throw readOnly();
+        await confirmEdit(String(params.id), grant);
         const item = itemOf(o, String(params.id));
         if (!item) throw new PassError(ErrorCode.NOT_FOUND, 'no such login');
         const id = await saveTo(o, applyFields(item, params.fields || {}));
@@ -2040,6 +2093,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         const o = sharedOf(params.id);
         if (!o) return next(params);
         if (!o.ref.can_edit) throw readOnly();
+        await confirmEdit(String(params.id), grant);
         await local.withAgent(async () => { envelope(o.sv.delete(String(params.id))); readVault(o); });
         await upload(o);
         return { deleted: true, vault: o.ref };
@@ -2065,7 +2119,10 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   return {
     refresh, syncNow, pull, model, handle, lock, dismiss, confirm, verifySigner, oldCopy, openOldCopy, confirmOldCopy, policies, ensureOpen,
     sendCreate, sendList, sendRevoke,
-    signedOut, sendUnsent,
+    signedOut, sendUnsent, code, trash,
+    has: (vaultId) => open.has(vaultId),
+    trashRestore: (vaultId, id) => inTrash(vaultId, id, 'restoreTrashed'),
+    trashPurge: (vaultId, id) => inTrash(vaultId, id, 'purgeTrashed'),
     get active() { return open.size > 0; },
   };
 }

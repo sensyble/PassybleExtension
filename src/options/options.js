@@ -11,6 +11,7 @@ import { brokenVaultText, savedAt } from '../shared/broken-vault.js';
 import { welcomeUrl } from '../shared/welcome-link.js';
 import { ACCOUNT_DATA, askDataConsent } from '../shared/data-consent.js';
 import { extensionPageUrl, openExtensionPage, privateWindowsAllowed } from '../shared/private-windows.js';
+import { mountTrash } from './trash.js';
 import { shortcutFromKeyEvent, shortcutsPageUrl, sortCommands } from '../shared/shortcuts.js';
 
 applyI18n(document);
@@ -326,6 +327,15 @@ function onRecordKey(e) {
   saveShortcut(name, got.shortcut);
 }
 
+const renderTrash = mountTrash({ list: $('trash-list'), send, flash });
+// Deleted, restored, synced, locked or unlocked somewhere else.
+ext.runtime.onMessage?.addListener((msg) => {
+  if (msg?.type !== 'vault_changed' && msg?.type !== 'lock_state') return;
+  if (vault?.mode !== 'browser' || !vault.has_vault) return;
+  if (msg.type === 'lock_state') renderVault();
+  else renderTrash(false);
+});
+
 let vault = null; // vault.state, or null (an older background: the cards stay hidden)
 
 async function renderVault({ probe = false } = {}) {
@@ -481,6 +491,7 @@ function renderVaultCard() {
   const tipRow = $('master-tip-row');
   if (tipRow) tipRow.hidden = vault?.master_tip !== true;
   renderStorage();
+  renderTrash(vault.locked === true);
 }
 
 async function dismissMasterTip() {

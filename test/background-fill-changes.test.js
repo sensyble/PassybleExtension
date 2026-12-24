@@ -192,8 +192,28 @@ test('a new username and password: the card names both; "Save as new login" save
   assert.equal(card.title, 'GitHub', 'the title from the page\'s list');
   const saved = await send({ type: 'changed.save', token: card.token }, tab(11));
   assert.equal(saved.ok, true, JSON.stringify(saved));
-  assert.deepEqual(lastCall('logins.save'), { url: PAGE, username: 'bob', password: 'pw-2' });
+  assert.deepEqual(lastCall('logins.save'), { url: PAGE, username: 'bob', password: 'pw-2', only_new: true });
   assert.deepEqual(saved.result, { id: 'new-1', unchanged: false });
+});
+
+test('"Save as new login" for a username that has a login here: nothing is changed, the "Update password?" banner asks', async () => {
+  const q = await fillThenSubmit(41, { username: 'bob', password: 'pw-1', decision: { action: 'none', id: 'gh' } });
+  const checks = [];
+  agent = (m, p) => {
+    if (m === 'logins.save') return p.only_new ? { __error: { code: 'already_exists', message: 'x' } } : { id: p.id };
+    // The filled login has this password: only without it the answer is the other login.
+    if (m === 'logins.save_check') { checks.push(p); return p.filled_id ? { action: 'none', id: 'gh' } : { action: 'update_password', id: 'bob', title: 'Bob' }; }
+    return {};
+  };
+  const res = await send({ type: 'changed.save', token: q.changed.token }, tab(41));
+  assert.equal(res.ok, true, JSON.stringify(res));
+  assert.deepEqual([res.result.ask.mode, res.result.ask.title, res.result.ask.username], ['update', 'Bob', 'bob']);
+  assert.equal(checks.length, 1);
+  assert.ok(!JSON.stringify(res).includes('pw-1'), 'no password to the page');
+  assert.equal((await send({ type: 'changed.save', token: q.changed.token }, tab(41))).ok, false, 'the card is answered');
+  const saved = await send({ type: 'save.commit', token: res.result.ask.token }, tab(41));
+  assert.equal(saved.ok, true, JSON.stringify(saved));
+  assert.deepEqual(lastCall('logins.save'), { url: PAGE, username: 'bob', password: 'pw-1', id: 'bob' });
 });
 
 test('Update with both changed sends both; the password only to the agent', async () => {
@@ -333,7 +353,7 @@ test('a cross fill with another password: "Save as new login" is a login for thi
   assert.equal(q.changed.new_username, '');
   const saved = await send({ type: 'changed.save', token: q.changed.token }, tab(32));
   assert.equal(saved.ok, true, JSON.stringify(saved));
-  assert.deepEqual(lastCall('logins.save'), { url: AMAZON, username: 'ann', password: 'uk-pw' });
+  assert.deepEqual(lastCall('logins.save'), { url: AMAZON, username: 'ann', password: 'uk-pw', only_new: true });
   assert.equal((await send({ type: 'cross.query' }, tab(32, AMAZON))).result, null);
 });
 

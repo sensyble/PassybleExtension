@@ -127,6 +127,9 @@ kbd { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; b
   appearance: none; -webkit-appearance: none; cursor: pointer; }
 .select:hover { border-color: var(--text-3); }
 .select:focus-visible { border-color: var(--accent); outline: var(--focus-field); outline-offset: -2px; }
+/* A long trash scrolls in its card. */
+.trash-list { max-height: 440px; overflow-y: auto; }
+.trash-ask .row-text { flex-basis: 260px; }
 .delete-form { display: flex; flex-direction: column; gap: var(--sp-2); padding: 12px 0 16px; }
 .delete-form .status-actions { align-self: flex-end; justify-content: flex-end; }
 .delete-form .input { max-width: 340px; }

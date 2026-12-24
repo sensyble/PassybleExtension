@@ -3037,6 +3037,96 @@
     "message": "Delete for good",
     "description": "Options button: deletes the vault in this browser permanently."
   },
+  "trashTitle": {
+    "message": "Trash",
+    "description": "Settings, the vault in this browser: heading over the deleted items."
+  },
+  "trashIntroText": {
+    "message": "Deleted items stay here for 30 days, then they are removed for good. Restore brings an item back on all your devices.",
+    "description": "Line under the Trash heading."
+  },
+  "trashEmpty": {
+    "message": "The trash is empty",
+    "description": "Trash without items."
+  },
+  "trashRestore": {
+    "message": "Restore",
+    "description": "Button: takes the item out of the trash."
+  },
+  "trashRestored": {
+    "message": "Restored “$TITLE$”",
+    "description": "Notice after Restore. $TITLE$ is the item.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "trashConfirmTitle": {
+    "message": "Delete for good?",
+    "description": "Question before an item in the trash is deleted for good."
+  },
+  "trashConfirmText": {
+    "message": "“$TITLE$” will be deleted on all your devices. This can't be undone.",
+    "description": "Under the question. $TITLE$ is the item.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "trashGone": {
+    "message": "Deleted “$TITLE$” for good",
+    "description": "Notice after an item was deleted for good. $TITLE$ is the item.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "trashToday": {
+    "message": "Removed for good today",
+    "description": "Row of the trash: when the item goes."
+  },
+  "trashTomorrow": {
+    "message": "Removed for good tomorrow",
+    "description": "Row of the trash: when the item goes."
+  },
+  "trashInDays_one": {
+    "message": "Removed for good in $COUNT$ day",
+    "description": "Row of the trash: how long the item stays (singular form).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "trashInDays_other": {
+    "message": "Removed for good in $COUNT$ days",
+    "description": "Row of the trash: how long the item stays (plural form).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "trashLocked": {
+    "message": "Unlock the vault to see deleted items",
+    "description": "In place of the trash while the vault in this browser is locked."
+  },
+  "importTitle": {
+    "message": "Import passwords",
+    "description": "Settings, the vault in this browser: row about bringing passwords from elsewhere."
+  },
+  "importNeedsAppText": {
+    "message": "To bring passwords from another password manager or browser, use the Passyble app.",
+    "description": "Settings and the setup guide, for the vault in this browser: only the Passyble app imports. A link to download it follows."
+  },
   "optionsDeleted": {
     "message": "Vault deleted from this browser",
     "description": "Options notice after the vault in this browser was deleted."
@@ -5421,6 +5511,138 @@
     "message": "Download page",
     "description": "Field label of an item type (detail view and editor)."
   },
+  "typedNewCard": {
+    "message": "New card",
+    "description": "Heading of the editor for a new payment card."
+  },
+  "typedNewIdentity": {
+    "message": "New identity",
+    "description": "Heading of the editor for a new identity (name and address)."
+  },
+  "typedEditNote": {
+    "message": "Edit note",
+    "description": "Heading of the editor of a secure note."
+  },
+  "typedEditCard": {
+    "message": "Edit card",
+    "description": "Heading of the editor of a payment card."
+  },
+  "typedEditIdentity": {
+    "message": "Edit identity",
+    "description": "Heading of the editor of an identity (name and address)."
+  },
+  "typedTitleHintNote": {
+    "message": "e.g. Wi-Fi at home",
+    "description": "Placeholder of the title field of a secure note."
+  },
+  "typedTitleHintCard": {
+    "message": "Optional: Visa •••• 1234 if left empty",
+    "description": "Placeholder of the title field of a card: the vault names it by brand and last four digits."
+  },
+  "typedTitleHintIdentity": {
+    "message": "Optional: the name if left empty",
+    "description": "Placeholder of the title field of an identity: its name is used when empty."
+  },
+  "typedCardholder": {
+    "message": "Cardholder name",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedCardNumber": {
+    "message": "Card number",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedCardExpires": {
+    "message": "Expires",
+    "description": "Detail view of a card: its expiry (month and year)."
+  },
+  "typedMonth": {
+    "message": "Month",
+    "description": "First choice of the card expiry month list: none chosen."
+  },
+  "typedExpiryMonth": {
+    "message": "Expiry month",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedExpiryYear": {
+    "message": "Expiry year",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedYearDigits": {
+    "message": "Enter the expiry year with four digits (e.g. 2031)",
+    "description": "Editor of a card: the expiry year isn't a year."
+  },
+  "typedSecurityCode": {
+    "message": "Security code (CVV)",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedGroupName": {
+    "message": "Name",
+    "description": "Editor of an identity: heading over title, first, middle and last name."
+  },
+  "typedHonorific": {
+    "message": "Title",
+    "description": "Field label of an identity: Mr, Ms, Dr."
+  },
+  "typedFirstName": {
+    "message": "First name",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedMiddleName": {
+    "message": "Middle name",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedLastName": {
+    "message": "Last name",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedGroupContact": {
+    "message": "Contact",
+    "description": "Editor of an identity: heading over email and phone."
+  },
+  "typedEmail": {
+    "message": "Email",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedPhone": {
+    "message": "Phone",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedGroupAddress": {
+    "message": "Address",
+    "description": "Editor of an identity: heading over the address fields."
+  },
+  "typedStreet": {
+    "message": "Address",
+    "description": "Field label of an identity: the first line of the address."
+  },
+  "typedAddress2": {
+    "message": "Address line 2",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedAddress3": {
+    "message": "Address line 3",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedCity": {
+    "message": "City",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedProvince": {
+    "message": "State, province or county",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedPostalCode": {
+    "message": "Postal code",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedCountry": {
+    "message": "Country",
+    "description": "Field label of an item type (detail view and editor)."
+  },
+  "typedGroupOther": {
+    "message": "Other",
+    "description": "Editor of an identity: heading over company and birth date."
+  },
   "typedWalletType": {
     "message": "Wallet type",
     "description": "Field label of an item type (detail view and editor)."
@@ -5580,16 +5802,6 @@
   "typedDelete": {
     "message": "Move to trash",
     "description": "Editor button: move this item to the trash."
-  },
-  "typedDeleteConfirm": {
-    "message": "Move “$TITLE$” to trash? You can't undo this here.",
-    "description": "Popup, the item editor of the vault in this browser: asks before an item (SSH key, bank account, Wi-Fi network...) is deleted. No undo here.",
-    "placeholders": {
-      "title": {
-        "content": "$1",
-        "example": "Home Wi-Fi"
-      }
-    }
   },
   "typedTitleNeeded": {
     "message": "Enter a title",

@@ -470,7 +470,7 @@ test('save flow while the vault is locked: banner in save mode, commit unlocks t
   assert.equal(q.result.mode, 'save');
   const done = await send({ type: 'save.commit', token: q.result.token }, contentSender('https://github.com/welcome'));
   assert.equal(done.ok, true);
-  assert.deepEqual(lastCall('logins.save'), { url: 'https://github.com/signup', username: 'new@user.test', password: 'Gen-Pw-2!' });
+  assert.deepEqual(lastCall('logins.save'), { url: 'https://github.com/signup', username: 'new@user.test', password: 'Gen-Pw-2!', only_new: true });
 });
 
 test('generate: automatic requests (inline menu opened on its own) pass length through', async () => {
@@ -1167,7 +1167,7 @@ test('save banner case 4: anything else → "Save login"', async () => {
   assert.equal(q.mode, 'save');
   assert.equal(q.title, null);
   await send({ type: 'save.commit', token: q.token }, contentSender('https://github.com/'));
-  assert.deepEqual(lastCall('logins.save'), { url: 'https://github.com/session', username: 'someone', password: 'other' });
+  assert.deepEqual(lastCall('logins.save'), { url: 'https://github.com/session', username: 'someone', password: 'other', only_new: true });
 });
 
 test('save banner: the login Passyble just filled is named, so its own password shows no banner', async () => {
@@ -1612,7 +1612,7 @@ test('save.edit-set stores the frame\'s edits for Save (token only), checks them
   await send({ type: 'save.edit-set', token: q3.token, username: 'right@x.test', password: 'pw9' }, frame);
   await send({ type: 'save.edit-get', token: q3.token }, frame);
   await send({ type: 'save.commit', token: q3.token }, page);
-  assert.deepEqual(lastCall('logins.save'), { url: 'https://site.example/login', username: 'typo@x.test', password: 'pw1' }, 'as captured');
+  assert.deepEqual(lastCall('logins.save'), { url: 'https://site.example/login', username: 'typo@x.test', password: 'pw1', only_new: true }, 'as captured');
 });
 
 test('popup.search: whole-vault search with 2+ characters; nothing reaches the agent otherwise', async () => {

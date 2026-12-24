@@ -1,6 +1,6 @@
 // The typed kinds (SSH key, API credential, bank account, passport, driver's license, Wi-Fi network,
 // software license, crypto wallet): their icons, names, fields in the detail view and the browser vault's
-// editor. No DOM, so node can test it. Mirrors Core/desktop-app/ui/views/item-types-model.js.
+// editor, which also makes notes, cards and identities (EDITOR_KINDS). No DOM, so node can test it. Mirrors Core/desktop-app/ui/views/item-types-model.js.
 //
 // A field's `key` is where it lives: `username`, `password` or `url` (the first website) for the item's
 // own fields, `<nested>.<field>` (`bank.iban`, `wifi.ssid`) for the kind's object, as pass-core's
@@ -11,24 +11,28 @@ import { t } from './i18n.js';
 /** In the order the type picker lists them. */
 export const TYPED_KINDS = ['ssh_key', 'api_credential', 'bank_account', 'passport', 'driver_licence', 'wifi', 'software_licence', 'crypto_wallet'];
 
+/** Every kind the browser vault's own editor makes and changes (logins have theirs: popup/editor.js). */
+export const EDITOR_KINDS = ['note', 'card', 'identity', ...TYPED_KINDS];
+
 export const isTypedKind = (kind) => TYPED_KINDS.includes(kind);
 
 /** The item's object for each kind (pass-core `ItemKind::nested_key`). */
 export const NESTED_KEY = {
   ssh_key: 'ssh_key', api_credential: 'api', bank_account: 'bank', passport: 'passport', driver_licence: 'driver_licence',
-  wifi: 'wifi', software_licence: 'licence', crypto_wallet: 'wallet',
+  wifi: 'wifi', software_licence: 'licence', crypto_wallet: 'wallet', card: 'card', identity: 'identity',
 };
 
 /** The desktop app's icons (src/shared/icons.js). */
 export const KIND_ICONS = {
   ssh_key: 'terminal', api_credential: 'code', bank_account: 'landmark', passport: 'bookUser', driver_licence: 'car',
-  wifi: 'wifi', software_licence: 'package', crypto_wallet: 'wallet',
+  wifi: 'wifi', software_licence: 'package', crypto_wallet: 'wallet', note: 'note', card: 'creditCard', identity: 'idCard',
 };
 
 const KIND_LABELS = {
   ssh_key: 'typedKindSshKey', api_credential: 'typedKindApiCredential', bank_account: 'typedKindBankAccount',
   passport: 'typedKindPassport', driver_licence: 'typedKindDriverLicence', wifi: 'typedKindWifi',
   software_licence: 'typedKindSoftwareLicence', crypto_wallet: 'typedKindCryptoWallet',
+  note: 'popupSecureNote', card: 'cardsCard', identity: 'commonIdentity',
 };
 
 const FILTER_LABELS = {
@@ -41,18 +45,21 @@ const NEW_HEADINGS = {
   ssh_key: 'typedNewSshKey', api_credential: 'typedNewApiCredential', bank_account: 'typedNewBankAccount',
   passport: 'typedNewPassport', driver_licence: 'typedNewDriverLicence', wifi: 'typedNewWifi',
   software_licence: 'typedNewSoftwareLicence', crypto_wallet: 'typedNewCryptoWallet',
+  note: 'qaNewNote', card: 'typedNewCard', identity: 'typedNewIdentity',
 };
 
 const EDIT_HEADINGS = {
   ssh_key: 'typedEditSshKey', api_credential: 'typedEditApiCredential', bank_account: 'typedEditBankAccount',
   passport: 'typedEditPassport', driver_licence: 'typedEditDriverLicence', wifi: 'typedEditWifi',
   software_licence: 'typedEditSoftwareLicence', crypto_wallet: 'typedEditCryptoWallet',
+  note: 'typedEditNote', card: 'typedEditCard', identity: 'typedEditIdentity',
 };
 
 const TITLE_HINTS = {
   ssh_key: 'typedTitleHintSshKey', api_credential: 'typedTitleHintApiCredential', bank_account: 'typedTitleHintBankAccount',
   passport: 'typedTitleHintDocument', driver_licence: 'typedTitleHintDocument', wifi: 'typedTitleHintWifi',
   software_licence: 'typedTitleHintSoftwareLicence', crypto_wallet: 'typedTitleHintCryptoWallet',
+  note: 'typedTitleHintNote', card: 'typedTitleHintCard', identity: 'typedTitleHintIdentity',
 };
 
 export const kindLabel = (kind) => (KIND_LABELS[kind] ? t(KIND_LABELS[kind]) : '');
@@ -64,10 +71,11 @@ export const editorHeading = (kind, existing) => {
 };
 export const titleHint = (kind) => (TITLE_HINTS[kind] ? t(TITLE_HINTS[kind]) : '');
 
-/** The field that names an item saved without a title (the vault does the same); null: a title is needed. */
+/** The field (or one of several) that names an item saved without a title (the vault does the same); null: a title is needed. */
 export const TITLE_FROM = {
   ssh_key: 'ssh_key.comment', bank_account: 'bank.bank_name', passport: 'passport.full_name',
   driver_licence: 'driver_licence.full_name', wifi: 'wifi.ssid', software_licence: 'licence.product',
+  card: 'card.number', identity: ['identity.first_name', 'identity.middle_name', 'identity.last_name'],
 };
 
 /** `[value, message key]`, or `[value, null, text]` for a name that is the same in every language. */
@@ -81,6 +89,9 @@ const WIFI_SECURITY = [['', 'typedChoose'], ['wpa3', null, 'WPA3'], ['wpa2', nul
 const WALLET_TYPES = [['', 'typedChoose'], ['hardware', 'typedWalletHardware'], ['software', 'typedWalletSoftware'],
   ['exchange', 'typedWalletExchange'], ['paper', 'typedWalletPaper']];
 
+const MONTHS = [['0', 'typedMonth'], ...Array.from({ length: 12 }, (_, i) => [String(i + 1), null, String(i + 1).padStart(2, '0')])];
+
+/** `extra`: `num`: a number in the item (0: not set), `digits`: the number keys on a touch keyboard, `group`: starts a group of fields. */
 const F = (key, label, type = 'text', extra = {}) => ({ key, label, type, ...extra });
 
 const idDocument = (prefix, number) => [
@@ -98,6 +109,32 @@ const idDocument = (prefix, number) => [
 
 /** Each kind's fields in the editor and detail view, in order. `label` is a message key. */
 const FORMS = {
+  note: [],
+  card: [
+    F('card.cardholder_name', 'typedCardholder'),
+    F('card.number', 'typedCardNumber', 'secret', { mono: true, digits: true }),
+    F('card.expiry_month', 'typedExpiryMonth', 'select', { options: MONTHS, num: true }),
+    F('card.expiry_year', 'typedExpiryYear', 'text', { num: true, digits: true }),
+    F('card.security_code', 'typedSecurityCode', 'secret', { mono: true, digits: true }),
+    F('card.pin', 'typedPin', 'secret', { mono: true, digits: true }),
+  ],
+  identity: [
+    F('identity.honorific', 'typedHonorific', 'text', { group: 'typedGroupName' }),
+    F('identity.first_name', 'typedFirstName'),
+    F('identity.middle_name', 'typedMiddleName'),
+    F('identity.last_name', 'typedLastName'),
+    F('identity.email', 'typedEmail', 'email', { group: 'typedGroupContact' }),
+    F('identity.phone', 'typedPhone', 'tel'),
+    F('identity.address1', 'typedStreet', 'text', { group: 'typedGroupAddress' }),
+    F('identity.address2', 'typedAddress2'),
+    F('identity.address3', 'typedAddress3'),
+    F('identity.city', 'typedCity'),
+    F('identity.region', 'typedProvince'),
+    F('identity.postal_code', 'typedPostalCode'),
+    F('identity.country', 'typedCountry'),
+    F('identity.company', 'typedCompany', 'text', { group: 'typedGroupOther' }),
+    F('identity.birth_date', 'typedBirthDate', 'date'),
+  ],
   // The public key, type and fingerprint are read from the private key when it is saved.
   ssh_key: [
     F('ssh_key.private_key', 'typedPrivateKey', 'secret_area', { mono: true, hint: 'typedPrivateKeyHint' }),
@@ -159,13 +196,14 @@ const FORMS = {
   ],
 };
 
-/** Fields only the detail view shows (read from the private key). */
+/** Fields only the detail view shows: read from the private key, and a card's expiry as one date. */
 const READ_ONLY = {
+  card: [F('card.expiry', 'typedCardExpires')],
   ssh_key: [F('ssh_key.key_type', 'typedKeyType'), F('ssh_key.fingerprint', 'typedFingerprint', 'text', { mono: true })],
 };
 
 /** A new item's starting values: a Wi-Fi network is WPA2 unless the user picks another. */
-const DEFAULTS = { wifi: { 'wifi.security': 'wpa2' } };
+const DEFAULTS = { wifi: { 'wifi.security': 'wpa2' }, card: { 'card.expiry_month': '0' } };
 
 export const typedForm = (kind) => FORMS[kind] || [];
 
@@ -202,7 +240,7 @@ export function formValues(item, kind) {
   const out = {};
   for (const f of typedForm(kind)) {
     const value = fieldValue(item, f.key);
-    out[f.key] = f.type === 'check' ? value === true : value;
+    out[f.key] = f.type === 'check' ? value === true : f.num && f.type !== 'select' && value === '0' ? '' : value;
     if (!item && !out[f.key] && DEFAULTS[kind]?.[f.key] !== undefined) out[f.key] = DEFAULTS[kind][f.key];
   }
   return out;
@@ -227,7 +265,7 @@ export function typedEdit(item, kind, values, { title = '', notes = '' } = {}) {
       const first = String(value ?? '').trim();
       out.urls = first ? [first, ...rest] : rest;
     } else {
-      out.data[f.key.slice(nested.length + 1)] = f.type === 'check' ? !!value : String(value ?? '');
+      out.data[f.key.slice(nested.length + 1)] = f.type === 'check' ? !!value : f.num ? Number(value) || 0 : String(value ?? '');
     }
   }
   return out;
@@ -235,9 +273,11 @@ export function typedEdit(item, kind, values, { title = '', notes = '' } = {}) {
 
 /** Whether the item can be saved without a title: a field (`TITLE_FROM`) names it. */
 export function namedByField(kind, values) {
-  const key = TITLE_FROM[kind];
-  return !!(key && String(values[key] ?? '').trim());
+  return [TITLE_FROM[kind] ?? []].flat().some((key) => String(values[key] ?? '').trim());
 }
+
+/** An expiry year is empty, or has two or four digits (31, 2031). */
+export const badYear = (kind, values) => kind === 'card' && !/^(?:\d{2}|2\d{3})?$/.test(String(values['card.expiry_year'] ?? '').trim());
 
 /** The last 4 characters of a bank account number from its public line (`Demo Bank, •••• 1234`). */
 export function bankLast4(detail) {
@@ -245,12 +285,12 @@ export function bankLast4(detail) {
   return m ? m[1] : '';
 }
 
-const MASKS = { 'bank.iban': '•••• •••• •••• ••••', 'bank.pin': '••••', 'ssh_key.private_key': '••••••••••••',
+const MASKS = { 'card.security_code': '•••', 'card.pin': '••••', 'bank.iban': '•••• •••• •••• ••••', 'bank.pin': '••••', 'ssh_key.private_key': '••••••••••••',
   'licence.license_key': '•••••-•••••-•••••', 'wallet.recovery_phrase': '•••• •••• •••• ••••' };
 
 /** The mask of a secret field until it is shown. */
 export function maskOf(key, detail = '') {
-  if (key === 'bank.account_number') {
+  if (key === 'bank.account_number' || key === 'card.number') {
     const last4 = bankLast4(detail);
     return last4 ? `•••• ${last4}` : '••••••••';
   }
@@ -306,7 +346,7 @@ export function detailRows(kind, fields, detail = '') {
   for (const f of typedForm(kind)) {
     if (f.key === 'url') continue; // the websites come as `urls`
     add(f);
-    if (f.key === 'ssh_key.public_key') for (const r of READ_ONLY.ssh_key) add(r);
+    if (f.key === 'ssh_key.public_key' || f.key === 'card.number') for (const r of READ_ONLY[kind] || []) add(r);
   }
   for (const [name, f] of byName) {
     if (used.has(name)) continue;
