@@ -1652,10 +1652,10 @@ async function saveDraft(password, group) {
 
 const savedAlready = (password) => !!generated?.saved && generated.password === password;
 
-function showDraftToast({ created, change }) {
+function showDraftToast({ created, change, vault = '' }) {
   draftToast?.close();
   draftToast = showActionToast({
-    text: created ? t('toastDraftSaved') : t('toastDraftUpdated'),
+    text: vault ? t('toastSavedInVault', vault) : created ? t('toastDraftSaved') : t('toastDraftUpdated'),
     detail: change ? t('toastDraftChangeDetail') : null,
     action: t('commonUndo'),
     onAction: async (toastUi) => {
@@ -1694,7 +1694,7 @@ function heldSaved(msg) {
   // The frame may show another site by now.
   if (typeof msg.id !== 'string' || msg.origin !== location.origin) return false;
   draft = { id: msg.id };
-  showDraftToast({ created: true, change: msg.change === true });
+  showDraftToast({ created: true, change: msg.change === true, vault: typeof msg.vault === 'string' ? msg.vault : '' });
   return true;
 }
 
@@ -2457,7 +2457,11 @@ function openSaveBanner(info) {
     saveBanner = showSaveBanner({
       ...info,
       // The token only: the edit frame handed the edits to the background; no password passes through here.
-      onSave: (vault) => bg('save.commit', { token: info.token, ...(typeof vault === 'string' && vault ? { vault } : {}) }),
+      onSave: async (vault) => {
+        const res = await bg('save.commit', { token: info.token, ...(typeof vault === 'string' && vault ? { vault } : {}) });
+        if (res?.ask) openSaveBanner(res.ask); // it would change a saved login: that is another question
+        return res;
+      },
       // The password check of what Save would save now (edits included), through the background (codes only).
       onCheck: () => bg('save.check', { token: info.token }),
       onDismiss: (why) => { bg('save.dismiss', why === 'timeout' ? {} : { answered: true }).catch(() => {}); },

@@ -1504,7 +1504,9 @@ test('banner edits: changed values are decided again by the agent and saved as e
   await send({ type: 'save.capture', username: 'typo@x.test', password: 'pw1', kind: 'login' }, sender('https://site.example/login'));
   const q2 = await send({ type: 'save.query' }, sender('https://site.example/home'));
   const done = await send({ type: 'save.commit', token: q2.result.token, username: ' right@x.test ', password: 'pw2' }, sender('https://site.example/home'));
-  assert.equal(done.result.action, 'update_password');
+  assert.deepEqual([done.result.ask.mode, done.result.ask.username, lastCall('logins.save')?.password === 'pw2'], ['update', 'right@x.test', false], 'another question: asked first');
+  const again = await send({ type: 'save.commit', token: done.result.ask.token }, sender('https://site.example/home'));
+  assert.equal(again.result.action, 'update_password');
   assert.deepEqual(lastCall('logins.save_check'), { url: 'https://site.example/login', username: 'right@x.test', password: 'pw2', kind: 'login' });
   assert.deepEqual(lastCall('logins.save'), { url: 'https://site.example/login', username: 'right@x.test', password: 'pw2', id: 'r' });
 });
@@ -1594,7 +1596,8 @@ test('save.edit-set stores the frame\'s edits for Save (token only), checks them
   // The banner's own check, folded away again: what Save would save now.
   await send({ type: 'save.check', token: q.token }, page);
   assert.equal(lastCall('password.check').password, 'Pw-fixed-2');
-  const done = await send({ type: 'save.commit', token: q.token }, page);
+  const asked = await send({ type: 'save.commit', token: q.token }, page);
+  const done = await send({ type: 'save.commit', token: asked.result.ask.token }, page);
   assert.equal(done.result.action, 'update_password');
   assert.deepEqual(lastCall('logins.save_check'), { url: 'https://site.example/login', username: 'right@x.test', password: 'Pw-fixed-2', kind: 'login' });
   assert.deepEqual(lastCall('logins.save'), { url: 'https://site.example/login', username: 'right@x.test', password: 'Pw-fixed-2', id: 'r' });
@@ -1602,7 +1605,8 @@ test('save.edit-set stores the frame\'s edits for Save (token only), checks them
   // An empty password field keeps the captured one; save.edit-get starts over (the frame shows the capture).
   const q2 = await bannerOn(43, 'https://site.example/login', 'https://site.example/home', { username: 'typo@x.test', password: 'pw1' });
   await send({ type: 'save.edit-set', token: q2.token, username: 'right@x.test', password: '' }, frame);
-  await send({ type: 'save.commit', token: q2.token }, page);
+  const asked2 = await send({ type: 'save.commit', token: q2.token }, page);
+  await send({ type: 'save.commit', token: asked2.result.ask.token }, page);
   assert.deepEqual(lastCall('logins.save'), { url: 'https://site.example/login', username: 'right@x.test', password: 'pw1', id: 'r' });
   const q3 = await bannerOn(43, 'https://site.example/login', 'https://site.example/home', { username: 'typo@x.test', password: 'pw1' });
   await send({ type: 'save.edit-set', token: q3.token, username: 'right@x.test', password: 'pw9' }, frame);

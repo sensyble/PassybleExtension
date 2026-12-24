@@ -1884,6 +1884,15 @@
       }
     }
   },
+  "toastSavedInVault": {
+    "message": "已保存到 $VAULT$",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "已从 Passyble 中移除"
   },

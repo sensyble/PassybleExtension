@@ -608,6 +608,36 @@ test('the vault the password was made for is unknown: asked with the open one\'s
   assert.deepEqual(sent.filter((m) => m.type === 'draft.retry'), [{ type: 'draft.retry', vault: true }]);
 });
 
+test('saved into the vault that was opened: the notice names it', async () => {
+  reset(SIGNUP);
+  await tick(300);
+  await command({ type: 'draft.saved', id: 'd-70', change: false, vault: 'Family', origin: w.location.origin });
+  assert.equal(rootOf('pass-action-toast').querySelector('.title').textContent, 'Saved to Family');
+});
+
+test('Save that would change a saved login: the banner asks "Update password?" instead', async () => {
+  reset('<p>Welcome</p>');
+  doc.querySelectorAll('pass-banner, pass-action-toast').forEach((n) => n.remove());
+  const info = { host: 'shop.example', username: 'ann', title: null };
+  responses['save.query'] = () => ok({ ...info, mode: 'save', token: 'first' });
+  responses['save.commit'] = (m) => ok(m.token === 'first' ? { ask: { ...info, mode: 'update', token: 'second' } } : { id: 'x', action: 'update_password' });
+  history.pushState({}, '', '/account/ask');
+  await tick(400);
+  const pressIn = async (text) => {
+    await tick(VISIBLE);
+    await click([...rootOf('pass-banner').querySelectorAll('button')].find((b) => b.textContent === text));
+    await tick(50);
+  };
+  await pressIn('Save');
+  assert.equal(doc.querySelectorAll('pass-banner').length, 1);
+  assert.equal(rootOf('pass-banner').querySelector('.title').textContent, 'Update password?');
+  await pressIn('Update');
+  assert.deepEqual(sent.filter((m) => m.type === 'save.commit').map((m) => m.token), ['first', 'second']);
+  assert.equal(rootOf('pass-banner').querySelector('.status').textContent, 'Password updated');
+  doc.querySelectorAll('pass-banner').forEach((n) => n.remove());
+  responses = { ...defaults };
+});
+
 test('a form sent by a script, without an action of the user, is not captured', async () => {
   reset(SIGNUP);
   await tick(300);

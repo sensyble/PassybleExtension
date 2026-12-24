@@ -1884,6 +1884,15 @@
       }
     }
   },
+  "toastSavedInVault": {
+    "message": "$VAULT$ に保存しました",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Passyble から削除しました"
   },
