@@ -71,7 +71,7 @@ before(async () => {
             if (slow && msg.method === 'unlock.hello') port.onMessage.fns.forEach((f) => f({ event: 'lock_state', data: { locked: false } }));
             port.onMessage.fns.forEach((f) => f(out.__error ? { id: msg.id, error: out.__error } : { id: msg.id, result: out }));
           };
-          if (slow) queue = queue.then(() => settle(slow[msg.method] ?? 1)).then(reply);
+          if (slow) { const ms = slow[msg.method] ?? 1; queue = queue.then(() => settle(ms)).then(reply); }
           else queueMicrotask(reply);
         };
         ports.push(port);
@@ -105,7 +105,8 @@ before(async () => {
 });
 after(() => { Date.now = realNow; });
 
-beforeEach(() => {
+beforeEach(async () => {
+  await queue; // what the last test still had under way
   tab++;
   SITE = `https://site${tab}.example`; // usernames of a sign-up are kept per site, across tabs
   skew = 0;
