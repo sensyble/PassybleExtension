@@ -154,8 +154,8 @@ test('a login saved from the save prompt fills from the in-page menu', { skip },
 });
 
 /** The popup page as the toolbar shows it, for the tab `tabId` (its tabs.query answers that tab). */
-async function shotPopup(tabId, name, { theme = 'light', view = '#view-list' } = {}) {
-  if (!SHOTS) return;
+/** The popup of tab `tabId`, as a page of its own. */
+async function openPopup(tabId, theme = 'light') {
   const popup = await context.newPage();
   await popup.setViewportSize({ width: 360, height: 520 });
   await popup.emulateMedia({ colorScheme: theme });
@@ -164,6 +164,12 @@ async function shotPopup(tabId, name, { theme = 'light', view = '#view-list' } =
     chrome.tabs.query = async (q) => (q?.active && q?.currentWindow ? [await chrome.tabs.get(id)] : query(q));
   }, tabId);
   await popup.goto(extUrl('src/popup/popup.html'));
+  return popup;
+}
+
+async function shotPopup(tabId, name, { theme = 'light', view = '#view-list' } = {}) {
+  if (!SHOTS) return;
+  const popup = await openPopup(tabId, theme);
   await popup.locator(view).waitFor({ state: 'visible', timeout: 10_000 });
   // The first popup's notice (the browser's own autofill turned off) goes away by itself.
   await waitFor(() => popup.evaluate(() => !document.getElementById('snack').classList.contains('show')), { timeout: 12_000, what: 'no notice' });
@@ -277,6 +283,57 @@ test('lock, unlock, and a stopped service worker comes back unlocked (the key in
   }
   await bg('popup.unlock-password', { password: MASTER });
   assert.equal((await bg('popup.find', { url: `${base}/email/bootstrap` })).items.length, 3);
+});
+
+test('a form left open is back, also after a stopped worker and a lock; a copied password is under Recently generated', { skip }, async () => {
+  const page = await context.newPage();
+  await page.goto(`${base}/email/bootstrap`);
+  const [tab] = await messenger.evaluate((u) => chrome.tabs.query({ url: u }), 'http://login.example.localhost/*');
+  const list = () => bg('popup.draft-list', { tabId: tab.id, origin: base });
+  let popup = await openPopup(tab.id);
+  await popup.click('#add-login');
+  await popup.fill('#ed-username', 'left-open@example.com');
+  await popup.fill('#ed-password', 'Left-Open-Pass-9');
+  await waitFor(async () => (await list()).drafts.length === 1, { what: 'the draft' });
+  await popup.close();
+
+  const cdp = await context.newCDPSession(messenger);
+  await cdp.send('ServiceWorker.enable').catch(() => {});
+  await cdp.send('ServiceWorker.stopAllWorkers');
+  await sleep(500);
+  await waitFor(() => bg('popup.status'), { what: 'the service worker again' });
+  await bg('popup.lock');
+  popup = await openPopup(tab.id);
+  await popup.locator('#draft-tip').waitFor({ state: 'visible' });
+  assert.equal(await popup.textContent('#draft-tip-text'), 'You have unsaved changes');
+  await popup.close();
+  await bg('popup.unlock-password', { password: MASTER });
+
+  popup = await openPopup(tab.id);
+  await popup.locator('#ed-password').waitFor({ state: 'visible' });
+  assert.equal(await popup.inputValue('#ed-username'), 'left-open@example.com');
+  assert.equal(await popup.inputValue('#ed-password'), 'Left-Open-Pass-9');
+  await popup.click('#ed-cancel');
+  await popup.click('#discard-ok');
+  await waitFor(async () => (await list()).drafts.length === 0, { what: 'the draft gone' });
+
+  await popup.click('#menu-btn');
+  await popup.click('#menu-generate');
+  await popup.locator('#qa-body').waitFor({ state: 'visible' });
+  assert.equal(await popup.locator('#gen-recent .gen-row').count(), 0, 'one only shown is not listed');
+  await popup.locator('#qa-bar .btn.primary, .qa-actions .btn.primary').first().click();
+  await popup.locator('#gen-recent .gen-row').first().waitFor({ state: 'visible' });
+  const { generated } = await bg('popup.generated-list');
+  assert.equal(generated.length, 1);
+  assert.equal(generated[0].site, 'login.example.localhost');
+  await popup.locator('#gen-recent .gen-row .icon-btn').first().click();
+  await waitFor(async () => !/^\u2022+$/.test(await popup.textContent('.gen-secret')), { what: 'the password shown' });
+  assert.equal((await popup.textContent('.gen-secret')).length, generated[0].length);
+  await popup.click('#gen-clear');
+  await popup.click('#discard-ok');
+  await waitFor(async () => (await bg('popup.generated-list')).generated.length === 0, { what: 'an empty list' });
+  await popup.close();
+  await page.close();
 });
 
 test('delete the vault (after the backup) and open it again from the backup file', { skip }, async () => {
