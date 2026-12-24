@@ -58,7 +58,7 @@ test('fieldKey: the same for a field made anew', () => {
 let s;
 function setup(html, { kind = 'login' } = {}) {
   const { document, window } = makeDom(html);
-  s = { document, window, log: [], sent: 0, action: 0 };
+  s = { document, window, log: [], sure: [], sent: 0, action: 0, rescans: 0 };
   s.observers = [];
   window.PerformanceObserver = class { constructor(cb) { this.cb = cb; } observe() { s.observers.push(this); } disconnect() { this.off = true; } };
   const visible = (el) => el.isConnected && !el.closest('[hidden]');
@@ -70,12 +70,12 @@ function setup(html, { kind = 'login' } = {}) {
   };
   s.capture = createCapture({
     doc: document, isVisible: visible, groups, groupOf: (el) => groups().find((g) => g.username === el || g.passwords.some((x) => x.el === el)) || null,
-    rescan: () => {}, isOwn: () => false, enabled: () => true, lastAction: () => s.action, isPassword: (el) => el.hasAttribute?.('data-pw'),
+    rescan: () => { s.rescans++; }, isOwn: () => false, enabled: () => true, lastAction: () => s.action, isPassword: (el) => el.hasAttribute?.('data-pw'),
     read: (g) => (g.passwords[0].el.value ? { field: g.passwords[0].el, username: g.username?.value || '', password: g.passwords[0].el.value, kind } : null),
     send: async (login) => { s.log.push(`send ${login.username}:${login.password}`); return `id${++s.sent}`; },
     drop: (id) => s.log.push(`drop ${id}`),
     identify: (g) => s.log.push(`name ${g.username.value}`),
-    used: (id) => s.log.push(`used ${id}`),
+    used: (id, sure) => { s.log.push(`used ${id}`); s.sure.push(sure); },
   });
 }
 const $ = (sel) => s.document.querySelector(sel);
@@ -110,7 +110,9 @@ test('a clear submit is sent at once (the page may be left), and used when the f
   await pass(120_000);
   $('main').remove();
   s.capture.check();
-  await pass(100);
+  await pass(1000);
+  assert.deepEqual(s.log, ['send :secret'], 'the form may come back');
+  await pass(1000);
   assert.deepEqual(s.log, ['send :secret', 'used id1']);
 });
 
@@ -251,16 +253,16 @@ test('given up: a cancel takes a submit back; closing after typing sends nothing
 test('the page is left: right after the press it was used by that, later not; a refused one never', async () => {
   setup(FORM());
   type('[data-pw]', 'secret');
-  assert.equal(s.capture.leaving(), false, 'nothing pressed');
+  assert.equal(s.capture.leaving(), null, 'nothing pressed');
   press('#go');
   await pass(2000);
-  assert.equal(s.capture.leaving(), true);
+  assert.deepEqual(s.capture.leaving(), { sure: false }, 'no form\'s submit button');
   assert.deepEqual(s.log, ['send :secret']);
   setup(FORM());
   type('[data-pw]', 'secret');
   press('#go');
   await pass(11_000);
-  assert.equal(s.capture.leaving(), false);
+  assert.equal(s.capture.leaving(), null);
   assert.deepEqual(s.log, []);
 });
 
@@ -288,7 +290,7 @@ test('the next step filled in at once: the password was used, and the step\'s us
   $('main').innerHTML = '<input name="user"><button id="go">Done</button>';
   type('[name=user]', 'ann@x.test');
   press('#go');
-  await pass(500);
+  await pass(2000);
   assert.deepEqual(s.log, ['send :secret', 'name ann@x.test', 'used id1']);
 });
 
@@ -299,7 +301,109 @@ test('nothing runs while no login waits', async () => {
   press('#go');
   assert.equal(s.observers.length, 1);
   $('main').remove();
-  await pass(1000);
+  await pass(2000);
   assert.ok(s.observers[0].off, 'requests are no longer watched');
   assert.equal(s.capture.waiting, false);
+});
+
+// ---- how sure: only a clear submit with a settled outcome may update a saved login without asking ----
+
+test('buttons that give up a change, in the languages of the app, and the eye of a password field', () => {
+  for (const word of ['Discard', 'Discard changes', 'Never mind', 'Maybe later', 'No thanks', 'No, thanks', 'Later', 'Don\'t save', 'Don’t save', '✕ Close',
+    'Verwerfen', 'Änderungen verwerfen', 'Nicht speichern', 'Später', 'Nein, danke', 'Descartar', 'Más tarde', 'No, gracias', 'Abandonner', 'Non merci', 'Plus tard',
+    '破棄', '後で', '放弃更改', '稍后', '不，谢谢', '나중에', '변경사항 취소', 'Nanti saja', 'Buang perubahan', 'बाद में', 'नहीं, धन्यवाद']) {
+    assert.equal(means(`<div>${PW}<button id="go">${word}</button><button>Save</button></div>`), 'leave', word);
+    assert.equal(means(`<form>${PW}<button>Save</button><button type="button" id="go">${word}</button></form>`), 'leave', word);
+  }
+  for (const label of ['Show password', 'Hide password', 'Toggle password visibility', 'Passwort anzeigen', 'Afficher le mot de passe', 'Mostrar contraseña', 'パスワードを表示', '显示密码', '비밀번호 표시', 'Tampilkan sandi', 'पासवर्ड दिखाएं']) {
+    assert.equal(means(`<div>${PW}<button id="go" type="button" aria-label="${label}"><svg></svg></button><button>Save</button></div>`), null, label);
+  }
+  assert.equal(means(`<form>${PW}<button id="go">Save new password</button></form>`), 'strong');
+  assert.equal(means(`<div>${PW}<button id="go">Next</button></div>`), 'strong');
+});
+
+test('sure: a clear submit whose request was answered and whose field stayed away', async () => {
+  setup(`<form>${FORM()}</form>`, { kind: 'change' });
+  type('[data-pw]', 'Generated-1');
+  press('#go');
+  answer();
+  $('main').remove();
+  await pass(5000);
+  assert.deepEqual([s.log.at(-1), s.sure], ['used id1', [true]]);
+});
+
+test('not sure: a button that may mean anything, or nobody answered', async () => {
+  setup(FORM(), { kind: 'change' });
+  type('[data-pw]', 'Generated-1');
+  press('#go');
+  answer();
+  $('main').remove();
+  await pass(5000);
+  assert.deepEqual([s.log.at(-1), s.sure], ['used id1', [false]]);
+  setup(`<form>${FORM()}</form>`, { kind: 'change' });
+  type('[data-pw]', 'Generated-1');
+  press('#go');
+  $('main').remove();
+  await pass(5000);
+  assert.deepEqual([s.log.at(-1), s.sure], ['used id1', [false]]);
+});
+
+test('discarded, or the eye and then Esc: nothing is offered', async () => {
+  setup(FORM('<button id="go">Discard</button><button id="ok">Save</button>'), { kind: 'change' });
+  type('[data-pw]', 'Generated-1');
+  press('#go');
+  $('main').remove();
+  await pass(5000);
+  assert.deepEqual(s.log, []);
+  // An eye without a name is known by what it does.
+  for (const label of [' aria-label="Show password"', '']) {
+    setup(FORM(`<button id="go" type="button"${label}><svg></svg></button><button id="ok">Save</button>`), { kind: 'change' });
+    type('[data-pw]', 'Generated-1');
+    press('#go');
+    $('[data-pw]').type = 'text';
+    await pass(3000);
+    $('main').remove();
+    await pass(5000);
+    assert.deepEqual(s.log, [], label);
+  }
+});
+
+test('a spinner in place of the form, then the form again with an error: refused', async () => {
+  setup(`<div id="box"><form>${FORM()}</form></div>`, { kind: 'change' });
+  type('[data-pw]', 'Wrong-1');
+  press('#go');
+  const html = $('#box').innerHTML;
+  $('#box').innerHTML = '<p>Loading</p>';
+  await pass(1000);
+  $('#box').innerHTML = `${html}<p role="alert" class="error">Wrong password</p>`;
+  answer();
+  await pass(5000);
+  assert.deepEqual(s.log.filter((x) => x.startsWith('used')), []);
+});
+
+test('left by a clear submit: sure; after a request that left the form there, not', async () => {
+  setup(`<form>${FORM()}</form>`, { kind: 'change' });
+  type('[data-pw]', 'Generated-1');
+  press('#go');
+  await pass(500);
+  assert.deepEqual(s.capture.leaving(), { sure: true });
+  setup(`<form>${FORM()}</form>`, { kind: 'change' });
+  type('[data-pw]', 'Generated-1');
+  press('#go');
+  answer();
+  await pass(3000);
+  assert.deepEqual(s.capture.leaving(), { sure: false });
+});
+
+test('a page is not scanned again for presses once the login is over, and once per press before', async () => {
+  setup(`<button id="app">Open</button><form>${FORM()}</form>`);
+  type('[data-pw]', 'secret');
+  s.rescans = 0;
+  press('#go');
+  assert.ok(s.rescans <= 1, `${s.rescans} scans for one press`);
+  $('form').remove();
+  await pass(3000);
+  s.rescans = 0;
+  for (let i = 0; i < 10; i++) press('#app');
+  assert.equal(s.rescans, 0);
 });

@@ -1392,7 +1392,8 @@ test('submit of a password change after a draft: the generated password updates 
     return {};
   };
   await send({ type: 'draft.save', username: 'octo', password: 'Gen-7', kind: 'change' }, sender('https://github.com/settings/password'));
-  await send({ type: 'save.capture', username: 'octo', password: 'Gen-7', kind: 'change' }, sender('https://github.com/settings/password'));
+  await send({ type: 'save.capture', username: 'octo', password: 'Gen-7', kind: 'change', strength: 'strong' }, sender('https://github.com/settings/password'));
+  await send({ type: 'save.left', sure: true }, sender('https://github.com/settings/password'));
   const q = await send({ type: 'save.query' }, sender('https://github.com/settings'));
   assert.equal(q.result.autosaved, 'updated', 'no banner: "Password updated in Passyble"');
   assert.equal(q.result.mode, undefined);

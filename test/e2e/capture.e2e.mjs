@@ -328,3 +328,21 @@ test('generated on the first step, the address on the next: one login with both'
   await waitFor(() => agent.items[0]?.username === ALICE, { what: 'the address' });
   assert.deepEqual([agent.items.length, agent.items[0].password], [1, GENERATED]);
 }));
+
+const OLD_LOGIN = { items: [{ id: 'l1', title: 'Demo', username: ALICE, password: 'Demo-old-pass-1' }] };
+const oldPassword = () => agent.items.find((it) => it.id === 'l1').password;
+for (const [what, go, name, after] of [
+  ['sent and accepted behind a spinner: the login is updated without asking', '#go', 'change-dialog?ok', GENERATED],
+  ['refused behind a spinner: the login stays as it was', '#go', 'change-dialog', 'Demo-old-pass-1'],
+  ['discarded: the login stays as it was', '#no', 'change-dialog?ok', 'Demo-old-pass-1'],
+]) {
+  test(`a generated password in a change, ${what}`, { skip }, () => open(name, async (page) => {
+    await generate(page);
+    await type(page, '#old', 'Demo-old-pass-1', { byKey: true });
+    await press(page, go);
+    if (after === GENERATED) await waitFor(() => oldPassword() === GENERATED, { what: 'the update' });
+    else await sleep(6000);
+    assert.equal(oldPassword(), after);
+    assert.ok(agent.items.some((it) => it.password === GENERATED), 'the generated password is kept');
+  }, OLD_LOGIN));
+}
