@@ -5,9 +5,9 @@ import { icon } from '../shared/svg-icon.js';
 import { t } from '../shared/i18n.js';
 import { notesCounter } from './notes-counter.js';
 import { friendlyError, MSG } from '../shared/messages.js';
-import { generatePassword, isPlainPassword, DEFAULT_LENGTH } from '../shared/generator.js';
-import { prefersNoSymbols, rememberSymbols } from '../shared/generate-prefs.js';
+import { mountPasswordOptions } from './password-options.js';
 import { decodeQrImage } from '../shared/qr-decode.js';
+import { askDiscard } from './form-keeper.js';
 import { matchLogins, newLoginFields, pickAuthenticator } from '../shared/otpauth.js';
 
 /** The radio value of "New login for <site>" (login ids are UUIDs: never this). */
@@ -38,7 +38,7 @@ const PROBLEMS = {
   invalid: () => t('qaInvalidQr'),
 };
 
-export function mountQuickActions({ row, body, setHeading, call, request, tab, state, ensureUnlocked, showView, onClose, snack, copy,
+export function mountQuickActions({ row, body, setHeading, call, request, tab, state, ensureUnlocked, showView, onClose, snack, copy, keeper, onSaveLogin = () => {},
   decode = (dataUrl) => decodeQrImage(dataUrl), canEdit = () => true }) {
   let open = null; // 'scan' | 'note' | 'generate' while a view is open
   let busy = false;
@@ -62,6 +62,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
   }
 
   function clear() {
+    if (open === 'note') keeper.pause();
     for (const input of body.querySelectorAll('input, textarea, output')) {
       if ('value' in input) input.value = '';
       input.textContent = '';
@@ -74,8 +75,15 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
   }
 
   function close() {
+    if (open === 'note') keeper.finish();
     clear();
     onClose();
+  }
+
+  /** Cancel, Back and Esc: a note with something in it asks first. */
+  async function leave() {
+    if (open === 'note' && keeper.dirty && !(await askDiscard(body.querySelector('.ed-actions')))) return;
+    if (open) close();
   }
 
   function setBusy(btn, on) {
@@ -87,7 +95,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
 
   function footer(primaryLabel, onPrimary, { id }) {
     const primary = el('button', { class: 'btn primary', type: 'submit', id }, primaryLabel);
-    const cancel = el('button', { class: 'btn', type: 'button', onclick: () => close() }, t('commonCancel'));
+    const cancel = el('button', { class: 'btn', type: 'button', onclick: () => leave() }, t('commonCancel'));
     return { primary, bar: el('div', { class: 'ed-actions qa-actions' }, cancel, primary), onPrimary };
   }
 
@@ -100,8 +108,27 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     showView();
   }
 
+  /**
+   * Unlocks before `kind` starts; false when it didn't. Windows Hello closes the popup: the background keeps the
+   * action a minute, and the popup opened next goes on with it.
+   */
+  async function unlockedFor(kind) {
+    if (!state()?.locked) return true;
+    const later = (action) => request('popup.quick-later', { tabId: tab()?.id, action }).catch(() => {});
+    later(kind);
+    try {
+      await ensureUnlocked();
+      return true;
+    } catch (err) {
+      if (err?.code !== 'cancelled') snack(friendlyError(err));
+      return false;
+    } finally {
+      later(null);
+    }
+  }
+
   async function scan() {
-    if (busy) return;
+    if (busy || !(await unlockedFor('scan')) || busy) return;
     const current = tab();
     setBusy(scanBtn, true);
     let texts = null;
@@ -117,12 +144,6 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     if (!texts) { snack(t('editorCantReadPage')); return; }
     const found = pickAuthenticator(texts);
     if (!found.totp) { snack(PROBLEMS[found.problem]()); return; }
-    try {
-      await ensureUnlocked();
-    } catch (err) {
-      if (err?.code !== 'cancelled') snack(friendlyError(err));
-      return;
-    }
     showScan(found.totp);
   }
 
@@ -196,14 +217,9 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     }
   }
 
-  async function note() {
-    if (busy) return;
-    try {
-      await ensureUnlocked();
-    } catch (err) {
-      if (err?.code !== 'cancelled') snack(friendlyError(err));
-      return;
-    }
+  /** `values`: the note as it was left (form-keeper.js). */
+  async function note(values = null) {
+    if (busy || !(await unlockedFor('note'))) return false;
     const site = hostOf(state()?.url || tab()?.url || '');
     const title = el('input', { id: 'qa-note-title', type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: 256,
       placeholder: t('qaNoteUntitled'), 'aria-label': t('qaNoteTitle') });
@@ -221,8 +237,16 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
       el('div', { class: 'ed-field' }, el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('qaNoteText')), text, notesCounter(text)),
       el('p', { class: 'ed-note' }, t('qaNoteHint')),
     ], foot);
+    keeper.start({ kind: 'note', root: body, read: () => ({ title: title.value, text: text.value }) });
+    if (values) {
+      title.value = values.title || '';
+      text.value = values.text || '';
+      text.dispatchEvent(new Event('input', { bubbles: true }));
+      keeper.restored();
+    }
     update();
-    title.focus();
+    (values ? text : title).focus();
+    return true;
   }
 
   async function saveNote(btn, titleEl, textEl) {
@@ -238,47 +262,29 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     }
   }
 
-  let seq = 0; // the latest New password / checkbox change wins
-
-  async function newPassword(out, symbols = true) {
-    const mine = ++seq;
-    let password = '';
-    let byAgent = false;
-    try {
-      // A plain request: generating never asks to unlock (locked, or no answer: generated here).
-      const res = await request('popup.generate', { length: DEFAULT_LENGTH, ...(symbols ? {} : { symbols: false }) });
-      if (typeof res?.password === 'string' && res.password && (symbols || isPlainPassword(res.password))) {
-        password = res.password;
-        byAgent = res.local !== true;
-      }
-    } catch { /* generated here below */ }
-    if (open !== 'generate' || mine !== seq) return;
-    if (!password) password = generatePassword({ length: DEFAULT_LENGTH, symbols });
-    generated = { password, byAgent };
-    out.textContent = password;
-  }
-
   async function generator() {
     if (busy) return;
-    const site = tab()?.url || '';
     const out = el('output', { class: 'qa-password qa-mono', id: 'qa-password', 'aria-label': t('qaGeneratedLabel'), 'aria-live': 'polite' });
-    const plain = el('input', { type: 'checkbox', id: 'qa-no-symbols' });
-    const symbols = () => !plain.checked;
-    plain.addEventListener('change', () => {
-      rememberSymbols(site, symbols()).catch(() => {});
-      newPassword(out, symbols());
+    // A plain request: generating never asks to unlock (locked, or no answer: generated here).
+    const options = mountPasswordOptions({
+      el, prefix: 'qa-gen', site: tab()?.url || '', regenerate: false, ask: (params) => request('popup.generate', params), alive: () => out.isConnected,
+      onPassword: (got) => { generated = got; out.textContent = got.password; },
     });
     const again = el('button', { class: 'icon-btn', type: 'button', id: 'qa-regenerate', title: t('qaRegenerate'), 'aria-label': t('qaRegenerate'),
-      onclick: () => newPassword(out, symbols()) }, icon('retry'));
-    const foot = footer(t('qaCopy'), (btn) => copyPassword(btn), { id: 'qa-copy' });
-    plain.checked = await prefersNoSymbols(site).catch(() => false);
+      onclick: () => options.make() }, icon('retry'));
+    const copyBtn = el('button', { class: 'btn primary', type: 'submit', id: 'qa-copy' }, t('qaCopy'));
+    const st = state() || {};
+    const saveBtn = (st.supported === false ? st.can_add : st.can_edit)
+      ? el('button', { class: 'btn', type: 'button', id: 'qa-save-login', onclick: () => { if (!busy && generated) onSaveLogin(generated.password); } }, t('qaSaveAsLogin'))
+      : el('button', { class: 'btn', type: 'button', onclick: () => leave() }, t('commonCancel'));
+    await options.ready();
     mount('generate', t('qaGenerateHeading'), [
       el('div', { class: 'qa-generated' }, out, again),
-      el('label', { class: 'gen-plain' }, plain, el('span', {}, t('commonNoSymbols'))),
+      options.panel,
       el('p', { class: 'ed-note' }, t('qaGenerateHint')),
-    ], foot);
-    await newPassword(out, symbols());
-    foot.primary.focus();
+    ], { primary: copyBtn, bar: el('div', { class: 'ed-actions qa-actions' }, saveBtn, copyBtn), onPrimary: (btn) => copyPassword(btn) });
+    await options.make();
+    copyBtn.focus();
   }
 
   async function copyPassword(btn) {
@@ -324,6 +330,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
     run,
     get isOpen() { return open !== null; },
     clear,
-    back: close,
+    resume: (draft) => note(draft.values || {}),
+    back: leave,
   };
 }

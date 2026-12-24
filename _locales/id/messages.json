@@ -519,6 +519,9 @@
   "popupNoOtherMatches": {
     "message": "Tidak ada info masuk lain yang cocok"
   },
+  "popupMoreMatches": {
+    "message": "Ada kecocokan lain. Ketik lebih banyak untuk mempersempitnya."
+  },
   "popupSearchNeedsUpdate": {
     "message": "Perbarui aplikasi desktop Passyble untuk mencari di seluruh brankas Anda"
   },
@@ -869,6 +872,27 @@
   "editorSaved": {
     "message": "Tersimpan"
   },
+  "discardTitle": {
+    "message": "Buang perubahan Anda?"
+  },
+  "discardText": {
+    "message": "Yang Anda ubah di sini dan belum disimpan akan hilang."
+  },
+  "discardKeep": {
+    "message": "Lanjut mengedit"
+  },
+  "discardOk": {
+    "message": "Buang"
+  },
+  "draftWaiting": {
+    "message": "Ada perubahan yang belum disimpan"
+  },
+  "draftContinue": {
+    "message": "Lanjutkan"
+  },
+  "draftBack": {
+    "message": "Perubahan yang belum disimpan sudah kembali"
+  },
   "editorLoginFallback": {
     "message": "Info masuk"
   },
@@ -1193,6 +1217,21 @@
   },
   "optionsShortcutHelpFirefox": {
     "message": "Ubah di about:addons → menu roda gigi → Kelola Pintasan Ekstensi."
+  },
+  "privateWindows": {
+    "message": "Jendela pribadi"
+  },
+  "privateWindowsOnText": {
+    "message": "Passyble juga berfungsi di jendela pribadi."
+  },
+  "privateWindowsOffText": {
+    "message": "Passyble nonaktif di jendela pribadi sampai Anda mengizinkannya di halaman ekstensi."
+  },
+  "privateWindowsOffFirefoxText": {
+    "message": "Passyble nonaktif di jendela pribadi. Izinkan di about:addons → Passyble → Jalankan di Jendela Pribadi."
+  },
+  "privateWindowsOpen": {
+    "message": "Buka halaman ekstensi"
   },
   "optionsShortcutScanQr": {
     "message": "Pindai kode QR"
@@ -1562,6 +1601,9 @@
   "passkeySaveSaving": {
     "message": "Menyimpan kunci sandi…"
   },
+  "passkeyAlready": {
+    "message": "Anda sudah punya kunci sandi untuk akun ini di Passyble"
+  },
   "passkeyUnlock": {
     "message": "Buka kunci"
   },
@@ -1757,6 +1799,9 @@
   },
   "noticeNoOtp": {
     "message": "Tidak ada kode 2FA yang tersimpan untuk situs ini"
+  },
+  "noticeNotFilled": {
+    "message": "Formulir ini tidak bisa diisi. Salin dari popup Passyble saja."
   },
   "toastOtpTitle": {
     "message": "Kode 2FA · $NAME$",
@@ -2223,6 +2268,12 @@
   },
   "optionsLockOnIdle": {
     "message": "Kunci saat komputer terkunci"
+  },
+  "clipboardClearing": {
+    "message": "Kata sandi yang disalin"
+  },
+  "clipboardClearingDetails": {
+    "message": "Papan klip dikosongkan setelah 45 detik, meskipun Anda sudah menyalin hal lain."
   },
   "optionsVerifyEachFill": {
     "message": "Konfirmasi setiap pengisian"
@@ -3193,6 +3244,9 @@
   "qaCopy": {
     "message": "Salin"
   },
+  "qaSaveAsLogin": {
+    "message": "Simpan info masuk"
+  },
   "qaGenerateHint": {
     "message": "Kata sandi yang disalin dihapus dari papan klip setelah 45 detik."
   },
@@ -3311,7 +3365,7 @@
     "message": "Tawarkan untuk menyimpan kartu"
   },
   "settingCardSaveDetails": {
-    "message": "Menawarkan untuk menyimpan kartu baru setelah Anda membayar dengannya."
+    "message": "Menawarkan untuk menyimpan kartu baru setelah Anda membayar dengannya. Tidak dapat melihat kartu yang diketik di kolom milik penyedia pembayaran."
   },
   "optionsNeverSaveCards": {
     "message": "Kartu"
@@ -3904,6 +3958,9 @@
   },
   "typedNewItem": {
     "message": "Item baru"
+  },
+  "typedNewInApp": {
+    "message": "Item baru di Passyble"
   },
   "typedTitleHintSshKey": {
     "message": "Opsional: komentar jika dikosongkan"

@@ -119,6 +119,32 @@ test('an address form found by names and labels', () => {
   });
 });
 
+/** Each address block's field names, in page order. */
+const blocks = (html) => scan(`<form>${html}</form>`).forms.identities.map((g) => [...g.fields.values()].flat().map((el) => el.getAttribute('name')).join(' '));
+const address = (p, ac = '') => ['name', 'address-line1', 'address-level2', 'postal-code']
+  .map((k) => `<input name="${p}${k}" autocomplete="${ac}${k}">`).join('');
+
+test('billing and shipping address in one form are two address blocks', () => {
+  const b = 'b-name b-address-line1 b-address-level2 b-postal-code';
+  const s = 's-name s-address-line1 s-address-level2 s-postal-code';
+  assert.deepEqual(blocks(address('b-', 'billing ') + address('s-', 'shipping ')), [b, s], 'autocomplete');
+  assert.deepEqual(blocks(address('b-', 'section-a ') + address('s-', 'section-b ')), [b, s], 'autocomplete sections');
+  assert.deepEqual(blocks(address('b-') + address('s-')), [b, s], 'the same fields again');
+  assert.deepEqual(blocks(`<fieldset>${address('b-')}</fieldset><fieldset><input name="s-org" autocomplete="organization">${address('s-')}</fieldset>`), [b, `s-org ${s}`]);
+  const named = (p) => `<input name="${p}_first_name"><input name="${p}_last_name"><input name="${p}_address_1" placeholder="Street address"><input name="${p}_city"><input name="${p}_postcode">`;
+  assert.deepEqual(blocks(`${named('billing')}<input type="email" name="billing_email">${named('shipping')}`), [
+    'billing_first_name billing_last_name billing_address_1 billing_city billing_postcode billing_email',
+    'shipping_first_name shipping_last_name shipping_address_1 shipping_city shipping_postcode'], 'by the fields\' names');
+});
+
+test('one address stays one: repeated e-mail, contact fields in their own part, a lone billing postcode', () => {
+  const mail = '<input type="email" name="mail"><input type="email" name="mail2" placeholder="Repeat e-mail">';
+  assert.deepEqual(blocks(mail + address('')), ['mail name address-line1 address-level2 postal-code']);
+  assert.deepEqual(blocks(mail + address('', 'shipping ')), ['mail name address-line1 address-level2 postal-code']);
+  assert.deepEqual(blocks(`<fieldset><input name="tel" autocomplete="tel"></fieldset><fieldset>${address('')}</fieldset>`), ['tel name address-line1 address-level2 postal-code']);
+  assert.deepEqual(blocks(`<input name="billing_zip" autocomplete="billing postal-code">${address('', 'shipping ')}`), ['name address-line1 address-level2 postal-code']);
+});
+
 test('no identity form for a sign-in, a newsletter box or a search field', () => {
   assert.equal(scan('<form><input type="email" name="email"><input type="password" name="password"><button>Sign in</button></form>').forms.identities.length, 0);
   assert.equal(scan('<form><input type="email" name="newsletter" placeholder="Your e-mail"><button>Subscribe</button></form>').forms.identities.length, 0);

@@ -10,14 +10,16 @@ import { ErrorCode, PassError, Reason, canTryAgain } from './shared/errors.js';
 import { getSettings, onSettingsChanged } from './shared/settings.js';
 import { shouldOfferPendingOtp, latePendingOtp, PENDING_OTP_WINDOW_MS } from './shared/otp-logic.js';
 import { createClipboardClearer, defaultClearNow, writeClipboard } from './background/clipboard-clear.js';
+import { DRAFT_ALARM, createDrafts } from './shared/drafts.js';
 import { parsePairingLink, normalizeServerAddress } from './shared/pairing.js';
 import { isNeverSave, addNeverSave, NEVER_SAVE_CARDS_KEY } from './shared/never-save.js';
 import { createCardSave } from './background/card-save.js';
-import { prefersNoSymbols, rememberSymbols, rememberOptions } from './shared/generate-prefs.js';
+import { generatorOptions, prefersNoSymbols, rememberSymbols, rememberOptions } from './shared/generate-prefs.js';
+import { generateNow } from './shared/generate-now.js';
 import { createCommands } from './background/commands.js';
 import { MENU_SAVE_SELECTION, createNoteClip } from './background/note-clip.js';
 import { createHttpAuth } from './background/http-auth.js';
-import { generatePassword, isPlainPassword, DEFAULT_LENGTH, PIN_DEFAULT_LENGTH, PIN_MIN_LENGTH, PIN_MAX_LENGTH } from './shared/generator.js';
+import { generatePassword, isPlainPassword, DEFAULT_LENGTH, PIN_DEFAULT_LENGTH, PIN_MIN_LENGTH, PIN_MAX_LENGTH, wordsOf } from './shared/generator.js';
 import { autoSavePlan, createGeneratedPasswords } from './background/generated.js';
 import { createHeldPasswords } from './background/held-passwords.js';
 import { changedPlan, changesOf, filledLogin, liveFilled } from './background/fill-changes.js';
@@ -954,12 +956,16 @@ client.on('vault_changed', () => vaultChanged());
 
 const clipboardClearer = createClipboardClearer({ ext, clearNow: defaultClearNow(ext) });
 
+// The popup keeps and reads its unsaved forms itself; here they are only deleted.
+const drafts = createDrafts({ ext });
+
 // Registered at top level so the alarm wakes a suspended service worker / event page.
 ext.alarms?.onAlarm.addListener((alarm) => {
   clipboardClearer.onAlarm(alarm).catch((err) => console.warn('[Passyble] clipboard clear failed', err));
   if (alarm?.name === TICK_ALARM) {
     inBrowserMode().then((on) => (on ? local.tick() : null)).catch((err) => console.warn('[Passyble] vault timer failed', err));
   }
+  if (alarm?.name === DRAFT_ALARM) drafts.dropExpired().catch(() => {});
   versionCheck.onAlarm(alarm);
   breachWatch.onAlarm(alarm)?.catch(() => {});
   if (alarm?.name === VERSIONS_ALARM) account.syncWithApp().catch(() => {});
@@ -1002,6 +1008,20 @@ async function tellAfterPopup(sender, tabId, text) {
   popupFeedback = { text, at: Date.now() };
 }
 
+/**
+ * Something the user asked for from the keyboard or the page's menu didn't work: said on the page, else in the
+ * popup, which opens for it where the browser lets it (or says it when the user opens it next).
+ */
+async function tellFailure(tab, err) {
+  const e = PassError.from(err);
+  if (e.code === ErrorCode.CANCELLED || typeof tab?.id !== 'number') return;
+  const text = friendlyError(e);
+  const res = isWebUrl(tab.url) ? await Promise.resolve().then(() => sendToFrame(tab.id, { type: 'cmd.notice', text }, 0)).catch(() => null) : null;
+  if (res?.ok) return;
+  popupFeedback = { text, at: Date.now() };
+  try { await ext.action?.openPopup?.(typeof tab.windowId === 'number' ? { windowId: tab.windowId } : undefined); } catch { /* the next popup says it */ }
+}
+
 async function copyWithFeedback(msg, sender, run, { done, notDone }) {
   let res;
   try {
@@ -1030,8 +1050,11 @@ const COPY_AFTER_UNLOCK = new Set(['popup.copy-item', 'popup.card-copy']);
 async function finishAfterUnlock(msg, sender, res) {
   const fill = msg.then?.fill;
   if (fill) {
-    const done = await sendToFillFrame(Number(fill.tabId), { type: 'cmd.fill-item', id: itemId(fill.id) }).catch(() => null);
-    return { ...res, filled: !!done && done.ok !== false };
+    const done = await sendToFillFrame(Number(fill.tabId), { type: 'cmd.fill-item', id: itemId(fill.id) })
+      .catch((err) => ({ ok: false, error: PassError.from(err).toJSON() }));
+    const filled = !!done && done.ok !== false;
+    if (!filled) fillNotDone(msg, sender, done?.error || null);
+    return { ...res, filled };
   }
   const copy = msg.then?.copy;
   if (copy && typeof copy === 'object' && COPY_AFTER_UNLOCK.has(copy.type)) {
@@ -1044,7 +1067,14 @@ async function finishAfterUnlock(msg, sender, res) {
   return res;
 }
 
-function copyNotDone(msg, sender) {
+/** The popup may be gone by now: the page says why the fill it asked for did not happen. */
+function fillNotDone(msg, sender, error) {
+  if (error?.code === ErrorCode.CANCELLED) return;
+  tellAfterPopup(sender, msg.then.fill.tabId, error ? friendlyError(error) : t('commonNoLoginForm')).catch(() => {});
+}
+
+function unlockNotDone(msg, sender, err) {
+  if (msg.then?.fill) fillNotDone(msg, sender, PassError.from(err));
   const copy = msg.then?.copy;
   const notice = COPY_AFTER_UNLOCK.has(copy?.type) ? COPY_NOTICE[copy.field] : null;
   if (notice) tellAfterPopup(sender, copy.tabId, t(notice.notDone)).catch(() => {});
@@ -1059,7 +1089,11 @@ function tabState(tabId) {
   return s;
 }
 
-ext.tabs.onRemoved.addListener((tabId) => { tabs.delete(tabId); held.tabClosed(tabId); });
+ext.tabs.onRemoved.addListener((tabId) => {
+  tabs.delete(tabId);
+  held.tabClosed(tabId);
+  drafts.drop(tabId).catch(() => {});
+});
 
 // Generated passwords that couldn't be saved yet (background/held-passwords.js), and hashes of those copied to paste.
 const held = createHeldPasswords();
@@ -1163,6 +1197,33 @@ async function formFeatures({ automatic = false } = {}) {
   if (!(await getSettings()).formFill) return { cards: false, identities: false };
   const features = await agentFeatures({ automatic });
   return { cards: features.includes('cards'), identities: features.includes('identities') };
+}
+
+/**
+ * Whether the popup lists cards and addresses, on any page: `cards.list` answers for a page they may be filled into, else
+ * the item list does (`items.typed`). Not a matter of "Offer cards and addresses", which is about pages.
+ */
+function listsForms(features, url, feature) {
+  return features.includes(feature) && (isSecureFormUrl(url) || features.includes('items.typed'));
+}
+
+/** The tab's page for a copy from a card or address, or '' where it is copied like any other item (no page named). */
+async function formCopyPage(tabId) {
+  const url = await tabUrl(tabId);
+  if (!isSecureFormUrl(url) && (await agentFeatures()).includes('items.typed')) return '';
+  return requireSecureFormUrl(url);
+}
+
+/** The vault's cards and addresses without a page (`items.list`): titles and public lines, as `cards.list` rows. */
+async function formsWithoutPage() {
+  const res = await callNew(() => agent('items.list', { kinds: ['card', 'identity'], limit: TYPED_LIMIT }));
+  const items = Array.isArray(res?.items) ? res.items : [];
+  const common = (i) => ({ id: i.id, title: i.title, favorite: i.favorite, vault_id: i.vault_id });
+  return {
+    cards: items.filter((i) => i.kind === 'card').map((i) => ({ ...common(i), last4: /(\d{4})$/.exec(i.detail || '')?.[1] || '' })),
+    identities: items.filter((i) => i.kind === 'identity').map((i) => ({ ...common(i), full_name: i.detail || '' })),
+    locked: !!res?.locked,
+  };
 }
 
 /** The page a card or address goes to: https (or http on this device) only, as the agent checks too. */
@@ -1401,6 +1462,14 @@ const contentHandlers = {
       throw new PassError(ErrorCode.INVALID_PARAMS, 'password must be a generated password');
     }
     return callNew(() => agent('generate.copy', { password: msg.password }));
+  },
+
+  /** A frame has a sign-in form in view (`cmd.login-frame`). Only its sender info says which site it is. */
+  async 'frame.login'(msg, sender) {
+    if (frameSearch && sender.tab?.id === frameSearch.tabId && msg.token === frameSearch.token && Number(sender.frameId) > 0) {
+      frameSearch.found.set(sender.frameId, { frameId: sender.frameId, url: frameUrl(sender), area: Number(msg.area) || 0 });
+    }
+    return {};
   },
 
   async focus(msg, sender) {
@@ -2664,29 +2733,6 @@ async function tabUrl(tabId) {
   return tab.url || '';
 }
 
-const ADD_ONLY_WAIT_MS = 2000;
-
-/**
- * On a page that is no website the popup can still add a login (`can_add`, with what its editor needs), when the
- * vault is open and can be edited. Never an error, and never the wait for an app that has to start first.
- */
-async function addOnlyState() {
-  let timer = 0;
-  try {
-    const status = await Promise.race([agent('status', {}, { automatic: true }),
-      new Promise((resolve) => { timer = setTimeout(() => resolve(null), ADD_ONLY_WAIT_MS); })]);
-    const features = Array.isArray(status?.features) ? status.features : [];
-    if (!status || status.locked !== false || status.update_required === true || !features.includes('edit')) return {};
-    return { can_add: true, locked: false, can_vaults: features.includes('vaults'), can_pins: features.includes('vaults.pins'),
-      can_move: features.includes('items.move'), can_url_rules: features.includes('url_rules'), can_sites: features.includes('sites.suggest'),
-      can_generate_username: features.includes('generate.username') };
-  } catch {
-    return {};
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 /** The first website typed in the popup's editor (`github.com` is https, as the agent reads it). */
 function typedWebsite(urls) {
   for (const entry of Array.isArray(urls) ? urls : []) {
@@ -2716,10 +2762,8 @@ const pageHandlers = {
     const url = await tabUrl(msg.tabId);
     // Read-only (forced update): search and copy only, nothing filled, edited or saved.
     const extensionBlocked = await versionCheck.blocked();
-    if (!isWebUrl(url) && !extensionBlocked) {
-      const action = commands.takePopupAction(msg.tabId);
-      return { url, supported: false, ...(await addOnlyState()), ...(action ? { quick_action: action } : {}) };
-    }
+    // A new tab, a browser page or a file: the whole popup without a site (`no_site`): nothing to fill, scan or match.
+    const page = isWebUrl(url) ? { url, supported: true } : { url, supported: false, no_site: true };
     const status = await agent('status');
     const features = Array.isArray(status.features) ? status.features : [];
     const readOnly = extensionBlocked ? 'extension' : status.update_required === true ? 'app' : null;
@@ -2743,44 +2787,52 @@ const pageHandlers = {
     // Soft-locked: the agent still lists the logins (no secrets); filling or copying a secret unlocks first.
     const readOnlyFields = readOnly ? { read_only: readOnly } : {};
     const quick = readOnly ? {} : { can_edit: features.includes('edit'), can_notes: features.includes('notes.create') };
-    if (status.locked && !status.soft_locked) return { url, supported: true, locked: true, ...readOnlyFields, ...quick, ...unlock, ...quickAction };
+    if (status.locked && !status.soft_locked) return { ...page, locked: true, ...readOnlyFields, ...quick, ...unlock, ...quickAction };
     if (readOnly) {
-      return { url, supported: true, locked: !!status.locked, soft_locked: !!status.locked, items: [], pending_otp: null, read_only: readOnly,
+      return { ...page, locked: !!status.locked, soft_locked: !!status.locked, items: [], pending_otp: null, read_only: readOnly,
         can_edit: false, can_icons: features.includes('icons.get'), can_search: features.includes('logins.search'), ...unlock };
     }
-    let found;
+    let found = { items: [] };
     try {
-      found = await agent('logins.find', { url });
+      if (page.supported) found = await agent('logins.find', { url });
     } catch (err) {
-      if (PassError.from(err).code === ErrorCode.LOCKED) return { url, supported: true, locked: true, ...quick, ...unlock, ...quickAction };
+      if (PassError.from(err).code === ErrorCode.LOCKED) return { ...page, locked: true, ...quick, ...unlock, ...quickAction };
       throw err;
     }
-    const forms = isSecureFormUrl(url) && (await getSettings()).formFill;
     let similar = null;
-    if (!(found.items || []).length && features.includes('logins.similar')) {
+    if (page.supported && !(found.items || []).length && features.includes('logins.similar')) {
       try {
         const res = await agent('logins.similar', { url, limit: SIMILAR_LIMIT });
         similar = { items: (Array.isArray(res?.items) ? res.items : []).filter((it) => it && !it.lookalike).slice(0, SIMILAR_LIMIT),
           vaults: Array.isArray(res?.vaults) ? res.vaults : [] };
       } catch { /* none */ }
     }
-    return { url, supported: true, locked: !!status.locked, soft_locked: !!status.locked, items: found.items || [], pending_otp: found.pending_otp || null,
+    return { ...page, locked: !!status.locked, soft_locked: !!status.locked, items: found.items || [], pending_otp: found.pending_otp || null,
+      // A login can be added there too, for the website typed.
+      ...(!page.supported && features.includes('edit') ? { can_add: true } : {}),
       ...(similar ? { similar } : {}), ...(search ? { search } : {}),
       vaults: Array.isArray(found.vaults) ? found.vaults : [], can_vaults: features.includes('vaults'),
       can_pins: features.includes('vaults.pins'), can_move: features.includes('items.move'),
       can_edit: features.includes('edit'), can_scan: features.includes('totp.from_image'), can_notes: features.includes('notes.create'),
       can_url_rules: features.includes('url_rules'), can_sites: features.includes('sites.suggest'), can_icons: features.includes('icons.get'), can_search: features.includes('logins.search'),
-      can_cards: forms && features.includes('cards'), can_identities: forms && features.includes('identities'),
+      can_cards: listsForms(features, url, 'cards'), can_identities: listsForms(features, url, 'identities'),
+      ...(isSecureFormUrl(url) ? {} : { forms_copy_only: true }),
       can_favorites: features.includes('items.favorite'), can_note_list: features.includes('notes.list'),
+      // The app opens any item, or its form for a new one, from here (never in browser mode: there is no app).
+      ...(features.includes('app.show_item.any') ? { can_show_items: true } : {}), ...(features.includes('app.new_item') ? { can_new_item: true } : {}),
       can_typed: features.includes('items.typed'), can_attachments: features.includes('attachments'),
       can_generate_username: features.includes('generate.username'), can_generate_email: features.includes('generate.email'), ...unlock, ...quickAction };
   },
 
   async 'popup.forms'(msg) {
     const url = await tabUrl(msg.tabId);
-    const none = { cards: [], identities: [], locked: false };
-    if (!isSecureFormUrl(url)) return none;
-    const support = await formFeatures();
+    const features = await agentFeatures();
+    const support = { cards: listsForms(features, url, 'cards'), identities: listsForms(features, url, 'identities') };
+    if (!isSecureFormUrl(url)) {
+      if (!support.cards && !support.identities) return { cards: [], identities: [], locked: false };
+      const all = await formsWithoutPage();
+      return { ...all, cards: support.cards ? all.cards : [], identities: support.identities ? all.identities : [] };
+    }
     const list = async (on, method) => (on ? callNew(() => agent(method, { url })) : { items: [], locked: false });
     const [cards, identities] = await Promise.all([list(support.cards, 'cards.list'), list(support.identities, 'identities.list')]);
     return { cards: cards.items || [], identities: identities.items || [], locked: !!(cards.locked || identities.locked) };
@@ -2792,13 +2844,19 @@ const pageHandlers = {
    */
   async 'popup.card-copy'(msg, sender) {
     if (!['number', 'security_code'].includes(msg.field)) throw badParams('Bad field');
-    const url = requireSecureFormUrl(await tabUrl(msg.tabId));
-    const params = { url, id: itemId(msg.id), purpose: 'copy', field: msg.field };
+    const url = await formCopyPage(msg.tabId);
+    const [method, params] = url
+      ? ['cards.fill', { url, id: itemId(msg.id), purpose: 'copy', field: msg.field }]
+      : ['items.reveal', { id: itemId(msg.id), field: `card.${msg.field}`, copy: true }];
     // The vault in this browser: the pick in the popup is the user's yes (`confirmed`).
     const confirmed = await inBrowserMode();
     const notice = COPY_NOTICE[msg.field];
     const res = await copyWithFeedback(msg, sender,
-      () => callNew(() => withUnlock(() => agent('cards.fill', params, { confirmed }), promptFor(msg))),
+      () => callNew(() => withUnlock(() => agent(method, params, { confirmed }), promptFor(msg))).catch((err) => {
+        // `items.reveal` on a card without a number or code.
+        if (method === 'items.reveal' && PassError.from(err).code === ErrorCode.NOT_FOUND) return {};
+        throw err;
+      }),
       { done: (r) => t(r?.copied === true ? notice.done : notice.notDone), notDone: t(notice.notDone) });
     if (res?.copied === true) return { copied: true };
     return { value: String((msg.field === 'number' ? res?.number : res?.security_code) || '') };
@@ -2896,8 +2954,15 @@ const pageHandlers = {
 
   async 'popup.identity-copy'(msg) {
     if (!['full_name', 'email', 'phone', 'address'].includes(msg.field)) throw badParams('Bad field');
-    const url = requireSecureFormUrl(await tabUrl(msg.tabId));
-    const res = await callNew(() => withUnlock(() => agent('identities.fill', { url, id: itemId(msg.id) }), promptFor(msg)));
+    const url = await formCopyPage(msg.tabId);
+    let res;
+    if (url) {
+      res = await callNew(() => withUnlock(() => agent('identities.fill', { url, id: itemId(msg.id) }), promptFor(msg)));
+    } else {
+      const item = await callNew(() => withUnlock(() => agent('items.get', { id: itemId(msg.id) }), promptFor(msg)));
+      res = Object.fromEntries((Array.isArray(item?.fields) ? item.fields : []).map((f) => [String(f?.name).replace(/^identity\./, ''), f?.value]));
+      res.full_name = item?.detail;
+    }
     if (msg.field !== 'address') return { value: String(res?.[msg.field] || '') };
     const place = [res?.postal_code, res?.city].filter(Boolean).join(' ');
     return { value: [res?.address1, res?.address2, res?.address3, place, res?.region, res?.country].filter(Boolean).join(', ') };
@@ -3020,7 +3085,7 @@ const pageHandlers = {
 
   /** The desktop app's own unlock prompt. It takes the focus, so the fill or copy the popup was unlocking for (`then`) is finished here. */
   async 'popup.unlock'(msg, sender) {
-    const res = await agent('unlock').catch((err) => { copyNotDone(msg, sender); throw err; });
+    const res = await agent('unlock').catch((err) => { unlockNotDone(msg, sender, err); throw err; });
     refreshActiveBadges();
     return finishAfterUnlock(msg, sender, res);
   },
@@ -3062,7 +3127,7 @@ const pageHandlers = {
   /** Windows Hello takes the focus, which closes the popup: the fill or copy it was unlocking for (`then`) is finished here. */
   async 'popup.unlock-hello'(msg, sender) {
     const res = await helloUnlock(msg.then?.fill?.id ?? unlockForPage(msg, sender))
-      .catch((err) => { copyNotDone(msg, sender); throw err; });
+      .catch((err) => { unlockNotDone(msg, sender, err); throw err; });
     return finishAfterUnlock(msg, sender, res);
   },
 
@@ -3200,6 +3265,11 @@ const pageHandlers = {
     return res;
   },
 
+  async 'popup.quick-later'(msg) {
+    commands.popupActionLater(msg.tabId, msg.action);
+    return {};
+  },
+
   async 'popup.note-create'(msg) {
     const res = await editCall('notes.create', { fields: noteFields(msg.fields) }, promptFor(msg));
     return { id: res?.id, title: res?.title };
@@ -3272,8 +3342,14 @@ const pageHandlers = {
   },
 
   async 'popup.show-item'(msg) {
-    const url = requireWebUrl(await tabUrl(msg.tabId));
-    return editCall('app.show_item', { url, id: itemId(msg.id) }, promptFor(msg));
+    // A card, note, address or other item belongs to no page, nor does a login found from a tab that is no website.
+    const url = msg.any === true ? '' : await tabUrl(msg.tabId);
+    return editCall('app.show_item', { url: isWebUrl(url) ? url : '', id: itemId(msg.id) }, promptFor(msg));
+  },
+
+  /** "New item in Passyble": the app opens its form for a new item in its own window. */
+  async 'popup.new-item'(msg) {
+    return editCall('app.new_item', {}, promptFor(msg));
   },
 
   /**
@@ -3637,6 +3713,7 @@ Object.assign(pageHandlers, {
     }
     const out = await account.signOut({ alsoApp: msg?.also_app === true });
     await teamsInstance?.signedOut({ dropKept: true }).catch(() => {});
+    await drafts.dropAll().catch(() => {});
     return out;
   },
   async 'account.use-app-account'() {
@@ -3711,6 +3788,7 @@ Object.assign(pageHandlers, {
       await local.verifyPassword(password);
     }
     await local.deleteVault();
+    await drafts.dropAll().catch(() => {});
     await updateMasterTips(info.vaultId, clearMasterTip).catch(() => {});
     return vaultState();
   },
@@ -4073,7 +4151,41 @@ async function sendToFrame(tabId, message, frameId) {
   return ext.tabs.sendMessage(tabId, message, { frameId });
 }
 
-/** Sends a fill command to the frame that last had a login field focused (else the top frame). */
+const FRAME_SEARCH_MS = 450;
+const FRAMES_MAX = 10;
+/** What a command needs a frame to have. Not `cmd.fill-cross`: a login of another site never belongs to an embedded page. */
+const FRAME_COMMANDS = { 'cmd.fill-item': 'login', 'cmd.fill-login': 'login', 'cmd.fill-otp': 'otp' };
+/** The search on its way: { tabId, token, found: Map<frameId, { frameId, url, area }> } */
+let frameSearch = null;
+
+/**
+ * Embedded frames that show a sign-in form and whose address (as the browser reports it) has the login `id`, or
+ * any login, by the rules every fill follows; the biggest first. The fill itself is checked again by the agent.
+ */
+async function matchingFrames(tabId, want, id) {
+  const search = { tabId, token: crypto.randomUUID(), found: new Map() };
+  frameSearch = search;
+  try {
+    // To every frame; only the first answer comes back this way, so each one reports by itself.
+    Promise.resolve(ext.tabs.sendMessage(tabId, { type: 'cmd.login-frame', want, token: search.token })).catch(() => {});
+    await new Promise((r) => setTimeout(r, FRAME_SEARCH_MS));
+  } finally {
+    if (frameSearch === search) frameSearch = null;
+  }
+  const out = [];
+  for (const frame of [...search.found.values()].sort((a, b) => b.area - a.area).slice(0, FRAMES_MAX)) {
+    if (!isWebUrl(frame.url)) continue;
+    const res = await agent('logins.find', { url: frame.url }, { automatic: true }).catch(() => null);
+    const items = Array.isArray(res?.items) ? res.items : [];
+    if (id ? items.some((i) => i.id === id) : items.length) out.push(frame.frameId);
+  }
+  return out;
+}
+
+/**
+ * Sends a fill command to the frame that last had a login field focused, else to the top frame, and when that one has no
+ * sign-in form to a matching frame that shows one.
+ */
 async function sendToFillFrame(tabId, message) {
   const frameId = focusFrame(tabId);
   if (frameId !== 0) {
@@ -4081,6 +4193,14 @@ async function sendToFillFrame(tabId, message) {
       const res = await sendToFrame(tabId, message, frameId);
       if (res?.ok) return res;
     } catch { /* frame gone: fall back to the top frame */ }
+  }
+  const want = FRAME_COMMANDS[message.type];
+  const top = want ? await sendToFrame(tabId, { type: 'cmd.login-frame', want }, 0).catch(() => null) : null;
+  if (top?.ok === false) {
+    for (const other of await matchingFrames(tabId, want, message.id)) {
+      const res = await sendToFrame(tabId, message, other).catch(() => null);
+      if (res?.ok) return res;
+    }
   }
   try {
     return await sendToFrame(tabId, message, 0);
@@ -4095,22 +4215,23 @@ async function sendToFillFrame(tabId, message) {
   }
 }
 
+/** The passphrase wordlist, read as a file when one is asked for: a service worker can't import() it. */
+async function passphraseWords() {
+  const text = await (await fetch(ext.runtime.getURL('src/shared/passphrase-words.js'))).text();
+  return wordsOf(/`([^`]*)`/.exec(text)?.[1]);
+}
+
 const commands = createCommands({
   ext,
   isWebUrl,
   blocked: () => versionCheck.blocked(),
   sendToFillFrame,
   notify: (tabId, text) => sendToFrame(tabId, { type: 'cmd.notice', text }, 0),
+  failed: tellFailure,
   lock: () => pageHandlers['popup.lock'](),
   generate: async (url) => {
     const symbols = !(url && await prefersNoSymbols(url).catch(() => false));
-    try {
-      const res = await contentHandlers.generate({ length: DEFAULT_LENGTH, ...(symbols ? {} : { symbols: false }) });
-      if (typeof res?.password === 'string' && res.password && (symbols || isPlainPassword(res.password))) {
-        return { password: res.password, byAgent: res.local !== true };
-      }
-    } catch { /* the desktop app is not running: generated here */ }
-    return { password: generatePassword({ length: DEFAULT_LENGTH, symbols }), byAgent: false };
+    return generateNow({ options: await generatorOptions(), symbols, ask: (params) => contentHandlers.generate(params), words: passphraseWords });
   },
   copy: async (password, byAgent) => {
     if (byAgent) {
@@ -4244,7 +4365,7 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
     // The frame that was right-clicked fills the field it remembers from the `contextmenu` event.
     const symbols = info.menuItemId === MENU_GENERATE;
     sendToFrameInjecting(tab.id, { type: 'cmd.generate-here', symbols }, info.frameId ?? 0)
-      .catch((err) => console.warn('[Passyble] context menu generate failed', err));
+      .catch((err) => tellFailure(tab, err));
     return;
   }
   if (info.menuItemId === MENU_USERNAME || info.menuItemId === MENU_ALIAS) {
@@ -4252,13 +4373,13 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
     const frameId = info.frameId ?? 0;
     if (kind === 'alias') aliasClick = { tabId: tab.id, frameId, at: Date.now() };
     sendToFrameInjecting(tab.id, { type: 'cmd.generate-username-here', kind }, frameId)
-      .catch((err) => console.warn('[Passyble] context menu generate failed', err));
+      .catch((err) => tellFailure(tab, err));
     return;
   }
   if (info.menuItemId !== MENU_ID) return;
   sendToFrame(tab.id, { type: 'cmd.fill-login', fromContextMenu: true }, info.frameId ?? 0)
     .catch(() => sendToFillFrame(tab.id, { type: 'cmd.fill-login', fromContextMenu: true }))
-    .catch((err) => console.warn('[Passyble] context menu fill failed', err));
+    .catch((err) => tellFailure(tab, err));
 });
 
 /** Injects content scripts into tabs that were open before install / update. */
@@ -4283,6 +4404,7 @@ ext.runtime.onInstalled.addListener(async (details) => {
   // Removes stale settings. Backticks: not message names (test/i18n.test.js looks at quoted strings).
   Promise.resolve().then(() => ext.storage.local.remove(`revealFilled`)).catch(() => {});
   Promise.resolve().then(() => ext.storage.local.remove(`vaultAppTip`)).catch(() => {});
+  Promise.resolve().then(() => ext.storage.local.remove(`popupTypeFilter`)).catch(() => {});
   // Firefox reports 'install' each time a temporary add-on is loaded, so `welcomeShown` keeps it to one tab.
   if (details?.reason === 'install') {
     detecting = detectMode().catch(() => {});
@@ -4295,6 +4417,7 @@ ext.runtime.onInstalled.addListener(async (details) => {
   for (const tab of open) injectContentScripts(tab.id);
 });
 ext.runtime.onStartup?.addListener(() => {
+  drafts.dropAll().catch(() => {});
   createMenus();
   versionCheck.check().catch(() => {});
   lookForApp({ every: 0 }).catch(() => {});

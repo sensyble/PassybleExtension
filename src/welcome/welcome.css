@@ -51,8 +51,8 @@ h3 { margin: 0; font-size: var(--fs-lg); }
 .step-actions .btn { min-height: 40px; font-size: var(--fs-md); }
 .check-status { min-height: 1.4em; margin-top: 12px !important; padding: 0 var(--sp-1); font-size: var(--fs-md); }
 .check-status:empty { display: none; }
-#browser-link { margin: 16px 0 0; text-align: center; font-size: var(--fs-md); }
-#browser-link a { font-weight: 600; }
+:is(#browser-link, #private-line) { margin: 16px 0 0; text-align: center; font-size: var(--fs-md); }
+:is(#browser-link, #private-line) a { font-weight: 600; }
 #app-installed-line { margin: 16px 0 0; padding: 0 var(--sp-1); font-size: var(--fs-md); }
 
 .card.all-set { display: flex; gap: 12px; align-items: flex-start; padding: 24px; }
@@ -68,7 +68,7 @@ h3 { margin: 0; font-size: var(--fs-lg); }
 #setup > #steps { order: 2; }
 .all-set-actions { order: 3; margin: 24px 0 0; }
 .all-set-actions .btn { min-height: 40px; padding: 4px 24px; font-size: var(--fs-md); }
-#setup > :is(.check-status, #browser-link, #app-installed-line) { order: 4; }
+#setup > :is(.check-status, #private-line, #browser-link, #app-installed-line) { order: 4; }
 #setup > .step-count { order: 1; }
 main:has(#all-set:not([hidden])) > .intro, #setup:has(#all-set:not([hidden])) :is(#browser-link, .step-count) { display: none; }
 .step-count { margin: 0 0 12px; color: var(--text-2); font-size: var(--fs-md); font-weight: 600; }
@@ -177,5 +177,5 @@ main:has(#all-set:not([hidden])) { margin-top: -8px; }
   .choice > .choice-item:not([hidden]) ~ .choice-item:not([hidden])::before { left: 12px; right: 12px; }
   .card.pad.vault-form { padding: 32px; }
   .card.all-set { padding: 32px; }
-  #browser-link { text-align: start; padding: 0 var(--sp-1); }
+  :is(#browser-link, #private-line) { text-align: start; padding: 0 var(--sp-1); }
 }

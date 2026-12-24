@@ -7,6 +7,7 @@ import { t, tp } from '../shared/i18n.js';
 import { icon } from '../shared/svg-icon.js';
 import { friendlyError } from '../shared/messages.js';
 import { fetchAttachment, formatSize, safeFileName } from '../shared/attachments.js';
+import { askDiscard } from './form-keeper.js';
 import {
   TYPED_KINDS, choices, detailRows, editorHeading, formValues, kindIcon, kindLabel, namedByField, sshErrorKey, titleHint, typedEdit,
   typedForm, urlLabel,
@@ -35,10 +36,11 @@ function iconButton(name, label, onclick, extra = {}) {
  * clipboard: true when it will be cleared, false when not, null when the copy failed (already reported). `canEdit()`: the vault in this browser (only it edits here).
  * `onChanged()`: an item was saved or deleted.
  */
-export function mountItemViewer({ body, setHeading, call, showView, onClose, snack, copyText, canEdit = () => false, onChanged = () => {},
+export function mountItemViewer({ body, setHeading, call, showView, onClose, snack, copyText, keeper, canEdit = () => false, onChanged = () => {},
   canFiles = () => false, inBrowser = () => false }) {
   let current = null; // { mode: 'detail' | 'edit' | 'pick', entry?, item? } on screen
   let seq = 0;        // the latest open wins; Close calls off one still on its way
+  const shownSecrets = new Set(); // what hides each value or QR code on screen again
 
   const report = (err) => {
     if (err?.code === 'cancelled') return;
@@ -46,15 +48,34 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
   };
 
   function clear() {
+    if (current?.mode === 'edit') keeper.pause();
     current = null;
     seq++;
     cancelDownloads();
+    shownSecrets.clear();
     body.replaceChildren();
   }
 
+  /** The unlock form stands in for this view: nothing shown stays behind it, a form being filled in does. */
+  function mask() {
+    for (const hide of [...shownSecrets]) hide();
+  }
+
   function close() {
+    if (current?.mode === 'edit') keeper.finish();
     clear();
     onClose();
+  }
+
+  /** Cancel, Back and Esc: a changed form asks first. */
+  async function leave(then = close) {
+    const opened = current;
+    if (opened?.mode === 'edit') {
+      if (keeper.dirty && !(await askDiscard(body.querySelector('.ed-actions')))) return;
+      if (current !== opened) return;
+      keeper.finish();
+    }
+    then();
   }
 
   // ---- Detail view --------------------------------------------------------------------------------
@@ -97,9 +118,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
       else extras.push(el('p', { class: 'muted small ti-in-app', id: 'ti-files-note' }, t(inBrowser() ? 'typedFilesBrowserNote' : 'typedFilesOldApp')));
     }
     const qr = kind === 'wifi' ? el('div', { class: 'ti-qr', id: 'ti-qr' }) : null;
-    if (qr) {
-      qr.append(el('button', { class: 'btn', type: 'button', id: 'ti-show-qr', onclick: () => showQr(item, qr) }, icon('qr'), el('span', {}, t('typedShowQr'))));
-    }
+    if (qr) qr.append(qrButton(item, qr));
     const edit = canEdit()
       ? el('button', { class: 'btn primary', type: 'button', id: 'ti-edit', onclick: () => openEditor(item.kind, item.id) }, icon('edit'), t('popupEdit'))
       : null;
@@ -109,6 +128,10 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
       el('div', { class: 'ti-scroll' }, head, el('div', { class: 'ti-rows' }, rows), qr, ...extras, note),
       el('div', { class: 'ed-actions' }, closeBtn, edit),
     );
+  }
+
+  function qrButton(item, box) {
+    return el('button', { class: 'btn', type: 'button', id: 'ti-show-qr', onclick: () => showQr(item, box) }, icon('qr'), el('span', {}, t('typedShowQr')));
   }
 
   // ---- Files (the Passyble app only; view and download) ---------------------------------------------
@@ -220,14 +243,15 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     if (!row.secret) return plainRow(row.label, row.value, row);
     const value = el('span', { class: 'ti-value mono masked', 'data-field': row.key }, row.mask);
     let shown = null;
+    const hide = () => {
+      shown = null;
+      value.textContent = row.mask;
+      value.classList.add('masked');
+      setToggle(false);
+      shownSecrets.delete(hide);
+    };
     const toggle = iconButton('eye', t('typedShow', row.label), async () => {
-      if (shown !== null) {
-        shown = null;
-        value.textContent = row.mask;
-        value.classList.add('masked');
-        setToggle(false);
-        return;
-      }
+      if (shown !== null) { hide(); return; }
       try {
         const res = await call('popup.item-reveal', { id: item.id, field: row.key });
         if (current?.item !== item) return;
@@ -235,6 +259,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         value.textContent = shown;
         value.classList.remove('masked');
         setToggle(true);
+        shownSecrets.add(hide);
       } catch (err) {
         report(err);
       }
@@ -299,6 +324,8 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     path.setAttribute('fill', '#000000');
     svg.append(bg, path);
     box.replaceChildren(el('p', { class: 'ti-qr-title' }, t('typedQrTitle', qr.ssid || '')), svg, el('p', { class: 'muted small' }, t('typedQrHint')));
+    const hide = () => { box.replaceChildren(qrButton(item, box)); shownSecrets.delete(hide); };
+    shownSecrets.add(hide);
   }
 
   // ---- Type picker (the vault in this browser) -----------------------------------------------------
@@ -320,7 +347,8 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
 
   // ---- Editor (the vault in this browser) ---------------------------------------------------------
 
-  async function openEditor(kind, id) {
+  /** `values`: the form as it was left (form-keeper.js). Whether the form is on screen. */
+  async function openEditor(kind, id, values = null) {
     const mine = ++seq;
     let item = null;
     if (id) {
@@ -328,14 +356,15 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         item = await call('popup.typed-get', { id });
       } catch (err) {
         if (mine === seq) report(err);
-        return;
+        return false;
       }
-      if (mine !== seq) return;
+      if (mine !== seq) return false;
       kind = item.kind;
     }
     current = { mode: 'edit', kind, item };
-    renderEditor(kind, item);
+    renderEditor(kind, item, values);
     showView();
+    return true;
   }
 
   function input(f, value) {
@@ -374,7 +403,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     return el('div', { class: 'ed-field' }, ...parts);
   }
 
-  function renderEditor(kind, item) {
+  function renderEditor(kind, item, kept) {
     setHeading(editorHeading(kind, !!item));
     const values = formValues(item, kind);
     const title = el('input', { id: 'ti-title', type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: 500,
@@ -397,7 +426,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         item?.id ? el('button', { class: 'btn ghost danger ti-delete', type: 'button', id: 'ti-delete', onclick: () => askRemove() }, icon('trash'), t('typedDelete')) : null,
         msg)),
       el('div', { class: 'ed-actions' },
-        el('button', { class: 'btn', type: 'button', id: 'ti-cancel', onclick: () => (item?.id ? open({ id: item.id }) : close()) }, t('commonCancel')),
+        el('button', { class: 'btn', type: 'button', id: 'ti-cancel', onclick: () => leave(() => (item?.id ? open({ id: item.id }) : close())) }, t('commonCancel')),
         el('button', { class: 'btn primary', type: 'submit', id: 'ti-save' }, t('commonSave'))));
     body.replaceChildren(form);
     (item ? title : fields[0]?.querySelector('input, textarea, select') || title).focus?.();
@@ -409,6 +438,20 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         out[f.key] = f.type === 'check' ? !!node?.checked : String(node?.value ?? '');
       }
       return out;
+    }
+
+    keeper.start({ kind: 'typed', id: item?.id ?? null, about: { itemKind: kind }, root: body,
+      read: () => ({ title: title.value, notes: notes.value, ...Object.fromEntries(Object.entries(read()).map(([k, v]) => [`f:${k}`, v])) }) });
+    if (kept) {
+      if (typeof kept.title === 'string') title.value = kept.title;
+      if (typeof kept.notes === 'string') notes.value = kept.notes;
+      for (const node of form.querySelectorAll('[data-key]')) {
+        const value = kept[`f:${node.dataset.key}`];
+        if (value === undefined) continue;
+        if (node.type === 'checkbox') node.checked = value === true;
+        else node.value = String(value);
+      }
+      keeper.restored();
     }
 
     async function save() {
@@ -439,6 +482,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         return;
       }
       if (pass) pass.value = '';
+      keeper.finish();
       snack(t('editorSaved'));
       onChanged();
       open({ id: res?.id || item?.id });
@@ -471,12 +515,17 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     }
   }
 
+  // Never leave a shown secret or a form behind (popup closed or put in the back/forward cache).
+  document.defaultView?.addEventListener('pagehide', clear);
+
   return {
     open,
     openPicker,
     openEditor,
-    close,
+    resume: (draft) => (TYPED_KINDS.includes(draft.itemKind) ? openEditor(draft.itemKind, draft.id, draft.values || {}) : false),
+    close: () => leave(),
     clear,
+    mask,
     get isOpen() { return current !== null; },
     get mode() { return current?.mode ?? null; },
   };

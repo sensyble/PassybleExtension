@@ -815,6 +815,9 @@ test('popular sites: a website row suggests domains; Esc closes the list before 
   assert.equal($('ed-title').value, 'github.com', 'only the first website names the login');
   keydown(window, input, { key: 'Escape' });
   await flush();
+  assert.equal($('view-edit').hidden, false, 'a website was added: it asks first');
+  $('discard-ok').click();
+  await flush();
   assert.equal($('view-list').hidden, false);
 });
 

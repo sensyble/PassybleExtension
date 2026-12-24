@@ -519,6 +519,9 @@
   "popupNoOtherMatches": {
     "message": "일치하는 다른 로그인 정보가 없어요"
   },
+  "popupMoreMatches": {
+    "message": "일치하는 항목이 더 있어요. 더 입력하면 범위를 좁힐 수 있어요."
+  },
   "popupSearchNeedsUpdate": {
     "message": "전체 보관함을 검색하려면 Passyble 데스크톱 앱을 업데이트하세요"
   },
@@ -869,6 +872,27 @@
   "editorSaved": {
     "message": "저장됨"
   },
+  "discardTitle": {
+    "message": "변경 사항을 취소할까요?"
+  },
+  "discardText": {
+    "message": "여기서 변경하고 저장하지 않은 내용은 사라져요."
+  },
+  "discardKeep": {
+    "message": "계속 편집"
+  },
+  "discardOk": {
+    "message": "버리기"
+  },
+  "draftWaiting": {
+    "message": "저장하지 않은 변경 사항이 있어요"
+  },
+  "draftContinue": {
+    "message": "계속"
+  },
+  "draftBack": {
+    "message": "저장하지 않은 변경 사항을 되살렸어요"
+  },
   "editorLoginFallback": {
     "message": "로그인 정보"
   },
@@ -1193,6 +1217,21 @@
   },
   "optionsShortcutHelpFirefox": {
     "message": "about:addons → 톱니바퀴 메뉴 → 확장 기능 단축키 관리에서 변경하세요."
+  },
+  "privateWindows": {
+    "message": "비공개 창"
+  },
+  "privateWindowsOnText": {
+    "message": "Passyble은 비공개 창에서도 작동해요."
+  },
+  "privateWindowsOffText": {
+    "message": "확장 프로그램 페이지에서 허용하기 전까지 비공개 창에서는 Passyble이 꺼져 있어요."
+  },
+  "privateWindowsOffFirefoxText": {
+    "message": "비공개 창에서는 Passyble이 꺼져 있어요. about:addons → Passyble → 사생활 보호 창에서 실행에서 허용하세요."
+  },
+  "privateWindowsOpen": {
+    "message": "확장 프로그램 페이지 열기"
   },
   "optionsShortcutScanQr": {
     "message": "QR 코드 스캔"
@@ -1562,6 +1601,9 @@
   "passkeySaveSaving": {
     "message": "패스키를 저장하는 중…"
   },
+  "passkeyAlready": {
+    "message": "이 계정의 패스키가 이미 Passyble에 있어요"
+  },
   "passkeyUnlock": {
     "message": "잠금 해제"
   },
@@ -1757,6 +1799,9 @@
   },
   "noticeNoOtp": {
     "message": "이 사이트에 저장된 2FA 코드가 없어요"
+  },
+  "noticeNotFilled": {
+    "message": "이 양식을 채우지 못했어요. 대신 Passyble 팝업에서 복사하세요."
   },
   "toastOtpTitle": {
     "message": "2FA 코드 · $NAME$",
@@ -2223,6 +2268,12 @@
   },
   "optionsLockOnIdle": {
     "message": "컴퓨터가 잠길 때 잠그기"
+  },
+  "clipboardClearing": {
+    "message": "복사한 비밀번호"
+  },
+  "clipboardClearingDetails": {
+    "message": "45초 후에 클립보드를 비워요. 그사이 다른 것을 복사했어도 지워져요."
   },
   "optionsVerifyEachFill": {
     "message": "입력할 때마다 확인"
@@ -3193,6 +3244,9 @@
   "qaCopy": {
     "message": "복사"
   },
+  "qaSaveAsLogin": {
+    "message": "로그인 정보로 저장"
+  },
   "qaGenerateHint": {
     "message": "복사한 비밀번호는 45초 후 클립보드에서 지워져요."
   },
@@ -3311,7 +3365,7 @@
     "message": "카드 저장 제안"
   },
   "settingCardSaveDetails": {
-    "message": "새 카드로 결제하면 카드를 저장할지 물어봐요."
+    "message": "새 카드로 결제하면 카드를 저장할지 물어봐요. 결제 업체의 입력란에 입력한 카드는 볼 수 없어요."
   },
   "optionsNeverSaveCards": {
     "message": "카드"
@@ -3904,6 +3958,9 @@
   },
   "typedNewItem": {
     "message": "새 항목"
+  },
+  "typedNewInApp": {
+    "message": "Passyble에서 새 항목"
   },
   "typedTitleHintSshKey": {
     "message": "선택 사항: 비워 두면 주석이 사용돼요"

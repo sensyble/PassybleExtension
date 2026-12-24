@@ -37,7 +37,7 @@ function extensionOrigin() {
 }
 
 /** `bg(type, payload)` throws `{ code }`; `bridge()` returns `__passBridge`. */
-export function createPasskeyFlow({ bg, bridge, onCardShown = () => {} }) {
+export function createPasskeyFlow({ bg, bridge, onCardShown = () => {}, notice = () => {} }) {
   let current = null;   // { info, card, unlocking }
   let unlocking = null; // { unlocked(), locked() }
 
@@ -401,12 +401,14 @@ export function createPasskeyFlow({ bg, bridge, onCardShown = () => {} }) {
       return;
     }
     if (!stillOn(req)) return;
-    if (opts?.excluded) { end(req, excludedError()); return; }
+    if (opts?.excluded) { alreadySaved(req); return; }
     showSave(req, { locked: opts?.locked === true, options: opts });
   }
 
-  function excludedError() {
-    return { ok: false, error: { code: 'invalid_state', message: 'A passkey for this account is already in Passyble' } };
+  /** The site gets its answer as before; the user reads why no card came, also where the page says nothing. */
+  function alreadySaved(req) {
+    end(req, { ok: false, error: { code: 'invalid_state', message: 'A passkey for this account is already in Passyble' } });
+    notice(t('passkeyAlready'));
   }
 
   function showSave(req, { locked, full = false, options = null }) {
@@ -446,7 +448,7 @@ export function createPasskeyFlow({ bg, bridge, onCardShown = () => {} }) {
           return { message: message(err) };
         }
         if (!stillOn(req)) return { done: true };
-        if (opts?.excluded) { end(req, excludedError()); return { done: true }; }
+        if (opts?.excluded) { alreadySaved(req); return { done: true }; }
         // Logins to choose from need a click of their own; none: save a new login now.
         if (Array.isArray(opts?.candidates) && opts.candidates.length) {
           showSave(req, { locked: false, options: opts });

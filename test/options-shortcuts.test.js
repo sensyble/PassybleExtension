@@ -82,6 +82,31 @@ test('every command with its key or "Not set", in Options\' order; Change shortc
   assert.deepEqual(created, [{ url: 'chrome://extensions/shortcuts' }]);
 });
 
+test('Private windows: says whether Passyble is allowed there and opens the extension\'s page; asked again on return', async () => {
+  setNavigator({ userAgent: 'Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36' });
+  commands = [];
+  let allowed = false;
+  chrome.extension = { isAllowedIncognitoAccess: async () => allowed };
+  try {
+    const { document, $ } = await openOptions();
+    assert.equal($('private-row').hidden, false);
+    assert.match($('private-text').textContent, /off in private windows/);
+    $('private-open').click();
+    await flush();
+    assert.deepEqual(created, [{ url: 'chrome://extensions/?id=pass-ext' }]);
+    allowed = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await flush();
+    assert.equal($('private-text').textContent, 'Passyble works in private windows too.');
+  } finally {
+    delete chrome.extension;
+  }
+  assert.equal((await openOptions()).$('private-row').hidden, true, 'a browser that doesn\'t say');
+  const { extensionPageUrl } = await import('../src/shared/private-windows.js');
+  assert.equal(extensionPageUrl({ gecko: true }), null, 'Firefox lets no extension open its page');
+  assert.equal(extensionPageUrl({ gecko: false, nav: { userAgent: 'Chrome/131 Edg/131' }, id: 'x' }), 'edge://extensions/?id=x');
+});
+
 test('Edge: Change shortcuts opens edge://extensions/shortcuts (by its brands, or its user agent)', async () => {
   commands = CHROME_COMMANDS;
   setNavigator({ userAgentData: { brands: [{ brand: 'Chromium', version: '131' }, { brand: 'Microsoft Edge', version: '131' }] }, userAgent: '' });

@@ -10,6 +10,7 @@ import { downloadVaultFile } from '../shared/vault-file.js';
 import { brokenVaultText, savedAt } from '../shared/broken-vault.js';
 import { welcomeUrl } from '../shared/welcome-link.js';
 import { ACCOUNT_DATA, askDataConsent } from '../shared/data-consent.js';
+import { extensionPageUrl, openExtensionPage, privateWindowsAllowed } from '../shared/private-windows.js';
 import { shortcutFromKeyEvent, shortcutsPageUrl, sortCommands } from '../shared/shortcuts.js';
 
 applyI18n(document);
@@ -241,6 +242,20 @@ async function renderShortcuts() {
   list.replaceChildren(...commands.map(shortcutRow));
   hydrateIcons(list);
 }
+
+/** Private windows: whether Passyble works there, and the browser's page where that is changed. */
+async function renderPrivateWindows() {
+  const allowed = await privateWindowsAllowed();
+  if (allowed === null) return;
+  const canOpen = !!extensionPageUrl();
+  $('private-text').textContent = t(allowed ? 'privateWindowsOnText' : canOpen ? 'privateWindowsOffText' : 'privateWindowsOffFirefoxText');
+  $('private-open').hidden = !canOpen;
+  $('private-row').hidden = false;
+}
+$('private-open').addEventListener('click', openExtensionPage);
+// The user comes back from the extension's page.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) renderPrivateWindows(); });
+renderPrivateWindows();
 
 function setupShortcuts() {
   const url = shortcutsPageUrl({ gecko: isGecko });

@@ -725,6 +725,10 @@
     "message": "No other logins match",
     "description": "The vault search found nothing else."
   },
+  "popupMoreMatches": {
+    "message": "There are more matches. Type more to narrow them down.",
+    "description": "Under the vault search results: only the first matches are listed. Typing more narrows them."
+  },
   "popupSearchNeedsUpdate": {
     "message": "Update the Passyble desktop app to search your whole vault",
     "description": "The desktop app is too old for the vault search."
@@ -1165,6 +1169,34 @@
     "message": "Saved",
     "description": "Notice after saving the login."
   },
+  "discardTitle": {
+    "message": "Discard your changes?",
+    "description": "Question when the user leaves a changed form in the popup (Esc, Back or Cancel)"
+  },
+  "discardText": {
+    "message": "What you changed here and didn't save will be lost.",
+    "description": "Text under \"Discard your changes?\""
+  },
+  "discardKeep": {
+    "message": "Keep editing",
+    "description": "Button: go back to the form, nothing is lost"
+  },
+  "discardOk": {
+    "message": "Discard",
+    "description": "Button: leave the form and lose the changes"
+  },
+  "draftWaiting": {
+    "message": "You have unsaved changes",
+    "description": "Line in the popup: a form was closed before it was saved"
+  },
+  "draftContinue": {
+    "message": "Continue",
+    "description": "Button beside \"You have unsaved changes\": opens the form again"
+  },
+  "draftBack": {
+    "message": "Your unsaved changes are back",
+    "description": "Short notice: the form is open again as it was left"
+  },
   "editorLoginFallback": {
     "message": "Login",
     "description": "Name of a deleted login without a title, in \"Deleted …\"."
@@ -1586,6 +1618,26 @@
   "optionsShortcutHelpFirefox": {
     "message": "Change them in about:addons → gear menu → Manage Extension Shortcuts.",
     "description": "Firefox: where to change shortcuts. Use the names Firefox shows in your language; keep about:addons."
+  },
+  "privateWindows": {
+    "message": "Private windows",
+    "description": "Settings, name of a row: private browsing windows (Incognito in Chrome, InPrivate in Edge)"
+  },
+  "privateWindowsOnText": {
+    "message": "Passyble works in private windows too.",
+    "description": "Settings, under \"Private windows\": the user allowed Passyble there"
+  },
+  "privateWindowsOffText": {
+    "message": "Passyble is off in private windows until you allow it on its extension page.",
+    "description": "Settings and setup guide: Passyble is off in private windows (Incognito, InPrivate) until the user allows it on the browser's page of this extension; a button beside it opens that page"
+  },
+  "privateWindowsOffFirefoxText": {
+    "message": "Passyble is off in private windows. Allow it in about:addons → Passyble → Run in Private Windows.",
+    "description": "Settings and setup guide in Firefox, which has no link to the page: Passyble is off in private windows until the user allows it. \"Run in Private Windows\" is Firefox's own setting name"
+  },
+  "privateWindowsOpen": {
+    "message": "Open extension page",
+    "description": "Button beside \"Private windows\": opens the browser's page of this extension"
   },
   "optionsShortcutScanQr": {
     "message": "Scan QR code",
@@ -2051,6 +2103,10 @@
     "message": "Saving the passkey…",
     "description": "Status line of the \"Save a passkey?\" card while the passkey is being saved."
   },
+  "passkeyAlready": {
+    "message": "You already have a passkey for this account in Passyble",
+    "description": "Short in-page notice: the site asked to create a passkey, but one for this account is in Passyble already, so nothing is created"
+  },
   "passkeyUnlock": {
     "message": "Unlock",
     "description": "Button of the passkey card while Passyble is fully locked: unlock Passyble; then the card shows its passkeys for the site."
@@ -2334,6 +2390,10 @@
   "noticeNoOtp": {
     "message": "No 2FA code saved for this site",
     "description": "In-page notice after the 2FA shortcut."
+  },
+  "noticeNotFilled": {
+    "message": "Couldn't fill this form. Copy from the Passyble popup instead.",
+    "description": "Notice on the page: the login, card or address the user picked went into no field (the form changed, or its fields refuse the value). \"Popup\" is the window under the Passyble toolbar button."
   },
   "toastOtpTitle": {
     "message": "2FA code · $NAME$",
@@ -2928,6 +2988,14 @@
   "optionsLockOnIdle": {
     "message": "Lock when the computer locks",
     "description": "Options row label (short): lock the vault when the computer is locked."
+  },
+  "clipboardClearing": {
+    "message": "Copied passwords",
+    "description": "Settings of the vault in this browser, a row without a switch: what happens to copied passwords"
+  },
+  "clipboardClearingDetails": {
+    "message": "Cleared from the clipboard after 45 seconds, along with anything you copied since.",
+    "description": "Under \"Copied passwords\": Passyble empties the clipboard 45 seconds after a copy. It can't see what is in it, so text copied elsewhere in the meantime is cleared too"
   },
   "optionsVerifyEachFill": {
     "message": "Confirm each fill",
@@ -4403,6 +4471,10 @@
     "message": "Copy",
     "description": "Button: copy the generated password."
   },
+  "qaSaveAsLogin": {
+    "message": "Save as login",
+    "description": "Button beside \"Copy\" in the popup's password generator: opens the form for a new login with this password in it"
+  },
   "qaGenerateHint": {
     "message": "A copied password is cleared from the clipboard after 45 seconds.",
     "description": "Note under the generated password."
@@ -4560,8 +4632,8 @@
     "description": "Setting name: ask to save a payment card after paying with a new one."
   },
   "settingCardSaveDetails": {
-    "message": "Asks to save a new card after you pay with it.",
-    "description": "Caption of the \"Offer to save cards\" setting."
+    "message": "Asks to save a new card after you pay with it. Can't see cards typed into a payment provider's own fields.",
+    "description": "Caption of the \"Offer to save cards\" setting. Card fields that belong to a payment company (a frame of another site inside the shop's page) can't be seen by Passyble, so it never asks there."
   },
   "optionsNeverSaveCards": {
     "message": "Cards",
@@ -5096,6 +5168,10 @@
   "typedNewItem": {
     "message": "New item",
     "description": "Popup menu entry and heading: add an item of one of the types (SSH key, bank account...)."
+  },
+  "typedNewInApp": {
+    "message": "New item in Passyble",
+    "description": "Popup, More menu, with the desktop app: opens the app's form for a new item (a card, an address, a bank account...)"
   },
   "typedTitleHintSshKey": {
     "message": "Optional: the comment if left empty",

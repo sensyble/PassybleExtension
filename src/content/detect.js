@@ -1403,14 +1403,10 @@ function detectCardAndIdentityFields(root, { isVisible: visible = isVisible } = 
       const kind = identityFieldKind(el);
       if (kind) idFields.push({ el, kind });
     }
-    const kinds = new Set(idFields.map((f) => f.kind));
-    const addressKinds = [...kinds].filter((k) => ADDRESS_KINDS.has(k)).length;
-    const explicit = idFields.filter(({ el }) => tokenIn(el, IDENTITY_TOKENS)).length;
-    // A whole contact or address form, not a lone e-mail box.
-    if (addressKinds >= 2 || kinds.size >= 3 || (explicit >= 2 && kinds.size >= 2)) {
+    for (const block of addressBlocks(idFields)) {
       const group = { type: 'identity', form, container, fields: new Map() };
-      for (const { el, kind } of idFields) {
-        if (group.fields.has(kind)) continue; // billing before shipping copies
+      for (const { el, kind } of block) {
+        if (group.fields.has(kind)) continue;
         group.fields.set(kind, [el]);
         fields.set(el, { type: 'identity', kind, group });
       }
@@ -1418,6 +1414,74 @@ function detectCardAndIdentityFields(root, { isVisible: visible = isVisible } = 
     }
   }
   return { cards, identities, fields };
+}
+
+const ADDRESS_PARTS = [['billing', /(^|[^a-z])(bill(ing)?|invoice|rechnung)/i], ['shipping', /(^|[^a-z])(ship(ping)?|deliver(y)?|liefer)/i]];
+
+/** Which address of the form a field says it belongs to (`autocomplete` section and billing / shipping, else its name or id), or ''. */
+function addressPart(el) {
+  const tokens = autocompleteTokens(el);
+  const section = tokens.find((t) => t.startsWith('section-')) || '';
+  const named = `${el.getAttribute('name') || ''} ${el.id || ''}`.replace(/([a-z])([A-Z])/g, '$1 $2');
+  const part = ADDRESS_PARTS.find(([name]) => tokens.includes(name)) || (section ? null : ADDRESS_PARTS.find(([, re]) => re.test(named)));
+  return [section, part?.[0]].filter(Boolean).join(' ');
+}
+
+const kindsOf = (block) => new Set(block.map((f) => f.kind));
+const hasAddress = (kinds) => [...kinds].some((k) => ADDRESS_KINDS.has(k));
+
+/** A whole contact or address form, not a lone e-mail box. */
+function isWholeBlock(block) {
+  const kinds = kindsOf(block);
+  const explicit = block.filter(({ el }) => tokenIn(el, IDENTITY_TOKENS)).length;
+  return [...kinds].filter((k) => ADDRESS_KINDS.has(k)).length >= 2 || kinds.size >= 3 || (explicit >= 2 && kinds.size >= 2);
+}
+
+/** Whether `idFields[at]`, of a kind `block` has, begins a second address rather than e.g. "Repeat your e-mail". */
+function startsCopy(idFields, at, block) {
+  const next = new Set();
+  for (const { kind } of idFields.slice(at)) {
+    if (next.has(kind)) break;
+    next.add(kind);
+  }
+  const had = kindsOf(block);
+  const again = [...next].filter((k) => had.has(k));
+  return again.length >= 2 && hasAddress(again);
+}
+
+/** One form's name, contact and address fields, apart for each address (billing and shipping on one page). */
+function addressBlocks(idFields) {
+  if (!isWholeBlock(idFields)) return [];
+  const blocks = []; // { part, fields }
+  let cur = null;
+  const start = (part) => { cur = { part, fields: [] }; blocks.push(cur); };
+  idFields.forEach((f, at) => {
+    const part = addressPart(f.el);
+    if (!cur) start(part);
+    else if (part && part !== cur.part) {
+      const known = blocks.find((b) => b.part === part);
+      // A name or e-mail box over the address belongs to it.
+      if (known) cur = known;
+      else if (!cur.part && !hasAddress(kindsOf(cur.fields)) && !kindsOf(cur.fields).has(f.kind)) cur.part = part;
+      else start(part);
+    } else if (kindsOf(cur.fields).has(f.kind) && startsCopy(idFields, at, cur.fields)) {
+      // What the new part's own box (fieldset) had before the repeated field goes along.
+      const own = f.el.closest?.('fieldset');
+      const moved = own ? cur.fields.filter((x) => own.contains(x.el)) : [];
+      const before = cur;
+      start('');
+      if (moved.length < before.fields.length) {
+        before.fields = before.fields.filter((x) => !moved.includes(x));
+        cur.fields.push(...moved);
+      }
+    }
+    cur.fields.push(f);
+  });
+  const whole = blocks.filter((b) => isWholeBlock(b.fields)).map((b) => b.fields);
+  if (whole.length > 1) return whole;
+  // One address: the odd fields around it are its own.
+  const main = whole[0] || [];
+  return [[...main, ...idFields.filter((f) => !main.includes(f))]];
 }
 
 function looksLikeCardForm(els) {

@@ -15,6 +15,8 @@ const tabMessages = [];
 let tabReply = async () => ({ ok: true });
 let onMessage;
 const onConnect = evt();
+const menuClicked = evt();
+let popupsOpened = 0;
 
 function fakePort() {
   const port = { onMessage: evt(), onDisconnect: evt() };
@@ -49,9 +51,9 @@ before(async () => {
       sendMessage: async (tabId, msg, opts) => { tabMessages.push([tabId, msg, opts]); return tabReply(tabId, msg, opts); },
     },
     windows: { get: async () => ({ left: 0, top: 0, width: 1200, height: 800 }), create: async () => ({ id: 9 }) },
-    contextMenus: { removeAll: (cb) => cb?.(), create: () => {}, onClicked: evt() },
+    contextMenus: { removeAll: (cb) => cb?.(), create: () => {}, onClicked: menuClicked },
     commands: { onCommand: evt() },
-    action: { setBadgeText: async () => {}, setTitle: async () => {}, setBadgeBackgroundColor: async () => {}, openPopup: async () => {} },
+    action: { setBadgeText: async () => {}, setTitle: async () => {}, setBadgeBackgroundColor: async () => {}, openPopup: async () => { popupsOpened++; } },
     scripting: { executeScript: async () => [] },
     storage: {
       local: { get: async () => ({}), set: async () => {} },
@@ -207,4 +209,41 @@ test('Windows Hello cancelled for a pending copy: "not copied" on the page', asy
   await tick();
   assert.deepEqual(notices().map((n) => n.text), ['2FA code not copied']);
   assert.ok(!calls.some((c) => c[0] === 'logins.copy'));
+});
+
+/** The page takes notices but fills nothing: `answer` is what it says to a fill. */
+const pageThatAnswers = (answer) => async (tabId, msg) => (msg.type === 'cmd.notice' ? { ok: true } : answer);
+
+test('a fill after an unlock that closed the popup: the page says when nothing was filled, and why', async () => {
+  for (const [answer, text] of [
+    [{ ok: false }, 'No login form found on this page'],
+    [{ ok: false, error: { code: 'url_mismatch', message: 'x' } }, 'That login is saved for a different site'],
+  ]) {
+    reset();
+    copyingAgent({ locked: true });
+    tabReply = pageThatAnswers(answer);
+    const res = await send({ type: 'popup.unlock-hello', then: { fill: { tabId: 1, id: 'gh' } } }, popupSender);
+    assert.equal(res.result.filled, false);
+    await tick();
+    assert.deepEqual(notices().map((n) => n.text), [text]);
+  }
+  reset();
+  copyingAgent({ locked: true });
+  tabReply = pageThatAnswers({ ok: false, error: { code: 'cancelled', message: 'x' } });
+  await send({ type: 'popup.unlock-hello', then: { fill: { tabId: 1, id: 'gh' } } }, popupSender);
+  await tick();
+  assert.deepEqual(notices(), [], 'a "no" of the user needs no message');
+});
+
+test('the page menu on a page Passyble cannot run on: the popup opens and says so', async () => {
+  reset();
+  copyingAgent();
+  popupsOpened = 0;
+  tabReply = async () => { throw new Error('Could not establish connection'); };
+  menuClicked.fns.forEach((f) => f({ menuItemId: 'pass-fill', frameId: 0 }, { id: 1, windowId: 5, url: 'https://github.com/login' }));
+  for (let i = 0; i < 80 && !popupsOpened; i++) await new Promise((r) => setTimeout(r, 50));
+  assert.equal(popupsOpened, 1);
+  const port = openPopupPort('doc-2');
+  assert.deepEqual(port.posted.map((m) => m.text), ["Passyble can't run on this page"]);
+  port.close();
 });

@@ -519,6 +519,9 @@
   "popupNoOtherMatches": {
     "message": "ほかに一致するログイン情報はありません"
   },
+  "popupMoreMatches": {
+    "message": "ほかにも一致するものがあります。続けて入力すると絞り込めます。"
+  },
   "popupSearchNeedsUpdate": {
     "message": "保管庫全体を検索するには Passyble デスクトップアプリを更新してください"
   },
@@ -869,6 +872,27 @@
   "editorSaved": {
     "message": "保存しました"
   },
+  "discardTitle": {
+    "message": "変更を破棄しますか？"
+  },
+  "discardText": {
+    "message": "ここで変更して保存していない内容は失われます。"
+  },
+  "discardKeep": {
+    "message": "編集を続ける"
+  },
+  "discardOk": {
+    "message": "破棄"
+  },
+  "draftWaiting": {
+    "message": "保存していない変更があります"
+  },
+  "draftContinue": {
+    "message": "続ける"
+  },
+  "draftBack": {
+    "message": "保存していない変更を復元しました"
+  },
   "editorLoginFallback": {
     "message": "ログイン情報"
   },
@@ -1193,6 +1217,21 @@
   },
   "optionsShortcutHelpFirefox": {
     "message": "about:addons の歯車メニュー →「拡張機能のショートカットキーを管理」で変更できます。"
+  },
+  "privateWindows": {
+    "message": "プライベートウィンドウ"
+  },
+  "privateWindowsOnText": {
+    "message": "Passyble はプライベートウィンドウでも使えます。"
+  },
+  "privateWindowsOffText": {
+    "message": "プライベートウィンドウでは、拡張機能のページで許可するまで Passyble は使えません。"
+  },
+  "privateWindowsOffFirefoxText": {
+    "message": "プライベートウィンドウでは Passyble はオフです。about:addons → Passyble →「プライベートウィンドウでの実行」で許可できます。"
+  },
+  "privateWindowsOpen": {
+    "message": "拡張機能のページを開く"
   },
   "optionsShortcutScanQr": {
     "message": "QR コードをスキャン"
@@ -1562,6 +1601,9 @@
   "passkeySaveSaving": {
     "message": "パスキーを保存しています…"
   },
+  "passkeyAlready": {
+    "message": "このアカウントのパスキーはすでに Passyble にあります"
+  },
   "passkeyUnlock": {
     "message": "ロック解除"
   },
@@ -1757,6 +1799,9 @@
   },
   "noticeNoOtp": {
     "message": "このサイトの 2FA コードは保存されていません"
+  },
+  "noticeNotFilled": {
+    "message": "このフォームに入力できませんでした。代わりに Passyble のポップアップからコピーしてください。"
   },
   "toastOtpTitle": {
     "message": "2FA コード · $NAME$",
@@ -2223,6 +2268,12 @@
   },
   "optionsLockOnIdle": {
     "message": "コンピューターのロック時にロック"
+  },
+  "clipboardClearing": {
+    "message": "コピーしたパスワード"
+  },
+  "clipboardClearingDetails": {
+    "message": "クリップボードは 45 秒後に消去されます。その間に別のものをコピーしていても消えます。"
   },
   "optionsVerifyEachFill": {
     "message": "入力のたびに確認"
@@ -3193,6 +3244,9 @@
   "qaCopy": {
     "message": "コピー"
   },
+  "qaSaveAsLogin": {
+    "message": "ログイン情報に保存"
+  },
   "qaGenerateHint": {
     "message": "コピーしたパスワードは 45 秒後にクリップボードから消去されます。"
   },
@@ -3311,7 +3365,7 @@
     "message": "カードの保存を提案"
   },
   "settingCardSaveDetails": {
-    "message": "新しいカードで支払った後、カードの保存を確認します。"
+    "message": "新しいカードで支払った後、カードの保存を確認します。決済サービスの入力欄に入力したカードは検出できません。"
   },
   "optionsNeverSaveCards": {
     "message": "カード"
@@ -3904,6 +3958,9 @@
   },
   "typedNewItem": {
     "message": "新しいアイテム"
+  },
+  "typedNewInApp": {
+    "message": "Passyble で新しいアイテム"
   },
   "typedTitleHintSshKey": {
     "message": "任意: 空欄の場合はコメントになります"

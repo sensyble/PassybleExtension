@@ -15,6 +15,7 @@ import { showOtpToast, showNotice, showActionToast } from './toast.js';
 import { showPasskeyPrompt, showPasskeyNone, passkeyAccount } from './passkey-prompt.js';
 import { createPasskeyFlow } from './passkey-flow.js';
 import { isOwnNode } from './ui-common.js';
+import { areaInView } from './frame-view.js';
 import {
   decideOtpAction, decideShortcutAction, looksLike2faPage, looksLikeLoginPath, looksSignedIn,
   TOAST_DELAY_MS, SKIP_DETECT_MS, PENDING_OTP_WINDOW_MS,
@@ -397,6 +398,7 @@ async function fillForm(entry, field) {
   const group = forms.fields.get(field)?.group;
   if (!group || !field.isConnected) { showNotice(t('menuFormChanged')); return false; }
   const filled = type === 'card' ? fillCardGroup(group, values, { isVisible }) : fillIdentityGroup(group, values, { isVisible });
+  if (!filled) showNotice(t('noticeNotFilled'));
   return filled > 0;
 }
 
@@ -1002,7 +1004,7 @@ async function fillSimilar(id, group, field) {
     ? fillLoginGroup(target, creds, { field })
     : { username: !!field && usernameScore(field) > 0 && fillInput(field, creds.username), password: false };
   if (!creds.cross) bg('fill.done', { id, otp: !!result.otp }).catch(() => {});
-  return !!(result.username || result.password);
+  return tellUnfilled(result);
 }
 
 // Shows how to unlock and runs `pending.run` once unlocked, however that happens. Desktop apps without
@@ -1279,11 +1281,11 @@ async function onMenuSelect(entry, field) {
         return;
       case 'login':
         if (menuModel?.data?.locked) {
-          await offerUnlock({ field, itemId: entry.id, run: () => fillLogin(entry.id, group, field, { picked: true }) }, { prompt: entry.title ? t('menuUnlockToFill', entry.title) : '', gesture: Date.now(), focusFrame: true });
+          await offerUnlock({ field, itemId: entry.id, run: async () => tellUnfilled(await fillLogin(entry.id, group, field, { picked: true })) }, { prompt: entry.title ? t('menuUnlockToFill', entry.title) : '', gesture: Date.now(), focusFrame: true });
           return;
         }
         m.close();
-        await fillLogin(entry.id, group, field, { picked: true });
+        tellUnfilled(await fillLogin(entry.id, group, field, { picked: true }));
         return;
       case 'otp':
         if (menuModel?.data?.locked) {
@@ -1812,7 +1814,16 @@ async function commandFillCross(id) {
   if (target.group) result = fillLoginGroup(target.group, creds, { field: target.focused ? target.field : null });
   else result = { username: usernameScore(target.field) > 0 && fillInput(target.field, creds.username), password: false };
   if (!creds.cross) bg('fill.done', { id, otp: !!result.otp }).catch(() => {});
-  return !!(result.username || result.password);
+  return tellUnfilled(result);
+}
+
+const filledAny = (r) => !!(r.username || r.password || r.otp);
+
+/** Whether the login the user picked went into any field; the page says so when it didn't. */
+function tellUnfilled(result) {
+  const any = filledAny(result);
+  if (!any) showNotice(t('noticeNotFilled'));
+  return any;
 }
 
 // `picked`: the user chose it for `field`, so even a new-password field gets the password; automatic
@@ -2041,7 +2052,7 @@ async function commandFillLogin() {
     return;
   }
   if (items.length === 1) {
-    await fillLogin(items[0].id, target.group, field, { picked: !!target.focused });
+    tellUnfilled(await fillLogin(items[0].id, target.group, field, { picked: !!target.focused }));
   } else {
     ensureMenu().showIcon(field);
     openMenu(field, { force: true, user: 'command' });
@@ -2068,12 +2079,28 @@ async function commandFillOtp() {
   }
 }
 
+/**
+ * The background looks for the frame with the sign-in form (none was focused). The top frame answers itself; another
+ * one speaks up only with a field the user can see, and the background takes its address from the browser.
+ */
+async function commandLoginFrame(want, token) {
+  rescanNow();
+  const active = deepActiveElement();
+  const field = want === 'otp' ? otpEntryForCommand()?.fields[0]
+    : (active?.tagName === 'INPUT' && formInfo(active) ? active : targetGroup()?.field);
+  if (isTop) return !!field;
+  if (!field || opaqueOrigin()) return false;
+  const area = await areaInView(field);
+  if (area > 0) await bg('frame.login', { token, area });
+  return area > 0;
+}
+
 async function commandFillItem(id) {
   rescanNow();
   const target = targetGroup();
   if (!target) return false;
   const r = await fillLogin(id, target.group, target.field, { picked: !!target.focused });
-  return r.username || r.password;
+  return filledAny(r);
 }
 
 function onRuntimeMessage(msg, sender, sendResponse) {
@@ -2082,6 +2109,7 @@ function onRuntimeMessage(msg, sender, sendResponse) {
     'cmd.fill-login': () => commandFillLogin(),
     'cmd.fill-otp': () => commandFillOtp(),
     'cmd.fill-item': () => commandFillItem(String(msg.id)),
+    'cmd.login-frame': () => commandLoginFrame(msg.want === 'otp' ? 'otp' : 'login', String(msg.token || '')),
     // The keyboard shortcut (`focused`): the focused field and the site's choice; the context menu: its item's.
     'cmd.generate-here': () => (msg.focused === true ? commandGenerateHere(undefined, { focused: true }) : commandGenerateHere(msg.symbols !== false)),
     'cmd.generate-username-here': () => commandGenerateUsernameHere(msg.kind === 'alias' ? 'alias' : 'username'),
@@ -2588,6 +2616,7 @@ export async function start() {
   passkeyFlow = createPasskeyFlow({
     bg,
     bridge: () => globalThis.__passBridge,
+    notice: (text) => showNotice(text),
     onCardShown: () => {
       if (passkeyOffer?.prompt && !passkeyOffer.busy) {
         passkeyOffer.prompt.close();

@@ -567,6 +567,9 @@
   "popupNoOtherMatches": {
     "message": "Keine weiteren Logins passen"
   },
+  "popupMoreMatches": {
+    "message": "Es gibt weitere Treffer. Gib mehr ein, um sie einzugrenzen."
+  },
   "popupSearchNeedsUpdate": {
     "message": "Aktualisiere die Passyble-Desktop-App, um deinen gesamten Tresor zu durchsuchen"
   },
@@ -917,6 +920,27 @@
   "editorSaved": {
     "message": "Gespeichert"
   },
+  "discardTitle": {
+    "message": "Änderungen verwerfen?"
+  },
+  "discardText": {
+    "message": "Was du hier geändert und nicht gespeichert hast, geht verloren."
+  },
+  "discardKeep": {
+    "message": "Weiter bearbeiten"
+  },
+  "discardOk": {
+    "message": "Verwerfen"
+  },
+  "draftWaiting": {
+    "message": "Du hast nicht gespeicherte Änderungen"
+  },
+  "draftContinue": {
+    "message": "Fortfahren"
+  },
+  "draftBack": {
+    "message": "Deine nicht gespeicherten Änderungen sind wieder da"
+  },
   "editorLoginFallback": {
     "message": "Login"
   },
@@ -1241,6 +1265,21 @@
   },
   "optionsShortcutHelpFirefox": {
     "message": "Ändere sie unter about:addons → Zahnradmenü → Tastenkombinationen für Erweiterungen verwalten."
+  },
+  "privateWindows": {
+    "message": "Private Fenster"
+  },
+  "privateWindowsOnText": {
+    "message": "Passyble funktioniert auch in privaten Fenstern."
+  },
+  "privateWindowsOffText": {
+    "message": "In privaten Fenstern ist Passyble aus, bis du es auf der Erweiterungsseite erlaubst."
+  },
+  "privateWindowsOffFirefoxText": {
+    "message": "In privaten Fenstern ist Passyble aus. Erlaube es unter about:addons → Passyble → In privaten Fenstern ausführen."
+  },
+  "privateWindowsOpen": {
+    "message": "Erweiterungsseite öffnen"
   },
   "optionsShortcutScanQr": {
     "message": "QR-Code scannen"
@@ -1610,6 +1649,9 @@
   "passkeySaveSaving": {
     "message": "Passkey wird gespeichert…"
   },
+  "passkeyAlready": {
+    "message": "Für dieses Konto gibt es schon einen Passkey in Passyble"
+  },
   "passkeyUnlock": {
     "message": "Entsperren"
   },
@@ -1836,6 +1878,9 @@
   },
   "noticeNoOtp": {
     "message": "Für diese Website ist kein 2FA-Code gespeichert"
+  },
+  "noticeNotFilled": {
+    "message": "Dieses Formular konnte nicht ausgefüllt werden. Kopiere stattdessen aus dem Passyble-Popup."
   },
   "toastOtpTitle": {
     "message": "2FA-Code · $NAME$",
@@ -2320,6 +2365,12 @@
   },
   "optionsLockOnIdle": {
     "message": "Sperren, wenn der Computer sperrt"
+  },
+  "clipboardClearing": {
+    "message": "Kopierte Passwörter"
+  },
+  "clipboardClearingDetails": {
+    "message": "Nach 45 Sekunden wird die Zwischenablage geleert, auch wenn du inzwischen etwas anderes kopiert hast."
   },
   "optionsVerifyEachFill": {
     "message": "Jedes Ausfüllen bestätigen"
@@ -3375,6 +3426,9 @@
   "qaCopy": {
     "message": "Kopieren"
   },
+  "qaSaveAsLogin": {
+    "message": "Als Login speichern"
+  },
   "qaGenerateHint": {
     "message": "Ein kopiertes Passwort wird nach 45 Sekunden aus der Zwischenablage gelöscht."
   },
@@ -3502,7 +3556,7 @@
     "message": "Speichern von Karten anbieten"
   },
   "settingCardSaveDetails": {
-    "message": "Bietet nach dem Bezahlen mit einer neuen Karte an, sie zu speichern."
+    "message": "Bietet nach dem Bezahlen mit einer neuen Karte an, sie zu speichern. Karten in den Feldern eines Zahlungsanbieters sieht Passyble nicht."
   },
   "optionsNeverSaveCards": {
     "message": "Karten"
@@ -4095,6 +4149,9 @@
   },
   "typedNewItem": {
     "message": "Neuer Eintrag"
+  },
+  "typedNewInApp": {
+    "message": "Neuer Eintrag in Passyble"
   },
   "typedTitleHintSshKey": {
     "message": "Optional: der Kommentar, wenn leer"

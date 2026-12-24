@@ -375,3 +375,12 @@ test('an error notice stays long enough to be read; "Saved" is short', async () 
   assert.ok(text.length > 20);
   assert.equal(timers.at(-1).ms, Math.max(1500, text.length * 80));
 });
+
+test('texts say what Passyble can\'t do: a later copy is cleared too, and cards in a payment provider\'s fields aren\'t seen', () => {
+  const html = readFileSync(new URL('../src/options/options.html', import.meta.url), 'utf8');
+  const en = JSON.parse(readFileSync(new URL('../_locales/en/messages.json', import.meta.url), 'utf8'));
+  const vault = html.slice(html.indexOf('id="vault"'), html.indexOf('id="autofill"'));
+  assert.match(vault, /data-i18n="clipboardClearingDetails"/, 'with the vault in this browser, which copies here');
+  assert.match(en.clipboardClearingDetails.message, /anything you copied since/);
+  assert.match(en.settingCardSaveDetails.message, /payment provider/);
+});

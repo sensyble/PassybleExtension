@@ -32,6 +32,17 @@ async function openPopup() {
   return { window: dom.window, $ };
 }
 
+test('on an http page the list says why cards are only copied there', async () => {
+  for (const [url, only, hidden] of [['http://shop.example/', true, false], ['https://shop.example/', undefined, true]]) {
+    reply = formsReply({ url, forms_copy_only: only });
+    const { $ } = await openPopup();
+    type($, 'visa');
+    await wait(50);
+    assert.equal($('forms').hidden, false);
+    assert.equal($('forms-why').hidden, hidden, url);
+  }
+});
+
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 

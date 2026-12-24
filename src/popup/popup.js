@@ -10,6 +10,8 @@ import { friendlyError, isAppFrozen, isAppStuck, isHostMissing, MSG, startError,
 import { icon, hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
 import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountEditor } from './editor.js';
+import { mountFormKeeper } from './form-keeper.js';
+import { createDrafts } from '../shared/drafts.js';
 import { mountQuickActions } from './quick-actions.js';
 import { brandBadge, brandName, cardSummary, identitySummary, shortExpiry } from '../shared/cards.js';
 import { applyI18n, t, tp } from '../shared/i18n.js';
@@ -97,13 +99,17 @@ function show(view) {
   if (lastStatus !== null) setStatus(lastStatus);
   renderSyncButton(view);
   renderStuck(view);
-  if (view !== 'edit' && editor?.isOpen) editor.clear();
-  // A quick action's view stays while the unlock form asks for it (its Cancel comes back to it).
-  if (view !== 'qa' && view !== 'locked' && quick?.isOpen) quick.clear();
+  // What is being typed stays while the unlock form asks for it: its Cancel comes back to the filled form.
+  const standsIn = view === 'locked';
+  if (view !== 'edit' && !standsIn && editor?.isOpen) editor.clear();
+  if (view !== 'qa' && !standsIn && quick?.isOpen) quick.clear();
   // A note's text leaves the page as soon as its viewer does (an unlock asked before it opens shows no text).
   if (view !== 'note' && noteViewer?.isOpen) noteViewer.clear();
   // A shown secret, the Wi-Fi QR code or the typed item editor's form leave the page with their view.
-  if (view !== 'item' && itemViewer?.isOpen) itemViewer.clear();
+  if (view !== 'item' && itemViewer?.isOpen) {
+    if (standsIn) itemViewer.mask();
+    else itemViewer.clear();
+  }
   // An unverified copy's review is read again each time it opens (its version must be the one shown).
   if (view !== 'review' && quarantineReview?.isOpen) quarantineReview.clear();
   if (view !== 'oldcopy' && oldCopy?.isOpen) oldCopy.clear();
@@ -790,6 +796,7 @@ const SEARCH_DEBOUNCE_MS = 250;
 let searchTimer = 0;
 let searchSeq = 0;
 let searchFound = null;
+let searchMore = false; // the vault has more matches than the search answers with
 
 function scheduleSearch() {
   clearTimeout(searchTimer);
@@ -825,6 +832,7 @@ async function runSearch(query) {
   if (seq !== searchSeq) return; // a newer query is on its way
   noteVaults(res?.vaults);
   searchFound = Array.isArray(res?.items) ? res.items.filter(Boolean) : [];
+  searchMore = res?.truncated === true;
   renderResults();
 }
 
@@ -840,8 +848,8 @@ function renderResults() {
   list.replaceChildren(...items.map((item) => resultRow(item)));
   $('results').hidden = false;
   $('results-title').hidden = vaultOnly;
-  msg.hidden = items.length > 0;
-  msg.textContent = items.length ? '' : t('popupNoOtherMatches');
+  msg.hidden = items.length > 0 && !searchMore;
+  msg.textContent = searchMore ? t('popupMoreMatches') : items.length ? '' : t('popupNoOtherMatches');
   if (typeFilter.noLogins) $('results').hidden = true; // cards, addresses or notes only: their lists below show
   setActive(-1);
   settleSearchMessage();
@@ -851,7 +859,7 @@ function renderResults() {
 /** "No other logins match" only when the search found nothing else either (a card, a note, a typed item). */
 function settleSearchMessage() {
   const msg = $('results-msg');
-  if (!searchFound || !msg.textContent || msg.hidden || typeFilter.noLogins) return;
+  if (!searchFound || searchMore || !msg.textContent || msg.hidden || typeFilter.noLogins) return;
   const elsewhere = ['forms', 'notes', 'typed'].some((id) => !$(id).hidden && $(`${id}-list`).children.length > 0);
   $('results').hidden = elsewhere;
 }
@@ -863,7 +871,7 @@ function resultRow(item) {
   const rights = itemRights(item, vaults);
   const menuItems = () => [
     item.has_totp ? { icon: 'clock', label: t('popupCopyOtp'), onSelect: () => copyItem(item, 'totp') } : null,
-    vaultOnly || state?.browser ? null : { icon: 'external', label: t('commonOpenInPassyble'), onSelect: () => showItem(item) },
+    (vaultOnly && !state?.no_site) || state?.browser ? null : { icon: 'external', label: t('commonOpenInPassyble'), onSelect: () => showItem(item) },
   ].filter(Boolean);
   const actions = [
     iconButton('user', t('popupCopyUsername'), () => copyItem(item, 'username')),
@@ -959,27 +967,60 @@ async function reviewInApp(item) {
   }
 }
 
-async function showItem(item) {
+/** "Open in Passyble" for an item that belongs to no page (a card, address, note...): [] where the app can't. */
+function openInAppItems(item) {
+  return state?.can_show_items && !state.browser
+    ? [{ icon: 'external', label: t('commonOpenInPassyble'), onSelect: () => showItem(item, { any: true }) }] : [];
+}
+
+async function newItemInApp() {
   try {
-    await send('popup.show-item', { tabId: tab.id, id: item.id });
+    await send('popup.new-item');
     snack(t('commonOpenedInPassyble'));
   } catch (err) {
     snack(friendlyError(err, { context: 'edit' }));
   }
 }
 
+async function showItem(item, extra = {}) {
+  try {
+    await send('popup.show-item', { tabId: tab.id, id: item.id, ...extra });
+    snack(t('commonOpenedInPassyble'));
+  } catch (err) {
+    snack(friendlyError(err, { context: 'edit' }));
+  }
+}
+
+/** Stands in a list that couldn't be read, so it never looks empty. `again` reads it again. */
+function listErrorRow(err, again) {
+  // The form asks for the password here; without it (an older app) reading again opens the app's prompt.
+  const unlocks = err?.code === 'locked' && !!state?.can_unlock_inline;
+  const button = el('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
+    button.disabled = true;
+    try {
+      if (unlocks) await askUnlock();
+      await again();
+    } catch (e) {
+      report(e);
+    } finally {
+      button.disabled = false;
+    }
+  } }, t(unlocks ? 'popupUnlock' : 'popupRetry'));
+  return el('li', { class: 'list-error', role: 'alert' }, el('span', { class: 'grow' }, friendlyError(err)), button);
+}
+
 let formsData = null;    // { cards, identities, locked } for this popup, loaded with the first search
 let formsLoading = null;
 
-/** Lists the vault's cards and identities once (no secrets), for the search. */
+/** Lists the vault's cards and identities once (no secrets), for the search. `error`: they couldn't be read. */
 async function loadForms() {
   if (formsData) return formsData;
   formsLoading ??= send('popup.forms', { tabId: tab.id }).then((res) => {
     formsData = { cards: Array.isArray(res?.cards) ? res.cards : [], identities: Array.isArray(res?.identities) ? res.identities : [] };
     return formsData;
-  }, () => {
+  }, (error) => {
     formsLoading = null;
-    return { cards: [], identities: [] };
+    return { cards: [], identities: [], error };
   });
   return formsLoading;
 }
@@ -996,7 +1037,7 @@ async function renderForms() {
   const box = $('forms');
   const list = $('forms-list');
   const q = $('search').value.trim().toLowerCase();
-  if (vaultOnly || !(state?.can_cards || state?.can_identities) || (q.length < 2 && !typeFilter.browses)) {
+  if (!(state?.can_cards || state?.can_identities) || (q.length < 2 && !typeFilter.browses)) {
     box.hidden = true;
     list.replaceChildren();
     settleFavoritesEmpty();
@@ -1010,8 +1051,10 @@ async function renderForms() {
     ...(typeFilter.showsForms('cards') ? data.cards.filter((c) => hit(cardSearchText(c), c)).map(cardRow) : []),
     ...(typeFilter.showsForms('addresses') ? data.identities.filter((i) => hit(identitySearchText(i), i)).map(identityRow) : []),
   ];
+  if (data.error) rows.push(listErrorRow(data.error, renderForms));
   list.replaceChildren(...rows);
   box.hidden = rows.length === 0;
+  $('forms-why').hidden = !rows.length || !!data.error || !state?.forms_copy_only || !/^http:/i.test(state?.url || '');
   if (typeFilter.formsOnly) setEmpty(rows.length ? '' : t('popupNoFilterMatches'), { iconName: 'search' });
   settleFavoritesEmpty();
 }
@@ -1023,6 +1066,7 @@ function cardRow(card) {
     iconButton('creditCard', t('popupCopyCardNumber'), () => copyCard(card, 'number')),
     exp ? iconButton('timer', t('popupCopyExpiry'), () => copy(exp, 'expiry')) : null,
     iconButton('shield', t('popupCopySecurityCode'), () => copyCard(card, 'security_code')),
+    openInAppItems(card).length ? moreButton(label, () => openInAppItems(card)) : null,
   ].filter(Boolean);
   return row({
     item: { id: card.id, title: label, vault_id: card.vault_id }, sub: cardSummary(card), actions,
@@ -1037,6 +1081,7 @@ function identityRow(identity) {
   const menuItems = () => [
     { icon: 'phone', label: t('popupCopyPhone'), onSelect: () => copyIdentity(identity, 'phone') },
     { icon: 'mapPin', label: t('popupCopyAddress'), onSelect: () => copyIdentity(identity, 'address') },
+    ...openInAppItems(identity),
   ];
   const actions = [
     iconButton('user', t('popupCopyName'), () => copyIdentity(identity, 'full_name')),
@@ -1084,35 +1129,41 @@ async function copyIdentity(identity, field) {
 let notesData = null;    // the vault's notes (no text) for this popup, loaded when Favorites or Notes is chosen
 let notesLoading = null;
 
-/** Titles, favorites and vaults only; never a note's text. */
+/** Titles, favorites and vaults only; never a note's text. `error` on the list: they couldn't be read. */
 async function loadNotes() {
   if (notesData) return notesData;
   notesLoading ??= send('popup.notes').then((res) => {
     notesData = Array.isArray(res?.items) ? res.items.filter((n) => n && typeof n.id === 'string') : [];
     noteVaults(res?.vaults);
     return notesData;
-  }, () => {
+  }, (error) => {
     notesLoading = null;
-    return [];
+    return Object.assign([], { error });
   });
   return notesLoading;
+}
+
+/** Notes and Favorites list them without a search; under All a search finds them by title. */
+function notesWanted(q) {
+  return typeFilter.showsNotes || (q.length >= 2 && !typeFilter.active);
 }
 
 async function renderNotes() {
   const box = $('notes');
   const list = $('notes-list');
-  if (vaultOnly || !state?.can_note_list || !typeFilter.showsNotes) {
+  const q = $('search').value.trim().toLowerCase();
+  if (!state?.can_note_list || !notesWanted(q)) {
     box.hidden = true;
     list.replaceChildren();
     return;
   }
-  const q = $('search').value.trim().toLowerCase();
   const notes = await loadNotes();
-  if ($('search').value.trim().toLowerCase() !== q || !typeFilter.showsNotes) return; // changed meanwhile
+  if ($('search').value.trim().toLowerCase() !== q || !notesWanted(q)) return; // changed meanwhile
   const words = q.split(/\s+/).filter(Boolean);
   const rows = notes
     .filter((n) => vaultFilter.matches(n.vault_id) && typeFilter.keeps(n) && words.every((w) => (n.title || '').toLowerCase().includes(w)))
     .map(noteRow);
+  if (notes.error) rows.push(listErrorRow(notes.error, renderNotes));
   list.replaceChildren(...rows);
   box.hidden = rows.length === 0;
   if (typeFilter.noLogins && !typeFilter.formsOnly) setEmpty(rows.length ? '' : t('popupNoFilterMatches'), { iconName: 'search' });
@@ -1123,7 +1174,8 @@ function noteRow(note) {
   const label = note.title || t('popupUntitled');
   return row({
     item: { id: note.id, title: label, vault_id: note.vault_id }, sub: t('popupSecureNote'), tag: vaultTag(note),
-    actions: [iconButton('copy', t('popupCopyNote'), () => noteViewer.copy(note), { ariaLabel: t('popupCopyNoteOf', label) })],
+    actions: [iconButton('copy', t('popupCopyNote'), () => noteViewer.copy(note), { ariaLabel: t('popupCopyNoteOf', label) }),
+      openInAppItems(note).length ? moreButton(label, () => openInAppItems(note)) : null].filter(Boolean),
     main: { title: t('popupShowNote'), ariaLabel: t('popupShowNoteOf', label), onclick: () => noteViewer.open(note) },
     avatar: el('span', { class: 'avatar' }, icon('note')),
     attrs: { 'data-kind': 'note', 'data-id': note.id },
@@ -1138,7 +1190,7 @@ function updateTypeFilter() {
     notes: !!state?.can_note_list, typed: !!state?.can_typed, kinds: [...new Set((typedData || []).map((i) => i.kind))] });
 }
 
-/** Ids, kinds, titles, public lines and vaults only; never a secret. */
+/** Ids, kinds, titles, public lines and vaults only; never a secret. `error` on the list: they couldn't be read. */
 async function loadTyped() {
   if (typedData) return typedData;
   typedLoading ??= send('popup.items').then((res) => {
@@ -1147,9 +1199,9 @@ async function loadTyped() {
     updateTypeFilter();
     filterMenu.render();
     return typedData;
-  }, () => {
+  }, (error) => {
     typedLoading = null;
-    return [];
+    return Object.assign([], { error });
   });
   return typedLoading;
 }
@@ -1158,7 +1210,7 @@ async function loadTyped() {
 async function renderTyped() {
   const box = $('typed');
   const list = $('typed-list');
-  if (vaultOnly || !state?.can_typed || (state?.locked && !state?.soft_locked)) {
+  if (!state?.can_typed || (state?.locked && !state?.soft_locked)) {
     box.hidden = true;
     list.replaceChildren();
     return;
@@ -1172,6 +1224,7 @@ async function renderTyped() {
     .filter((i) => (typeFilter.showsTyped(i.kind) || searching) && vaultFilter.matches(i.vault_id)
       && typeFilter.keeps(i) && words.every((w) => `${i.title || ''} ${i.detail || ''}`.toLowerCase().includes(w)))
     .map(typedRow);
+  if (items.error && (searching || typeFilter.typedKind || typeFilter.browses)) rows.push(listErrorRow(items.error, renderTyped));
   list.replaceChildren(...rows);
   const kind = typeFilter.typedKind;
   $('typed-title').hidden = !kind;
@@ -1187,7 +1240,7 @@ function typedRow(entry) {
   const label = entry.title || t('popupUntitled');
   return row({
     item: { id: entry.id, title: label, vault_id: entry.vault_id }, sub: typedSubtitle(entry), tag: vaultTag(entry),
-    actions: [],
+    actions: openInAppItems(entry).length ? [moreButton(label, () => openInAppItems(entry))] : [],
     main: { title: kindLabel(entry.kind), ariaLabel: `${kindLabel(entry.kind)}: ${label}`, onclick: () => itemViewer.open(entry) },
     avatar: el('span', { class: 'avatar' }, icon(kindIcon(entry.kind))),
     attrs: { 'data-kind': entry.kind, 'data-id': entry.id },
@@ -1201,7 +1254,7 @@ function breachTag(item) {
 
 function settleFavoritesEmpty() {
   settleSearchMessage();
-  if (vaultOnly || !typeFilter.browses || typeFilter.noLogins) return;
+  if ((vaultOnly && !state?.no_site) || !typeFilter.browses || typeFilter.noLogins) return;
   if ($('search').value.trim() && state?.can_search) return;
   const shown = (id) => [...$(id).children].some((li) => !li.hidden);
   const any = shown('list') || (!$('forms').hidden && shown('forms-list')) || (!$('notes').hidden && shown('notes-list'))
@@ -1236,7 +1289,10 @@ function applyFilter() {
     li.hidden = !match;
     if (match) visible++;
   }
-  if (!vaultOnly) {
+  if (state?.no_site) {
+    if (typeFilter.browses) settleFavoritesEmpty();
+    else setEmpty(q || typeFilter.noLogins ? '' : t('popupNothingHere'), { iconName: 'globe', caption: t('popupNothingHereText') });
+  } else if (!vaultOnly) {
     // Typing searches the vault too: no "no matches" here while the results come.
     if (visible || typeFilter.noLogins) setEmpty('');
     else if (q && state?.can_search) setEmpty('');
@@ -1299,7 +1355,6 @@ async function load() {
   if (askOnly) { await loadAskOnly(); return; }
   [tab] = await ext.tabs.query({ active: true, currentWindow: true });
   updateInfo = await send('update.state').catch(() => null);
-  await typeFilter.ready;
   if (updateInfo?.required && !readOnlyOpen) { showUpdateRequired(); return; }
   let failure = null;
   try {
@@ -1321,9 +1376,10 @@ async function load() {
   else vaultSwitch.refresh();
   renderVaultExtras();
   renderVaults();
-  vaultOnly = false;
+  vaultOnly = !!state.no_site;
   $('search').closest('.search-row').hidden = false;
   $('add-login').hidden = true;
+  $('draft-tip').hidden = true;
   $('results').hidden = true;
   $('result-list').replaceChildren();
   searchFound = null;
@@ -1341,7 +1397,7 @@ async function load() {
   $('typed-list').replaceChildren();
   typedData = null;
   typedLoading = null;
-  if (state.supported === false) {
+  if (state.supported === false && !state.no_site) {
     setStatus('');
     placeQuickRow(null);
     show('list');
@@ -1370,7 +1426,8 @@ async function load() {
   if (state.read_only || updateInfo?.required) { renderReadOnly(); return; }
   renderLoaded();
   if (state.ask) showAsk(state.ask, { opened: !!state.ask_opened });
-  else startQuickAction();
+  else if (state.quick_action) startQuickAction();
+  else await offerDraft();
 }
 
 function startQuickAction() {
@@ -1386,7 +1443,7 @@ function renderLoaded() {
   show('list');
   placeQuickRow('list');
   renderUpdateTip();
-  $('search').placeholder = t('popupSearch');
+  $('search').placeholder = t(vaultOnly ? 'popupSearchVault' : 'popupSearch');
   if (typeof state.search === 'string' && state.search) $('search').value = state.search.slice(0, 128);
   renderList();
   if ($('search').value.trim().length >= 2) scheduleSearch();
@@ -1488,7 +1545,7 @@ async function runRoSearch(query) {
   if (seq !== roSeq) return;
   const items = (res?.items || []).filter((i) => i && typeof i.id === 'string');
   $('ro-list').replaceChildren(...items.map((item) => readOnlyRow(item)));
-  setRoMsg(items.length ? '' : t('menuNoMatches'));
+  setRoMsg(res?.truncated === true ? t('popupMoreMatches') : items.length ? '' : t('menuNoMatches'));
   if (items.length && state?.can_icons) showIcons($('ro-list'), { ids: items.map((i) => i.id) });
 }
 
@@ -1521,7 +1578,50 @@ $('update-view').addEventListener('click', () => { readOnlyOpen = true; load(); 
 $('ro-back').addEventListener('click', backToUpdate);
 $('ro-search').addEventListener('input', scheduleRoSearch);
 
+const keeper = mountFormKeeper({
+  drafts: createDrafts({ ext }),
+  tabId: () => tab?.id,
+  origin: () => { try { return new URL(state?.url || tab?.url || '').origin; } catch { return ''; } },
+  // With several vaults of the user's own, a form belongs to the one that was open.
+  vault: async () => {
+    if (state?.browser) return 'browser';
+    const own = await send('popup.own-vaults').catch(() => null);
+    return `app:${(Array.isArray(own?.vaults) ? own.vaults : []).find((v) => v?.active)?.id ?? ''}`;
+  },
+});
+
+const DRAFT_FORMS = {
+  login: { can: () => state?.can_edit !== false, resume: async (d) => { const on = await editor.resume(d); if (on) show('edit'); return on; } },
+  note: { can: () => state?.can_notes !== false, resume: (d) => quick.resume(d) },
+  typed: { can: () => !!(state?.browser && state?.can_typed_edit), resume: (d) => itemViewer.resume(d) },
+};
+
+/**
+ * A form left unsaved in this tab less than 10 minutes ago: a new item's opens again by itself in an unlocked vault.
+ * Editing an existing one may ask the user first (the app's check), so its line waits for a click.
+ */
+async function offerDraft() {
+  const found = await keeper.peek();
+  const on = !!found && currentView === 'list' && !state?.read_only && !!DRAFT_FORMS[found.kind]?.can();
+  $('draft-tip').hidden = !on;
+  if (on && found.fresh && !state.locked) await continueDraft();
+}
+
+async function continueDraft() {
+  try {
+    await ensureUnlocked();
+  } catch (err) {
+    report(err);
+    return;
+  }
+  const draft = await keeper.take();
+  $('draft-tip').hidden = true;
+  if (draft && await DRAFT_FORMS[draft.kind]?.resume(draft)) snack(t('draftBack'));
+}
+$('draft-tip-continue').addEventListener('click', () => { continueDraft(); });
+
 const editor = mountEditor($('editor'), {
+  keeper,
   send: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
   request: send,
   tab: () => tab,
@@ -1578,6 +1678,7 @@ async function ensureUnlocked() {
 }
 
 const quick = mountQuickActions({
+  keeper,
   row: $('qa-row'),
   body: $('qa-body'),
   setHeading: (text) => { $('qa-heading').textContent = text; },
@@ -1591,6 +1692,7 @@ const quick = mountQuickActions({
   snack,
   copy,
   canEdit: (item) => itemRights(item, vaults).edit,
+  onSaveLogin: async (password) => { if (await editor.openWith({ password })) show('edit'); },
 });
 
 const noteViewer = mountNoteViewer({
@@ -1617,6 +1719,7 @@ async function copyText(text, { secret = true } = {}) {
 }
 
 const itemViewer = mountItemViewer({
+  keeper,
   body: $('item-body'),
   setHeading: (text) => { $('item-heading').textContent = text; },
   call: (type, payload = {}) => unlocking((inline) => send(type, { ...payload, ...inlineFlag(inline) })),
@@ -1665,7 +1768,7 @@ let quickInMenu = false;
 
 function placeQuickRow(where) {
   const row = $('qa-row');
-  const on = !!where && !unlockOnly && !askOnly && state?.supported !== false && !state?.read_only && !updateInfo?.required;
+  const on = !!where && !unlockOnly && !askOnly && (state?.supported !== false || !!state.no_site) && !state?.read_only && !updateInfo?.required;
   quickInMenu = on && where === 'list';
   if (on && where === 'locked') $('view-locked').append(row);
   quick.render({ visible: on && where === 'locked' });
@@ -1675,11 +1778,13 @@ function quickMenuItems() {
   if (!quickInMenu || currentView !== 'list') return [];
   const run = (kind) => () => { quick.run(kind).catch(() => {}); };
   return [
-    state?.can_edit ? { id: 'menu-scan', icon: 'qr', label: t('qaScanQr'), detail: t('qaScanQrTitle'), onSelect: run('scan') } : null,
+    state?.can_edit && state.supported !== false ? { id: 'menu-scan', icon: 'qr', label: t('qaScanQr'), detail: t('qaScanQrTitle'), onSelect: run('scan') } : null,
     state?.can_notes ? { id: 'menu-note', icon: 'note', label: t('qaNewNote'), onSelect: run('note') } : null,
     // The vault in this browser makes the typed kinds here; the Passyble app makes them in its own window.
     state?.browser && state?.can_typed_edit && state?.can_typed
       ? { id: 'menu-new-item', icon: 'plus', label: t('typedNewItem'), onSelect: () => itemViewer.openPicker() } : null,
+    !state?.browser && state?.can_new_item
+      ? { id: 'menu-new-in-app', icon: 'external', label: t('typedNewInApp'), onSelect: newItemInApp } : null,
     { id: 'menu-generate', icon: 'dice', label: t('qaGenerateTitle'), onSelect: run('generate') },
     'sep',
   ];
@@ -2153,7 +2258,7 @@ $('lock-btn').addEventListener('click', async () => {
   if (btn.classList.contains('locked')) {
     if (!state?.can_unlock_inline) $('unlock').click();
     else if (currentView === 'locked') $('master').focus();
-    else askUnlock().catch(() => {});
+    else askUnlock().then(() => offerDraft(), () => {});
     return;
   }
   if (btn.disabled) return;

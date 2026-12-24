@@ -5,7 +5,6 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 let reply = () => ({ ok: true, result: null });
-let stored = {};
 let instance = 0;
 let tabAddress = 'https://github.com/login';
 
@@ -16,7 +15,6 @@ const STATE = { url: 'https://github.com/login', supported: true, locked: false,
 const flush = async (n = 4) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
 
 async function openPopup(state = STATE, filter = '', answer = () => undefined) {
-  stored = filter ? { popupTypeFilter: filter } : {};
   reply = (msg) => {
     const own = answer(msg);
     if (own) return own;
@@ -31,6 +29,7 @@ async function openPopup(state = STATE, filter = '', answer = () => undefined) {
   await import(`../src/popup/popup.js?instance=add-${++instance}`);
   await flush();
   const $ = (id) => dom.window.document.getElementById(id);
+  if (filter) { $('filter').click(); $(`type-${filter}`).click(); await flush(); }
   const type = async (q) => {
     $('search').value = q;
     $('search').dispatchEvent(new dom.window.Event('input'));
@@ -47,7 +46,7 @@ before(() => {
   globalThis.chrome = {
     runtime: { id: 'pass-ext', sendMessage: async (msg) => reply(msg), onMessage: { addListener: () => {} }, openOptionsPage: () => {} },
     tabs: { query: async () => [{ id: 1, url: tabAddress }] },
-    storage: { local: { get: async () => stored, set: async () => {} }, sync: { get: async () => ({}), set: async () => {} } },
+    storage: { local: { get: async () => ({}), set: async () => {} }, sync: { get: async () => ({}), set: async () => {} } },
   };
   const realSetInterval = globalThis.setInterval;
   globalThis.setInterval = (fn, ms) => { const t = realSetInterval(fn, ms); t.unref?.(); return t; };
@@ -110,7 +109,7 @@ test('a page that is no website: shown only when the background can add there', 
 test('Add login on a new tab: no made-up name or website, the website typed goes along, a missing one is asked for', async () => {
   tabAddress = 'chrome://newtab/';
   const saves = [];
-  const { $, window } = await openPopup({ url: tabAddress, supported: false, can_add: true, locked: false }, '', (msg) => {
+  const { $, window } = await openPopup({ url: tabAddress, supported: false, no_site: true, can_add: true, locked: false, can_search: true, items: [] }, '', (msg) => {
     if (msg.type !== 'popup.edit-save') return undefined;
     saves.push(msg);
     return msg.fields.urls.length ? { ok: true, result: { id: 'n' } }

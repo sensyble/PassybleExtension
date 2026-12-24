@@ -123,6 +123,10 @@
           <span class="row-text"><label class="name" for="v-lockOnIdle" data-i18n="optionsLockOnIdle">Lock when the computer locks</label></span>
           <label class="switch"><input type="checkbox" id="v-lockOnIdle" data-vault-key="vaultLockOnIdle"><i></i></label>
         </div>
+        <div class="row" id="clipboard-row">
+          <span class="row-icon" data-icon="copy" data-icon-size="20"></span>
+          <span class="row-text"><span class="name" data-i18n="clipboardClearing">Copied passwords</span><span class="caption" data-i18n="clipboardClearingDetails">Cleared from the clipboard after 45 seconds, along with anything you copied since.</span></span>
+        </div>
         <div class="row">
           <span class="row-icon" data-icon="shield" data-icon-size="20"></span>
           <span class="row-text"><span class="row-label"><label class="name" for="v-verifyEachFill" data-i18n="optionsVerifyEachFill">Confirm each fill</label></span><span class="caption" id="d-verifyEachFill" data-i18n="optionsVerifyEachFillDetails">Asks for your master password each time.</span></span>
@@ -177,6 +181,11 @@
           <span class="row-icon" data-icon="download" data-icon-size="20"></span>
           <span class="row-text"><label class="name" for="s-cardSave" data-i18n="settingCardSave">Offer to save cards</label><span class="caption" id="d-cardSave" data-i18n="settingCardSaveDetails">Asks to save a new card after you pay with it.</span></span>
           <label class="switch"><input type="checkbox" id="s-cardSave" aria-describedby="d-cardSave" data-key="cardSave"><i></i></label>
+        </div>
+        <div class="row" id="private-row" hidden>
+          <span class="row-icon" data-icon="eyeOff" data-icon-size="20"></span>
+          <span class="row-text"><span class="name" data-i18n="privateWindows">Private windows</span><span class="caption" id="private-text"></span></span>
+          <button class="btn" id="private-open" type="button" hidden><span data-i18n="privateWindowsOpen">Open extension page</span></button>
         </div>
       </div>
     </section>
