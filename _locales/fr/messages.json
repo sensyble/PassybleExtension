@@ -2015,19 +2015,22 @@
     "message": "Mis à jour dans Passyble"
   },
   "toastDraftChangeDetail": {
-    "message": "Conservé comme identifiant distinct jusqu’à ce que vous validiez le changement"
+    "message": "Conservé comme identifiant distinct jusqu’à ce que vous cliquiez sur Mettre à jour dans le message de Passyble"
   },
   "toastHeldLocked": {
     "message": "Passyble est verrouillé. Le mot de passe sera enregistré au déverrouillage."
   },
+  "toastHeldVault": {
+    "message": "Enregistrer dans $VAULT$ ?",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Supprimé de Passyble"
-  },
-  "toastAutoUpdated": {
-    "message": "Mot de passe mis à jour dans Passyble"
-  },
-  "toastAutoRestored": {
-    "message": "Ancien mot de passe rétabli"
   },
   "bannerSave": {
     "message": "Enregistrer l’identifiant dans Passyble ?"

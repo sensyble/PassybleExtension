@@ -1382,34 +1382,25 @@ test('submit after a draft while locked: the banner offers it instead (no unlock
   assert.equal(callsOf('unlock').length, unlocks);
 });
 
-test('submit of a password change after a draft: the generated password updates the real login without asking (draft ignored, then removed); Undo puts both back', async () => {
+test('submit of a password change after a draft: the banner asks about the real login (draft ignored), and Update removes the draft', async () => {
   const sender = (url) => ({ tab: { id: 25, url }, frameId: 0, url });
   agent = (m) => {
     if (m === 'logins.create') return { id: 'd7' };
     if (m === 'logins.save_check') return { action: 'update_password', id: 'gh', title: 'GitHub' };
     if (m === 'logins.save') return { id: 'gh' };
-    if (m === 'logins.restore') return { id: 'restored' };
     return {};
   };
   await send({ type: 'draft.save', username: 'octo', password: 'Gen-7', kind: 'change' }, sender('https://github.com/settings/password'));
-  await send({ type: 'save.capture', username: 'octo', password: 'Gen-7', kind: 'change', strength: 'strong' }, sender('https://github.com/settings/password'));
-  await send({ type: 'save.left', sure: true }, sender('https://github.com/settings/password'));
+  await send({ type: 'save.capture', username: 'octo', password: 'Gen-7', kind: 'change' }, sender('https://github.com/settings/password'));
   const q = await send({ type: 'save.query' }, sender('https://github.com/settings'));
-  assert.equal(q.result.autosaved, 'updated', 'no banner: "Password updated in Passyble"');
-  assert.equal(q.result.mode, undefined);
+  assert.deepEqual([q.result.mode, q.result.autosaved], ['update', undefined]);
   assert.equal(lastCall('logins.save_check').ignore_id, 'd7');
+  assert.notEqual(lastCall('logins.save')?.password, 'Gen-7', 'nothing before the click');
+  assert.notEqual(lastCall('logins.delete')?.id, 'd7');
+  await send({ type: 'save.commit', token: q.result.token }, sender('https://github.com/settings'));
   assert.deepEqual(lastCall('logins.save'), { url: 'https://github.com/settings/password', username: 'octo', password: 'Gen-7', id: 'gh' });
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(lastCall('logins.delete'), { url: 'https://github.com/settings/password', id: 'd7' });
-  // The capture is gone: no banner can save it a second time.
-  const commit = await send({ type: 'save.commit', token: q.result.token }, sender('https://github.com/settings'));
-  assert.equal(commit.ok, false);
-  const undo = await send({ type: 'save.undo', token: q.result.token }, sender('https://github.com/settings'));
-  assert.deepEqual(undo.result, { undone: 'updated' });
-  assert.deepEqual(callsOf('logins.restore').slice(-2), [
-    { url: 'https://github.com/settings/password', id: 'gh' },
-    { url: 'https://github.com/settings/password', id: 'd7' },
-  ]);
 });
 
 test('password change after a draft on a subdomain with no login of its own: the draft is kept as the new login', async () => {

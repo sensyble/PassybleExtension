@@ -1870,19 +1870,22 @@
     "message": "Diperbarui di Passyble"
   },
   "toastDraftChangeDetail": {
-    "message": "Disimpan sebagai info masuk terpisah sampai Anda mengirim perubahan"
+    "message": "Disimpan sebagai info masuk terpisah sampai Anda menekan Perbarui di pesan Passyble"
   },
   "toastHeldLocked": {
     "message": "Passyble terkunci. Kata sandi disimpan saat Anda membuka kuncinya."
   },
+  "toastHeldVault": {
+    "message": "Simpan ke $VAULT$?",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Dihapus dari Passyble"
-  },
-  "toastAutoUpdated": {
-    "message": "Kata sandi diperbarui di Passyble"
-  },
-  "toastAutoRestored": {
-    "message": "Kata sandi sebelumnya dipulihkan"
   },
   "bannerSave": {
     "message": "Simpan info masuk ke Passyble?"

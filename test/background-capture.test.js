@@ -26,7 +26,7 @@ let openTabs = [];
 function agent(m, p) {
   const other = hook?.(m, p);
   if (other) return other;
-  if (m === 'vaults.own') return { vaults: [{ id: 'v1', active: openVault === 'v1' }, { id: 'v2', active: openVault === 'v2' }] };
+  if (m === 'vaults.own') return { vaults: [{ id: 'v1', name: 'Home', active: openVault === 'v1' }, { id: 'v2', name: 'Family', active: openVault === 'v2' }] };
   if (m === 'unlock' || m === 'unlock.hello') { vault ??= saved; return {}; }
   if (m === 'status') return { features: [] };
   if (!vault) return LOCKED;
@@ -65,8 +65,8 @@ before(async () => {
         const port = { onMessage: evt(), onDisconnect: evt(), disconnect() {} };
         port.postMessage = (msg) => {
           calls.push([msg.method, msg.params]);
-          const reply = () => {
-            const out = agent(msg.method, msg.params);
+          const reply = async () => {
+            const out = await agent(msg.method, msg.params); // a promise: the app is asking the user
             // Its own unlock is told as an event as well.
             if (slow && msg.method === 'unlock.hello') port.onMessage.fns.forEach((f) => f({ event: 'lock_state', data: { locked: false } }));
             port.onMessage.fns.forEach((f) => f(out.__error ? { id: msg.id, error: out.__error } : { id: msg.id, result: out }));
@@ -128,12 +128,10 @@ const send = (msg, sender) => new Promise((resolve) => {
 const at = (url, extra = {}) => ({ tab: { id: tab, url }, frameId: 0, url, ...extra });
 let SITE;
 const PW = 'Typed-Pw-77';
-const capture = async (fields = {}, sender = at(`${SITE}/login`)) => (await send({ type: 'save.capture', username: 'ann', password: PW, kind: 'login', strength: 'strong', form: 'pw|email', ...fields }, sender)).result;
+const capture = async (fields = {}, sender = at(`${SITE}/login`)) => (await send({ type: 'save.capture', username: 'ann', password: PW, kind: 'login', form: 'pw|email', ...fields }, sender)).result;
 const query = async (extra = { sameDocument: true }, url = `${SITE}/home`) => (await send({ type: 'save.query', ...extra }, at(url))).result;
 const draft = async (password, fields = {}) => send({ type: 'draft.save', username: '', password, kind: 'signup', ...fields }, at(`${SITE}/join`));
 const callsOf = (m) => calls.filter((c) => c[0] === m).map((c) => c[1]);
-/** The page with the form is left by its clear submit. */
-const wentOn = (extra = {}) => send({ type: 'save.left', sure: true }, at(`${SITE}/login`, extra));
 const settle = (ms = 20) => new Promise((r) => { setTimeout(r, ms); });
 const sentToTab = (type) => tabMessages.filter(([, m]) => m.type === type);
 async function unlockVault() {
@@ -261,12 +259,12 @@ test('the username of the step after the password: the login, its banner and its
   await capture({ kind: 'signup', username: '' });
   const nameless = await query();
   assert.equal(nameless.username, '');
-  await send({ type: 'save.capture', username: 'ann@x.test' }, at(`${SITE}/join`));
+  await send({ type: 'save.capture', username: 'ann@x.test', step: 'signup' }, at(`${SITE}/join`));
   assert.equal(sentToTab('save.used').length, 1);
   assert.equal((await query()).username, 'ann@x.test');
   tab++;
   await draft('Generated-1');
-  await send({ type: 'save.capture', username: 'ann@x.test' }, at(`${SITE}/join`));
+  await send({ type: 'save.capture', username: 'ann@x.test', step: 'signup' }, at(`${SITE}/join`));
   assert.deepEqual(vault.map((it) => [it.username, it.password]), [['ann@x.test', 'Generated-1']]);
   await send({ type: 'save.capture', username: 'newsletter@x.test' }, at(`${SITE}/join`));
   assert.equal(vault[0].username, 'ann@x.test', 'known already');
@@ -332,15 +330,14 @@ test('the account the page itself names counts after the step the user typed', a
   assert.equal((await query()).username, 'typed@x.test');
 });
 
-test('generated for a username that is saved already: that login gets the password, no second one', async () => {
+test('generated for a username that is saved already: asked about, and Update leaves no second login', async () => {
   vault = [{ id: 'old', origin: SITE, username: 'ann', password: 'Old-1' }];
   await draft('Generated-2');
-  assert.equal(vault.length, 2);
-  assert.equal(vault[0].password, 'Old-1', 'nothing before it was used');
   await capture({ kind: 'signup', password: 'Generated-2' });
-  assert.equal(vault[0].password, 'Old-1');
-  await wentOn();
-  assert.equal((await query()).autosaved, 'updated');
+  const info = await query();
+  assert.deepEqual([info.mode, info.autosaved], ['update', undefined]);
+  assert.deepEqual(vault.map((it) => [it.id, it.password]), [['old', 'Old-1'], ['n2', 'Generated-2']], 'nothing before the click');
+  await send({ type: 'save.commit', token: info.token }, at(`${SITE}/home`));
   await settle();
   assert.deepEqual(vault.map((it) => [it.id, it.password]), [['old', 'Generated-2']]);
 });
@@ -356,7 +353,7 @@ test('generated while locked: kept without asking for an unlock, the last one on
   vault = null;
   assert.deepEqual((await draft('Generated-4')).result, { held: true });
   assert.deepEqual((await draft('Generated-5')).result, { held: true });
-  await send({ type: 'save.capture', username: 'ann@x.test' }, at(`${SITE}/join`));
+  await send({ type: 'save.capture', username: 'ann@x.test', step: 'signup' }, at(`${SITE}/join`));
   assert.equal(callsOf('unlock').length, 0);
   await unlockVault();
   assert.deepEqual(vault.map((it) => [it.username, it.password]), [['ann@x.test', 'Generated-5']]);
@@ -473,27 +470,22 @@ test('a sign-up without a username, with a password another login has: the draft
   assert.equal(callsOf('logins.delete').length, 0);
 });
 
-test('a saved login is updated without asking after a clear submit that went through, else the banner asks', async () => {
-  const cases = [
-    ['clear, left by it', 'strong', () => wentOn(), {}, 'updated'],
-    ['clear, gone in the page', 'strong', () => {}, (id) => ({ sameDocument: true, id, sure: true }), 'updated'],
-    ['clear, but nobody said how it ended', 'strong', () => {}, {}, null],
-    ['not so clear a button', 'likely', () => wentOn(), {}, null],
-    ['the form is back on the next page', 'strong', () => wentOn(), { newDocument: true, newFormVisible: true }, null],
-    ['sure of another login', 'strong', () => {}, { sameDocument: true, id: 'x', sure: true }, null],
-  ];
-  for (const [what, strength, before_, ask, autosaved] of cases) {
+test('a saved login\'s password is never changed without a click; the generated one is kept whatever the answer', async () => {
+  for (const [what, answer] of [
+    ['ignored', () => {}],
+    ['closed by itself', () => send({ type: 'save.dismiss' }, at(`${SITE}/home`))],
+    ['Not now', () => send({ type: 'save.dismiss', answered: true }, at(`${SITE}/home`))],
+  ]) {
     tab++;
     vault = [{ id: 'old', origin: SITE, username: 'ann', password: 'Good-1' }];
     await send({ type: 'draft.save', username: '', password: 'Generated-G', kind: 'change' }, at(`${SITE}/settings`));
-    const { id } = await capture({ kind: 'change', username: '', password: 'Generated-G', strength });
-    await before_();
-    const info = await query(typeof ask === 'function' ? ask(id) : ask);
+    const { id } = await capture({ kind: 'change', username: '', password: 'Generated-G', strength: 'strong' });
+    await send({ type: 'save.left', sure: true }, at(`${SITE}/settings`)); // what a page of the last version sends
+    const info = await query({ sameDocument: true, id, sure: true });
+    assert.deepEqual([info.mode, info.autosaved], ['update', undefined], what);
+    await answer();
     await settle();
-    assert.equal(info.autosaved || null, autosaved, what);
-    assert.equal(info.mode || null, autosaved ? null : 'update', what);
-    assert.equal(vault[0].password, autosaved ? 'Generated-G' : 'Good-1', what);
-    assert.ok(vault.some((it) => it.password === 'Generated-G'), what);
+    assert.deepEqual(vault.map((it) => it.password), ['Good-1', 'Generated-G'], what);
   }
 });
 
@@ -504,7 +496,6 @@ test('a guessed username never writes to that person\'s login: the banner asks',
   tab++;
   await draft('Generated-B');
   await capture({ kind: 'signup', username: '', password: 'Generated-B' }, at(`${SITE}/join`));
-  await wentOn();
   await query();
   await settle();
   assert.equal(vault[0].password, 'Anns-1');
@@ -517,7 +508,6 @@ test('a guessed username never writes to that person\'s login: the banner asks',
     if (kind === 'signup') tab++;
     await send({ type: 'generate.filled', password: 'Generated-B' }, at(`${SITE}/join`));
     await capture({ kind, username: '', password: 'Generated-B' });
-    await wentOn();
     const info = await query();
     await settle();
     assert.equal(info.mode, 'update', url);
@@ -533,7 +523,7 @@ for (const [what, answer] of [
   test(`a password typed over the generated one while locked: after ${what} it isn't saved at the unlock`, async () => {
     vault = null;
     await draft('Generated-A');
-    const { id } = await capture({ kind: 'signup', password: typedOver });
+    const { id } = await capture({ kind: 'signup', password: typedOver, over: true });
     await answer(id);
     await unlockVault();
     assert.ok(!vault.some((it) => it.password === typedOver));
@@ -571,7 +561,7 @@ test('kept while locked, its save declined or failed at the unlock: said on the 
     await unlockVault();
     await unlockVault(); // the second notice of the same unlock
     assert.equal(callsOf('logins.create').length, 1, 'asked once');
-    const [, failed] = sentToTab('draft.failed').at(-1);
+    const [, failed] = sentToTab('draft.waits').at(-1);
     assert.deepEqual([failed.origin, failed.error.code], [SITE, code]);
     assert.ok(!JSON.stringify(failed).includes('Generated-E'));
     hook = null;
@@ -692,7 +682,7 @@ test('locking keeps a typed login waiting', async () => {
 
 test('typed over the generated password, sent by an unclear button: asked first; Save makes one login of it', async () => {
   await draft('Generated-L');
-  await capture({ kind: 'signup', password: typedOver, strength: 'likely' });
+  await capture({ kind: 'signup', password: typedOver, over: true });
   const info = await query();
   assert.equal(info.mode, 'save');
   assert.deepEqual(names(), [['', 'Generated-L']], 'nothing overwritten before the answer');
@@ -711,4 +701,241 @@ test('a sign-out while a generated password is being saved: not kept for whoever
   await saving;
   await unlockVault();
   assert.deepEqual(names(), []);
+});
+
+// ---- names, vaults, prompts and frames ----
+
+const popupPage = { url: 'chrome-extension://pass-ext/src/popup/popup.html' };
+const ERR = (code) => ({ __error: { code, message: 'no' } });
+const switchTo = async (id) => {
+  hook = (m) => { if (m === 'vaults.switch') { openVault = id; return { switching: true }; } return null; };
+  await send({ type: 'popup.switch-vault', id }, popupPage);
+  hook = null;
+};
+/** A request the app answers only when `done` is called. */
+const asking = (method) => {
+  let done;
+  const answer = new Promise((resolve) => { done = resolve; });
+  hook = (m) => (m === method ? answer : null);
+  return (out) => { hook = null; done(out); };
+};
+
+test('only a sign-up\'s step names the login sent before it; another one\'s name is at most shown', async () => {
+  for (const step of ['', 'login']) {
+    tab++;
+    vault = [{ id: 'old', origin: SITE, username: 'ann', password: 'Anns-1' }];
+    await draft('Generated-N');
+    await send({ type: 'save.capture', username: 'ann', step }, at(`${SITE}/login`));
+    assert.deepEqual(names(), [['ann', 'Anns-1'], ['', 'Generated-N']], step);
+    // The same while locked.
+    tab++;
+    saved = vault = [];
+    vault = null;
+    await draft('Generated-N');
+    await send({ type: 'save.capture', username: 'ann', step }, at(`${SITE}/login`));
+    await unlockVault();
+    assert.deepEqual(names(), [['', 'Generated-N']], step);
+  }
+});
+
+test('a guessed username is shown in the banner of a sign-up, and in its draft only after Save', async () => {
+  await send({ type: 'save.capture', username: 'ann', step: '' }, at(`${SITE}/start`));
+  await draft('Generated-N');
+  assert.deepEqual(names(), [['', 'Generated-N']]);
+  await capture({ kind: 'signup', username: '', password: 'Generated-N' }, at(`${SITE}/join`));
+  const info = await query();
+  await settle();
+  assert.deepEqual([info.mode, info.username], ['save', 'ann']);
+  assert.deepEqual(names(), [['', 'Generated-N']]);
+  await send({ type: 'save.commit', token: info.token }, at(`${SITE}/home`));
+  await settle();
+  assert.deepEqual(names(), [['ann', 'Generated-N']]);
+});
+
+test('a typed sign-up without a name, then ann\'s sign-in: ann\'s login stays, locked or not', async () => {
+  for (const locked of [true, false]) {
+    tab++;
+    saved = [{ id: 'old', origin: SITE, username: 'ann', password: 'Anns-1' }];
+    vault = locked ? null : saved;
+    await capture({ kind: 'signup', username: '' }, at(`${SITE}/join`));
+    await query();
+    await send({ type: 'save.capture', username: 'ann', step: 'login' }, at(`${SITE}/login`));
+    assert.equal(sentToTab('save.used').length, 0, 'the banner doesn\'t change under the pointer');
+    await unlockVault();
+    await query({ recheck: true });
+    assert.deepEqual(names(), [['ann', 'Anns-1']]);
+  }
+});
+
+for (const how of ['switch', 'sign-out']) {
+  test(`Save clicked, and a ${how} while the app asks for the unlock: nothing is written, nothing typed comes back`, async () => {
+    for (const generated of [true, false]) {
+      tab++;
+      openVault = 'v1';
+      vault = null;
+      saved = [];
+      if (generated) await draft('Generated-6');
+      await capture({ kind: 'signup', password: generated ? 'Generated-6' : PW }, at(`${SITE}/join`));
+      const { token } = await query();
+      const done = asking('unlock');
+      const commit = send({ type: 'save.commit', token }, at(`${SITE}/home`));
+      await settle();
+      const answered = hook;
+      if (how === 'switch') {
+        hook = (m, p) => { if (m === 'vaults.switch') { openVault = 'v2'; return { switching: true }; } return answered(m, p); };
+        await send({ type: 'popup.switch-vault', id: 'v2' }, popupPage);
+      } else await send({ type: 'account.sign-out' }, popupPage);
+      vault = [];
+      done({});
+      assert.equal((await commit).ok, false);
+      await unlockVault();
+      assert.deepEqual(names(), []);
+      assert.equal(await query({ newDocument: true }), null);
+      // A generated one made for the first vault is still there for it.
+      openVault = 'v1';
+      await unlockVault();
+      assert.deepEqual(names(), how === 'switch' && generated ? [['ann', 'Generated-6']] : []);
+    }
+  });
+}
+
+test('the app has another vault open than the login was typed for: Save and the silent save write nothing', async () => {
+  await capture();
+  const { token } = await query();
+  openVault = 'v2';
+  assert.equal((await send({ type: 'save.commit', token }, at(`${SITE}/home`))).ok, false);
+  assert.deepEqual(names(), []);
+  tab++;
+  openVault = 'v1';
+  await send({ type: 'generate.filled', password: 'Generated-W' }, at(`${SITE}/join`));
+  await capture({ kind: 'signup', password: 'Generated-W' });
+  openVault = 'v2';
+  assert.equal(await query(), null);
+  assert.deepEqual(names(), []);
+});
+
+test('the app asks about one tab\'s kept password: other tabs are saved and asked about meanwhile', async () => {
+  vault = null;
+  await capture({ username: 'bob', password: 'Bobs-1' }, at(`${SITE}/login`));
+  await query();
+  const waiting = tab;
+  tab++;
+  await draft('Generated-1');
+  const done = asking('logins.create');
+  await unlockVault();
+  assert.ok(sentToTab('save.recheck').some(([id]) => id === waiting), 'the other tab checks again');
+  tab++;
+  await capture();
+  const banner = await Promise.race([query(), settle(500).then(() => 'late')]);
+  assert.equal(banner.mode, 'save');
+  const drafted = send({ type: 'draft.save', username: '', password: 'Generated-2', kind: 'signup' }, at('https://second.example/join'));
+  await settle();
+  assert.equal(callsOf('logins.create').at(-1).fields.password, 'Generated-2');
+  done(ERR('cancelled'));
+  await drafted;
+});
+
+test('another vault and back: a password generated and sent for the first one waits for it', async () => {
+  vault = null;
+  await draft('Generated-S');
+  await capture({ kind: 'signup', password: 'Generated-S' }, at(`${SITE}/join`));
+  await switchTo('v2');
+  await unlockVault();
+  assert.deepEqual(names(), []);
+  vault = null;
+  await switchTo('v1');
+  await unlockVault();
+  assert.deepEqual(names(), [['ann', 'Generated-S']]);
+  assert.equal(sentToTab('draft.saved').length, 1);
+});
+
+test('"Try again" while locked again: answered with that, not with silence', async () => {
+  vault = null;
+  await draft('Generated-T');
+  hook = (m) => (m === 'logins.create' ? ERR('cancelled') : null);
+  await unlockVault();
+  hook = null;
+  vault = null;
+  assert.deepEqual((await send({ type: 'draft.retry' }, at(`${SITE}/join`))).result, { held: true });
+});
+
+test('the open vault can\'t be read at the unlock: asked again, then the page offers another try', async () => {
+  for (const fails of [1, 9]) {
+    tab++;
+    tabMessages.length = 0;
+    vault = null;
+    await draft('Generated-V');
+    let left = fails;
+    hook = (m) => (m === 'vaults.own' && left-- > 0 ? ERR('internal') : null);
+    await unlockVault();
+    await settle(450);
+    hook = null;
+    const there = () => vault.filter((it) => it.password === 'Generated-V').length;
+    assert.equal(there(), fails === 1 ? 1 : 0);
+    assert.equal(sentToTab('draft.waits').filter(([id]) => id === tab).length, fails === 1 ? 0 : 1);
+    if (fails === 1) { saved = []; continue; }
+    await send({ type: 'draft.retry' }, at(`${SITE}/join`));
+    assert.equal(there(), 1);
+  }
+});
+
+test('made while nobody could say which vault is open: with several of them the open one is asked about', async () => {
+  const own = (vaults) => (m) => (m === 'vaults.own' ? { vaults } : null);
+  const two = [{ id: 'v1', name: 'Home', active: false }, { id: 'v2', name: 'Family', active: true }];
+  for (const [vaults, asks] of [[two, true], [[two[1]], false], [undefined, false]]) {
+    tab++;
+    tabMessages.length = 0;
+    saved = [];
+    vault = null;
+    hook = (m) => (m === 'vaults.own' ? ERR('internal') : null);
+    await draft('Generated-U');
+    hook = own(vaults);
+    await unlockVault();
+    assert.deepEqual(names(), asks ? [] : [['', 'Generated-U']]);
+    if (!asks) continue;
+    const [[, msg]] = sentToTab('draft.waits');
+    assert.deepEqual([msg.vault, msg.origin, 'error' in msg], ['Family', SITE, false]);
+    await send({ type: 'draft.retry', vault: true }, at(`${SITE}/join`));
+    assert.deepEqual(names(), [['', 'Generated-U']]);
+  }
+});
+
+test('frames never push out the page\'s own login, and it comes first on the next page', async () => {
+  const frame = (n) => at('https://ad.example/f', { frameId: n });
+  await capture();
+  for (const n of [1, 2, 3, 4, 5, 6, 7]) {
+    const { id } = await capture({ username: 'x', password: `Frame-${n}` }, frame(n));
+    if (n === 1) await send({ type: 'save.ready', id }, frame(n));
+  }
+  const info = await query({ newDocument: true });
+  assert.equal(info.username, 'ann');
+});
+
+test('a frame that is left counts as used right away: asked about after the page\'s own', async () => {
+  const frame = at(`${SITE}/frame`, { frameId: 4 });
+  const { id } = await capture();
+  await capture({ username: 'bob', password: 'Bobs-1' }, frame);
+  const { token } = await query({ sameDocument: true, id });
+  await send({ type: 'save.left' }, frame);
+  await send({ type: 'save.commit', token }, at(`${SITE}/home`));
+  assert.equal((await query()).username, 'bob');
+});
+
+test('a refused sign-up, generated again: the same login gets the new password', async () => {
+  await draft('Generated-R1', { username: 'ann' });
+  const { id } = await capture({ kind: 'signup', password: 'Generated-R1' });
+  await send({ type: 'save.drop', id }, at(`${SITE}/join`));
+  await draft('Generated-R2', { username: 'ann' });
+  await capture({ kind: 'signup', password: 'Generated-R2' });
+  assert.equal(await query(), null);
+  assert.deepEqual(names(), [['ann', 'Generated-R2']]);
+});
+
+test('Save turns a draft into the login only when it was typed over in the same form', async () => {
+  await draft('Generated-First'); // another sign-up, whose submit wasn't seen
+  await capture({ kind: 'signup', username: 'second', password: typedOver });
+  const { token } = await query();
+  await send({ type: 'save.commit', token }, at(`${SITE}/home`));
+  await settle();
+  assert.deepEqual(names(), [['', 'Generated-First'], ['second', typedOver]]);
 });

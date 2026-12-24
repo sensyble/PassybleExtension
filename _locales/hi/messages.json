@@ -1958,19 +1958,22 @@
     "message": "Passyble में अपडेट किया गया"
   },
   "toastDraftChangeDetail": {
-    "message": "बदलाव सबमिट करने तक अलग लॉगिन के रूप में रखा गया"
+    "message": "Passyble के पूछने पर अपडेट दबाने तक अलग लॉगिन के रूप में रखा गया"
   },
   "toastHeldLocked": {
     "message": "Passyble लॉक है। अनलॉक करने पर पासवर्ड सेव हो जाएगा।"
   },
+  "toastHeldVault": {
+    "message": "$VAULT$ में सेव करें?",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Passyble से हटा दिया गया"
-  },
-  "toastAutoUpdated": {
-    "message": "Passyble में पासवर्ड अपडेट किया गया"
-  },
-  "toastAutoRestored": {
-    "message": "पिछला पासवर्ड वापस आ गया"
   },
   "bannerSave": {
     "message": "लॉगिन Passyble में सेव करें?"
