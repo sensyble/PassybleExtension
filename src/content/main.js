@@ -2406,7 +2406,11 @@ function openCrossBanner(info) {
     crossBanner = showCrossBanner({
       ...info,
       onAdd: () => bg('cross.add', { token: info.token }),
-      onCopy: () => bg('cross.copy', { token: info.token }),
+      onCopy: async () => {
+        const res = await bg('cross.copy', { token: info.token });
+        if (res?.ask) { crossBanner?.close(); crossBanner = null; openSaveBanner(res.ask); } // that username has a login here
+        return res;
+      },
       onDismiss: () => { bg('cross.dismiss', { token: info.token }).catch(() => {}); },
     });
   }).catch(() => { if (crossBanner === pending) crossBanner = null; });
