@@ -94,7 +94,8 @@ function agentWith({ decided = { action: 'save_new' }, items = [], save = (p) =>
 /** Fills `password` as generated in the form on `formUrl`, submits it, and asks on `nextUrl`. */
 async function generateAndSubmit(at, { formUrl, nextUrl = formUrl, username = '', password, kind = 'signup', typed = null }) {
   await send({ type: 'generate.filled', password }, at(formUrl));
-  await send({ type: 'save.capture', username, password: typed ?? password, kind }, at(formUrl));
+  await send({ type: 'save.capture', username, password: typed ?? password, kind, strength: 'strong' }, at(formUrl));
+  await send({ type: 'save.left', sure: true }, at(formUrl)); // a clear submit that led to the next page
   return (await send({ type: 'save.query' }, at(nextUrl))).result;
 }
 
@@ -133,7 +134,8 @@ test('the canonical address goes to the auto-save as it would to the banner\'s s
   const at = newTab();
   agentWith({ decided: { action: 'update_password', id: 'ex' } });
   await send({ type: 'generate.filled', password: 'Gen-C-1' }, at('https://app.example.com/reset'));
-  await send({ type: 'save.capture', username: 'me', password: 'Gen-C-1', kind: 'change', canonical: 'https://example.com/' }, at('https://app.example.com/reset'));
+  await send({ type: 'save.capture', username: 'me', password: 'Gen-C-1', kind: 'change', strength: 'strong', canonical: 'https://example.com/' }, at('https://app.example.com/reset'));
+  await send({ type: 'save.left', sure: true }, at('https://app.example.com/reset'));
   const info = (await send({ type: 'save.query' }, at('https://app.example.com/'))).result;
   assert.equal(info.autosaved, 'updated');
   assert.equal(lastCall('logins.save').canonical_url, 'https://example.com');

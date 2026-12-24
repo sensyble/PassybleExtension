@@ -5,7 +5,7 @@ export const GENERATED_TTL_MS = 30 * 60_000;
 const MAX_GENERATED = 8;
 
 /** Hex SHA-256 of origin and password, separated by a NUL (no origin ends in one). */
-async function digest(origin, password) {
+export async function passwordHash(origin, password) {
   const bytes = new TextEncoder().encode(`${origin}\u0000${password}`);
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   return Array.from(hash, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -23,7 +23,7 @@ export function createGeneratedPasswords({ now = () => Date.now(), ttl = GENERAT
   return {
     async remember(origin, password) {
       if (typeof password !== 'string' || !password || !origin || origin === 'null') return;
-      const hash = await digest(origin, password);
+      const hash = await passwordHash(origin, password);
       prune();
       entries = entries.filter((e) => e.hash !== hash);
       entries.push({ hash, at: now() });
@@ -32,9 +32,10 @@ export function createGeneratedPasswords({ now = () => Date.now(), ttl = GENERAT
     async matches(origin, password) {
       prune();
       if (!entries.length || typeof password !== 'string' || !password || !origin || origin === 'null') return false;
-      const hash = await digest(origin, password);
+      const hash = await passwordHash(origin, password);
       return entries.some((e) => e.hash === hash);
     },
+    clear() { entries = []; },
     get size() {
       prune();
       return entries.length;

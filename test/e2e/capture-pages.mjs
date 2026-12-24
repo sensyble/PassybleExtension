@@ -49,6 +49,15 @@ const PAGES = {
     }] });
   </script>`,
 
+  // A password change that shows a spinner in place of its form; `?ok` works, else the form comes back with an error.
+  'change-dialog': `<div id="app"></div><script>${LIB}
+    const form = (error) => view('<h1>Change password</h1><form><label>Current password ${PW('old')}</label><label>New password ${PW('npw', NEW)}</label><button id="no" type="button">Discard</button><button id="go">Update password</button></form>' + (error ? '<p role="alert" class="error">The current password is wrong</p>' : ''), {
+      form: ['submit', async (e) => { e.preventDefault(); view('<p>Saving</p>'); await api('change', { ms: 900 }); if (location.search === '?ok') view('<p>Your settings</p>'); else form(true); }],
+      '#no': ['click', () => view('<p>Your settings</p>')],
+    });
+    form();
+  </script>`,
+
   // The same over two pages, each left by a script.
   'id-page1': `<h1>Sign in</h1>${EMAIL}<button id="go" onclick="location.href='/cap/id-page2'">${ARROW}</button>`,
   'id-page2': `<h1>Welcome</h1><label>Password ${PW()}</label><button id="go" onclick="location.href='/cap/home'">${ARROW}</button>`,

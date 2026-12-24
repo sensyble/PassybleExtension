@@ -3,7 +3,7 @@
 import { ext } from '../shared/api.js';
 import {
   detectFields, detectFormFields, isVisible, FieldKind, isWebauthnField, couldBeCodeField, adoptableCodeField,
-  contextLooksLike2fa, nearText, collectInputs, isFillableInput, usernameScore, SHORT_PAGE_TEXT,
+  contextLooksLike2fa, nearText, collectInputs, isFillableInput, usernameScore, isSignupStep, SHORT_PAGE_TEXT,
 } from './detect.js';
 import { fillInput, fillLoginGroup, fillOtpEntry, fillNewPasswords, wasFilledByPass } from './fill.js';
 import { fillCardGroup, fillIdentityGroup } from './autofill.js';
@@ -1691,9 +1691,31 @@ function showHeldToast() {
 
 /** The password kept while locked is saved now: the same notice as for one saved at once. */
 function heldSaved(msg) {
-  if (typeof msg.id !== 'string') return false;
+  // The frame may show another site by now.
+  if (typeof msg.id !== 'string' || msg.origin !== location.origin) return false;
   draft = { id: msg.id };
   showDraftToast({ created: true, change: msg.change === true });
+  return true;
+}
+
+/** The unlock was there, but the save was declined or failed: the background keeps the password for another try. */
+function heldFailed(msg) {
+  if (msg.origin !== location.origin) return false;
+  draftToast?.close();
+  draftToast = showActionToast({
+    text: t('toastFilledNotSaved', withStop(friendlyError(msg.error))),
+    wrap: true,
+    action: t('popupRetry'),
+    onAction: async (toastUi) => {
+      try {
+        await bg('draft.retry');
+        toastUi.close();
+      } catch (err) {
+        toastUi.done(errorMessage(err));
+      }
+    },
+    onClose: () => { draftToast = null; },
+  });
   return true;
 }
 
@@ -1702,7 +1724,7 @@ function dropUnusedDraft(group) {
   const gen = activeGenerated();
   if (!draft || !gen || !group?.newPasswords.some((el) => gen.fields.includes(el))) return;
   if (group.newPasswords.some((el) => el.value === gen.password)) return;
-  bg('draft.undo', draft.id ? { id: draft.id } : {}).catch(() => {});
+  bg('draft.undo', { unused: true, ...(draft.id ? { id: draft.id } : {}) }).catch(() => {});
   draft = null;
   generated = null;
   draftToast?.close();
@@ -2119,6 +2141,7 @@ function onRuntimeMessage(msg, sender, sendResponse) {
     'save.used': () => checkSaveBanner(true),
     'save.look': () => bg('save.looked', signInForms()),
     'draft.saved': () => heldSaved(msg),
+    'draft.failed': () => heldFailed(msg),
     'cross.offer': () => checkCrossBanner(),
     // A card was submitted in this tab, or the vault was just unlocked for one (background/card-save.js).
     'card.offer': () => checkCardBanner(msg.recheck === true),
@@ -2196,8 +2219,10 @@ function formKey(group) {
 /** The sign-in forms on screen: whether the one just sent is back is the background's to say. */
 function signInForms() {
   const forms = scan.groups.filter((g) => !g.quiet && g.currentPassword && !g.newPasswords.length && isVisible(g.currentPassword));
-  if (!forms.length) return {};
-  return { loginFormVisible: true, loginPath: looksLikeLoginPath(location.href),
+  // A form for a new password: the one just sent may be back, refused.
+  const newForm = scan.groups.some((g) => !g.quiet && g.newPasswords.some((el) => isVisible(el))) ? { newFormVisible: true } : {};
+  if (!forms.length) return newForm;
+  return { ...newForm, loginFormVisible: true, loginPath: looksLikeLoginPath(location.href),
     forms: forms.slice(0, 5).map((g) => ({ form: formKey(g), username: (g.username?.value || '').trim().slice(0, 512) })) };
 }
 
@@ -2212,12 +2237,12 @@ const capture = createCapture({
   drop: (id) => { bg('save.drop', { id }).catch(() => {}); },
   identify: (group) => {
     const username = group.username?.value?.trim() || '';
-    if (username && !group.otp) bg('save.capture', { username }).catch(() => {});
+    if (username && !group.otp) bg('save.capture', { username, step: isSignupStep(group) ? 'signup' : group.intent || '' }).catch(() => {});
   },
-  used: (id) => {
+  used: (id, sure) => {
     generated = null; // the background has it now
-    if (isTop) checkSaveBanner(true);
-    else bg('save.ready', { id }).catch(() => {});
+    if (isTop) checkSaveBanner(true, { id, sure });
+    else bg('save.ready', { id, sure }).catch(() => {});
   },
   enabled: () => settings.saveBanner,
   isOwn: isOwnNode,
@@ -2246,7 +2271,8 @@ function leaveRefused() {
 }
 
 function onSubmit(e) {
-  if (!e.isTrusted) return;
+  // A script's `requestSubmit()` sends a trusted event as well: only right after an action of the user it is theirs.
+  if (!e.isTrusted || navigator.userActivation?.isActive === false) return;
   lastSubmitAt = Date.now();
   newStep();
   const form = e.composedPath()[0];
@@ -2312,13 +2338,14 @@ function onKeyDown(e) {
   }
 }
 
-async function checkSaveBanner(sameDocument) {
+/** `used`: `{ id, sure }` of the login that brought it up (capture.js). */
+async function checkSaveBanner(sameDocument, used = {}) {
   if (!isTop || !settings.saveBanner) return;
   // The sign-in form still shown after load usually means a failed sign-in (sign-ups are still offered).
   const forms = sameDocument ? {} : signInForms();
   let info;
   try {
-    info = await bg('save.query', { sameDocument, ...forms, ...(sameDocument ? {} : { newDocument: true }) });
+    info = await bg('save.query', { sameDocument, ...used, ...forms, ...(sameDocument ? {} : { newDocument: true }) });
   } catch {
     return;
   }
@@ -2603,7 +2630,8 @@ export async function start() {
   listen(window, 'mousedown', onRightPress, { capture: true, passive: true });
   listen(window, 'pagehide', () => {
     menu?.close();
-    if (capture.leaving() && !isTop) bg('save.left').catch(() => {});
+    const left = capture.leaving();
+    if (left) bg('save.left', left).catch(() => {});
   });
   listen(window, 'message', onFrameMessage);
 

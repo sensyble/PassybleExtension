@@ -20,7 +20,7 @@ import { createCommands } from './background/commands.js';
 import { MENU_SAVE_SELECTION, createNoteClip } from './background/note-clip.js';
 import { createHttpAuth } from './background/http-auth.js';
 import { generatePassword, isPlainPassword, DEFAULT_LENGTH, PIN_DEFAULT_LENGTH, PIN_MIN_LENGTH, PIN_MAX_LENGTH, wordsOf } from './shared/generator.js';
-import { autoSavePlan, createGeneratedPasswords } from './background/generated.js';
+import { autoSavePlan, createGeneratedPasswords, passwordHash } from './background/generated.js';
 import { createHeldPasswords } from './background/held-passwords.js';
 import { changedPlan, changesOf, filledLogin, liveFilled } from './background/fill-changes.js';
 import { isSecureFormUrl } from './shared/cards.js';
@@ -446,6 +446,7 @@ async function onModeChanged() {
   appliedMode = browser;
   featuresCache = null;
   unavailableUntil = 0;
+  await forgetUnsaved();
   pendingAsk?.reject(cancelledError());
   if (!browser) await local.reset().catch(() => {});
   else broadcastToActiveTabs({ type: 'lock_state', locked: (await local.info()).locked });
@@ -1092,6 +1093,7 @@ function tabState(tabId) {
 ext.tabs.onRemoved.addListener((tabId) => {
   tabs.delete(tabId);
   held.tabClosed(tabId);
+  forgetPrivateNames(tabId);
   drafts.drop(tabId).catch(() => {});
 });
 
@@ -1102,7 +1104,96 @@ const copied = createGeneratedPasswords();
 // Usernames of a sign-up's first step, for its password step in another tab (the link in the e-mail).
 const signupNames = new Map();
 const MAX_SIGNUP_NAMES = 20;
-const nameKey = (sender, origin) => `${sender.tab?.incognito ? 'private' : ''} ${origin}`;
+const PRIVATE = 'private';
+// Private windows and Firefox's containers are other visitors to the site.
+const nameKey = (sender, origin) => `${sender.tab?.incognito ? PRIVATE : ''} ${sender.tab?.cookieStoreId || ''} ${origin}`;
+
+function rememberSignupName(key, username) {
+  signupNames.delete(key);
+  signupNames.set(key, { username, at: Date.now() });
+  if (signupNames.size > MAX_SIGNUP_NAMES) signupNames.delete(signupNames.keys().next().value);
+  const purge = setTimeout(() => {
+    for (const [k, v] of signupNames) if (Date.now() - v.at >= IDENTIFIER_TTL_MS) signupNames.delete(k);
+  }, IDENTIFIER_TTL_MS + 50);
+  purge?.unref?.(); // Node (tests) only
+}
+
+/** The last private tab was closed: what was typed in private windows is gone with it. */
+function forgetPrivateNames(closedTabId) {
+  if (![...signupNames.keys()].some((k) => k.startsWith(PRIVATE))) return;
+  Promise.resolve().then(() => ext.tabs.query({})).catch(() => []).then((open) => {
+    if ((open || []).some((tab) => tab.incognito && tab.id !== closedTabId)) return;
+    for (const k of signupNames.keys()) if (k.startsWith(PRIVATE)) signupNames.delete(k);
+  });
+}
+
+let timesForgotten = 0; // a save under way through it is not kept for later either
+
+/**
+ * Another account, vault or mode: nothing typed, generated or half filled in before may land there. Unsaved forms of the
+ * popup go too (shared/drafts.js).
+ */
+async function forgetUnsaved() {
+  timesForgotten++;
+  held.clear();
+  signupNames.clear();
+  copied.clear();
+  for (const s of tabs.values()) {
+    for (const key of ['save', 'others', 'draft', 'identifier', 'generated', 'autoSaved', 'answered']) s[key] = null;
+    if (s.crossOffer) forgetCrossSecrets(s.crossOffer);
+    s.crossOffer = null;
+  }
+  await drafts.dropAll().catch(() => {});
+}
+
+// One login per frame waits for its outcome: `save` is the one asked about (now or next), `others` those of other
+// frames, so that a frame can't push out what was typed into the page above it.
+const MAX_FRAME_SAVES = 5;
+
+const holds = (s, save) => !!save && (s?.save === save || s?.others?.get(save.frameId) === save);
+
+function setAside(s, save) {
+  s.others ??= new Map();
+  s.others.delete(save.frameId);
+  s.others.set(save.frameId, save);
+  if (s.others.size > MAX_FRAME_SAVES) s.others.delete(s.others.keys().next().value);
+}
+
+function letGo(s, save) {
+  if (s.save === save) s.save = null;
+  else if (s.others?.get(save.frameId) === save) s.others.delete(save.frameId);
+}
+
+function saveOfFrame(s, frameId) {
+  return s.save && (s.save.frameId ?? 0) === frameId ? s.save : s.others?.get(frameId) || null;
+}
+
+function putSave(s, save) {
+  const now = s.save && !expired(s.save) ? s.save : null;
+  if (now && now.frameId !== save.frameId) {
+    if (save.frameId !== 0) { setAside(s, save); return; }
+    if (!now.shown) setAside(s, now);
+  }
+  s.others?.delete(save.frameId);
+  s.save = save;
+}
+
+/** Makes a frame's login the one asked about, unless one is on screen. */
+function bringForward(s, want) {
+  if (s.save && !expired(s.save) && (s.save.shown || want(s.save))) return;
+  const next = [...(s.others?.values() || [])].reverse().find((x) => !expired(x) && want(x));
+  if (!next) return;
+  s.others.delete(next.frameId);
+  if (s.save && !expired(s.save)) setAside(s, s.save);
+  s.save = next;
+}
+
+/** The banner was answered: a frame's login that was used meanwhile is asked about next. */
+function askNext(s, tabId) {
+  if (s.save || !s.others?.size) return;
+  bringForward(s, (x) => x.ready);
+  if (s.save) tellUsed(tabId);
+}
 
 // Chromium stops an idle service worker after 30 s and with it what is in memory only. While a login waits to be
 // saved, a cheap call every 20 s keeps it running, no longer than that login lives.
@@ -1111,7 +1202,7 @@ let awakeTimer = 0;
 function stayAwake() {
   if (awakeTimer) return;
   awakeTimer = setInterval(() => {
-    const waits = held.size > 0 || [...tabs.values()].some((s) => (s.save && !expired(s.save))
+    const waits = held.size > 0 || [...tabs.values()].some((s) => [s.save, ...(s.others?.values() || [])].some((x) => x && !expired(x))
       || (s.draft && !s.draft.named && Date.now() - s.draft.at < IDENTIFIER_TTL_MS));
     if (!waits) { clearInterval(awakeTimer); awakeTimer = 0; return; }
     try { Promise.resolve(ext.runtime.getPlatformInfo?.()).catch(() => {}); } catch { /* not there */ }
@@ -1122,8 +1213,8 @@ function stayAwake() {
 function purgeLater(s, save) {
   const left = saveLife(save) - (Date.now() - save.at);
   const purge = setTimeout(() => {
-    if (s.save !== save) return;
-    if (expired(save)) s.save = null;
+    if (!holds(s, save)) return;
+    if (expired(save)) letGo(s, save);
     else purgeLater(s, save);
   }, Math.max(0, left) + 50);
   purge?.unref?.(); // Node (tests) only; browsers return a number
@@ -1513,45 +1604,53 @@ const contentHandlers = {
     const password = typeof msg.password === 'string' ? msg.password.slice(0, 1024) : '';
     const origin = safeOrigin(url);
     if (!password) {
-      if (username) await rememberUsername(s, sender, url, username);
+      if (username) await rememberUsername(s, sender, url, username, msg.step);
       return {};
     }
     const kind = msg.kind === 'change' || msg.kind === 'signup' ? msg.kind : 'login';
     const shownName = typeof msg.shown_username === 'string' ? msg.shown_username.trim().slice(0, 512) : '';
     const { name: user, guessed } = username ? { name: username, guessed: false } : earlierUsername(s, sender, origin, kind, shownName);
-    const before = s.save;
+    const frameId = sender.frameId ?? 0;
+    const strength = ['strong', 'likely'].includes(msg.strength) ? msg.strength : 'weak';
+    const before = saveOfFrame(s, frameId);
     if (before && before.kind !== 'login' && !expired(before) && before.password === password && safeOrigin(before.url) === origin
       && (!username || !before.username || before.guessed || sameName(username, before.username))) {
       // The same login once more (its password confirmed on a step of its own): one banner.
       const named = username && (!before.username || before.guessed);
-      before.at = Date.now();
+      Object.assign(before, { at: Date.now(), strength, sure: false });
       if (named) renameSave(sender.tab.id, before, username);
       return { id: before.cap };
     }
-    s.save = {
+    const entry = {
       url, username: user, guessed, password, kind,
       at: Date.now(), shown: false, token: crypto.randomUUID(), cap: crypto.randomUUID(),
-      frameId: sender.frameId ?? 0, form: typeof msg.form === 'string' ? msg.form.slice(0, 200) : '',
+      frameId, strength, sure: false, form: typeof msg.form === 'string' ? msg.form.slice(0, 200) : '',
       filledItemId: s.fill && Date.now() - s.fill.at < 10 * 60_000 ? s.fill.itemId : null,
       canonical: sender.frameId === 0 ? canonicalOf(msg.canonical, url) : null,
     };
     // Submitted right after filling a fill-only login: its password may be what was captured.
-    s.save.noReveal = !!(s.save.filledItemId && s.fill?.noReveal);
-    const entry = s.save;
+    entry.noReveal = !!(entry.filledItemId && s.fill?.noReveal);
+    putSave(s, entry);
     stayAwake();
     // Never keep a typed password around longer than the banner could need it.
     purgeLater(s, entry);
     entry.generated = !!s.generated && (await s.generated.matches(origin, password));
-    if (s.save !== entry) return {}; // a newer submit meanwhile
-    if (s.answered && await s.answered.matches(origin, password) && s.save === entry) { s.save = null; return {}; }
-    held.used(sender.tab.id, origin, { password, username: user, generated: entry.generated, kind });
+    if (!holds(s, entry)) return {}; // a newer submit meanwhile
+    if (s.answered && await s.answered.matches(origin, password) && holds(s, entry)) { letGo(s, entry); return {}; }
+    held.used(sender.tab.id, origin, { password, username: user, kind, cap: entry.cap });
     const draft = activeDraft(s, url);
     // A sign-in with another password is another login: the draft stays as it is.
-    if (draft && (entry.generated || kind !== 'login')) {
+    // Nor is one that was sent already, with another password: it is somebody's login by now.
+    const other = !!draft?.sent && draft.hash !== await passwordHash(origin, password);
+    if (draft && !other && (entry.generated || kind !== 'login')) {
       // Compared without the draft: a login that has this username gets the password, and the draft goes.
       entry.ignoreId = draft.id;
       // A sign-up: the draft is this login and has what was sent, whatever comes of it. No unlock prompt here.
-      if (kind !== 'change' && draft.kind !== 'change') entry.draftWork = updateDraft(url, draft, user, password, guessed);
+      // One the user typed over the generated one only after a clear submit: else the banner asks.
+      if (kind !== 'change' && draft.kind !== 'change' && (entry.generated || strength === 'strong')) {
+        draft.sent = true;
+        entry.draftWork = updateDraft(url, draft, user, password, guessed);
+      } else if (entry.generated) draft.sent = true;
     }
     return { id: entry.cap };
   },
@@ -1559,35 +1658,45 @@ const contentHandlers = {
   /** The page refused it, or the user gave it up: not offered, unless it already was. */
   async 'save.drop'(msg, sender) {
     const s = tabState(sender.tab.id);
-    if (s.save && !s.save.shown && msg.id === s.save.cap) s.save = null;
+    const save = saveOfFrame(s, sender.frameId ?? 0);
+    if (save && !save.shown && msg.id === save.cap) { letGo(s, save); unwanted(sender.tab.id, save, { refused: true }); }
     return {};
   },
 
   /** The user went on from a page that still showed the form of the last sign-in: it was refused. */
   async 'save.refused'(msg, sender) {
     const s = tabState(sender.tab.id);
-    if (sender.frameId === 0 && s.save?.refused && !s.save.shown) s.save = null;
+    const { save } = s;
+    if (sender.frameId === 0 && save?.refused && !save.shown) { s.save = null; unwanted(sender.tab.id, save, { refused: true }); }
     return {};
   },
 
   /** A login typed in a frame was used: the top frame shows the banner, for a frame of its own origin. */
   async 'save.ready'(msg, sender) {
-    const save = tabState(sender.tab.id).save;
-    if (save && msg.id === save.cap && (sender.frameId ?? 0) === save.frameId) tellUsed(sender.tab.id);
+    const s = tabState(sender.tab.id);
+    const save = saveOfFrame(s, sender.frameId ?? 0);
+    if (!save || msg.id !== save.cap) return {};
+    save.ready = true;
+    settle(save, msg.sure);
+    bringForward(s, (x) => x === save);
+    if (s.save === save) tellUsed(sender.tab.id);
     return {};
   },
 
-  /** The frame with a login on its way is being left. It went on, or went away, or comes back with the form. */
+  /** The page with a login on its way is being left. A frame went on, or went away, or comes back with the form. */
   async 'save.left'(msg, sender) {
-    const save = tabState(sender.tab.id).save;
-    if (save && save.frameId > 0 && (sender.frameId ?? 0) === save.frameId && !save.shown) followFrame(sender.tab.id, save);
+    const save = saveOfFrame(tabState(sender.tab.id), sender.frameId ?? 0);
+    if (!save || save.shown) return {};
+    settle(save, msg.sure);
+    if (save.frameId > 0) followFrame(sender.tab.id, save);
     return {};
   },
 
   /** The answer to `save.look`: the sign-in forms the frame shows now. */
   async 'save.looked'(msg, sender) {
-    const save = tabState(sender.tab.id).save;
-    if (!save || (sender.frameId ?? 0) !== save.frameId) return {};
+    const save = saveOfFrame(tabState(sender.tab.id), sender.frameId ?? 0);
+    if (!save) return {};
+    if (msg.newFormVisible === true) save.sure = false;
     save.looked = refusedBy(save, msg) ? 'refused' : 'gone';
     return {};
   },
@@ -1597,7 +1706,13 @@ const contentHandlers = {
     if (sender.frameId !== 0) return null;
     const s = tabState(sender.tab.id);
     if (msg.recheck === true) return recheckSave(s, sender);
+    if (typeof msg.id === 'string') bringForward(s, (x) => x.cap === msg.id);
+    else if (msg.newDocument === true && (!s.save || expired(s.save))) bringForward(s, () => true);
     const save = s.save;
+    if (save && !save.shown) {
+      if (msg.id === save.cap) settle(save, msg.sure);
+      if (msg.newFormVisible === true) save.sure = false; // the form is back on the next page
+    }
     if (!save || Date.now() - save.at > offerLife(save)) return null;
     // Sites often pass through a page or two after a sign-in: the next page shows the banner that went away with the last.
     const again = save.shown && !save.held && msg.newDocument === true ? save.offered : null;
@@ -1620,6 +1735,7 @@ const contentHandlers = {
       offer.shown = true;
       return { cross: crossInfo(offer) };
     }
+    if (savingHeld) await savingHeld;
     const inDraft = save.draftWork ? await save.draftWork : false;
     // A password Passyble generated on a "never save" site was the user's choice: saved all the same.
     if (!save.generated && (await isNeverSave(save.url))) { s.save = null; return null; }
@@ -1634,6 +1750,7 @@ const contentHandlers = {
       if (e.code !== ErrorCode.LOCKED && !silent && !(save.generated && canTryAgain(e))) { s.save = null; return null; }
       // Locked: the agent can't compare passwords. If the list says it may be saved already, wait for the
       // unlock (recheckSave); otherwise offer Save, which unlocks and decides then.
+      if (e.code === ErrorCode.LOCKED) save.vault = await openVaultId();
       if (e.code === ErrorCode.LOCKED && await mayBeSaved(save)) { save.shown = false; save.held = true; return null; }
       decided = null;
     }
@@ -1646,7 +1763,8 @@ const contentHandlers = {
     }
     if (decided?.action === 'none') {
       // Already saved (another login has this password): a draft of it is a duplicate.
-      if (save.ignoreId) dropDraft(s, save.url, save.ignoreId);
+      // Without a username typed that is no proof: the draft has what was sent, and stays.
+      if (!inDraft || (save.username && !save.guessed)) await dropDraft(s, save, decided);
       s.save = null;
       return null;
     }
@@ -1674,12 +1792,15 @@ const contentHandlers = {
       throw new PassError(ErrorCode.NOT_FOUND, 'Nothing to save', Reason.NOTHING_TO_SAVE);
     }
     const edited = sentValues(msg) ? editedValues(msg, save) : save.edits || { changed: false };
+    if (savingHeld) await savingHeld;
     // This is the save of a password kept while locked: its unlock must not save it a second time.
-    const kept = held.pull(sender.tab.id, safeOrigin(save.url));
+    const kept = held.pullFor(sender.tab.id, safeOrigin(save.url), save);
     try {
-      return await committing(s, save, () => commitSave(s, save, edited, msg.vault));
+      const res = await committing(s, save, () => commitSave(s, save, edited, msg.vault));
+      askNext(s, sender.tab.id);
+      return res;
     } catch (err) {
-      if (kept) held.keep(kept);
+      held.putBack(kept);
       throw err;
     }
   },
@@ -1717,17 +1838,23 @@ const contentHandlers = {
     const s = tabState(sender.tab.id);
     const origin = safeOrigin(url);
     await rememberGenerated(s, url, password);
+    if (savingHeld) await savingHeld;
+    const before = timesForgotten;
     const { name, guessed } = username ? { name: username, guessed: false } : earlierUsername(s, sender, origin, kind);
     try {
       const res = await writeDraft(s, { url, username: name, password, kind, guessed });
-      held.pull(sender.tab.id, origin);
+      held.pullLast(sender.tab.id, origin, { unused: true });
+      held.forget(sender.tab.id, origin, password);
       return res;
     } catch (err) {
       // Locked, or the app isn't running: kept in memory and saved at the next unlock, without asking for one now.
       const { code, reason } = PassError.from(err);
       if (code !== ErrorCode.LOCKED && (code !== ErrorCode.AGENT_UNAVAILABLE || reason === Reason.APP_FROZEN)) throw err;
-      held.keep({ tabId: sender.tab.id, frameId: sender.frameId ?? 0, origin, url, username: name, password, kind, guessed });
+      if (timesForgotten !== before) throw err;
+      const kept = held.keep({ tabId: sender.tab.id, frameId: sender.frameId ?? 0, documentId: sender.documentId, origin, url, username: name, password, kind, guessed });
       stayAwake();
+      kept.vault = code === ErrorCode.LOCKED ? openVaultId() : '';
+      await kept.vault;
       if (code !== ErrorCode.LOCKED) throw err;
       return { held: true };
     }
@@ -1739,6 +1866,12 @@ const contentHandlers = {
     try { opts = await contentHandlers['unlock.options']({}, sender); } catch { /* the app's own prompt */ }
     if (opts?.inline && !opts.hello) return openUnlockForm(sender.tab);
     return opts?.inline ? contentHandlers['unlock.hello']({}, sender) : contentHandlers.unlock({}, sender);
+  },
+
+  /** "Try again" on the notice that a kept password couldn't be saved. The outcome comes as the next notice. */
+  async 'draft.retry'() {
+    await saveHeld({ again: true });
+    return {};
   },
 
   /** A generated password was filled here: its submit is saved without asking. Kept as a hash, in memory, for 30 minutes. */
@@ -1767,8 +1900,12 @@ const contentHandlers = {
   async 'draft.undo'(msg, sender) {
     const url = requireWebUrl(frameUrl(sender));
     const s = tabState(sender.tab.id);
-    if (held.pull(sender.tab.id, safeOrigin(url)) && msg.id === undefined) return { deleted: true };
+    if (savingHeld) await savingHeld;
+    // `unused`: another password took its place in the field. One that was sent already stays all the same.
+    const unused = msg.unused === true;
+    if (msg.id === undefined && held.pullLast(sender.tab.id, safeOrigin(url), { unused })) return { deleted: true };
     const draft = activeDraft(s, url);
+    if (unused && draft?.sent) return { deleted: false };
     if (!draft || (msg.id !== undefined && String(msg.id) !== draft.id)) throw new PassError(ErrorCode.NOT_FOUND, 'Nothing to undo', Reason.NOTHING_TO_UNDO);
     await editCall('logins.delete', { url, id: draft.id });
     s.draft = null;
@@ -1950,6 +2087,8 @@ const contentHandlers = {
     if (!save || msg.token !== save.token) throw new PassError(ErrorCode.NOT_FOUND, 'Nothing to save', Reason.NOTHING_TO_SAVE);
     const site = await addNeverSave(save.url);
     s.save = null;
+    unwanted(sender.tab.id, save);
+    askNext(s, sender.tab.id);
     if (!site) throw new PassError(ErrorCode.NOT_FOUND, 'Passyble only works on http(s) pages', Reason.WEB_PAGES_ONLY);
     return { site };
   },
@@ -1961,7 +2100,9 @@ const contentHandlers = {
     if (save && msg.answered === true) {
       s.answered ??= createGeneratedPasswords({ ttl: ANSWERED_MS });
       await s.answered.remember(safeOrigin(save.url), save.password);
+      unwanted(sender.tab.id, save);
     }
+    askNext(s, sender.tab.id);
     return {};
   },
 
@@ -2091,7 +2232,7 @@ async function commitSave(s, save, edited, chosen) {
     const decided = await withUnlock(() => saveDecision(target));
     action = decided.action;
     if (decided.action === 'none') {
-      if (save.ignoreId) dropDraft(s, save.url, save.ignoreId);
+      await dropDraft(s, save, decided, target.password);
       return { id: decided.id ?? null, unchanged: true, action };
     }
     if ((decided.action === 'update_password' || decided.action === 'update_username') && decided.id) params.id = decided.id;
@@ -2101,15 +2242,27 @@ async function commitSave(s, save, edited, chosen) {
     if (save.action === 'update_username') params.update = 'username';
   }
   if (vault && !params.id) params.vault = vault;
+  // The user's own password instead of the generated one of the same sign-up: its draft becomes this login, not a second one.
+  const { draft } = s;
+  if (!vault && !params.id && save.ignoreId && draft?.id === save.ignoreId && !draft.sent && save.kind === 'signup' && draft.kind === 'signup') params.id = draft.id;
   const res = await withUnlock(() => agent('logins.save', params));
   // A change saves to its login, so its draft copy goes, unless the draft is that login now.
   if (save.ignoreId && res?.id != null && String(res.id) === save.ignoreId) keepDraft(s, save.url, save.ignoreId);
-  else if (save.ignoreId) dropDraft(s, save.url, save.ignoreId);
+  else await dropDraft(s, save, { id: res?.id, ignored: save.ignoreId }, target.password);
   refreshActiveBadges();
   return { ...res, action };
 }
 
+/** `ignored` in the answer: the draft it was made without. Asked again when the draft was written meanwhile. */
 async function saveDecision(save) {
+  for (;;) {
+    const ignored = save.ignoreId || null;
+    const decided = await askDecision(save);
+    if ((save.ignoreId || null) === ignored) return decided && { ...decided, ignored };
+  }
+}
+
+async function askDecision(save) {
   const params = { url: save.url, username: save.username, password: save.password, kind: save.kind };
   if (save.filledItemId) params.filled_id = save.filledItemId;
   if (save.ignoreId) params.ignore_id = save.ignoreId;
@@ -2178,7 +2331,7 @@ async function mayBeSaved(save) {
 /** After an unlock, asks each tab whose captured login waits for it to check again (`save.recheck`). */
 async function recheckSaves() {
   cardSave.recheckAll();
-  if (held.size) await saveHeld().catch(() => {});
+  if (held.size || savingHeld) await saveHeld();
   for (const [tabId, s] of tabs) {
     if (!awaitsUnlock(s.save)) continue;
     Promise.resolve(ext.tabs.sendMessage(tabId, { type: 'save.recheck' }, { frameId: 0 })).catch(() => {});
@@ -2192,12 +2345,18 @@ function awaitsUnlock(save) {
 async function recheckSave(s, sender) {
   const save = s.save;
   if (!awaitsUnlock(save)) return null;
+  if (savingHeld) await savingHeld;
+  if (save.vault) {
+    const open = await openVaultId();
+    if (s.save !== save || !open) return null;
+    if (open !== save.vault) { s.save = null; return { close: true }; } // typed for another vault
+  }
   let decided;
   try { decided = await saveDecision(save); } catch { return null; }
   if (s.save !== save) return null; // saved, dismissed or replaced meanwhile
   save.rechecked = true;
   if (decided?.action === 'none') {
-    if (save.ignoreId) dropDraft(s, save.url, save.ignoreId);
+    await dropDraft(s, save, decided);
     s.save = null;
     return save.held ? null : { close: true };
   }
@@ -2216,13 +2375,11 @@ async function recheckSave(s, sender) {
 }
 
 /** The username of a step without a password: for the step after it, and for a login sent before it. */
-async function rememberUsername(s, sender, url, username) {
+async function rememberUsername(s, sender, url, username, step = '') {
   const origin = safeOrigin(url);
-  s.identifier = { username, origin, at: Date.now() };
-  const key = nameKey(sender, origin);
-  signupNames.delete(key);
-  signupNames.set(key, { username, at: Date.now() });
-  if (signupNames.size > MAX_SIGNUP_NAMES) signupNames.delete(signupNames.keys().next().value);
+  s.identifier = { username, origin, step, at: Date.now() };
+  // Not a sign-in's: that is somebody with an account, and another tab's new one is not theirs.
+  if (step === 'signup') rememberSignupName(nameKey(sender, origin), username);
   held.name(sender.tab.id, origin, username);
   const draft = activeDraft(s, url);
   if (draft && !draft.named && draft.kind !== 'change') await nameDraft(url, draft, username);
@@ -2237,11 +2394,24 @@ async function rememberUsername(s, sender, url, username) {
 function earlierUsername(s, sender, origin, kind, shown = '') {
   const last = s.identifier;
   const age = last ? Date.now() - last.at : Infinity;
-  if (last?.origin === origin && age < IDENTIFIER_TTL_MS) return { name: last.username, guessed: false };
+  // The account of a sign-in's first step may not be the one signed up for right after.
+  if (last?.origin === origin && age < IDENTIFIER_TTL_MS) return { name: last.username, guessed: kind === 'signup' && last.step === 'login' };
   if (shown) return { name: shown, guessed: false };
   if (age < IDENTIFIER_ELSEWHERE_MS) return { name: last.username, guessed: true };
   const other = kind === 'signup' ? signupNames.get(nameKey(sender, origin)) : null;
   return { name: other && Date.now() - other.at < IDENTIFIER_TTL_MS ? other.username : '', guessed: true };
+}
+
+/** `sure`: a clear submit, and its form is gone or empty for good. Only then a saved login is updated without asking. */
+function settle(save, sure) {
+  save.sure = sure === true && save.strength === 'strong';
+}
+
+/** The user said no to `save`, or its sign-in was refused: a copy kept for the unlock goes too. */
+function unwanted(tabId, save, { refused = false } = {}) {
+  if (!refused || save.kind === 'login') held.forget(tabId, safeOrigin(save.url), save.password);
+  // The generated password it was typed over waited for this answer.
+  if (held.all().some((x) => x.replaced === save.cap)) saveHeld();
 }
 
 /** The username became known after the password: decided again, and a banner on screen shows it. */
@@ -2277,23 +2447,27 @@ async function followFrame(tabId, save) {
   save.looked = '';
   for (const ms of FRAME_LOOKS_MS) {
     await new Promise((resolve) => { setTimeout(resolve, ms); });
-    if (tabs.get(tabId)?.save !== save || save.shown) return;
+    if (!holds(tabs.get(tabId), save) || save.shown) return;
     await Promise.resolve(ext.tabs.sendMessage(tabId, { type: 'save.look' }, { frameId: save.frameId })).catch(() => {});
     if (save.looked) break;
   }
   const s = tabs.get(tabId);
-  if (s?.save !== save || save.shown) return;
-  if (save.looked === 'refused') s.save = null;
-  else tellUsed(tabId);
+  if (!holds(s, save) || save.shown) return;
+  if (save.looked === 'refused') { letGo(s, save); unwanted(tabId, save, { refused: true }); return; }
+  save.ready = true;
+  bringForward(s, (x) => x === save);
+  if (s.save === save) tellUsed(tabId);
 }
 
 /** Writes the login of a generated password: the tab's draft of this site, or a new one. Never asks for an unlock. */
 async function writeDraft(s, { url, username, password, kind, guessed = false }) {
   const draft = activeDraft(s, url);
-  if (draft) {
+  const hash = await passwordHash(safeOrigin(url), password);
+  // One that was sent is a login by now: another password doesn't overwrite it.
+  if (draft && (!draft.sent || draft.hash === hash)) {
     try {
       const res = await editAgent('logins.update', { url, id: draft.id, fields: { password, ...(username ? { username } : {}) } });
-      Object.assign(draft, { at: Date.now(), named: draft.named || (!!username && !guessed) });
+      Object.assign(draft, { at: Date.now(), named: draft.named || (!!username && !guessed), hash });
       return { id: draft.id, created: false, title: res?.title ?? null };
     } catch (err) {
       const { code } = PassError.from(err);
@@ -2304,7 +2478,8 @@ async function writeDraft(s, { url, username, password, kind, guessed = false })
   const fields = { password, username };
   if (kind === 'change') fields.title = t('bgNewPasswordTitle', hostOf(url).replace(/^www\./, ''));
   const res = await editAgent('logins.create', { url, fields });
-  s.draft = { id: String(res.id), origin: safeOrigin(url), kind, at: Date.now(), named: !!username && !guessed };
+  s.draft = { id: String(res.id), origin: safeOrigin(url), kind, at: Date.now(), named: !!username && !guessed,
+    hash, sent: false };
   stayAwake();
   refreshActiveBadges();
   return { id: s.draft.id, created: true, title: res?.title ?? null };
@@ -2317,20 +2492,81 @@ async function nameDraft(url, draft, username) {
   } catch { /* locked: the submit's own update has it */ }
 }
 
-/** After an unlock: the generated passwords kept while locked become logins; their page hears of it. */
-async function saveHeld() {
-  for (const kept of held.take()) {
-    const s = tabs.get(kept.tabId) || {};
-    try {
-      const res = await writeDraft(s, kept);
-      if (s.save && !s.save.decided && s.save.generated && safeOrigin(s.save.url) === kept.origin) s.save.ignoreId = res.id;
-      if (kept.closed) continue;
-      Promise.resolve(ext.tabs.sendMessage(kept.tabId, { type: 'draft.saved', id: res.id, change: kept.kind === 'change' }, { frameId: kept.frameId })).catch(() => {});
-    } catch (err) {
-      const { code } = PassError.from(err);
-      if (code === ErrorCode.LOCKED || code === ErrorCode.AGENT_UNAVAILABLE || code === ErrorCode.TIMEOUT) held.keep(kept);
+/** Which vault is open, or would be after the unlock; '' when that can't be told. */
+async function openVaultId() {
+  try {
+    if (await inBrowserMode()) {
+      const { vaultId: id } = await local.info();
+      return id ? `browser ${id}` : '';
     }
+    const { vaults } = await agent('vaults.own', {}, { automatic: true });
+    const open = (Array.isArray(vaults) ? vaults : []).find((v) => v?.active === true);
+    return typeof open?.id === 'string' && open.id ? `app ${open.id}` : '';
+  } catch {
+    return '';
   }
+}
+
+let savingHeld = null;
+const HELD_AGAIN_MS = 5000;
+
+/**
+ * After an unlock: the generated passwords kept while locked become logins; their page hears of it. An unlock is
+ * noticed twice (its own answer and the agent's `lock_state`): one run at a time, everybody waits for the same one.
+ * Never rejects. `again`: the user asked for it, also right after one that failed.
+ */
+function saveHeld({ again = false } = {}) {
+  savingHeld ??= writeHeld(again).catch(() => {}).finally(() => { savingHeld = null; });
+  return savingHeld;
+}
+
+async function writeHeld(again) {
+  let open = null;
+  for (const kept of held.all()) {
+    const s = tabs.get(kept.tabId);
+    // Typed over by the user, who is being asked about that password.
+    if (kept.replaced && [s?.save, ...(s?.others?.values() || [])].some((x) => x?.cap === kept.replaced && !expired(x))) continue;
+    // Declined a moment ago: the second notice of the same unlock doesn't ask once more.
+    if (!again && kept.failedAt && Date.now() - kept.failedAt < HELD_AGAIN_MS) continue;
+    const vault = await kept.vault;
+    if (vault && vault !== (open ??= await openVaultId())) continue; // waits for its own vault
+    if (!held.has(kept)) continue;
+    const { username, password, kind, url, guessed } = kept;
+    // One whose form was sent is a login of its own: a newer one doesn't overwrite it.
+    const state = kept.closed || !s || held.newerThan(kept) ? {} : s;
+    let res;
+    try {
+      res = await writeDraft(state, { url, username, password, kind, guessed });
+    } catch (err) {
+      const e = PassError.from(err);
+      if (e.code === ErrorCode.LOCKED || e.code === ErrorCode.AGENT_UNAVAILABLE) return;
+      kept.failedAt = Date.now();
+      if (e.code !== ErrorCode.TIMEOUT) tellKept(kept, { type: 'draft.failed', error: e.toJSON() });
+      continue;
+    }
+    if (kept.used && state.draft) state.draft.sent = true;
+    // Its page went on in the meantime.
+    if (kept.username && kept.username !== username && state.draft && !state.draft.named) await nameDraft(url, state.draft, kept.username);
+    held.remove(kept);
+    const save = [s?.save, ...(s?.others?.values() || [])].find((x) => x && !x.decided && x.generated && x.password === password && safeOrigin(x.url) === kept.origin);
+    if (save) Object.assign(save, { ignoreId: res.id, inIgnored: true });
+    tellKept(kept, { type: 'draft.saved', id: res.id, change: kind === 'change' });
+  }
+}
+
+/** To the document the password was generated in, or the page of the same site that followed it in its tab. */
+async function tellKept(kept, msg) {
+  if (kept.closed) return;
+  const out = { ...msg, origin: kept.origin }; // the page checks it once more
+  try {
+    if (kept.documentId) {
+      try { await ext.tabs.sendMessage(kept.tabId, out, { documentId: kept.documentId }); return; } catch { /* that document is gone */ }
+      if (kept.frameId !== 0) return;
+    }
+    const { url } = kept.frameId === 0 ? await ext.tabs.get(kept.tabId) : {};
+    if (url && safeOrigin(url) !== kept.origin) return;
+    await ext.tabs.sendMessage(kept.tabId, out, { frameId: kept.frameId });
+  } catch { /* the tab is gone */ }
 }
 
 async function rememberGenerated(s, url, password) {
@@ -2355,6 +2591,8 @@ async function autoSave(s, save, decided) {
   }
   const plan = autoSavePlan(decided, { username: save.username, siteLogins });
   if (plan === 'prompt' || s.save !== save) return null;
+  // A saved login is overwritten only after a clear submit that went through, and never by a username that was guessed.
+  if (plan === 'update' && (!save.sure || (save.guessed && save.username))) return null;
   const params = { url: save.url, username: save.username, password: save.password };
   if (save.canonical) params.canonical_url = save.canonical;
   if (plan === 'update') params.id = decided.id;
@@ -2368,7 +2606,7 @@ async function autoSave(s, save, decided) {
   const id = res?.id != null ? String(res.id) : null;
   let draftId = null;
   if (save.ignoreId && id === save.ignoreId) keepDraft(s, save.url, save.ignoreId);
-  else if (save.ignoreId) { dropDraft(s, save.url, save.ignoreId); draftId = save.ignoreId; }
+  else if (await dropDraft(s, save, { id, ignored: save.ignoreId })) draftId = save.ignoreId;
   refreshActiveBadges();
   if (!id || (res.unchanged && id !== save.ignoreId)) return null;
   const kind = plan === 'update' && !res.unchanged ? 'updated' : 'saved';
@@ -2576,16 +2814,25 @@ async function updateDraft(url, draft, username, password, guessed = false) {
   if (username) fields.username = username;
   try {
     await agent('logins.update', { url, id: draft.id, fields });
-    Object.assign(draft, { at: Date.now(), named: draft.named || (!!username && !guessed) });
+    Object.assign(draft, { at: Date.now(), named: draft.named || (!!username && !guessed), hash: await passwordHash(draft.origin, password) });
     return true;
   } catch {
     return false;
   }
 }
 
-function dropDraft(s, url, id) {
+/**
+ * Deletes the draft `save.ignoreId` as a copy of another login. Only with proof: `by.id` names a login other than it that
+ * holds the password, found or saved with exactly this draft left out (`by.ignored`), and the draft holds no other one.
+ */
+async function dropDraft(s, save, by, password = save.password) {
+  const id = save.ignoreId;
+  if (!id || by?.ignored !== id || by.id == null || String(by.id) === id) return false;
+  const own = s.draft?.id === id ? s.draft.hash === await passwordHash(s.draft.origin, password) : save.inIgnored === true && password === save.password;
+  if (!own) return false;
   if (s.draft?.id === id) s.draft = null;
-  agent('logins.delete', { url, id }).then(refreshActiveBadges, () => {});
+  agent('logins.delete', { url: save.url, id }).then(refreshActiveBadges, () => {});
+  return true;
 }
 
 function keepDraft(s, url, id) {
@@ -3317,7 +3564,9 @@ const pageHandlers = {
 
   async 'popup.switch-vault'(msg) {
     if (await inBrowserMode()) throw new PassError(ErrorCode.NOT_SUPPORTED, 'One vault in this browser');
-    return callNew(() => agent('vaults.switch', { id: vaultId(msg.id) }));
+    const res = await callNew(() => agent('vaults.switch', { id: vaultId(msg.id) }));
+    if (res?.switching === true) await forgetUnsaved();
+    return res;
   },
 
   async 'support.open'(msg, sender) {
@@ -3503,7 +3752,10 @@ const appPeer = {
 const account = createAccount({
   ext, appMode: accountAppMode, app: appAccount, peer: appPeer,
   // The Passyble app signed this browser out: the shared vaults of that account close.
-  onSignedOut: () => teamsInstance?.signedOut(),
+  onSignedOut: async () => {
+    await forgetUnsaved();
+    return teamsInstance?.signedOut();
+  },
 });
 
 /** The browser vault's account keys (a linked vault opens with the Passyble password); sends nothing until the user acts. */
@@ -3713,7 +3965,7 @@ Object.assign(pageHandlers, {
     }
     const out = await account.signOut({ alsoApp: msg?.also_app === true });
     await teamsInstance?.signedOut({ dropKept: true }).catch(() => {});
-    await drafts.dropAll().catch(() => {});
+    await forgetUnsaved();
     return out;
   },
   async 'account.use-app-account'() {
@@ -3788,7 +4040,7 @@ Object.assign(pageHandlers, {
       await local.verifyPassword(password);
     }
     await local.deleteVault();
-    await drafts.dropAll().catch(() => {});
+    await forgetUnsaved();
     await updateMasterTips(info.vaultId, clearMasterTip).catch(() => {});
     return vaultState();
   },
@@ -4417,7 +4669,7 @@ ext.runtime.onInstalled.addListener(async (details) => {
   for (const tab of open) injectContentScripts(tab.id);
 });
 ext.runtime.onStartup?.addListener(() => {
-  drafts.dropAll().catch(() => {});
+  forgetUnsaved();
   createMenus();
   versionCheck.check().catch(() => {});
   lookForApp({ every: 0 }).catch(() => {});
