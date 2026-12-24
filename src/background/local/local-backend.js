@@ -22,6 +22,8 @@ const MIN_ALARM_MS = 30_000;
 const SESSION_SLACK_MS = 10_000;
 const RETRY_FIRST_MS = 1000;
 const RETRY_MAX_MS = 30_000;
+/** A drafts file that couldn't be read is kept this long, in case it can be later. */
+export const BAD_DRAFTS_MS = 30 * 24 * 60 * 60_000;
 // PassError::Corrupt of the core, always in English in front of its own words.
 const CORRUPT = /^vault file is corrupt: /;
 
@@ -159,13 +161,58 @@ export class LocalBackend {
   breachWatchFound() { return this._vaultCall('breachWatchFound', []); }
   breachWatchNextDue(nowMs) { return this._vaultCall('breachWatchNextDue', [Number(nowMs)]); }
 
+  // ---- Unsaved changes and recently generated passwords (kept.js): sealed by the vault, stored beside its file ----
+
+  /** At a sign-out: the drafts file that couldn't be read goes, the readable one stays with its vault. */
+  forgetBadDrafts() {
+    // Not a reason to build the vault: the app may have it by now.
+    return this._serial(async () => {
+      if (this._unsaved?.drafts?.bad) {
+        const { bad: _bad, ...drafts } = this._unsaved.drafts;
+        this._unsaved = { ...this._unsaved, drafts };
+      }
+      const record = await this._store.load();
+      if (record?.draftsBad) await this._store.forgetBadDrafts(record.id);
+    }, { load: false });
+  }
+
+  /** A call for kept.js. `args` may be a function of withAgent's `{ generation, locked }`: a shared vault's `ref()` serves one call. */
+  keptCall(name, args = []) { return this._vaultCall(name, args); }
+
+  /** Hands `fresh`, which just loaded vault `id`, the drafts stored with it: once, and before the vault opens. */
+  async _loadDrafts(fresh, id, record, pending = null) {
+    if (typeof fresh.loadDrafts !== 'function') return;
+    const mine = record?.id === id ? record : null;
+    const waiting = pending?.vaultId === id ? pending.drafts : null;
+    let bad = waiting?.bad ?? null;
+    if (!bad && mine?.draftsBad) {
+      if (this._now() - mine.draftsBad.at < BAD_DRAFTS_MS) bad = mine.draftsBad.file;
+      else await this._store.forgetBadDrafts(id).catch(() => {});
+    }
+    const out = parse(fresh.loadDrafts(filled(waiting?.file ?? mine?.drafts), filled(bad)));
+    if (out.error) this._log.warn?.('[Passyble] unsaved changes were not read', out.error.code);
+  }
+
+  /** What changed in the drafts since the last call: `{ file?, bad? }` (an empty array: delete it), or null. */
+  _takeDrafts(agent) {
+    if (typeof agent.takeDrafts !== 'function') return null;
+    const out = {};
+    try {
+      const file = agent.takeDrafts();
+      if (file) out.file = file;
+      const bad = agent.takeDamagedDrafts();
+      if (bad) out.bad = bad;
+    } catch { /* `not_loaded`: what is stored stays as it is */ }
+    return Object.keys(out).length ? out : null;
+  }
+
   _vaultCall(name, args) {
-    return this.withAgent(async (agent) => {
+    return this.withAgent(async (agent, meta) => {
       if (typeof agent[name] !== 'function') {
         throw new PassError(ErrorCode.NOT_SUPPORTED, 'This build of the browser vault cannot do this yet');
       }
       agent.tick();
-      const out = parse(agent[name](...args));
+      const out = parse(agent[name](...(typeof args === 'function' ? args(meta) : args)));
       if (out.error) throw toError(out.error);
       return out.result ?? {};
     });
@@ -371,9 +418,11 @@ export class LocalBackend {
       if (agent.hasVault() && !broken) throw new PassError(ErrorCode.INVALID_STATE, 'There is a vault in this browser already');
       const { BrowserAgent } = await this._wasm();
       const fresh = new BrowserAgent(JSON.stringify(await this._config()));
+      const record = await this._store.load().catch(() => null);
       let res;
       try {
         res = this._result(fresh.load(file));
+        await this._loadDrafts(fresh, res.vault_id, record);
         this._result(open(fresh));
       } catch (err) {
         fresh.free();
@@ -539,6 +588,7 @@ export class LocalBackend {
     // now would be saved on top of the older copy.
     const pending = this._unsaved ?? (await this._session.loadUnsaved?.().catch(() => null)) ?? null;
     const candidates = [];
+    const kept = pending && record?.id === pending.vaultId ? pending : null;
     if (pending?.file && (!record?.file || record.id === pending.vaultId)) candidates.push({ file: pending.file, pending });
     if (record?.file) candidates.push({ file: record.file, pending: null });
     for (const c of candidates) {
@@ -549,16 +599,19 @@ export class LocalBackend {
       }
       this._vaultId = loaded.result.vault_id;
       this._meta = { ...(record ? metaOf(record) : { createdAt: this._now(), backedUpAt: 0 }), ...(c.pending?.fields || {}) };
-      if (c.pending && !this._unsaved) {
-        this._unsaved = { vaultId: c.pending.vaultId, file: c.pending.file, fields: { ...(c.pending.fields || {}) } };
-        this._stashed = c.pending.file;
+      const waiting = c.pending ?? kept;
+      await this._loadDrafts(agent, this._vaultId, record, waiting);
+      if ((c.pending || waiting?.drafts) && !this._unsaved) {
+        this._unsaved = { vaultId: waiting.vaultId, file: c.pending?.file ?? null, fields: { ...(waiting.fields || {}) },
+          ...(waiting.drafts ? { drafts: waiting.drafts } : {}) };
+        this._stashed = this._unsaved;
       }
       break;
     }
     this._broken = null;
     if (record?.file && !this._vaultId) await this._noteBroken(record, 'damaged');
     // One from a newer Passyble may open since the extension was updated: the next unlock tells.
-    else if (record?.id === this._vaultId && !this._unsaved && isDamaged(record) && record.damaged.kind !== 'newer') await this._noteBroken(record, 'damaged');
+    else if (record?.id === this._vaultId && !this._unsaved?.file && isDamaged(record) && record.damaged.kind !== 'newer') await this._noteBroken(record, 'damaged');
     let restored = false;
     if (this._vaultId) {
       const kept = await this._session.load().catch(() => null);
@@ -582,9 +635,13 @@ export class LocalBackend {
     const agent = this._agent;
     if (!agent) return;
     const file = agent.takeSave();
-    if (file) {
-      const before = this._unsaved?.vaultId === this._vaultId ? this._unsaved.fields : {};
-      this._unsaved = { vaultId: this._vaultId, file, fields: { ...before, ...(fields || {}) } };
+    // Always together: after a new master password the drafts open only with the vault file taken here.
+    const drafts = this._takeDrafts(agent);
+    if (file || drafts) {
+      const before = this._unsaved?.vaultId === this._vaultId ? this._unsaved : null;
+      const both = { ...(before?.drafts || {}), ...(drafts || {}) };
+      this._unsaved = { vaultId: this._vaultId, file: file ?? before?.file ?? null, fields: { ...(before?.fields || {}), ...(fields || {}) },
+        ...(Object.keys(both).length ? { drafts: both } : {}) };
     }
     await this._persist();
     let lockChange = null;
@@ -614,17 +671,10 @@ export class LocalBackend {
     const pending = this._unsaved;
     if (!pending?.vaultId) return;
     try {
-      await this._store.save(pending.vaultId, pending.file, this._now(), pending.fields);
+      await this._store.save(pending.vaultId, pending.file, this._now(), pending.fields, pending.drafts);
     } catch (err) {
       this._log.error?.('[Passyble] could not save the browser vault', err);
-      if (this._stashed !== pending.file) {
-        try {
-          await this._session.keepUnsaved?.(pending);
-          this._stashed = pending.file;
-        } catch (e) {
-          this._log.warn?.('[Passyble] could not keep the unsaved vault for this session either', e);
-        }
-      }
+      if (this._stashed !== pending) await this._stash(pending);
       this._retryLater();
       return;
     }
@@ -634,6 +684,21 @@ export class LocalBackend {
     if (this._stashed) {
       this._stashed = null;
       await this._session.clearUnsaved?.().catch(() => {});
+    }
+  }
+
+  async _stash(pending) {
+    try {
+      try {
+        await this._session.keepUnsaved?.(pending);
+      } catch (err) {
+        // Too much for the session's storage: the vault without the drafts.
+        if (!pending.drafts || !pending.file) throw err;
+        await this._session.keepUnsaved?.({ ...pending, drafts: null });
+      }
+      this._stashed = pending;
+    } catch (err) {
+      this._log.warn?.('[Passyble] could not keep the unsaved vault for this session either', err);
     }
   }
 
@@ -736,7 +801,7 @@ function parse(text) {
 }
 
 function metaOf(record) {
-  const { file, prev, prevAt, aside, damaged, id, ...rest } = record || {};
+  const { file, prev, prevAt, aside, damaged, id, drafts, draftsBad, ...rest } = record || {};
   return { createdAt: 0, backedUpAt: 0, ...rest, aside: asideOf(record) };
 }
 
@@ -757,6 +822,11 @@ function parseEffects(text) {
 function toError(error) {
   return new PassError(typeof error?.code === 'string' ? error.code : ErrorCode.INTERNAL,
     typeof error?.message === 'string' ? error.message : undefined);
+}
+
+/** Stored bytes for the WebAssembly's optional argument (`undefined`: there are none). */
+function filled(bytes) {
+  return bytes?.length ? bytes : undefined;
 }
 
 /** A grant token for the WebAssembly's optional argument (`undefined`: none). */

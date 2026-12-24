@@ -32,8 +32,9 @@ export function keySession(area) {
       if (area) await area.remove(SESSION_KEY);
       memory = null;
     },
-    async keepUnsaved({ vaultId, file, fields = {} }) {
-      const value = { vaultId, file: b64urlEncode(file), fields: { ...fields } };
+    async keepUnsaved({ vaultId, file, fields = {}, drafts = null }) {
+      const value = { vaultId, file: file ? b64urlEncode(file) : '', fields: { ...fields } };
+      for (const key of ['file', 'bad']) if (drafts?.[key]) (value.drafts ??= {})[key] = b64urlEncode(drafts[key]);
       if (area) await area.set({ [UNSAVED_KEY]: value });
       else memoryUnsaved = value;
     },
@@ -41,10 +42,13 @@ export function keySession(area) {
       const raw = area ? (await area.get(UNSAVED_KEY))?.[UNSAVED_KEY] : memoryUnsaved;
       if (!raw || typeof raw.vaultId !== 'string' || typeof raw.file !== 'string') return null;
       try {
-        const file = b64urlDecode(raw.file);
-        if (!file.length) return null;
+        const file = raw.file ? b64urlDecode(raw.file) : null;
+        const drafts = {};
+        for (const key of ['file', 'bad']) if (typeof raw.drafts?.[key] === 'string') drafts[key] = b64urlDecode(raw.drafts[key]);
+        const some = Object.keys(drafts).length > 0;
+        if (!file?.length && !some) return null;
         const fields = raw.fields && typeof raw.fields === 'object' ? raw.fields : {};
-        return { vaultId: raw.vaultId, file, fields };
+        return { vaultId: raw.vaultId, file, fields, ...(some ? { drafts } : {}) };
       } catch {
         return null;
       }

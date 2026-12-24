@@ -764,7 +764,20 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   async function seenState() {
     const s = await seen.get().catch(() => null);
     return { vaults: Array.isArray(s?.vaults) ? s.vaults : [], dismissed: Array.isArray(s?.dismissed) ? s.dismissed : [],
-      rule: ruleOf(s?.rule) };
+      rule: ruleOf(s?.rule), ...(s?.drafts ? { drafts: s.drafts } : {}) };
+  }
+
+  /**
+   * Deletes the unsaved changes of the shared vaults this account had and lost. `ids`: every vault of a list the service just
+   * answered, those on hold too. While this browser's vault is locked nothing is noted, so the next answer does it.
+   */
+  async function dropLostDrafts(acc, ids) {
+    if ((await local.info()).locked) return;
+    const known = (await seenState()).drafts;
+    const mine = known?.account === acc.id && Array.isArray(known.vaults) ? known.vaults : [];
+    const lost = mine.filter((id) => !ids.includes(id));
+    if (lost.length) await local.keptCall('draftsDropVaults', [JSON.stringify(lost)]);
+    if (lost.length || ids.length !== mine.length) await saveSeen({ drafts: { account: acc.id, vaults: ids } });
   }
 
   async function saveSeen(patch) {
@@ -1427,6 +1440,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       closeAll();
       // Without the service's list (`deviceError`) nobody said the vaults are gone.
       await forgetFiles({ keepUnsent: !!deviceError });
+      if (!deviceError) await dropLostDrafts(acc, []).catch(() => {});
       status = 'none';
       notices = [];
       pending = [];
@@ -1444,6 +1458,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     for (const e of shared) if (!s.vaults.includes(e.vault_id)) addNotices([{ id: `shared:${e.vault_id}`, kind: 'shared', vault: e.vault_id, name: String(e.label || '') }]);
     for (const id of s.vaults) if (!ids.includes(id)) addNotices([{ id: `removed:${id}`, kind: 'removed', vault: id, name: '' }]);
     await saveSeen({ vaults: ids, rule: passwordRule });
+    // Not the answer for a device the service didn't renew, nor while an organisation's sign-in rules hold something back.
+    if (device && !deviceError && orgs.every((o) => o.sign_in_ok !== false)) await dropLostDrafts(acc, ids).catch(() => {});
     if (unlocked) await ensureOpen().catch(() => false);
     if (device && unlocked) await checked(await syncFiles(acc));
     for (const org of orgs) {
@@ -2142,6 +2158,13 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     sendCreate, sendList, sendRevoke,
     signedOut, sendUnsent, code, trash,
     has: (vaultId) => open.has(vaultId),
+    /** The open vaults whose items may have unsaved changes; `keptRef` gives one to a call inside `local.withAgent`. */
+    keptVaults: () => [...open.values()].filter((o) => !isOld(o) && typeof o.sv.ref === 'function').map((o) => o.ref.id),
+    keptRef(vaultId, meta) {
+      const o = open.get(vaultId);
+      if (!o || isOld(o) || meta.generation !== generation) throw new PassError(ErrorCode.NOT_FOUND, 'this vault is not open');
+      return o.sv.ref();
+    },
     trashRestore: (vaultId, id) => inTrash(vaultId, id, 'restoreTrashed'),
     trashPurge: (vaultId, id, grant = null) => inTrash(vaultId, id, 'purgeTrashed', () => confirmUse(grant)),
     get active() { return open.size > 0; },

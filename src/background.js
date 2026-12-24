@@ -19,6 +19,7 @@ import { generateNow } from './shared/generate-now.js';
 import { createCommands } from './background/commands.js';
 import { MENU_SAVE_SELECTION, createNoteClip } from './background/note-clip.js';
 import { createOwnItems } from './background/local/own-items.js';
+import { createKept } from './background/local/kept.js';
 import { createHttpAuth } from './background/http-auth.js';
 import { generatePassword, isPlainPassword, DEFAULT_LENGTH, PIN_DEFAULT_LENGTH, PIN_MIN_LENGTH, PIN_MAX_LENGTH, wordsOf } from './shared/generator.js';
 import { mayAutoSave, createGeneratedPasswords, passwordHash } from './background/generated.js';
@@ -1106,6 +1107,7 @@ ext.tabs.onRemoved.addListener((tabId) => {
   held.tabClosed(tabId);
   forgetPrivateNames(tabId);
   drafts.drop(tabId).catch(() => {});
+  kept.tabClosed(tabId).catch(() => {});
 });
 
 // Generated passwords that couldn't be saved yet (background/held-passwords.js), and hashes of those copied to paste.
@@ -1144,7 +1146,7 @@ let timesCleared = 0;
 
 /**
  * Another account, vault or mode: nothing typed, generated or half filled in before may land there. Unsaved forms of the
- * popup go too (shared/drafts.js). `switched`: only another vault of the same user, so a generated password whose vault
+ * popup go too (shared/drafts.js); those of the vault in this browser stay sealed in it. `switched`: only another vault of the same user, so a generated password whose vault
  * is known waits for it.
  */
 async function forgetUnsaved({ switched = false } = {}) {
@@ -1158,6 +1160,7 @@ async function forgetUnsaved({ switched = false } = {}) {
     if (s.crossOffer) forgetCrossSecrets(s.crossOffer);
     s.crossOffer = null;
   }
+  await kept.forgetTabs().catch(() => {});
   await drafts.dropAll().catch(() => {});
 }
 
@@ -3961,6 +3964,7 @@ const account = createAccount({
   // The Passyble app signed this browser out: the shared vaults of that account close.
   onSignedOut: async () => {
     await forgetUnsaved();
+    await local.forgetBadDrafts().catch(() => {});
     return teamsInstance?.signedOut();
   },
 });
@@ -4173,6 +4177,7 @@ Object.assign(pageHandlers, {
     const out = await account.signOut({ alsoApp: msg?.also_app === true });
     await teamsInstance?.signedOut({ dropKept: true }).catch(() => {});
     await forgetUnsaved();
+    await local.forgetBadDrafts().catch(() => {});
     return out;
   },
   async 'account.use-app-account'() {
@@ -4374,10 +4379,11 @@ Object.assign(pageHandlers, {
     if (!ask || typeof msg.token !== 'string' || msg.token !== ask.token) throw new PassError(ErrorCode.NOT_FOUND, 'Nothing to answer');
     if (msg.cancel === true) { ask.reject(cancelledError()); return { done: true }; }
     if (ask.kind === 'verify') {
-      const { grant } = await linkedBrowserVault()
-        ? await accountKeys.verify(accountPasswordParams(msg))
-        : await local.verifyPassword(masterPassword(msg.password));
-      ask.resolve({ grant });
+      const linked = await linkedBrowserVault();
+      const verify = () => (linked ? accountKeys.verify(accountPasswordParams(msg)) : local.verifyPassword(masterPassword(msg.password)));
+      const grants = [];
+      while (grants.length < (ask.info.grants || 1)) grants.push((await verify()).grant);
+      ask.resolve({ grant: grants[0], grants });
       return { done: true };
     }
     if ((ask.kind === 'card' || ask.kind === 'cross' || ask.kind === 'lookalike') && msg.yes === true) { ask.resolve({ yes: true }); return { done: true }; }
@@ -4422,15 +4428,18 @@ async function requireBrowserMode() {
   if (!(await inBrowserMode())) throw new PassError(ErrorCode.NOT_SUPPORTED, 'Edit this item in the Passyble app');
 }
 
-/** The browser vault asks "Confirm it's you" in the popup when each use is confirmed, then the call goes again with the grant. */
-async function withGrant(fn) {
+/**
+ * The browser vault asks "Confirm it's you" in the popup when each use is confirmed, then the call goes again with the grant.
+ * `grants`: how many secrets the one call reads, each used up with a grant of its own.
+ */
+async function withGrant(fn, { grants = 1 } = {}) {
   try {
     return await fn(null);
   } catch (err) {
     const e = PassError.from(err);
     if (e.code !== ErrorCode.VERIFICATION_REQUIRED) throw e;
-    const { grant } = await askUser('verify', {});
-    return fn(grant);
+    const res = await askUser('verify', { grants });
+    return fn(...res.grants);
   }
 }
 const FIELD_LIMITS = Object.freeze({ title: 256, username: 512, password: 4096, notes: 20_000 });
@@ -4567,12 +4576,30 @@ const cardSave = createCardSave({
 Object.assign(contentHandlers, cardSave.contentHandlers);
 Object.assign(pageHandlers, cardSave.pageHandlers);
 
+async function openSharedVaults() {
+  const teams = browserTeams();
+  return (await teams.ensureOpen().catch(() => false)) ? teams : null;
+}
+
 const ownItems = createOwnItems({
   local, browserOnly: requireBrowserMode, itemId, editFields, totpParam, changed: () => vaultChanged(),
-  teams: async () => { const teams = browserTeams(); return (await teams.ensureOpen().catch(() => false)) ? teams : null; },
+  teams: openSharedVaults,
   run: (fn, msg) => withUnlock(() => withGrant(fn), promptFor(msg)),
 });
 Object.assign(pageHandlers, ownItems.pageHandlers);
+
+const kept = createKept({
+  session: ext.storage?.session, local, browserOnly: requireBrowserMode, teams: openSharedVaults,
+  run: (fn, msg, grants) => withUnlock(() => withGrant(fn, { grants }), promptFor(msg)),
+  itemOf: (kind, id, grant) => (kind === 'login' ? ownItems.login(id, grant) : local.typedItem(id, grant)),
+  merge: async (draft, current) => {
+    const { glue } = await loadWasm((p) => ext.runtime.getURL(p));
+    const out = JSON.parse(glue.draftMerge(JSON.stringify(draft), JSON.stringify(current)));
+    if (out.error) throw new PassError(out.error.code, out.error.message);
+    return out.result;
+  },
+});
+Object.assign(pageHandlers, kept.pageHandlers);
 
 const noteClip = createNoteClip({ ext, agent, editCall, noteFields, itemId });
 Object.assign(pageHandlers, noteClip.pageHandlers);
@@ -4589,6 +4616,7 @@ const REFUSED_WHILE_READ_ONLY = new Set([
   'popup.edit-restore', 'popup.totp-check', 'popup.totp-scan', 'popup.totp-attach', 'popup.note-create', 'popup.generate-email', 'popup.server-pair',
   'popup.identity-copy', 'popup.typed-get', 'popup.typed-save', 'popup.typed-delete',
   'popup.login-get', 'popup.login-code', 'popup.login-save', 'popup.login-delete', 'popup.login-totp-check', 'popup.trash-restore', 'popup.trash-delete',
+  'popup.draft-put', 'popup.draft-open', 'popup.generated-delete', 'popup.generated-clear',
   'clip.append', 'clip.create', 'save.edit-get', 'save.edit-set', 'card.edit-get', 'card.edit-set', 'vault.create', 'vault.open-file',
 ]);
 

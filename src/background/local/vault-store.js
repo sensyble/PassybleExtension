@@ -1,7 +1,9 @@
 // The browser vault's file in the extension's IndexedDB: one record per vault id with the encrypted file as
 // the apps write it and `prev`, the copy before the last save (from `prevAt`). A file that didn't open is marked
 // `damaged: { at, kind }` (`at`: its updatedAt); when another copy takes its place it moves to `aside`. Nothing decrypted is ever stored, and content
-// scripts (which run in the page's origin) can't reach this database. A record with `source: 'drive'` comes
+// scripts (which run in the page's origin) can't reach this database. `drafts` is the sealed file of unsaved changes
+// and recently generated passwords (always written in one transaction with the vault file it belongs to), `draftsBad`
+// one that couldn't be read: `{ file, at }`. A record with `source: 'drive'` comes
 // from the builds that synced Google Drive themselves and still opens.
 
 const DB_NAME = 'passyble';
@@ -25,6 +27,14 @@ function written(old, id, file, now, fields) {
   if (!old) return { createdAt: now, backedUpAt: 0, ...fields, id, file, prev: null, prevAt: 0, updatedAt: now };
   const rec = { ...old, ...fields, id, prev: old.file ?? null, prevAt: old.file ? old.updatedAt ?? 0 : 0, file, updatedAt: now };
   if (isDamaged(old)) Object.assign(rec, { prev: null, prevAt: 0, damaged: null, aside: [...filesAside(old), ...(old.aside || [])] });
+  return rec;
+}
+
+/** `rec` with what `drafts` (`{ file?, bad? }`) says: bytes to keep, an empty array to delete, nothing to leave alone. */
+function withDrafts(rec, drafts, now) {
+  const { file, bad } = drafts || {};
+  if (file) rec.drafts = file.length ? file : null;
+  if (bad) rec.draftsBad = bad.length ? { file: bad, at: now } : null;
   return rec;
 }
 
@@ -85,10 +95,12 @@ export function idbVaultStore(idb = globalThis.indexedDB) {
         return pointer?.id ? normalize(await get('vaults', pointer.id)) : null;
       });
     },
-    async write(id, file, now, fields) {
+    async write(id, file, now, fields, drafts) {
       return run(['meta', 'vaults'], 'readwrite', async ({ get, store }) => {
-        store('vaults').put(written(await get('vaults', id), id, file, now, fields));
-        store('meta').put({ key: 'active', id });
+        const old = await get('vaults', id);
+        if (!file && !old) return; // drafts of a vault that isn't stored (any more)
+        store('vaults').put(withDrafts(file ? written(old, id, file, now, fields) : old, drafts, now));
+        if (file) store('meta').put({ key: 'active', id });
       });
     },
     async restorePrevious(id, now) {
@@ -129,9 +141,11 @@ export function memoryVaultStore() {
   let activeId = null;
   return storeApi({
     async active() { return activeId && vaults.has(activeId) ? normalize(structuredClone(vaults.get(activeId))) : null; },
-    async write(id, file, now, fields) {
-      vaults.set(id, written(vaults.get(id), id, file, now, fields));
-      activeId = id;
+    async write(id, file, now, fields, drafts) {
+      const old = vaults.get(id);
+      if (!file && !old) return;
+      vaults.set(id, withDrafts(file ? written(old, id, file, now, fields) : { ...old }, drafts, now));
+      if (file) activeId = id;
     },
     async restorePrevious(id, now) {
       const rec = restored(vaults.get(id), now);
@@ -160,22 +174,26 @@ export function defaultVaultStore() {
 }
 
 function plain(fields) {
-  const { file, prev, prevAt, aside, id, ...rest } = fields || {};
+  const { file, prev, prevAt, aside, id, drafts, draftsBad, ...rest } = fields || {};
   return rest;
 }
 
 function normalize(rec) {
   if (!rec) return null;
   const bytes = (v) => (v instanceof Uint8Array ? v : v instanceof ArrayBuffer ? new Uint8Array(v) : v ? new Uint8Array(v) : null);
-  return { ...rec, file: bytes(rec.file), prev: bytes(rec.prev),
+  return { ...rec, file: bytes(rec.file), prev: bytes(rec.prev), drafts: bytes(rec.drafts),
+    draftsBad: rec.draftsBad?.file ? { file: bytes(rec.draftsBad.file), at: Number(rec.draftsBad.at) || 0 } : null,
     aside: (Array.isArray(rec.aside) ? rec.aside : []).map((a) => ({ file: bytes(a?.file), at: Number(a?.at) || 0 })).filter((a) => a.file) };
 }
 
 function storeApi(impl) {
   return {
     load: () => impl.active(),
-    save: (id, file, now = Date.now(), fields = {}) => impl.write(id, new Uint8Array(file), now, plain(fields)),
+    /** `file` null: only `drafts` (`{ file?, bad? }`, see withDrafts) changed. Both are written in one transaction. */
+    save: (id, file, now = Date.now(), fields = {}, drafts = null) => impl.write(id, file ? new Uint8Array(file) : null, now, plain(fields), drafts),
     update: (id, fields) => impl.patch(id, plain(fields)),
+    /** Deletes the drafts file that couldn't be read. */
+    forgetBadDrafts: (id) => impl.patch(id, { draftsBad: null }),
     remove: (id) => impl.remove(id),
     /** Puts the earlier copy back in use; false when there is none. */
     restorePrevious: (id, now = Date.now()) => impl.restorePrevious(id, now),
