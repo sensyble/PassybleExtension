@@ -1884,6 +1884,15 @@
       }
     }
   },
+  "toastSavedInVault": {
+    "message": "Disimpan di $VAULT$",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Dihapus dari Passyble"
   },

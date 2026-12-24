@@ -1972,6 +1972,15 @@
       }
     }
   },
+  "toastSavedInVault": {
+    "message": "$VAULT$ में सेव किया गया",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Passyble से हटा दिया गया"
   },
