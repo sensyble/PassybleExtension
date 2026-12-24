@@ -3335,7 +3335,7 @@ const pageHandlers = {
   async 'popup.typed-delete'(msg) {
     await requireBrowserMode();
     const id = itemId(msg.id);
-    return withUnlock(() => local.typedDelete(id), promptFor(msg));
+    return withUnlock(() => withGrant((grant) => local.typedDelete(id, grant)), promptFor(msg));
   },
 
   /** Secure note titles for the popup (`notes.list`), never a note's text. */
@@ -3403,7 +3403,8 @@ const pageHandlers = {
   /** Moves the copy to the trash (the normal delete). */
   async 'popup.quarantine-delete'(msg) {
     if (!(await inBrowserMode())) throw new PassError(ErrorCode.NOT_SUPPORTED, 'The Passyble app reviews this copy');
-    return local.deleteQuarantined(itemId(msg.id));
+    const id = itemId(msg.id);
+    return withUnlock(() => withGrant((grant) => local.deleteQuarantined(id, grant)), promptFor(msg));
   },
 
   /**

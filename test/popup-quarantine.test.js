@@ -153,6 +153,7 @@ test('the vault in this browser: Delete moves the copy to the trash; a copy no l
       'popup.quarantine': (m) => ({ ok: true, result: gone ? { id: m.id, quarantined: false }
         : { id: m.id, quarantined: true, version: 'v1', kind: 'login', title: 'Bank (conflict)', username: 'kim', urls: [] } }),
       'popup.quarantine-delete': (m) => ({ ok: true, result: { deleted: m.id === 'bk2' } }),
+      'popup.trash-restore': (m) => ({ ok: true, result: { restored: true, id: m.id } }),
     },
   });
   const { $, window } = await openPopup();
@@ -164,8 +165,14 @@ test('the vault in this browser: Delete moves the copy to the trash; a copy no l
   await flush();
   await flush();
   assert.deepEqual(messages.filter((m) => m.type === 'popup.quarantine-delete').map((m) => m.id), ['bk2']);
-  assert.equal($('snack').textContent, 'Copy moved to trash');
+  assert.equal($('snack').textContent, 'Copy moved to trash Undo');
   assert.equal($('view-list').hidden, false);
+
+  // Undo, as after any other delete.
+  $('snack').querySelector('.snack-action').click();
+  await flush();
+  await flush();
+  assert.deepEqual(messages.filter((m) => m.type === 'popup.trash-restore').map((m) => m.id), ['bk2']);
 
   gone = true;
   row = $('result-list').querySelector('[data-id="bk2"]');

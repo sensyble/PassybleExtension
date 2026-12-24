@@ -26,6 +26,8 @@ import { totpCode, totpInfo } from './totp.js';
 const REFRESH_MS = 5 * 60_000;
 /** A login opened in the editor after a check is saved without another one (pass-agent's EDIT_GRANT). */
 const EDIT_GRANT_MS = 10 * 60_000;
+/** The 2FA code of a login just filled belongs to that fill's check (pass-agent's PENDING_OTP_TTL). */
+const CODE_AFTER_FILL_MS = 3 * 60_000;
 const SEARCH_LIMIT = 20;
 const UPLOAD_TRIES = 3;
 const PASSWORD_MODES = Object.freeze(['choice', 'second_password', 'one_password']);
@@ -310,6 +312,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   function lock() {
     closeAll();
     editsVerified.clear();
+    codesDue.clear();
     generation = -1;
     Promise.resolve().then(() => cloudAlarm(false)).catch(() => {});
   }
@@ -802,6 +805,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
   async function signedOut({ keepUnsent = false, dropKept = false } = {}) {
     closeAll();
     editsVerified.clear();
+    codesDue.clear();
     orgs = [];
     shared = [];
     held = [];
@@ -1875,15 +1879,28 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     if (cross ? !confirmed : !(await onPage(ctx, o.ref.id, id, params.url))) {
       throw cross ? new PassError(ErrorCode.CANCELLED, 'not confirmed') : new PassError(ErrorCode.URL_MISMATCH, 'not a login of this page');
     }
-    if ((await settings().catch(() => ({}))).verify_each_fill && !grant) {
-      throw new PassError(ErrorCode.VERIFICATION_REQUIRED, 'confirm with the master password');
-    }
+    await confirmUse(grant);
     const item = itemOf(o, id);
     if (!item) throw new PassError(ErrorCode.NOT_FOUND, 'no such login');
     const totp = item.totp ? await totpCode(item.totp, now()) : null;
+    if (totp) codesDue.set(id, now());
     const out = { username: item.username || '', password: item.password || '', totp, skips_2fa: false, vault: o.ref };
     item.password = '';
     return out;
+  }
+
+  /** "Confirm each fill" counts for every use of a shared login's secrets, as in the home vault. */
+  async function confirmUse(grant) {
+    if (grant || !(await settings().catch(() => ({}))).verify_each_fill) return;
+    throw new PassError(ErrorCode.VERIFICATION_REQUIRED, 'confirm with the master password');
+  }
+
+  const codesDue = new Map(); // login id -> when it was filled, its 2FA code still to come
+
+  /** `here`: the code is for a page of the login's site. */
+  async function confirmCode(id, here, grant) {
+    if (here && now() - (codesDue.get(id) ?? -Infinity) < CODE_AFTER_FILL_MS) return;
+    await confirmUse(grant);
   }
 
   const editsVerified = new Map(); // login id -> when its edit was confirmed with the master password
@@ -1916,11 +1933,12 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
       .flatMap((o) => envelope(o.sv.trash()).items.map((i) => ({ ...i, vault: o.ref }))));
   }
 
-  async function inTrash(vaultId, id, name) {
+  async function inTrash(vaultId, id, name, confirmed = async () => {}) {
     await ensureOpen();
     const o = open.get(vaultId);
     if (!o) throw new PassError(ErrorCode.NOT_FOUND, 'no such vault');
     if (!o.ref.can_edit || isOld(o)) throw readOnly();
+    await confirmed();
     const res = await local.withAgent(async () => { const r = envelope(o.sv[name](id)); readVault(o); return r; });
     await upload(o);
     return res;
@@ -1991,6 +2009,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         const o = sharedOf(params.id);
         if (!o) return next(params);
         if (!(await onPage(ctx, o.ref.id, String(params.id), params.url))) throw new PassError(ErrorCode.URL_MISMATCH, 'not a login of this page');
+        await confirmCode(String(params.id), true, grant);
         const item = itemOf(o, String(params.id));
         const code = item?.totp ? await totpCode(item.totp, now()) : null;
         if (!code) throw new PassError(ErrorCode.NOT_FOUND, 'no 2FA code');
@@ -2005,6 +2024,8 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
         if (!o) return next(params);
         const field = params.field;
         if (field === 'password' && !o.ref.can_reveal) throw fillOnly();
+        if (field === 'password') await confirmUse(grant);
+        else if (field === 'totp') await confirmCode(String(params.id), !!params.url && await onPage(ctx, o.ref.id, String(params.id), params.url), grant);
         const item = itemOf(o, String(params.id));
         if (!item) throw new PassError(ErrorCode.NOT_FOUND, 'no such login');
         let text = '';
@@ -2122,7 +2143,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     signedOut, sendUnsent, code, trash,
     has: (vaultId) => open.has(vaultId),
     trashRestore: (vaultId, id) => inTrash(vaultId, id, 'restoreTrashed'),
-    trashPurge: (vaultId, id) => inTrash(vaultId, id, 'purgeTrashed'),
+    trashPurge: (vaultId, id, grant = null) => inTrash(vaultId, id, 'purgeTrashed', () => confirmUse(grant)),
     get active() { return open.size > 0; },
   };
 }
