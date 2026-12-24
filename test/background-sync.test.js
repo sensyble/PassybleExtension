@@ -21,6 +21,10 @@ let onCommand;
 function nativePort() {
   const port = { onMessage: evt(), onDisconnect: evt(), disconnect() {} };
   port.postMessage = (msg) => queueMicrotask(async () => {
+    if (native.missing) {
+      port.onDisconnect.fns.forEach((f) => f({ error: { message: 'Specified native messaging host not found.' } }));
+      return;
+    }
     native.requests.push(msg);
     const out = await native.answer(msg);
     port.onMessage.fns.forEach((f) => f({ id: msg.id, ...out }));
@@ -156,6 +160,7 @@ test('app mode: an older desktop app ("unknown method") is needs_update; locked 
 
 test('browser mode without the shared vaults\' WebAssembly: no Sync button, nothing that syncs, no request to the app', async () => {
   await later(3_100);
+  native.missing = true; // else it is found and used
   await chrome.storage.local.set({ vaultMode: 'browser' });
   await settle(20);
   native.requests.length = 0;

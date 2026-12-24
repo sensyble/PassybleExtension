@@ -27,7 +27,8 @@ import { changedPlan, changesOf, filledLogin, liveFilled } from './background/fi
 import { isSecureFormUrl } from './shared/cards.js';
 import { t, tp } from './shared/i18n.js';
 import { openWelcome } from './shared/welcome-link.js';
-import { friendlyError, isHostMissing } from './shared/messages.js';
+import { friendlyError, isHostMissing, moveResultText } from './shared/messages.js';
+import { createHeldMove, HELD_MAX_SECS } from './background/held-move.js';
 import { LocalBackend, TICK_ALARM } from './background/local/local-backend.js';
 import { loadWasm } from './background/local/wasm.js';
 import { BREACH_NOTIFICATION, breachNotice, createBreachWatch } from './background/local/breach-watch.js';
@@ -222,6 +223,8 @@ const local = new LocalBackend({
   config: vaultConfig,
   alarms: ext.alarms,
 });
+// The vault in this browser, unlocked while the app is already used, for the click that moves its items.
+const heldMove = createHeldMove({ local, area: ext.storage?.session });
 
 let modeCache = null;
 
@@ -276,7 +279,9 @@ async function deviceId() {
 
 async function vaultConfig() {
   const s = await getVaultSettings();
-  return { device_id: await deviceId(), auto_lock_secs: autoLockSecs(s.vaultAutoLockMins), verify_each_fill: s.vaultVerifyEachFill };
+  const lockSecs = autoLockSecs(s.vaultAutoLockMins);
+  return { device_id: await deviceId(), auto_lock_secs: heldMove.active ? Math.min(lockSecs, HELD_MAX_SECS) : lockSecs,
+    verify_each_fill: s.vaultVerifyEachFill };
 }
 
 async function applyVaultSettings() {
@@ -290,6 +295,7 @@ async function applyVaultSettings() {
  * password in an extension page and retries once with that grant.
  */
 async function localAgent(method, params, { automatic = false, confirmed = false } = {}) {
+  lookForApp({ every: automatic ? APP_LOOK_AUTOMATIC_MS : APP_LOOK_MS }).catch(() => {});
   if (method === 'unlock') return unlockInBrowser();
   const call = async (grant) => {
     const copies = copySeq;
@@ -406,6 +412,7 @@ let copySeq = 0;
 local.on('lock_state', (data) => {
   // Lock the shared vaults now: the service worker may live on, held by the native port.
   if (data?.locked === true) { try { teamsInstance?.lock(); } catch { /* not started */ } setCloudAlarm(false).catch(() => {}); }
+  if (heldMove.active) return; // the pages show the app's lock state
   if (data?.locked === false) cloudPull('unlock');
   onLockState(data);
   if (data?.locked === false && pendingAsk?.kind === 'unlock') pendingAsk.resolve({});
@@ -421,8 +428,9 @@ local.on('copy', ({ text }) => {
 });
 
 async function lockOnComputerLock() {
-  if (!(await inBrowserMode()) || !(await getVaultSettings()).vaultLockOnIdle) return;
-  await local.lock(false);
+  if (!(await getVaultSettings()).vaultLockOnIdle) return;
+  if (await inBrowserMode()) await local.lock(false);
+  else await heldMove.release();
 }
 
 ext.idle?.onStateChanged?.addListener((state) => {
@@ -432,9 +440,11 @@ ext.idle?.onStateChanged?.addListener((state) => {
 // The browser keeps running after its last window closed (background apps): lock as if it had exited.
 ext.windows?.onRemoved?.addListener(async () => {
   try {
-    if (!(await inBrowserMode())) return;
+    const browser = await inBrowserMode();
     const left = await ext.windows.getAll({ windowTypes: ['normal'] });
-    if (!left.length) await local.lock(false);
+    if (left.length) return;
+    if (browser) await local.lock(false);
+    else await heldMove.release();
   } catch { /* the browser is going away */ }
 });
 
@@ -452,9 +462,23 @@ async function onModeChanged() {
   unavailableUntil = 0;
   if (changed) await forgetUnsaved();
   pendingAsk?.reject(cancelledError());
-  if (!browser) await local.reset().catch(() => {});
-  else broadcastToActiveTabs({ type: 'lock_state', locked: (await local.info()).locked });
+  if (browser) {
+    await heldMove.end();
+    broadcastToActiveTabs({ type: 'lock_state', locked: (await local.info()).locked });
+  } else {
+    if (heldMove.active) stopBrowserVaultWork();
+    else await local.reset().catch(() => {});
+    if (changed) catchUp(); // from here on the app says what changes
+  }
+  if (changed) ext.runtime.sendMessage({ type: 'vault_mode' }).catch(() => {});
   refreshActiveBadges();
+}
+
+/** The app is used now: nothing of the vault in this browser goes on by itself while it waits to be moved. */
+function stopBrowserVaultWork() {
+  try { teamsInstance?.lock(); } catch { /* not started */ }
+  setCloudAlarm(false).catch(() => {});
+  breachWatch.onLockState(true).catch(() => {});
 }
 
 ext.storage.onChanged?.addListener((changes, area) => {
@@ -495,7 +519,10 @@ async function applyHostOutcome(outcome) {
   }
   if (next.appGone !== prev.appGone) patch[APP_GONE_KEY] = next.appGone;
   // Before the mode switch, while the browser vault is still open to count its items.
-  if (next.switched) await offerMove().catch(() => {});
+  if (next.switched) {
+    await offerMove().catch(() => {});
+    if (await moveOffered().catch(() => false)) await heldMove.hold(await vaultConfig()).catch(() => {});
+  }
   if (next.mode && next.mode !== prev.mode) patch[VAULT_MODE_KEY] = next.mode;
   if (Object.keys(patch).length) await ext.storage.local.set(patch);
   if (patch[VAULT_MODE_KEY]) await onModeChanged();
@@ -533,20 +560,22 @@ async function detectMode() {
   await noteHost(outcome);
 }
 
-const APP_PROBE_KEY = `vaultHostProbeAt`;
-const APP_PROBE_EVERY_MS = 10 * 60 * 1000;
+// Browser mode looks for the app whenever Passyble or the browser is used, never on a timer. While it isn't installed
+// that is one refused `connectNative`: no program starts and nothing is stored.
+const APP_LOOK_MS = 3000;
+const APP_LOOK_AUTOMATIC_MS = 30_000; // a page load
 let probing = null;
+let lookedAt = 0;
 
 /** Browser mode or nothing chosen: looks whether the Passyble app is installed now, at most once per `every`. */
-function lookForApp({ every = APP_PROBE_EVERY_MS } = {}) {
+function lookForApp({ every = APP_LOOK_MS } = {}) {
   if (!browserVaultSupported()) return Promise.resolve(null);
+  const since = Date.now() - lookedAt;
+  if (!probing && since >= 0 && since < every) return Promise.resolve(null);
   probing ??= (async () => {
     try {
       if ((await getVaultMode()) === VaultMode.APP) return null;
-      const got = await ext.storage.local.get(APP_PROBE_KEY).catch(() => ({}));
-      const last = Number(got?.[APP_PROBE_KEY]) || 0;
-      if (Date.now() - last < every && last <= Date.now()) return null;
-      await ext.storage.local.set({ [APP_PROBE_KEY]: Date.now() });
+      lookedAt = Date.now();
       return await noteHost(await probeHost());
     } finally {
       probing = null;
@@ -554,6 +583,12 @@ function lookForApp({ every = APP_PROBE_EVERY_MS } = {}) {
   })();
   return probing;
 }
+
+// Back from the download page or the installer: the browser's window gets the focus again.
+ext.windows?.onFocusChanged?.addListener((windowId) => {
+  if (windowId === (ext.windows.WINDOW_ID_NONE ?? -1)) return;
+  inBrowserMode().then((on) => (on ? lookForApp() : null)).catch(() => {});
+});
 
 async function moveRecord(vaultId) {
   const got = await ext.storage.local.get(MOVE_KEY).catch(() => ({}));
@@ -575,6 +610,12 @@ async function offerMove() {
   await ext.storage.local.set({ [MOVE_KEY]: { state: MoveState.OFFER, vault_id: info.vaultId, count, at: Date.now() } });
 }
 
+/** Whether the offer to move this browser's items is waiting for an answer. */
+async function moveOffered() {
+  const rec = await storedBrowserVault();
+  return !!rec?.id && (await moveRecord(rec.id))?.state === MoveState.OFFER;
+}
+
 async function storedBrowserVault() {
   return vaultStore.load().catch(() => null);
 }
@@ -584,7 +625,10 @@ async function moveState(rec) {
   return (await moveRecord(rec.id)) || sanitizeMove({ state: MoveState.LATER, vault_id: rec.id, count: null });
 }
 
-/** Moves the browser vault's items into the Passyble app (`items.import`). The password is never kept. */
+/**
+ * Moves the browser vault's items into the Passyble app (`items.import`). The password is never kept, and isn't needed
+ * (`verification_required` says it is) while the vault is still unlocked from before the app was found.
+ */
 async function moveToApp(msg) {
   requireBrowserVault();
   if (await inBrowserMode()) throw new PassError(ErrorCode.INVALID_STATE, 'Use the Passyble app first');
@@ -595,7 +639,10 @@ async function moveToApp(msg) {
     throw new PassError(ErrorCode.NOT_SUPPORTED, 'This Passyble app cannot take items from the browser', Reason.NEEDS_UPDATE);
   }
   let opened;
-  if (await linkedBrowserVault()) {
+  if (!msg.password) {
+    if (!(await heldMove.unlocked())) throw new PassError(ErrorCode.VERIFICATION_REQUIRED, 'The vault in this browser is locked');
+    opened = await local.exportForMove(null);
+  } else if (await linkedBrowserVault()) {
     const link = await accountKeys.vaultLink();
     const p = accountPasswordParams(msg);
     const ak = await accountKeys.openAccountKey({ accountId: link.account, akId: link.ak_id, password: p.password,
@@ -622,6 +669,7 @@ async function moveToApp(msg) {
   }
   const record = moveAfterImport(opened.vaultId || rec.id, res);
   await ext.storage.local.set({ [MOVE_KEY]: record });
+  await heldMove.release().catch(() => {});
   return record;
 }
 
@@ -923,8 +971,11 @@ async function openUnlockForm(tab, { query = 'unlock=1' } = {}) {
   return { opened: 'window' };
 }
 
+let toldLocked = null; // the lock state the pages heard last
+
 function onLockState(data) {
   const locked = !!data?.locked;
+  toldLocked = locked;
   broadcastToActiveTabs({ type: 'lock_state', locked });
   ext.runtime.sendMessage({ type: 'lock_state', locked }).catch(() => {});
   refreshActiveBadges();
@@ -938,26 +989,45 @@ function onLockState(data) {
 
 client.on('lock_state', (data) => {
   unavailableUntil = 0; // it is running
+  featuresCache = null;
+  if (data?.locked) heldMove.release().catch(() => {});
   onLockState(data);
 });
 
-// A burst of changes (a save, then the sync that follows) is one notice.
+/** The app was away (it restarted, or its connection was lost) or is used from now on: whatever it said meanwhile was missed. */
+async function catchUp() {
+  featuresCache = null;
+  unavailableUntil = 0;
+  if (await inBrowserMode()) return;
+  try {
+    const locked = !!(await agent('status', {}, { automatic: true }))?.locked;
+    if (locked !== toldLocked) onLockState({ locked });
+  } catch { /* gone again: the pages find out when they ask */ }
+  vaultChanged();
+}
+client.on('reconnected', () => { catchUp(); });
+
+// The first change is told at once; what follows within this time (the sync after a save) is one more notice at its end.
 const VAULT_CHANGED_MS = 150;
 let vaultChangedTimer = 0;
+let vaultChangedMore = false;
 
 /**
  * The vault changed: an edit in the popup, the desktop app or another browser, or a merged sync. The agent says
  * so (`vault_changed`, from the desktop app or the browser vault) and the popup's own edits call this too, so an
- * open inline menu, a popup left open in a tab and the toolbar badge ask again at once. Nothing is polled.
+ * open inline menu, an open popup and the toolbar badge ask again at once. Nothing is polled.
  */
 function vaultChanged() {
-  if (vaultChangedTimer) return;
+  if (vaultChangedTimer) { vaultChangedMore = true; return; }
   vaultChangedTimer = setTimeout(() => {
     vaultChangedTimer = 0;
-    broadcastToActiveTabs({ type: 'vault_changed' });
-    ext.runtime.sendMessage({ type: 'vault_changed' }).catch(() => {});
-    refreshActiveBadges();
+    if (!vaultChangedMore) return;
+    vaultChangedMore = false;
+    vaultChanged();
   }, VAULT_CHANGED_MS);
+  broadcastToActiveTabs({ type: 'vault_changed' });
+  ext.runtime.sendMessage({ type: 'vault_changed' }).catch(() => {});
+  refreshActiveBadges();
 }
 
 client.on('vault_changed', () => vaultChanged());
@@ -971,7 +1041,7 @@ const drafts = createDrafts({ ext });
 ext.alarms?.onAlarm.addListener((alarm) => {
   clipboardClearer.onAlarm(alarm).catch((err) => console.warn('[Passyble] clipboard clear failed', err));
   if (alarm?.name === TICK_ALARM) {
-    inBrowserMode().then((on) => (on ? local.tick() : null)).catch((err) => console.warn('[Passyble] vault timer failed', err));
+    inBrowserMode().then((on) => (on ? local.tick() : heldMove.unlocked())).catch((err) => console.warn('[Passyble] vault timer failed', err));
   }
   if (alarm?.name === DRAFT_ALARM) drafts.dropExpired().catch(() => {});
   versionCheck.onAlarm(alarm);
@@ -3155,7 +3225,9 @@ const pageHandlers = {
     return agent('status');
   },
 
+  /** `again`: the lists only, for a popup that is open already; what is said to a popup once stays for the next one. */
   async 'popup.state'(msg) {
+    const again = msg.again === true;
     const url = await tabUrl(msg.tabId);
     // Read-only (forced update): search and copy only, nothing filled, edited or saved.
     const extensionBlocked = await versionCheck.blocked();
@@ -3172,14 +3244,14 @@ const pageHandlers = {
       unlock.unlock_hello_auto = unlock.unlock_hello && helloAutoAllowed();
       unlock.unlock_hello_pending = !!helloPending;
     }
-    if (unlockAsk && unlockAsk.tabId === Number(msg.tabId) && Date.now() - unlockAsk.at < UNLOCK_ASK_TTL_MS) {
+    if (!again && unlockAsk && unlockAsk.tabId === Number(msg.tabId) && Date.now() - unlockAsk.at < UNLOCK_ASK_TTL_MS) {
       unlock.ask_unlock = !!status.locked;
     }
-    unlockAsk = null;
-    const search = popupSearch && popupSearch.tabId === Number(msg.tabId) && Date.now() - popupSearch.at < POPUP_SEARCH_TTL_MS
+    if (!again) unlockAsk = null;
+    const search = !again && popupSearch && popupSearch.tabId === Number(msg.tabId) && Date.now() - popupSearch.at < POPUP_SEARCH_TTL_MS
       ? popupSearch.query : '';
-    popupSearch = null;
-    const action = readOnly ? null : commands.takePopupAction(msg.tabId);
+    if (!again) popupSearch = null;
+    const action = readOnly || again ? null : commands.takePopupAction(msg.tabId);
     const quickAction = action ? { quick_action: action } : {};
     // Soft-locked: the agent still lists the logins (no secrets); filling or copying a secret unlocks first.
     const readOnlyFields = readOnly ? { read_only: readOnly } : {};
@@ -3265,6 +3337,11 @@ const pageHandlers = {
   },
 
   /** A typed item for the detail view (`items.get`): its secret fields come without their values. */
+  /** When an item changed last (`{ updated_at }`), or `not_found`: whether the one open in the popup is still the same. */
+  async 'popup.item-version'(msg) {
+    return callNew(() => agent('items.version', { id: itemId(msg.id) }));
+  },
+
   async 'popup.item-get'(msg) {
     return callNew(() => withUnlock(() => agent('items.get', { id: itemId(msg.id) }), promptFor(msg)));
   },
@@ -3490,6 +3567,7 @@ const pageHandlers = {
 
   /** Locks the vault; extension pages only, no content script can reach it. */
   async 'popup.lock'() {
+    if (!(await inBrowserMode())) heldMove.release().catch(() => {});
     const res = await callNew(() => agent('lock'));
     broadcastToActiveTabs({ type: 'lock_state', locked: true });
     refreshActiveBadges();
@@ -3821,11 +3899,13 @@ pageHandlers['popup.state'] = async function popupState(msg, sender) {
   return { ...core, ...extras, ask_opened: opened && !!extras.ask };
 };
 
+/** `direct`: one click moves everything, no password (the vault in this browser is still unlocked). */
 async function moveOffer() {
   if (!browserVaultSupported()) return null;
   const rec = await storedBrowserVault();
   const move = rec ? await moveRecord(rec.id) : null;
-  return moveOfferDue(move, { mode: await getVaultMode(), hasVault: !!rec }) ? { count: move.count } : null;
+  if (!moveOfferDue(move, { mode: await getVaultMode(), hasVault: !!rec })) return null;
+  return { count: move.count, direct: await heldMove.unlocked().catch(() => false) };
 }
 
 Object.assign(pageHandlers, {
@@ -4126,7 +4206,7 @@ Object.assign(pageHandlers, {
 
 Object.assign(pageHandlers, {
   async 'vault.state'(msg) {
-    if (msg?.probe === true) await lookForApp({ every: 15_000 }).catch(() => {});
+    if (msg?.probe === true) await lookForApp().catch(() => {});
     return vaultState();
   },
 
@@ -4203,24 +4283,34 @@ Object.assign(pageHandlers, {
     return getVaultSettings();
   },
 
-  async 'vault.move'(msg) {
-    await moveToApp(msg);
+  /** From Options, or the popup's offer (`tabId`): the app's own unlock closes the popup, the outcome then goes to the page. */
+  async 'vault.move'(msg, sender) {
+    const tell = (text) => (msg.tabId === undefined ? null : tellAfterPopup(sender, msg.tabId, text).catch(() => {}));
+    try {
+      const move = await moveToApp(msg);
+      tell(moveResultText(move));
+    } catch (err) {
+      tell(friendlyError(PassError.from(err), { context: 'unlock' }));
+      throw err;
+    }
     return vaultState();
   },
 
   async 'vault.move-targets'() {
     if (await inBrowserMode()) return { vaults: [] };
+    const linked = await accountKeys.unlockInfo().catch(() => null);
     const list = await agent('vaults.list').catch(() => null);
     const vaults = (Array.isArray(list?.vaults) ? list.vaults : [])
       .filter((v) => v && typeof v.id === 'string' && v.can_edit !== false && v.open !== false)
       .map((v) => ({ id: v.id, name: typeof v.name === 'string' ? v.name.slice(0, 256) : '', home: v.home === true }));
-    return { vaults };
+    return { vaults, linked, direct: await heldMove.unlocked().catch(() => false) };
   },
 
   async 'vault.move-later'() {
     const rec = await storedBrowserVault();
     const move = rec ? await moveRecord(rec.id) : null;
     if (move?.state === MoveState.OFFER) await ext.storage.local.set({ [MOVE_KEY]: { ...move, state: MoveState.LATER } });
+    await heldMove.release().catch(() => {});
     return vaultState();
   },
 
@@ -4818,6 +4908,7 @@ ext.runtime.onInstalled.addListener(async (details) => {
   Promise.resolve().then(() => ext.storage.local.remove(`revealFilled`)).catch(() => {});
   Promise.resolve().then(() => ext.storage.local.remove(`vaultAppTip`)).catch(() => {});
   Promise.resolve().then(() => ext.storage.local.remove(`popupTypeFilter`)).catch(() => {});
+  Promise.resolve().then(() => ext.storage.local.remove(`vaultHostProbeAt`)).catch(() => {});
   // Firefox reports 'install' each time a temporary add-on is loaded, so `welcomeShown` keeps it to one tab.
   if (details?.reason === 'install') {
     detecting = detectMode().catch(() => {});

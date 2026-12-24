@@ -1,5 +1,6 @@
 // An edit made in the desktop app (the agent's `vault_changed` event) or in the popup reaches the pages and an
-// open popup at once: one `vault_changed` message per burst, and the toolbar badge is read again. Nothing polls.
+// open popup at once, and the toolbar badge is read again; what follows within 150 ms is one more message. After a
+// lost connection (the app restarted) they are told too: what the app said meanwhile was missed. Nothing polls.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -25,7 +26,7 @@ function fakePort() {
     calls.push([msg.method, msg.params]);
     queueMicrotask(async () => {
       const out = await agent(msg.method, msg.params);
-      p.onMessage.fns.forEach((f) => f({ id: msg.id, result: out }));
+      p.onMessage.fns.forEach((f) => f(out?.error ? { id: msg.id, error: out.error } : { id: msg.id, result: out }));
     });
   };
   p.disconnect = () => {};
@@ -76,7 +77,7 @@ const told = () => tabMessages.filter(([, m]) => m.type === 'vault_changed');
 const toldPages = () => pageMessages.filter((m) => m.type === 'vault_changed');
 const event = (name, data = {}) => port.onMessage.fns.forEach((f) => f({ event: name, data }));
 
-test("the desktop app's vault_changed event reaches the active tab and the popup once per burst, and the badge is read again", async () => {
+test("the desktop app's vault_changed event reaches the active tab and the popup at once, the rest of a burst as one more, and the badge is read again", async () => {
   await send({ type: 'popup.status' }, POPUP); // opens the native port
   await settle(20);
   assert.ok(port, 'connected');
@@ -84,19 +85,54 @@ test("the desktop app's vault_changed event reaches the active tab and the popup
   pageMessages.length = 0;
   calls.length = 0;
 
+  const at = performance.now();
+  event('vault_changed');
+  assert.equal(toldPages().length, 1, 'the popup in the same moment');
+  await settle(0);
+  assert.deepEqual(told().map(([id]) => id), [1], 'and the active tab only');
+  assert.ok(performance.now() - at < 100, `told after ${performance.now() - at} ms`);
   event('vault_changed');
   event('vault_changed');
-  event('vault_changed');
-  assert.equal(told().length, 0, 'gathered for a moment first');
+  await settle(20);
+  assert.equal(told().length, 1, 'the rest is gathered');
   await settle();
-  assert.deepEqual(told().map(([id]) => id), [1], 'once, to the active tab only');
-  assert.equal(toldPages().length, 1, 'once to the popup');
+  assert.deepEqual(told().map(([id]) => id), [1, 1], 'and told once at its end');
+  assert.equal(toldPages().length, 2);
   assert.ok(calls.some(([m, p]) => m === 'logins.find' && p.url === 'https://github.com/login'), 'the badge asks again');
 
   // The next change is told again.
   event('vault_changed');
   await settle();
-  assert.equal(told().length, 2);
+  assert.equal(told().length, 3);
+  await settle();
+  assert.equal(told().length, 3, 'nothing more without a change');
+});
+
+test('the app restarts: once it answers again, the pages hear its lock state and that things may have changed', async () => {
+  const heard = () => pageMessages.map((m) => (m.type === 'lock_state' ? `locked ${m.locked}` : m.type));
+  agent = (m) => (m === 'status' ? { locked: true, features: [] } : { items: [], locked: true, pending_otp: null });
+  pageMessages.length = 0;
+  const old = port;
+  old.onDisconnect.fns.forEach((f) => f({ error: { message: 'Native host has exited.' } }));
+  await settle(20);
+  assert.equal(port, old, 'no connection by itself: that would start an app the person closed');
+  assert.deepEqual(heard(), []);
+
+  // The host is back before the app: its own "not running" is no answer of the app.
+  const up = agent;
+  agent = () => ({ error: { code: 'agent_unavailable', message: 'The Passyble desktop app is not running' } });
+  await send({ type: 'popup.status' }, POPUP);
+  await settle(20);
+  assert.notEqual(port, old, 'the next request connects again');
+  assert.deepEqual(heard(), []);
+
+  agent = up;
+  await send({ type: 'popup.status' }, POPUP);
+  await settle();
+  assert.deepEqual(heard(), ['locked true', 'vault_changed']);
+  await send({ type: 'popup.status' }, POPUP);
+  await settle();
+  assert.equal(pageMessages.length, 2, 'once');
 });
 
 test("the popup's own edit is told to the pages too, so an open menu there shows it (even with an older desktop app)", async () => {

@@ -14,7 +14,8 @@ const evt = () => {
 const local = {};
 const session = {};
 // `answer(msg)`: `{ result }` or `{ error }` for one request; null: "host not found" (no Passyble app registered).
-const native = { ports: 0, answer: null, requests: [] };
+const native = { ports: 0, answer: null, requests: [], port: null };
+const told = []; // runtime.sendMessage: what the popup and Options hear
 let onMessage;
 let onInstalled;
 let onStartup;
@@ -22,6 +23,7 @@ let onStartup;
 function nativePort() {
   native.ports++;
   const port = { onMessage: evt(), onDisconnect: evt(), disconnect() {} };
+  native.port = port;
   port.postMessage = (msg) => queueMicrotask(() => {
     native.requests.push(msg);
     if (!native.answer) {
@@ -69,7 +71,7 @@ before(async () => {
       onMessage: { addListener: (f) => { onMessage = f; } },
       onConnect: evt(),
       onInstalled, onStartup,
-      sendMessage: async () => undefined,
+      sendMessage: async (msg) => { told.push(msg); },
     },
     offscreen: { createDocument: async () => {}, closeDocument: async () => {} },
     alarms: { create: async () => {}, clear: async () => true, onAlarm: evt() },
@@ -81,7 +83,8 @@ before(async () => {
       sendMessage: async () => ({ ok: true }),
       create: async () => ({ id: 9 }),
     },
-    windows: { get: async () => ({ left: 0, top: 0, width: 1200, height: 800 }), create: async () => ({ id: 9 }), getAll: async () => [{ id: 5 }], onRemoved: evt() },
+    windows: { get: async () => ({ left: 0, top: 0, width: 1200, height: 800 }), create: async () => ({ id: 9 }), getAll: async () => [{ id: 5 }], onRemoved: evt(),
+      WINDOW_ID_NONE: -1, onFocusChanged: evt() },
     contextMenus: { removeAll: (cb) => cb?.(), create: () => {}, update: () => {}, onClicked: evt() },
     commands: { onCommand: evt() },
     action: { setBadgeText: async () => {}, setTitle: async () => {}, setBadgeBackgroundColor: async () => {}, openPopup: async () => { throw new Error('not here'); } },
@@ -115,6 +118,7 @@ before(async () => {
 });
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
+const later = (ms) => new Promise((r) => setTimeout(r, ms));
 const settle = async (n = 12) => { for (let i = 0; i < n; i++) await tick(); };
 
 function send(msg) {
@@ -212,7 +216,7 @@ test('the user chooses the vault in this browser again (the app is gone): create
 });
 
 test('browser mode finds the app (the popup opens): app mode on its own, and the one-time offer counts the items', async () => {
-  delete local.vaultHostProbeAt;
+  await later(3_100); // a look every 3 s at most
   native.answer = appAnswers();
   const ports = native.ports;
   await ok({ type: 'popup.state', tabId: 1 });
@@ -222,7 +226,7 @@ test('browser mode finds the app (the popup opens): app mode on its own, and the
   assert.equal(local.vaultHostSeen, 'present');
   assert.deepEqual([local.vaultMove.state, local.vaultMove.count], ['offer', 3], '2 logins and a card');
   const popup = await ok({ type: 'popup.state', tabId: 1 });
-  assert.deepEqual(popup.move_offer, { count: 3 });
+  assert.deepEqual(popup.move_offer, { count: 3, direct: true });
   const state = await ok({ type: 'vault.state' });
   assert.deepEqual([state.mode, state.has_vault, state.app_installed, state.move.state], ['app', true, true, 'offer']);
   // Looking again later doesn't make a second offer, and a browser in app mode doesn't look at all.
@@ -299,4 +303,86 @@ test('the browser starting: browser mode looks for the app at once; app mode doe
   for (const f of onStartup.fns) await f();
   await settle();
   assert.equal(native.ports, before, 'app mode: its own requests tell');
+});
+
+/** Browser mode with an unlocked vault of two logins and the fake's card; then the app is installed and the browser's window gets the focus. */
+async function appAppears({ answers = {}, settings = {} } = {}) {
+  await later(3_100); // a look every 3 s at most
+  native.answer = null;
+  delete local.vaultMove;
+  Object.assign(local, { vaultHostSeen: 'missing', vaultAppGone: true, ...settings });
+  if ((await ok({ type: 'vault.state' })).has_vault) await ok({ type: 'vault.set-mode', mode: 'browser' });
+  else {
+    await ok({ type: 'vault.create', password: MASTER });
+    await ok({ type: 'popup.edit-save', tabId: 1, fields: { username: 'octo', password: 'demo-pass-1', urls: ['https://github.com'] } });
+    await ok({ type: 'popup.edit-save', tabId: 1, fields: { username: 'ann', password: 'demo-pass-2', urls: ['https://gitlab.com'] } });
+  }
+  await ok({ type: 'popup.unlock-password', password: MASTER });
+  assert.equal(local.vaultMode, 'browser');
+  await later(3_100);
+  native.requests.length = 0;
+  told.length = 0;
+  native.answer = appAnswers(answers);
+  const at = performance.now();
+  for (const f of chrome.windows.onFocusChanged.fns) f(5);
+  while (local.vaultMode !== 'app' && performance.now() - at < 1000) await tick();
+  assert.equal(local.vaultMode, 'app', 'found when the window got the focus');
+  const ms = performance.now() - at;
+  await settle(30);
+  return ms;
+}
+const offer = async () => (await ok({ type: 'popup.state', tabId: 1 })).move_offer;
+const held = () => [session.passBrowserVault !== undefined, session.passBrowserVaultHeld === true];
+
+test('back from installing the app: found at once, the open pages are told, and one click moves everything without the password', async () => {
+  let seen = null;
+  const ms = await appAppears({ answers: { locked: true, onImport: (params) => {
+    seen = params;
+    return { result: { total: 3, added: 3, skipped: 0, failed_count: 0, failed: [] } };
+  } } });
+  assert.ok(ms < 500, `${ms} ms`);
+  const heard = told.map((m) => (m.type === 'lock_state' ? `locked ${m.locked}` : m.type));
+  assert.ok(heard.includes('vault_mode') && heard.includes('vault_changed'), JSON.stringify(heard));
+  assert.equal(heard.filter((x) => x.startsWith('locked')).at(-1), 'locked true', "the app's lock state, not this browser's");
+  assert.deepEqual(held(), [true, true]);
+  // Every request goes to the app, also while the vault here is unlocked.
+  await ok({ type: 'popup.state', tabId: 1 });
+  assert.equal(seen, null, 'never on its own');
+
+  const state = await ok({ type: 'vault.move', tabId: 1 });
+  assert.equal(sent('unlock').length, 1, "the app's own unlock stays required");
+  const file = JSON.parse(new TextDecoder().decode(b64urlDecode(seen.file)));
+  assert.deepEqual(file.logins.map((l) => l.username).sort(), ['ann', 'octo']);
+  assert.equal(b64urlDecode(seen.key).length, 32);
+  assert.deepEqual([state.move.state, state.move.added, state.has_vault], ['moved', 3, true], 'the vault here is kept');
+  assert.deepEqual(held(), [false, false], 'and locked again');
+  assert.equal((await fails({ type: 'vault.move' })).code, 'verification_required');
+});
+
+test('the vault waiting to be moved locks as ever: with the computer, with the app, by "Not now"; then its password is asked', async () => {
+  const ends = {
+    'the computer locks': () => chrome.idle.onStateChanged.fns.forEach((f) => f('locked')),
+    'the app locks': () => native.port.onMessage.fns.forEach((f) => f({ event: 'lock_state', data: { locked: true } })),
+    'Lock in the popup': () => ok({ type: 'popup.lock' }),
+    'Not now': () => ok({ type: 'vault.move-later' }),
+  };
+  for (const [name, end] of Object.entries(ends)) {
+    await appAppears();
+    assert.deepEqual(held(), [true, true], name);
+    await end();
+    await settle();
+    assert.deepEqual(held(), [false, false], name);
+    assert.equal((await offer())?.direct, name === 'Not now' ? undefined : false, name);
+    assert.equal((await fails({ type: 'vault.move' })).code, 'verification_required', name);
+    assert.equal(sent('items.import').length, 0, name);
+  }
+  assert.equal((await ok({ type: 'vault.move', password: MASTER })).move.state, 'moved', 'the password still works');
+});
+
+test('a vault that confirms each use is never kept unlocked for the move', async () => {
+  await appAppears({ settings: { vaultVerifyEachFill: true } });
+  delete local.vaultVerifyEachFill;
+  assert.deepEqual(held(), [false, false]);
+  assert.equal((await offer()).direct, false);
+  assert.equal((await fails({ type: 'vault.move' })).code, 'verification_required');
 });

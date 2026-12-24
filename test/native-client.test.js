@@ -317,3 +317,33 @@ test('the app answers but says its windows hang: a waiting unlock ends at once w
   await passkey;
   assert.equal(clock.count, 0);
 });
+
+test('reconnected: told once after a lost connection, when the app itself answers again; never on the first one or after our own disconnect()', async () => {
+  const { client, ports } = setup();
+  let told = 0;
+  client.on('reconnected', () => { told++; });
+  const ask = () => { const p = client.request('status').catch((err) => err); return { p, port: ports.at(-1) }; };
+  let { p, port } = ask();
+  port.reply({ id: port.sent.at(-1).id, result: {} });
+  await p;
+  assert.equal(told, 0, 'the first connection');
+
+  port.onDisconnect.fire(port);
+  ({ p, port } = ask());
+  port.reply({ id: port.sent.at(-1).id, error: { code: 'agent_unavailable', message: 'not running' } });
+  await p;
+  assert.equal(told, 0, 'only the host is back');
+  port.onDisconnect.fire(port);
+  ({ p, port } = ask());
+  port.reply({ event: 'lock_state', data: { locked: false } });
+  assert.equal(told, 1);
+  port.reply({ id: port.sent.at(-1).id, result: {} });
+  await p;
+  assert.equal(told, 1, 'once');
+
+  client.disconnect();
+  ({ p, port } = ask());
+  port.reply({ id: port.sent.at(-1).id, result: {} });
+  await p;
+  assert.equal(told, 1);
+});

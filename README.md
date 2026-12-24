@@ -565,21 +565,31 @@ answers, or answers "the app isn't running", rather than "host not found"), the 
   the app checklist with one line, "The Passyble app is installed on this computer, so Passyble uses it here." The
   same line replaces the switch in Options → **Vault**, and `vault.create`, `vault.open-file` and
   `vault.set-mode` to `browser` answer `invalid_state` while the app is installed.
-* **Browser mode, then the app appears.** The background looks for the app in browser mode when the popup opens (at
-  most every 10 minutes), when the browser starts, after an update, and when Options or the setup guide opens (at
-  most every 15 s). Found: app mode on its own. If the vault in this browser has items, the popup offers once
+* **Browser mode, then the app appears.** The background looks for the app in browser mode when the popup, Options or
+  the setup guide opens or a browser window gets the focus back (at most every 3 s), when a page asks the vault
+  something (at most every 30 s), when the browser starts and after an update; never on a timer. Found: app mode on
+  its own, and open pages follow at once. If the vault in this browser has items, the popup offers once
   "Move 23 items from this browser into the Passyble app" (the count comes from the vault's `vaults.list` while it is
-  open; locked: "Move the items in this browser into the Passyble app"). **Move** opens Options' move card, the
-  close button is **Not now**; either way Options keeps the card (`vaultMove` in `storage.local`).
-* **The move** (Options → **Vault**, `vault.move`): the master password of the vault in this browser (the Passyble
-  password for a vault linked to an account), and the app's vault when it has more than one it can edit
-  (`vault.move-targets`). The background opens a second instance of the browser vault's file with that password
+  open; locked: "Move the items in this browser into the Passyble app"). The close button is **Not now**; Options
+  keeps the card (`vaultMove` in `storage.local`).
+* **Move is one click** when the vault in this browser was unlocked at that moment: it stays unlocked for the offer only
+  (`src/background/held-move.js`), fills nothing, and locks by its own automatic lock (at most 15 minutes), with the
+  computer, the last window, the app or the popup's Lock, on **Not now** and after the move. Locked, or with "Confirm
+  each fill": its password once, in the popup itself.
+* **The move** (the popup, or Options → **Vault**, `vault.move`): without the open vault above, the master password of
+  the vault in this browser (the Passyble password for a vault linked to an account); in Options also the app's vault
+  when it has more than one it can edit (`vault.move-targets`). The background opens a second instance of the browser vault's file with that password
   (`LocalBackend.exportForMove`: the vault in this browser stays locked, no event fires), then sends its encrypted file
   and vault key once to the app (`items.import`, PROTOCOL.md §2; the app's own unlock prompt first when it is locked).
   The app adds every item (logins with 2FA and passkeys, notes, cards, identities) and skips exact duplicates (same
   site, username and password, and nothing the app's copy lacks). Answer: added, skipped, and the titles of the items
   that could not move: "Some items could not move" lists them, they stay in this browser, and **Try again** moves
   only what is still missing. An app without `items.import`: "This needs a newer Passyble app".
+* **Changes show on both sides at once.** The app tells every connected browser of each saved change
+  (`vault_changed`); the background passes the first one on immediately and gathers the rest of a burst for 150 ms.
+  An open popup reads its lists again in place. An open login, note or item that was changed or deleted meanwhile says
+  so with **Show new version** (`items.version`, newer apps); what was typed stays, and **Save** sends only the fields
+  changed here. After a lost connection the next answer of the app counts as a change (`reconnected`).
 * **After a move** the vault in this browser is untouched, marked as moved, with **Delete the vault in this browser**
   (a confirmation first: "Deletes the vault in this browser for good. Its items are in the Passyble app now.";
   `vault.delete-moved`, only after a complete move). Declining keeps everything as it was.

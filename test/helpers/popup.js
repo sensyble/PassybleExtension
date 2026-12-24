@@ -17,6 +17,7 @@ const CHROME = {
     id: 'pass-ext', getURL: (p) => `chrome-extension://pass-ext/${p}`,
     sendMessage: async (msg) => { page.sent.push(structuredClone(msg)); return (await page.answer(msg)) ?? ok(null); },
     onMessage: { addListener: (fn) => { page.listeners.push(fn); } }, openOptionsPage: () => {},
+    connect: () => { const gone = []; page.ports.push(gone); return { onMessage: { addListener: () => {} }, onDisconnect: { addListener: (fn) => gone.push(fn) } }; },
   },
   tabs: { query: async () => [page.tab], create: async (o) => { page.state.tabs.push(o); return { id: 9 }; }, captureVisibleTab: async () => page.state.shot },
   storage: {
@@ -43,14 +44,15 @@ export async function openPopup(answer, { url = 'https://example.com/login', sto
   globalThis.window = { close: () => { state.closed = true; } };
   globalThis.setInterval = (fn, ms) => { const t = realSetInterval(fn, ms); t.unref?.(); return t; };
   Object.defineProperty(globalThis, 'navigator', { value: { clipboard: { writeText: async (text) => { state.clipboard.push(text); } } }, configurable: true });
-  page = { sent, answer, listeners, store, state, session, tab: { id: 1, windowId: 7, url, ...tab } };
+  const ports = []; // for each connection to the background: what it calls when that ends
+  page = { sent, answer, listeners, ports, store, state, session, tab: { id: 1, windowId: 7, url, ...tab } };
   globalThis.chrome = CHROME;
   await import(`../../src/popup/popup.js?helper=${++instance}`);
   await flush();
   const $ = (id) => document.getElementById(id);
   const type = (id, text) => { $(id).value = text; $(id).dispatchEvent(new dom.window.Event('input', { bubbles: true })); };
   return {
-    $, document, dom, sent, store, state, type,
+    $, document, dom, sent, ports, store, state, type,
     of: (kind) => sent.filter((m) => m.type === kind),
     view: () => [...document.querySelectorAll('.view')].find((v) => !v.hidden)?.id.replace('view-', ''),
     snack: () => $('snack').textContent,

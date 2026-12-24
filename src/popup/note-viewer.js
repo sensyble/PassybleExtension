@@ -45,7 +45,7 @@ export function mountNoteViewer({ body, setHeading, call, showView, onClose, sna
     }
     if (mine !== seq) return;
     const text = typeof res?.notes === 'string' ? res.notes : '';
-    current = { id: note.id, text };
+    current = { id: note.id, text, note };
     setHeading(res?.title || note.title || t('popupUntitled'));
     const content = text
       ? el('pre', { class: 'note-text', id: 'note-text', tabindex: 0, 'aria-label': t('popupNoteText') }, text)
@@ -78,6 +78,7 @@ export function mountNoteViewer({ body, setHeading, call, showView, onClose, sna
 
   return {
     open,
+    reload: () => open(current.note),
     copy: copyNote,
     close,
     clear,
