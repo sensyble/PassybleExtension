@@ -2041,7 +2041,8 @@ const contentHandlers = {
     } catch (err) {
       if (PassError.from(err).code !== ErrorCode.ALREADY_EXISTS) throw err;
       ask = await updateInstead(save);
-      if (!ask || s.save || expired(save) || forgotten !== timesForgotten) throw err;
+      if (!ask || expired(save) || forgotten !== timesForgotten) throw err;
+      if (s.save) setAside(s, s.save);
       s.save = save;
     }
     if (changed.offer) {
@@ -2213,6 +2214,30 @@ async function committing(s, save, run) {
   }
 }
 
+/** Only adds: a login of this username that came since the question (a sync) is answered as `{ ask: decided }`, unchanged. */
+async function addLogin(save, params) {
+  try {
+    return await agent('logins.save', { ...params, only_new: true });
+  } catch (err) {
+    if (PassError.from(err).code !== ErrorCode.ALREADY_EXISTS) throw err;
+    const decided = await saveDecision(save);
+    if (decided?.action === 'update_password' && decided.id) return { ask: decided };
+    if (!save.ignoreId || decided?.action !== 'save_new') throw err;
+    // It is the draft of this same form.
+    await save.stillWanted?.();
+    const { vault, ...rest } = params;
+    return agent('logins.save', { ...rest, id: save.ignoreId });
+  }
+}
+
+/** A saved login changes only by its own Update: `save.commit` asks that question next. */
+async function askInstead(save, target, decided) {
+  await save.stillWanted();
+  const own = target.password !== save.password;
+  Object.assign(save, { username: target.username, password: target.password, decided: false, ...(own ? { generated: false } : {}) });
+  return { ask: decided };
+}
+
 async function commitSave(s, save, edited, chosen) {
   const target = { ...save, ...edited };
   const params = { url: save.url, username: target.username, password: target.password };
@@ -2228,11 +2253,8 @@ async function commitSave(s, save, edited, chosen) {
     }
     if ((decided.action === 'update_password' || decided.action === 'update_username') && decided.id) {
       if (!save.decided || save.action !== decided.action || save.id !== decided.id) {
-        // The click was on another question. A saved login changes only by its own Update.
-        await save.stillWanted();
-        const own = target.password !== save.password;
-        Object.assign(save, { username: target.username, password: target.password, decided: false, ...(own ? { generated: false } : {}) });
-        return { ask: decided };
+        // The click was on another question.
+        return askInstead(save, target, decided);
       }
       params.id = decided.id;
     }
@@ -2247,7 +2269,8 @@ async function commitSave(s, save, edited, chosen) {
   const { draft } = s;
   if (!vault && !params.id && save.ignoreId && draft?.id === save.ignoreId && save.kind === 'signup' && draft.kind === 'signup'
     && (save.over || draft.hash === await passwordHash(draft.origin, save.password))) params.id = draft.id;
-  const res = await withUnlock(async () => { await save.stillWanted(); return agent('logins.save', params); });
+  const res = await withUnlock(async () => { await save.stillWanted(); return params.id ? agent('logins.save', params) : addLogin(target, params); });
+  if (res.ask) return askInstead(save, target, res.ask);
   // A change saves to its login, so its draft copy goes, unless the draft is that login now.
   if (save.ignoreId && res?.id != null && String(res.id) === save.ignoreId) keepDraft(s, save.url, save.ignoreId);
   else await dropDraft(s, save, { id: res?.id, ignored: save.ignoreId }, target.password);
@@ -2701,17 +2724,15 @@ async function autoSave(s, save, decided) {
   }
   if (!mayAutoSave(decided, { username: save.username, siteLogins }) || s.save !== save) return null;
   if (save.guessed && save.username) return null;
-  const params = { url: save.url, username: save.username, password: save.password, only_new: true };
+  const params = { url: save.url, username: save.username, password: save.password };
   if (save.canonical) params.canonical_url = save.canonical;
   let res;
   try {
-    res = await agent('logins.save', params);
-  } catch (err) {
-    // The username has a login after all: the banner asks with that one.
-    const again = PassError.from(err).code === ErrorCode.ALREADY_EXISTS ? await saveDecision(save).catch(() => null) : null;
-    if (again) Object.assign(decided, { id: null, title: null }, again);
+    res = await addLogin(save, params);
+  } catch {
     return null;
   }
+  if (res?.ask) { Object.assign(decided, res.ask); return null; } // the banner asks about that login
   if (s.save === save) s.save = null; // the password leaves memory with the save
   const id = res?.id != null ? String(res.id) : null;
   if (save.ignoreId && id === save.ignoreId) keepDraft(s, save.url, save.ignoreId);

@@ -208,7 +208,7 @@ test('fully locked, then unlocked while the banner is on screen: a new login kee
   assert.equal((await query({ recheck: true })).result, null, 'stays as it is');
   const done = await send({ type: 'save.commit', token: banner.token }, contentSender('https://github.com/'));
   assert.equal(done.ok, true);
-  assert.deepEqual(callsOf('logins.save').at(-1), { url: 'https://github.com/session', username: 'new@user.test', password: PW });
+  assert.deepEqual(callsOf('logins.save').at(-1), { url: 'https://github.com/session', username: 'new@user.test', password: PW, only_new: true });
 });
 
 test('unlocked: the agent decides at once, nothing is held', async () => {
