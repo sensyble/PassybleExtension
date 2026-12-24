@@ -733,6 +733,17 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     return fields;
   }
 
+  /**
+   * What the person changed in a login that exists: a field left alone isn't sent, so it can't put back a password
+   * that changed elsewhere (the app, another device) while the form was open. The websites and their rules go together.
+   */
+  function changed() {
+    const fields = collect();
+    const same = (key) => JSON.stringify(fields[key]) === JSON.stringify(current.loaded[key]);
+    if (!same('urls') || !same('url_rules')) current.loaded = { ...current.loaded, urls: null, url_rules: null };
+    return Object.fromEntries(Object.entries(fields).filter(([key]) => !same(key)));
+  }
+
   async function submit(button) {
     if (!current || button.disabled) return;
     const opened = current;
@@ -746,8 +757,10 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     }
     if (current !== opened) return;
     try {
-      if (opened.any) await send('popup.login-save', { id: opened.id, fields: collect() });
-      else await send('popup.edit-save', { tabId: tab().id, id: opened.id || undefined, fields: collect(), ...(isNew && target ? { vault: target.id } : {}) });
+      const fields = isNew ? collect() : changed();
+      if (!isNew && !Object.keys(fields).length) { /* nothing to write */ }
+      else if (opened.any) await send('popup.login-save', { id: opened.id, fields });
+      else await send('popup.edit-save', { tabId: tab().id, id: opened.id || undefined, fields, ...(isNew && target ? { vault: target.id } : {}) });
     } catch (err) {
       editError(err);
       button.disabled = false;
@@ -865,6 +878,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
           totp: data.totp ? { kind: 'saved', info: data.totp.invalid ? null : data.totp } : { kind: 'none' },
           vault, targets: targets.some((v) => v.id === vault) ? targets : [], rules: !!state()?.can_url_rules };
         render({ ...data, id: current.id });
+        current.loaded = collect();
         watch();
         return true;
       } catch (err) {
@@ -899,6 +913,12 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
           .then((mine) => { if (mine && current) apply(Object.fromEntries(conflicts.map((c) => [c, draft.mine[c] ?? (c === 'urls' ? [] : '')]))); });
       }
       return true;
+    },
+    /** Reads the login again; what was typed is dropped (the person chose that). False: it couldn't be read. */
+    async reload() {
+      const { id, any, vault } = current;
+      keeper.finish();
+      return api.open({ id, any, vault_id: vault });
     },
     /** Once its view shows: a hidden field takes no focus. */
     focus() { firstField?.focus(); },

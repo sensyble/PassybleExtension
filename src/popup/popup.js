@@ -6,7 +6,7 @@ import { mountServerPair } from '../ui/server-pair.js';
 import { openMenu, closeMenu } from '../ui/popover.js';
 import { attachTooltip } from '../ui/tooltip.js';
 import { SENSYBLE_URL } from '../shared/credit.js';
-import { friendlyError, isAppFrozen, isAppStuck, isHostMissing, MSG, startError, titleAndText } from '../shared/messages.js';
+import { friendlyError, isAppFrozen, isAppStuck, isHostMissing, MSG, moveResultText, startError, titleAndText } from '../shared/messages.js';
 import { icon, hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
 import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountEditor } from './editor.js';
@@ -62,11 +62,23 @@ const askOnly = new URLSearchParams(globalThis.location?.search || '').get('ask'
 
 // The background knows a popup is open while this port is; it also brings the outcome of a copy that finished after
 // the last popup closed: `{ type: 'feedback', text }`.
-try {
-  ext.runtime.connect?.({ name: 'passyble-popup' })?.onMessage?.addListener((msg) => {
-    if (msg?.type === 'feedback' && typeof msg.text === 'string' && msg.text) snack(msg.text.slice(0, 300));
-  });
-} catch { /* tests: no ports */ }
+function connectPort() {
+  const since = Date.now();
+  try {
+    const port = ext.runtime.connect?.({ name: 'passyble-popup' });
+    port?.onMessage?.addListener((msg) => {
+      if (msg?.type === 'feedback' && typeof msg.text === 'string' && msg.text) snack(msg.text.slice(0, 300));
+    });
+    // The background stopped (a popup in a tab outlives it): what changed until it is back was not told.
+    port?.onDisconnect?.addListener(() => {
+      if (Date.now() - since < PORT_AGAIN_MS) return;
+      connectPort();
+      changedElsewhere();
+    });
+  } catch { /* tests: no ports; or the extension was updated */ }
+}
+const PORT_AGAIN_MS = 1000;
+connectPort();
 
 /** True when this page runs in a browser tab rather than as the toolbar popup, which only the user's click opens. */
 async function inTab() {
@@ -82,18 +94,61 @@ function closePopup() {
 }
 
 async function send(type, payload = {}) {
+  if (ITEM_READS.has(type) && payload.copy !== true) watchItem(payload.id);
+  // The item's own change is not one made elsewhere.
+  const own = ITEM_WRITES.has(type) ? openItem : null;
+  if (own) openItem = null;
   const res = await ext.runtime.sendMessage({ type, ...payload });
   if (res?.ok) return res.result;
+  if (own && !openItem) openItem = own;
   const err = new Error(res?.error?.message || 'No response');
   err.code = res?.error?.code || 'internal';
   err.reason = res?.error?.reason;
   throw err;
 }
 
+// The item on screen and its version (`updated_at`) from just before it was read: a change made elsewhere is said, and
+// never written over (editor.js sends only what the person changed). Null in an app or vault that can't tell.
+const ITEM_READS = new Set(['popup.edit-get', 'popup.login-get', 'popup.note-get', 'popup.item-get', 'popup.typed-get']);
+const ITEM_WRITES = new Set(['popup.edit-save', 'popup.login-save', 'popup.edit-move', 'popup.edit-delete', 'popup.login-delete', 'popup.typed-save', 'popup.typed-delete']);
+const ITEM_VIEWS = ['edit', 'note', 'item'];
+let openItem = null; // { id, version: Promise }
+
+const itemVersion = (id) => send('popup.item-version', { id }).then((r) => (Number.isFinite(r?.updated_at) ? r.updated_at : null));
+
+function watchItem(id) {
+  $('changed-tip').hidden = true;
+  openItem = { id, version: itemVersion(id).catch(() => null) };
+}
+
+async function checkOpenItem() {
+  const item = openItem;
+  if (!item || !ITEM_VIEWS.includes(currentView)) return;
+  const before = await item.version;
+  if (before === null) return;
+  const now = await itemVersion(item.id).catch((err) => (err.code === 'not_found' ? 0 : null));
+  if (now === null || now === before || item !== openItem || !ITEM_VIEWS.includes(currentView)) return;
+  const editing = currentView === 'edit' || itemViewer.mode === 'edit';
+  $('changed-tip-text').textContent = t(!now ? 'itemDeleted' : editing ? 'itemChangedEdit' : 'itemChanged');
+  $('changed-tip-show').hidden = !now;
+  $(`view-${currentView}`).querySelector('.view-head').after($('changed-tip'));
+  $('changed-tip').hidden = false;
+}
+
+async function showNewVersion() {
+  const view = currentView;
+  $('changed-tip').hidden = true;
+  if (view === 'note') await noteViewer.reload();
+  else if (view === 'item') await itemViewer.reload();
+  else if (await editor.reload()) editor.focus();
+  else show('list');
+}
+
 let lastStatus = null; // the last setStatus kind, drawn again when the view changes (show)
 
 function show(view) {
   currentView = view;
+  if (!ITEM_VIEWS.includes(view) && view !== 'locked') { openItem = null; $('changed-tip').hidden = true; }
   closeMenu();
   for (const v of views) $(`view-${v}`).hidden = v !== view;
   $('menu-btn').hidden = view === 'edit';
@@ -384,11 +439,6 @@ const vaultSwitch = mountVaultSwitch($('vault-switch'), $('switch-tip'), { send,
 /** How many shared vaults are open is not said: the line shows only when something waits. */
 async function renderVaults() {
   const seq = ++vaultsSeq;
-  $('teams-line')?.remove();
-  $('teams-rule')?.remove();
-  $('teams-confirm')?.remove();
-  $('teams-signers')?.remove();
-  $('teams-notices')?.remove();
   const browserMode = !!state?.browser;
   const linked = (browserMode || state?.can_vaults) && !state?.locked;
   // Browser mode: the browser vault's own Teams and Family (signed-in Passyble account only).
@@ -397,6 +447,7 @@ async function renderVaults() {
     state?.can_pins && !state.locked ? send('popup.pins').then(pinsOf, () => null) : null,
   ]);
   if (seq !== vaultsSeq) return;
+  for (const id of ['teams-line', 'teams-rule', 'teams-confirm', 'teams-signers', 'teams-notices']) $(id)?.remove();
   vaultsInfo = raw;
   vaultFilter.update(filterVaults(raw?.vaults, answersHome()), pins);
   const model = sharedWithMe(raw);
@@ -674,7 +725,7 @@ async function showIcons(list, params) {
   }
   for (const avatar of list.querySelectorAll('.avatar[data-item]')) {
     const src = res?.icons?.[res?.items?.[avatar.dataset.item]];
-    if (typeof src !== 'string' || !ICON_URL_RE.test(src)) continue;
+    if (typeof src !== 'string' || !ICON_URL_RE.test(src) || avatar.querySelector('img')?.src === src) continue;
     const text = avatar.textContent;
     const img = el('img', { src, alt: '', draggable: 'false' });
     img.addEventListener('error', () => { avatar.classList.remove('site-icon'); avatar.replaceChildren(text); }, { once: true });
@@ -819,8 +870,7 @@ async function runSearch(query) {
   const msg = $('results-msg');
   let res;
   try {
-    // The tab: results whose site this page looks like without being it come back marked (`lookalike`).
-    res = await send('popup.search', { query, ...(vaultOnly || tab?.id === undefined ? {} : { tabId: tab.id }) });
+    res = await searchVault(query);
   } catch (err) {
     if (seq !== searchSeq) return;
     searchFound = null;
@@ -832,10 +882,14 @@ async function runSearch(query) {
   }
   if (seq !== searchSeq) return; // a newer query is on its way
   noteVaults(res?.vaults);
-  searchFound = Array.isArray(res?.items) ? res.items.filter(Boolean) : [];
+  searchFound = foundOf(res);
   searchMore = res?.truncated === true;
   renderResults();
 }
+
+/** The tab: results whose site this page looks like without being it come back marked (`lookalike`). */
+const searchVault = (query, again = false) => send('popup.search', { query, ...(again ? { again } : {}), ...(vaultOnly || tab?.id === undefined ? {} : { tabId: tab.id }) });
+const foundOf = (res) => (Array.isArray(res?.items) ? res.items.filter(Boolean) : []);
 
 function renderResults() {
   if (!searchFound) return;
@@ -1026,7 +1080,7 @@ let formsLoading = null;
 async function loadForms() {
   if (formsData) return formsData;
   formsLoading ??= send('popup.forms', { tabId: tab.id }).then((res) => {
-    formsData = { cards: Array.isArray(res?.cards) ? res.cards : [], identities: Array.isArray(res?.identities) ? res.identities : [] };
+    formsData = formsOf(res);
     return formsData;
   }, (error) => {
     formsLoading = null;
@@ -1034,6 +1088,8 @@ async function loadForms() {
   });
   return formsLoading;
 }
+
+const formsOf = (res) => ({ cards: Array.isArray(res?.cards) ? res.cards : [], identities: Array.isArray(res?.identities) ? res.identities : [] });
 
 function cardSearchText(c) {
   return `card ${t('popupSearchKeywordsCard')} ${c.title || ''} ${c.cardholder_name || ''} ${brandName(c.brand)} ${c.brand || ''} ${c.last4 || ''}`.toLowerCase();
@@ -1145,7 +1201,7 @@ let notesLoading = null;
 async function loadNotes() {
   if (notesData) return notesData;
   notesLoading ??= send('popup.notes').then((res) => {
-    notesData = Array.isArray(res?.items) ? res.items.filter((n) => n && typeof n.id === 'string') : [];
+    notesData = notesOf(res);
     noteVaults(res?.vaults);
     return notesData;
   }, (error) => {
@@ -1154,6 +1210,8 @@ async function loadNotes() {
   });
   return notesLoading;
 }
+
+const notesOf = (res) => (Array.isArray(res?.items) ? res.items.filter((n) => n && typeof n.id === 'string') : []);
 
 /** Notes and Favorites list them without a search; under All a search finds them by title. */
 function notesWanted(q) {
@@ -1207,7 +1265,7 @@ function updateTypeFilter() {
 async function loadTyped() {
   if (typedData) return typedData;
   typedLoading ??= send('popup.items').then((res) => {
-    typedData = Array.isArray(res?.items) ? res.items.filter((i) => i && typeof i.id === 'string' && typeof i.kind === 'string') : [];
+    typedData = typedOf(res);
     noteVaults(res?.vaults);
     updateTypeFilter();
     filterMenu.render();
@@ -1218,6 +1276,8 @@ async function loadTyped() {
   });
   return typedLoading;
 }
+
+const typedOf = (res) => (Array.isArray(res?.items) ? res.items.filter((i) => i && typeof i.id === 'string' && typeof i.kind === 'string') : []);
 
 /** Without a search: the kind chosen in the filter (or Favorites). With one: every typed item it matches, under All too. */
 async function renderTyped() {
@@ -1362,7 +1422,10 @@ function showLoading() {
   slowTimer = setTimeout(() => { if (currentView === 'loading') $('loading-text').textContent = t('popupConnecting'); }, SLOW_MS);
 }
 
+let loads = 0; // each load() counts: an answer to an older question is dropped
+
 async function load() {
+  loads++;
   totps.clear();
   showLoading();
   if (unlockOnly) { await loadUnlockOnly(); return; }
@@ -1445,6 +1508,94 @@ async function load() {
   else await offerDraft();
 }
 
+// ---- Changed elsewhere (the app, another browser, a sync) while this popup is open ----------------------
+
+let refreshing = false;
+let refreshAgain = false;
+
+/** The background's `vault_changed`: the lists are read again behind the person's back, and drawn only when they differ. */
+async function changedElsewhere() {
+  if (unlockOnly || askOnly) return;
+  checkOpenItem().catch(() => {});
+  if (currentView === 'offline' || currentView === 'novault') { load(); return; }
+  if (refreshing || currentView === 'loading') { refreshAgain = true; return; }
+  if (!Array.isArray(state?.items) || state.read_only) return;
+  refreshing = true;
+  try {
+    do {
+      refreshAgain = false;
+      await refreshLists();
+    } while (refreshAgain);
+  } catch { /* locked or gone meanwhile: another message says so */ } finally {
+    refreshing = false;
+  }
+}
+
+/** What load() draws another view for. */
+const viewOf = (s) => JSON.stringify([!!s?.locked, !!s?.soft_locked, !!s?.no_vault, !!s?.browser, s?.read_only || '', s?.supported !== false]);
+
+async function refreshLists() {
+  const run = loads;
+  const query = $('search').value.trim();
+  const [fresh, typed, notes, forms, found] = await Promise.all([
+    send('popup.state', { tabId: tab.id, again: true }),
+    typedData ? send('popup.items') : null,
+    notesData ? send('popup.notes') : null,
+    formsData ? send('popup.forms', { tabId: tab.id }) : null,
+    searchFound && query.length >= 2 ? searchVault(query, true) : null,
+  ]);
+  if (run !== loads || !fresh || typeof fresh !== 'object') return;
+  if (viewOf(fresh) !== viewOf(state) || !Array.isArray(fresh.items)) {
+    if (currentView === 'list') load();
+    return;
+  }
+  // The search over the vault from a page without a site (startVaultSearch) has no list of its own.
+  const next = { ...fresh, ...(vaultOnly && !state.no_site ? { items: [], can_search: true } : {}) };
+  const shown = () => JSON.stringify([state, typedData, notesData, formsData, searchFound, searchMore]);
+  const before = shown();
+  state = next;
+  for (const res of [typed, notes, found]) noteVaults(res?.vaults);
+  if (typed) typedData = typedOf(typed);
+  if (notes) notesData = notesOf(notes);
+  if (forms) formsData = formsOf(forms);
+  if (found && $('search').value.trim() === query) { searchFound = foundOf(found); searchMore = found.truncated === true; }
+  if (!state.browser) { renderVaults(); vaultSwitch.refresh(); }
+  if (shown() !== before) await inPlace(drawLists);
+}
+
+function drawLists() {
+  renderVaultExtras();
+  totps.clear();
+  renderList();
+  renderResults();
+  return Promise.all([renderForms(), renderNotes(), renderTyped()]);
+}
+
+/** Draws the lists again under the person's hands: the scroll position, the selected row, the focus and the icons stay. */
+async function inPlace(draw) {
+  const main = $('main');
+  const top = main.scrollTop;
+  const rowId = (li) => (li?.dataset.id ? `${li.parentElement.id} ${li.dataset.id}` : null);
+  const active = rowId(selectableRows()[activeIndex]);
+  const focused = document.activeElement;
+  const focusRow = rowId(focused?.closest?.('li.item'));
+  const nth = focusRow ? [...focused.closest('li').querySelectorAll('button')].indexOf(focused) : -1;
+  const icons = new Map([...document.querySelectorAll('.avatar.site-icon[data-item]')].map((a) => [a.dataset.item, a.firstElementChild]));
+  await draw();
+  for (const avatar of document.querySelectorAll('.avatar[data-item]:not(.site-icon)')) {
+    const img = icons.get(avatar.dataset.item);
+    if (!img) continue;
+    avatar.classList.add('site-icon');
+    avatar.replaceChildren(img.cloneNode());
+  }
+  setActive(active ? selectableRows().findIndex((li) => rowId(li) === active) : -1);
+  if (focusRow && currentView === 'list') {
+    const li = [...document.querySelectorAll('li.item')].find((row) => rowId(row) === focusRow);
+    (li?.querySelectorAll('button')[nth] || $('search')).focus({ preventScroll: true });
+  }
+  main.scrollTop = top;
+}
+
 function startQuickAction() {
   const kind = state?.quick_action;
   if (!kind || unlockOnly || askOnly) return;
@@ -1466,6 +1617,7 @@ function renderLoaded() {
   renderNotes();
   renderTyped();
   $('search').focus();
+  if (refreshAgain) changedElsewhere();
 }
 
 function startVaultSearch() {
@@ -1680,13 +1832,14 @@ async function discardKept(d, line) {
 async function continueKept(d) {
   let got;
   try {
+    if (d.item_id) watchItem(d.item_id);
     got = await unlocking((inline) => send('popup.draft-open', { id: d.id, ...inlineFlag(inline) }));
     const { draft, item } = got;
     let on;
     if (draft.kind === 'login') { on = await editor.continueDraft(got); if (on) show('edit'); }
     else if (draft.kind === 'note' && !item) on = await quick.resume({ values: draft.mine }, draft.id);
     else on = await itemViewer.continueDraft(got);
-    if (on) { $('draft-tip').hidden = true; $('draft-list').hidden = true; snack(t('draftBack')); }
+    if (on) { $('draft-tip').hidden = true; $('draft-list').hidden = true; if (!$('discard-ok')) snack(t('draftBack')); }
     return !!on;
   } catch (err) {
     if (err?.code !== 'cancelled') report(err);
@@ -1938,17 +2091,72 @@ $('local-reminder-later').addEventListener('click', () => {
   if (state) state.reminder = false;
   send('vault.reminder-dismiss').catch(() => {});
 });
-// The one-time move offer: either answer ends it here (Options keeps the move card).
-$('move-tip-move').addEventListener('click', () => { send('vault.move-later').catch(() => {}); openOptions('move'); });
+// The one-time move offer: moved here at once, or "Not now" (Options keeps the move card).
+let moving = false;
+let moveLinked = null; // the vault in this browser opens with the Passyble password: { secret_key_needed }
+
+function showMoveForm(open) {
+  $('move-form').hidden = !open;
+  $('move-tip-move').hidden = open;
+  $('move-password').value = '';
+  $('move-secret-key').value = '';
+  $('move-msg').textContent = '';
+}
+
+/** Without a password while the vault in this browser is still unlocked; else its password is asked here, once. */
+async function moveItems(payload = {}) {
+  if (moving) return;
+  moving = true;
+  const buttons = ['move-tip-move', 'move-submit', 'move-cancel', 'move-tip-close'].map($);
+  for (const b of buttons) b.disabled = true;
+  $('move-tip-text').textContent = t('moveMoving');
+  $('move-msg').textContent = '';
+  let failure = null;
+  try {
+    const { move } = await send('vault.move', { ...payload, tabId: tab?.id });
+    if (state) state.move_offer = null;
+    if (move) snack(moveResultText(move));
+  } catch (err) {
+    failure = err;
+  }
+  moving = false;
+  for (const b of buttons) b.disabled = false;
+  renderVaultExtras();
+  if (!failure) { changedElsewhere(); return; }
+  if (failure.code === 'verification_required') await askMovePassword();
+  else if ($('move-form').hidden) report(failure);
+  else $('move-msg').textContent = friendlyError(failure, { context: 'unlock' });
+  if (!$('move-form').hidden) { $('move-password').value = ''; $('move-password').focus(); }
+}
+
+async function askMovePassword() {
+  moveLinked = (await send('vault.move-targets').catch(() => null))?.linked || null;
+  const label = t(moveLinked ? 'popupPassyblePassword' : 'popupMasterPassword');
+  showMoveForm(true);
+  $('move-password').placeholder = label;
+  $('move-password').setAttribute('aria-label', label);
+  $('move-password').maxLength = moveLinked ? 128 : 1024;
+  $('move-secret-key').hidden = !moveLinked?.secret_key_needed;
+}
+
+$('move-tip-move').addEventListener('click', () => { moveItems(); });
+$('move-cancel').addEventListener('click', () => { showMoveForm(false); $('search').focus(); });
+$('move-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const password = $('move-password').value;
+  if (!password) {
+    $('move-msg').textContent = t(moveLinked ? 'popupUnlockEmptyAccount' : 'popupUnlockEmpty');
+    $('move-password').focus();
+    return;
+  }
+  const secretKey = $('move-secret-key').value.trim();
+  moveItems({ password, ...(secretKey ? { secret_key: secretKey } : {}) });
+});
 $('move-tip-close').addEventListener('click', () => {
-  $('move-tip').hidden = true;
   if (state) state.move_offer = null;
+  renderVaultExtras();
   send('vault.move-later').catch(() => {});
 });
-
-function openOptions(section) {
-  Promise.resolve(ext.tabs.create({ url: `${ext.runtime.getURL('src/options/options.html')}#${section}` })).catch(() => {}).finally(closePopup);
-}
 
 function showNoVault() {
   setStatus('');
@@ -1970,8 +2178,10 @@ function renderVaultExtras() {
   $('local-reminder').hidden = !(state?.browser && state.local_only && state.reminder && !state.locked);
   if ($('local-reminder').hidden) reminderTip.hide();
   $('vault-foot').hidden = !driveNeedsApp;
+  if (moving) return;
   const offer = !state?.browser ? state?.move_offer : null;
   $('move-tip').hidden = !offer;
+  if (!offer) showMoveForm(false);
   if (offer) $('move-tip-text').textContent = Number.isInteger(offer.count) && offer.count > 0 ? tp('moveOffer', offer.count) : t('moveOfferAny');
 }
 
@@ -2532,6 +2742,7 @@ async function loadUnlockOnly() {
 $('start').addEventListener('click', startPass);
 $('retry').addEventListener('click', load);
 $('empty-retry').addEventListener('click', load);
+$('changed-tip-show').addEventListener('click', () => { showNewVersion().catch(report); });
 
 const serverPair = mountServerPair($('server-pair'), { send });
 function openServer() {
@@ -2607,10 +2818,10 @@ $('search').addEventListener('keydown', (e) => {
 
 ext.runtime.onMessage.addListener((msg) => {
   if (msg?.type === 'vault.ask') { checkAsk(); return; }
-  // An edit made elsewhere (the desktop app, another browser) while this popup stays open in a tab or window: its
-  // list is read again. Not while the user works in it: their own edits reload it already.
-  if (msg?.type === 'vault_changed') {
-    if (!unlockOnly && !askOnly && currentView === 'list' && !document.hasFocus()) load();
+  if (msg?.type === 'vault_changed') { changedElsewhere(); return; }
+  // The Passyble app was found, or the vault in this browser is used again: another vault, so everything is read again.
+  if (msg?.type === 'vault_mode') {
+    if (!unlockOnly && !askOnly && !['edit', 'qa', 'server', 'quick'].includes(currentView)) load();
     return;
   }
   if (msg?.type !== 'lock_state') return;

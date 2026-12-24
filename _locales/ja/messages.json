@@ -3442,6 +3442,21 @@
   "moveText": {
     "message": "ここで保管庫を削除するまで、アイテムはこのブラウザーにも残ります。"
   },
+  "itemChanged": {
+    "message": "このアイテムはその間に変更されました"
+  },
+  "itemChangedEdit": {
+    "message": "このアイテムはその間に変更されました。保存されるのは、ここで変更した内容だけです。"
+  },
+  "itemDeleted": {
+    "message": "このアイテムはその間に削除されました"
+  },
+  "itemShowNew": {
+    "message": "新しいバージョンを表示"
+  },
+  "movePasswordHint": {
+    "message": "このブラウザーの保管庫のパスワードを入力してください。"
+  },
   "moveStart": {
     "message": "アイテムを移動"
   },

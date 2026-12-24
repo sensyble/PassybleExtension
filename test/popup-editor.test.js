@@ -72,7 +72,7 @@ before(() => {
   globalThis.setInterval = (fn, ms) => { const t = realSetInterval(fn, ms); t.unref?.(); return t; };
 });
 
-test('Edit opens the login; password hidden until shown; Save sends the fields and goes back', async () => {
+test('Edit opens the login; password hidden until shown; Save sends the changed fields and goes back', async () => {
   reply = agent();
   const { $, document } = await openPopup();
   assert.ok(editButton($), 'Edit per login');
@@ -102,8 +102,8 @@ test('Edit opens the login; password hidden until shown; Save sends the fields a
   await flush();
   const [save] = sent('popup.edit-save');
   assert.deepEqual(save, { type: 'popup.edit-save', tabId: 1, id: 'gh', fields: {
-    title: 'GitHub', username: 'octocat', password: 'new-secret', notes: 'new notes',
-    urls: ['https://github.com', 'gist.github.com'] } }, 'no totp key: 2FA unchanged');
+    username: 'octocat', password: 'new-secret', notes: 'new notes',
+    urls: ['https://github.com', 'gist.github.com'] } }, 'no title and no totp key: unchanged');
   assert.equal($('view-list').hidden, false, 'back to the list');
   assert.equal(sent('popup.state').length, 2, 'list reloaded');
   assert.equal($('editor').childElementCount, 0, 'form gone');
@@ -381,11 +381,13 @@ test('errors keep the editor open; Esc and Back close it and clear the form', as
   const { $, window, document } = await openPopup();
   editButton($).click();
   await flush();
+  $('ed-notes').value = 'demo';
   $('ed-save').click();
   await flush();
   assert.equal($('view-edit').hidden, false);
   assert.equal($('snack').textContent, 'Cancelled');
   assert.equal($('ed-save').disabled, false);
+  $('ed-notes').value = 'old notes';
   document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   await flush();
   assert.equal($('view-list').hidden, false);
@@ -709,6 +711,7 @@ test('websites: without url_rules from the desktop app, rows have no gear and Sa
   await flush();
   assert.equal(document.querySelector('#ed-urls .ed-rule'), null);
   assert.deepEqual(rows(document).map(badgeOf), ['Same host'], 'what the login has still shows');
+  rows(document)[0].querySelector('input').value = 'https://gist.github.com';
   $('ed-save').click();
   await flush();
   assert.equal('url_rules' in sent('popup.edit-save')[0].fields, false);
@@ -735,6 +738,7 @@ test('keys: Esc with the focus on the body closes the editor; Ctrl+S and Cmd+S s
   assert.equal(sent('popup.edit-save').length, 0, 'not while a menu is open');
   assert.ok(document.querySelector('.popover'));
   keydown(window, document.activeElement, { key: 'Escape' });
+  $('ed-username').value = 'octocat';
   document.activeElement.blur();
   assert.equal(keydown(window, document.body, { key: 's', ctrlKey: true }), false, 'the browser\'s Save page is kept out');
   await flush();
@@ -744,6 +748,7 @@ test('keys: Esc with the focus on the body closes the editor; Ctrl+S and Cmd+S s
   editButton($).click();
   await flush();
   $('ed-notes').focus();
+  $('ed-notes').value = 'demo';
   keydown(window, $('ed-notes'), { key: 'S', metaKey: true });
   await flush();
   assert.equal(sent('popup.edit-save').length, 2, 'Cmd+S from a field');

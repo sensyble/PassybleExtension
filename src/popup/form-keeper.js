@@ -81,7 +81,7 @@ export function mountFormKeeper({ drafts, tabId, vault, origin, kept = () => fal
       lookTimer = setInterval(look, LOOK_EVERY_MS);
     },
     /** The values just put back are the kept ones: they are this form's from now on. */
-    restored(draftId = '') { if (form) Object.assign(form, { owns: true, draftId }); },
+    restored(draftId = '') { if (form) Object.assign(form, { owns: true, draftId, last: JSON.stringify(changes()) }); },
     get dirty() { return !!form && !!changes(); },
     /** The form goes away without an answer (the popup closes, the vault locks): what was typed stays kept. */
     pause() { if (form?.kept || drafts.usable) look(); stop(); },

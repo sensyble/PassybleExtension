@@ -351,7 +351,7 @@ test('app mode, Passyble just not running: no browser vault offer', async () => 
   assert.equal($('browser-vault').hidden, true);
 });
 
-test('app mode, just switched from the vault in this browser: "Move 23 items" once; Move opens Options, the close button is Not now', async () => {
+test('app mode, just switched from the vault in this browser: "Move 23 items" once; the close button is Not now', async () => {
   const APPMODE = { ...UNLOCKED, browser: undefined, local_only: undefined, reminder: undefined, };
   reply = (msg) => (msg.type === 'popup.state' ? { ok: true, result: { ...APPMODE, move_offer: { count: 23 } } } : { ok: true, result: null });
   let { $ } = await openPopup();
@@ -368,11 +368,77 @@ test('app mode, just switched from the vault in this browser: "Move 23 items" on
   reply = (msg) => (msg.type === 'popup.state' ? { ok: true, result: { ...APPMODE, move_offer: { count: null } } } : { ok: true, result: null });
   ({ $ } = await openPopup());
   assert.equal($('move-tip-text').textContent, 'Move the items in this browser into the Passyble app');
-  $('move-tip-move').click();
-  await settle();
-  assert.equal(created.at(-1).url, 'chrome-extension://pass-ext/src/options/options.html#move');
   // No offer: no tip.
   reply = (msg) => (msg.type === 'popup.state' ? { ok: true, result: APPMODE } : { ok: true, result: null });
   ({ $ } = await openPopup());
   assert.equal($('move-tip').hidden, true);
+});
+
+const OFFER = { ...UNLOCKED, browser: undefined, move_offer: { count: 23, direct: true } };
+const moved = (move) => ({ ok: true, result: { mode: 'app', move: { state: 'moved', added: 20, skipped: 3, failed_count: 0, ...move } } });
+
+test('Move while the vault in this browser is still unlocked: one click, no password, the result is said here', async () => {
+  let state = OFFER;
+  reply = (msg) => {
+    if (msg.type === 'vault.move') { state = { ...OFFER, move_offer: undefined }; return moved(); }
+    return { ok: true, result: msg.type === 'popup.state' ? structuredClone(state) : null };
+  };
+  const { $ } = await openPopup();
+  $('move-tip-move').click();
+  assert.equal($('move-tip-text').textContent, 'Moving\u2026');
+  $('move-tip-move').click();
+  await settle();
+  assert.deepEqual(sent('vault.move'), [{ type: 'vault.move', tabId: 1 }], 'once, without a password');
+  assert.equal($('move-form').hidden, true);
+  assert.equal($('move-tip').hidden, true);
+  assert.equal($('snack').textContent, 'Added: 20. Already in the app: 3. The vault in this browser is kept until you delete it.');
+  assert.equal(created.length, 0, 'no other page');
+});
+
+test('Move with that vault locked: its password once, here in the popup; a wrong one is said beside it', async () => {
+  let linked = null;
+  let state = OFFER;
+  reply = (msg) => {
+    if (msg.type === 'vault.move') {
+      if (!msg.password) return { ok: false, error: { code: 'verification_required', message: 'locked' } };
+      if (msg.password === 'wrong') return { ok: false, error: { code: 'wrong_password', message: 'wrong' } };
+      state = { ...OFFER, move_offer: undefined };
+      return moved({ state: 'partial', failed_count: 2 });
+    }
+    if (msg.type === 'vault.move-targets') return { ok: true, result: { vaults: [], linked } };
+    return { ok: true, result: msg.type === 'popup.state' ? structuredClone(state) : null };
+  };
+  const { $, window } = await openPopup();
+  const submit = () => $('move-form').dispatchEvent(new window.Event('submit', { cancelable: true }));
+  $('move-tip-move').click();
+  await settle();
+  assert.equal($('move-form').hidden, false);
+  assert.equal($('move-password').placeholder, 'Master password');
+  assert.equal($('move-secret-key').hidden, true);
+  assert.equal(window.document.activeElement, $('move-password'));
+  submit();
+  assert.equal(sent('vault.move').length, 1, 'nothing sent without one');
+  $('move-password').value = 'wrong';
+  submit();
+  await settle();
+  assert.notEqual($('move-msg').textContent, '');
+  assert.equal($('move-password').value, '');
+  $('move-password').value = 'demo master';
+  submit();
+  await settle();
+  assert.deepEqual(sent('vault.move').at(-1), { type: 'vault.move', tabId: 1, password: 'demo master' });
+  assert.equal($('move-form').hidden, true);
+  assert.match($('snack').textContent, /Couldn't move: 2/);
+
+  // A vault that opens with the Passyble password, on a browser that doesn't keep the Secret Key.
+  linked = { account: 'a1', secret_key_needed: true };
+  state = OFFER;
+  const again = await openPopup();
+  again.$('move-tip-move').click();
+  await settle();
+  assert.equal(again.$('move-password').placeholder, 'Passyble password');
+  assert.equal(again.$('move-secret-key').hidden, false);
+  again.$('move-cancel').click();
+  assert.equal(again.$('move-form').hidden, true);
+  assert.equal(again.$('move-tip-move').hidden, false, 'the offer stays');
 });

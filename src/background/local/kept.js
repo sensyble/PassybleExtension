@@ -34,6 +34,8 @@ export function createKept({ session = null, local, teams, browserOnly, run, ite
     turn = mine.catch(() => {});
     return mine;
   };
+  /** Asked again right before: a vault held for its move into the app (held-move.js) is neither read nor written here. */
+  const keptCall = async (name, args) => { await browserOnly(); return local.keptCall(name, args); };
   const limit = (known) => { for (const key of known.keys()) if (known.size > MAX_FORMS) known.delete(key); };
   const formOf = (value) => (typeof value === 'string' && value.length <= 64 ? value : '');
 
@@ -71,7 +73,7 @@ export function createKept({ session = null, local, teams, browserOnly, run, ite
   async function list() {
     const out = [];
     for (const at of await places()) {
-      const res = await local.keptCall(`drafts`, (meta) => [at.shared(meta)]);
+      const res = await keptCall(`drafts`, (meta) => [at.shared(meta)]);
       for (const d of res.drafts || []) out.push({ id: d.id, vault: at.id, item_id: d.item_id, kind: d.kind, title: d.item_title || d.title, changed_at: d.changed_at });
     }
     return out.sort((a, b) => b.changed_at - a.changed_at);
@@ -94,7 +96,7 @@ export function createKept({ session = null, local, teams, browserOnly, run, ite
         if (ended.has(form)) return { id: null };
         const at = await place(text(d.vault, 128));
         const id = ids.get(form) || (d.id ? idOf(d.id) : '');
-        const res = await local.keptCall(`draftPut`, (meta) => [JSON.stringify({ ...input, id, vault_id: at.id }), at.shared(meta)]);
+        const res = await keptCall(`draftPut`, (meta) => [JSON.stringify({ ...input, id, vault_id: at.id }), at.shared(meta)]);
         if (form && res.id) { ids.set(form, res.id); limit(ids); }
         if (!itemId) await noteTab(msg.tabId, res.id ? { id: res.id, at: now(), origin: text(msg.origin) } : null);
         return { id: res.id ?? null };
@@ -124,7 +126,7 @@ export function createKept({ session = null, local, teams, browserOnly, run, ite
         if (!found) throw new PassError(ErrorCode.NOT_FOUND, 'no such draft');
         const item = found.item_id ? await itemOf(found.kind, found.item_id, first ?? null) : null;
         const at = await place(found.vault);
-        const draft = await local.keptCall(`draftOpen`, (meta) => [id, at.shared(meta), (item ? second : first) ?? undefined]);
+        const draft = await keptCall(`draftOpen`, (meta) => [id, at.shared(meta), (item ? second : first) ?? undefined]);
         return { draft: { ...found, base: draft.base, mine: draft.mine }, item };
       }, msg, 2);
     },
@@ -146,7 +148,7 @@ export function createKept({ session = null, local, teams, browserOnly, run, ite
         if (form) { ended.add(form); limit(ended); ids.delete(form); }
         const tab = Object.entries(await tabForms()).find(([, f]) => f.id === id);
         if (tab) await noteTab(Number(tab[0]), null);
-        if (id) await local.keptCall(`draftDiscard`, [id]);
+        if (id) await keptCall(`draftDiscard`, [id]);
         return {};
       });
     },
@@ -157,11 +159,11 @@ export function createKept({ session = null, local, teams, browserOnly, run, ite
     async 'popup.generated-list'() {
       await browserOnly();
       if ((await local.info()).locked) return { generated: [] };
-      const { generated = [] } = await local.keptCall(`generatedList`);
+      const { generated = [] } = await keptCall(`generatedList`);
       const missing = generated.filter((g) => !g.saved_in);
       if (missing.length) {
         for (const at of (await places()).slice(1)) {
-          const { saved = [] } = await local.keptCall(`generatedSaved`, (meta) => [at.shared(meta)]);
+          const { saved = [] } = await keptCall(`generatedSaved`, (meta) => [at.shared(meta)]);
           for (const { id, ...where } of saved) for (const g of missing) if (g.id === id) g.saved_in ??= where;
         }
       }
@@ -172,18 +174,18 @@ export function createKept({ session = null, local, teams, browserOnly, run, ite
     async 'popup.generated-password'(msg) {
       await browserOnly();
       const id = idOf(msg.id);
-      return run((grant) => local.keptCall(`generatedPassword`, [id, grant ?? undefined]), msg);
+      return run((grant) => keptCall(`generatedPassword`, [id, grant ?? undefined]), msg);
     },
 
     async 'popup.generated-delete'(msg) {
       await browserOnly();
       const id = idOf(msg.id);
-      return run(() => local.keptCall(`generatedDelete`, [id]), msg);
+      return run(() => keptCall(`generatedDelete`, [id]), msg);
     },
 
     async 'popup.generated-clear'(msg) {
       await browserOnly();
-      return run(() => local.keptCall(`generatedClear`), msg);
+      return run(() => keptCall(`generatedClear`), msg);
     },
   };
 

@@ -4,11 +4,16 @@ const AGENT_URL = '__AGENT_URL__';
 const HOST = 'com.sensyble.pass';
 const runtime = globalThis.chrome.runtime;
 const realConnect = runtime.connectNative.bind(runtime);
+const live = new Set();
+/** An event of the app (`{ event, data }`) to every open port; called by a test in the worker. */
+globalThis.e2eAppEvent = (msg) => { for (const say of live) say(msg); };
 
 function connectMock(name) {
   const onMessage = new Set();
   const onDisconnect = new Set();
   let open = true;
+  const say = (msg) => { for (const f of onMessage) f(msg); };
+  live.add(say);
   const port = {
     name,
     onMessage: { addListener: (f) => onMessage.add(f), removeListener: (f) => onMessage.delete(f) },
@@ -21,10 +26,11 @@ function connectMock(name) {
         .catch(() => {
           if (!open) return;
           open = false;
+          live.delete(say);
           for (const f of onDisconnect) f(port);
         });
     },
-    disconnect() { open = false; },
+    disconnect() { open = false; live.delete(say); },
   };
   return port;
 }

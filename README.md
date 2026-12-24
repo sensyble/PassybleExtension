@@ -565,21 +565,31 @@ answers, or answers "the app isn't running", rather than "host not found"), the 
   the app checklist with one line, "The Passyble app is installed on this computer, so Passyble uses it here." The
   same line replaces the switch in Options → **Vault**, and `vault.create`, `vault.open-file` and
   `vault.set-mode` to `browser` answer `invalid_state` while the app is installed.
-* **Browser mode, then the app appears.** The background looks for the app in browser mode when the popup opens (at
-  most every 10 minutes), when the browser starts, after an update, and when Options or the setup guide opens (at
-  most every 15 s). Found: app mode on its own. If the vault in this browser has items, the popup offers once
+* **Browser mode, then the app appears.** The background looks for the app in browser mode when the popup, Options or
+  the setup guide opens or a browser window gets the focus back (at most every 3 s), when a page asks the vault
+  something (at most every 30 s), when the browser starts and after an update; never on a timer. Found: app mode on
+  its own, and open pages follow at once. If the vault in this browser has items, the popup offers once
   "Move 23 items from this browser into the Passyble app" (the count comes from the vault's `vaults.list` while it is
-  open; locked: "Move the items in this browser into the Passyble app"). **Move** opens Options' move card, the
-  close button is **Not now**; either way Options keeps the card (`vaultMove` in `storage.local`).
-* **The move** (Options → **Vault**, `vault.move`): the master password of the vault in this browser (the Passyble
-  password for a vault linked to an account), and the app's vault when it has more than one it can edit
-  (`vault.move-targets`). The background opens a second instance of the browser vault's file with that password
+  open; locked: "Move the items in this browser into the Passyble app"). The close button is **Not now**; Options
+  keeps the card (`vaultMove` in `storage.local`).
+* **Move is one click** when the vault in this browser was unlocked at that moment: it stays unlocked for the offer only
+  (`src/background/held-move.js`), fills nothing, and locks by its own automatic lock (at most 15 minutes), with the
+  computer, the last window, the app or the popup's Lock, on **Not now** and after the move. Locked, or with "Confirm
+  each fill": its password once, in the popup itself.
+* **The move** (the popup, or Options → **Vault**, `vault.move`): without the open vault above, the master password of
+  the vault in this browser (the Passyble password for a vault linked to an account); in Options also the app's vault
+  when it has more than one it can edit (`vault.move-targets`). The background opens a second instance of the browser vault's file with that password
   (`LocalBackend.exportForMove`: the vault in this browser stays locked, no event fires), then sends its encrypted file
   and vault key once to the app (`items.import`, PROTOCOL.md §2; the app's own unlock prompt first when it is locked).
   The app adds every item (logins with 2FA and passkeys, notes, cards, identities) and skips exact duplicates (same
   site, username and password, and nothing the app's copy lacks). Answer: added, skipped, and the titles of the items
   that could not move: "Some items could not move" lists them, they stay in this browser, and **Try again** moves
   only what is still missing. An app without `items.import`: "This needs a newer Passyble app".
+* **Changes show on both sides at once.** The app tells every connected browser of each saved change
+  (`vault_changed`); the background passes the first one on immediately and gathers the rest of a burst for 150 ms.
+  An open popup reads its lists again in place, which is no activity for the auto-lock. An open login, note or item that was changed or deleted meanwhile says
+  so with **Show new version** (`items.version`, newer apps); what was typed stays, and **Save** sends only the fields
+  changed here. After a lost connection the next answer of the app counts as a change (`reconnected`).
 * **After a move** the vault in this browser is untouched, marked as moved, with **Delete the vault in this browser**
   (a confirmation first: "Deletes the vault in this browser for good. Its items are in the Passyble app now.";
   `vault.delete-moved`, only after a complete move). Declining keeps everything as it was.
@@ -927,8 +937,10 @@ recommended version (`appVersionDismissed`), so it shows again when the owner ra
   extension. A scanned or pasted secret stays in the popup until Save. Clicking an `otpauth://` link on a page isn't
   the extension's: the browser hands it to the app registered for it (the desktop app, Core/desktop-app/README.md), and no
   content script reads or intercepts these links.
-* **Unsaved forms** (`src/shared/drafts.js`, `src/popup/form-keeper.js`): a click beside the popup closes it, so what was
-  changed in the login editor, a new note or a typed item's form is kept for 10 minutes, for that tab only. The popup
+* **Unsaved forms** (`src/popup/form-keeper.js`): a click beside the popup closes it, so what was changed in the login editor,
+  a new note or a typed item's form is kept, in exactly one place. **With the vault in this browser** that is the vault's own
+  drafts (next point). **With the Passyble app, and in a private window** (`src/shared/drafts.js`) it is kept for 10 minutes, for
+  that tab only. The popup
   page seals it itself (AES-GCM, 256 bits) while typing. The sealed text goes to `storage.session` (memory only, gone
   when the browser closes, not readable by content scripts), its non-extractable key to the extension's IndexedDB;
   the plain text is written nowhere and no message carries it, so the service worker never has it and may stop at any
@@ -937,6 +949,18 @@ recommended version (`appVersionDismissed`), so it shows again when the owner ra
   to a saved one, or a locked vault, shows **You have unsaved changes** with **Continue** first. It is deleted on Save, on
   **Discard**, when the tab closes, after the 10 minutes (alarm), on sign-out, when the vault in this browser is
   deleted, and at browser start. **Cancel**, **Back** and Esc ask **Discard your changes?** when something was changed.
+* **What the vault in this browser keeps beside its items** (`src/background/local/kept.js`): up to 10 unsaved forms for
+  7 days, and the last 20 generated passwords that were copied or filled for 30 days. The WebAssembly seals both into one
+  file with the vault's own key, so it opens only with that vault; it is stored with the vault file in one IndexedDB transaction.
+  Forms and passwords travel between the extension's own pages and its service worker only (`popup.draft-*`,
+  `popup.generated-*`), never to a content script. A new item's form opens again by itself in its tab, on its site, for
+  10 minutes; everything else has the line **You have unsaved changes** (several: **Show** lists them) and is offered before its
+  item opens in the editor. The changes are merged into the item as it is now: only what the person changed is put back, and where
+  the saved item changed in the same field they choose **Keep saved** or **Use mine**. The generator lists **Recently
+  generated** without the passwords; showing, copying or opening one is a use and asks when each use is confirmed. Deleting the vault
+  deletes the file; a vault shared with the person that they lost takes its drafts with it at the next answer of the service. A file
+  that can't be read is put aside for 30 days, or until a sign-out. While the vault waits to be moved into the app nothing of
+  this is offered or written, and the move takes the items only.
 * **Quick actions** (`popup.totp-attach`, `popup.note-create`, `popup.generate-copy`) are popup-only like editing: the
   page is the tab's URL from `tabs.get` (the agent checks the login belongs to it), the background checks the 2FA
   value and the note's title (one line, at most 256) and text (at most 20000) before the agent checks them again.

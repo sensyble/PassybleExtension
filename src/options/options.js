@@ -1,7 +1,7 @@
 import { ext, isGecko } from '../shared/api.js';
 import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountServerPair } from '../ui/server-pair.js';
-import { friendlyError, isHostMissing, startError } from '../shared/messages.js';
+import { friendlyError, isHostMissing, moveResultText, startError } from '../shared/messages.js';
 import { hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
 import { getNeverSave, removeNeverSave, NEVER_SAVE_KEY, NEVER_SAVE_CARDS_KEY } from '../shared/never-save.js';
 import { applyI18n, t, tp } from '../shared/i18n.js';
@@ -328,8 +328,9 @@ function onRecordKey(e) {
 }
 
 const renderTrash = mountTrash({ list: $('trash-list'), send, flash });
-// Deleted, restored, synced, locked or unlocked somewhere else.
+// Deleted, restored, synced, locked or unlocked somewhere else; or the Passyble app was found and is used from now on.
 ext.runtime.onMessage?.addListener((msg) => {
+  if (msg?.type === 'vault_mode') { renderVault(); return; }
   if (msg?.type !== 'vault_changed' && msg?.type !== 'lock_state') return;
   if (vault?.mode !== 'browser' || !vault.has_vault) return;
   if (msg.type === 'lock_state') renderVault();
@@ -366,7 +367,8 @@ async function renderVault({ probe = false } = {}) {
   if (browser && vault.has_vault) renderVaultCard();
 }
 
-let moveTargets = null; // vault.move-targets: { vaults, linked } once the form was opened
+// vault.move-targets: { vaults, linked, direct } once the form was opened; `direct`: the vault here is still unlocked, no password
+let moveTargets = null;
 
 function renderMove() {
   const card = $('move');
@@ -378,9 +380,7 @@ function renderMove() {
   const partial = move.state === 'partial';
   $('move-title').textContent = moved ? t('moveDoneTitle') : partial ? t('movePartialTitle')
     : Number.isInteger(move.count) && move.count > 0 ? tp('moveOffer', move.count) : t('moveOfferAny');
-  $('move-text').textContent = moved ? t('moveDoneText', String(move.added), String(move.skipped))
-    : partial ? t('movePartialText', String(move.added), String(move.skipped), String(move.failed_count))
-      : t('moveText');
+  $('move-text').textContent = moved || partial ? moveResultText(move) : t('moveText');
   $('move-start').hidden = moved;
   $('move-start').querySelector('span').textContent = partial ? t('popupRetry') : t('moveStart');
   $('move-delete-start').hidden = !moved;
@@ -407,7 +407,8 @@ async function showMoveForm(open) {
   const linked = moveTargets?.linked || null;
   $('move-pw-label').textContent = t(linked ? 'popupPassyblePassword' : 'popupMasterPassword');
   $('move-pw').maxLength = linked ? 128 : 1024;
-  $('move-sk-part').hidden = !linked?.secret_key_needed;
+  $('move-pw-part').hidden = moveTargets?.direct === true;
+  $('move-sk-part').hidden = !linked?.secret_key_needed || moveTargets.direct === true;
   const vaults = Array.isArray(moveTargets?.vaults) ? moveTargets.vaults : [];
   const select = $('move-vault');
   select.replaceChildren(...vaults.map((v) => {
@@ -423,8 +424,8 @@ async function moveItems(e) {
   e.preventDefault();
   const pw = $('move-pw');
   const linked = !!moveTargets?.linked;
-  if (!pw.value) { setMoveMsg(t(linked ? 'popupUnlockEmptyAccount' : 'popupUnlockEmpty'), 'error'); pw.focus(); return; }
-  const payload = { password: pw.value };
+  if (!pw.value && !moveTargets?.direct) { setMoveMsg(t(linked ? 'popupUnlockEmptyAccount' : 'popupUnlockEmpty'), 'error'); pw.focus(); return; }
+  const payload = pw.value ? { password: pw.value } : {};
   if (!$('move-vault-part').hidden && $('move-vault').value) payload.vault = $('move-vault').value;
   if (linked && !$('move-sk-part').hidden && $('move-secret-key').value.trim()) payload.secret_key = $('move-secret-key').value;
   $('move-confirm').disabled = true;
@@ -438,7 +439,9 @@ async function moveItems(e) {
     await renderVault();
   } catch (err) {
     pw.value = '';
-    setMoveMsg(friendlyError(err, { context: 'unlock' }), 'error');
+    // It locked meanwhile: its password after all.
+    if (err.code === 'verification_required') await showMoveForm(true);
+    else setMoveMsg(friendlyError(err, { context: 'unlock' }), 'error');
     pw.focus();
   } finally {
     $('move-confirm').disabled = false;

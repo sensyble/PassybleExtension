@@ -545,6 +545,13 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
 
   return {
     open,
+    /** Reads the item on screen again; what was typed in its form is dropped (the person chose that). */
+    reload() {
+      const { mode, entry, item } = current;
+      if (mode !== 'edit') return open(entry);
+      keeper.finish();
+      return openEditor(item.kind, item.id);
+    },
     openPicker,
     openEditor,
     resume: (draft) => (EDITOR_KINDS.includes(draft.itemKind) ? openEditor(draft.itemKind, draft.id, draft.values || {}) : false),

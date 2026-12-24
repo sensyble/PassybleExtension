@@ -3715,6 +3715,21 @@
   "moveText": {
     "message": "También se quedan en este navegador hasta que elimines la bóveda aquí."
   },
+  "itemChanged": {
+    "message": "Este elemento cambió mientras tanto"
+  },
+  "itemChangedEdit": {
+    "message": "Este elemento cambió mientras tanto. Al guardar solo se escribe lo que cambiaste aquí."
+  },
+  "itemDeleted": {
+    "message": "Este elemento se eliminó mientras tanto"
+  },
+  "itemShowNew": {
+    "message": "Mostrar la nueva versión"
+  },
+  "movePasswordHint": {
+    "message": "Escribe la contraseña de la bóveda de este navegador."
+  },
   "moveStart": {
     "message": "Mover elementos"
   },

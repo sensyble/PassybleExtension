@@ -3442,6 +3442,21 @@
   "moveText": {
     "message": "Item tetap ada juga di browser ini sampai Anda menghapus brankasnya di sini."
   },
+  "itemChanged": {
+    "message": "Item ini sudah berubah"
+  },
+  "itemChangedEdit": {
+    "message": "Item ini sudah berubah. Menyimpan hanya menulis yang Anda ubah di sini."
+  },
+  "itemDeleted": {
+    "message": "Item ini sudah dihapus"
+  },
+  "itemShowNew": {
+    "message": "Tampilkan versi baru"
+  },
+  "movePasswordHint": {
+    "message": "Masukkan kata sandi brankas di browser ini."
+  },
   "moveStart": {
     "message": "Pindahkan item"
   },

@@ -11,7 +11,7 @@ const SECRET = 'Demo-Pass-4711';
 const LOGINS = [{ id: 'r1', title: 'Router', username: 'admin', password: 'demo-1', url: 'https://router.example/' }];
 const CARD = { id: 'c1', kind: 'card', title: 'Router card', notes: '', username: '', password: '', urls: [], favorite: false, data: { cardholder_name: 'Ann', number: '4111111111111111' } };
 const BROWSER = { ...STATE, browser: true, can_typed_edit: true };
-const settle = async () => { await wait(200); await flush(); };
+const settle = async () => { await wait(350); await flush(); await flush(); };
 
 beforeEach(() => { globalThis.indexedDB = fakeIndexedDb(); });
 
@@ -195,6 +195,47 @@ test('a login left unsaved in the editor comes back as that login, on whatever p
   p.$('ed-save').click();
   await settle();
   assert.equal(p.of('popup.login-save')[0].id, 'r1');
+  assert.deepEqual(await drafts(w), []);
+});
+
+test('the password changed meanwhile and only the title was typed: Save sends only the title', async () => {
+  const w = await keptVault({ logins: LOGINS });
+  const versions = { r1: 100 };
+  const extra = { 'popup.item-version': (m) => ok({ updated_at: versions[m.id] }) };
+  let p = await open(w, {}, extra);
+  await editRow(p, 'r1');
+  p.type('ed-title', 'Attic router');
+  await settle();
+  p.closePage();
+  versions.r1 = 200;
+  await w.local.withAgent(async (agent) => { agent.vault.logins[0].password = 'demo-new-2'; agent._write(); });
+  p = await open(w, {}, extra);
+  p.$('draft-tip-continue').click();
+  await flush();
+  assert.deepEqual([p.$('ed-title').value, p.$('ed-password').value, p.$('discard-ok')], ['Attic router', 'demo-new-2', null], 'nothing to ask');
+  p.$('ed-save').click();
+  await settle();
+  assert.deepEqual(p.of('popup.login-save').map((m) => m.fields), [{ title: 'Attic router' }]);
+});
+
+test('"Show new version" ends the draft, and a restored form hears of a change too', async () => {
+  const w = await keptVault({ logins: LOGINS });
+  const versions = { r1: 100 };
+  const extra = { 'popup.item-version': (m) => ok({ updated_at: versions[m.id] }) };
+  await w.call('popup.draft-put', { form: 'f1', draft: { id: '', vault: '', item_id: 'r1', kind: 'login', title: 'Router', base: { notes: '' }, mine: { notes: 'attic' } } });
+  const p = await open(w, {}, extra);
+  p.$('draft-tip-continue').click();
+  await flush();
+  assert.equal(p.$('ed-notes').value, 'attic');
+  versions.r1 = 200;
+  await w.local.withAgent(async (agent) => { agent.vault.logins[0].password = 'demo-new-2'; agent._write(); });
+  await p.tell({ type: 'vault_changed' });
+  assert.equal(p.$('changed-tip').hidden, false);
+  assert.equal(p.$('ed-notes').value, 'attic');
+  p.$('changed-tip-show').click();
+  await settle();
+  assert.equal(p.view(), 'edit');
+  assert.deepEqual([p.$('ed-notes').value, p.$('ed-password').value], ['', 'demo-new-2']);
   assert.deepEqual(await drafts(w), []);
 });
 

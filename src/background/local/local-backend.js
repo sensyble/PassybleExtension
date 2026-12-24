@@ -495,14 +495,23 @@ export class LocalBackend {
 
   /**
    * The vault file and its key for moving this browser's vault into the Passyble app, checked by opening a
-   * second instance with `open(fresh)`. This browser's own instance is left as it is. The caller clears `key`.
+   * second instance with `open(fresh)`. This browser's own instance is left as it is. `open` null: that instance is
+   * unlocked and its own key is given (`locked` when it isn't). The caller clears `key`.
    */
   exportForMove(open) {
     return this._serial(async (agent) => {
       if (!agent.hasVault()) throw new PassError(ErrorCode.NO_VAULT, 'There is no vault in this browser');
+      agent.tick(); // an overdue auto-lock happens first
       const file = agent.exportVault();
       await this._after();
       if (!file) throw new PassError(ErrorCode.NO_VAULT, 'There is no vault in this browser');
+      if (!open) {
+        const own = this._locked ? null : agent.vaultKey();
+        if (!own?.length) throw new PassError(ErrorCode.LOCKED, 'The vault in this browser is locked');
+        const copy = new Uint8Array(own);
+        own.fill?.(0);
+        return { file, key: copy, vaultId: this._vaultId };
+      }
       const { BrowserAgent } = await this._wasm();
       const fresh = new BrowserAgent(JSON.stringify(await this._config()));
       try {

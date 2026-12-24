@@ -210,7 +210,7 @@ export function memoryCloudState() {
 }
 
 export function createBrowserTeams({ glue, local, account, orgApi, files, sends, store, seen, keyStore = memoryStore('id'), keptStore = memoryStore('id'),
-  deviceName, homeName,
+  deviceName, homeName, dropDrafts = async () => {},
   settings = async () => ({ auto_lock_secs: null, verify_each_fill: false }), now = () => Date.now(), log = console,
   cloudState = memoryCloudState(), cloudAlarm = async () => {}, online = () => true, random = Math.random }) {
   let orgs = [];
@@ -776,7 +776,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
     const known = (await seenState()).drafts;
     const mine = known?.account === acc.id && Array.isArray(known.vaults) ? known.vaults : [];
     const lost = mine.filter((id) => !ids.includes(id));
-    if (lost.length) await local.keptCall('draftsDropVaults', [JSON.stringify(lost)]);
+    if (lost.length) await dropDrafts(lost);
     if (lost.length || ids.length !== mine.length) await saveSeen({ drafts: { account: acc.id, vaults: ids } });
   }
 

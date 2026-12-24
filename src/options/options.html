@@ -40,8 +40,10 @@
         </div>
         <ul class="move-failed" id="move-failed" hidden></ul>
         <form class="delete-form" id="move-form" hidden novalidate>
-          <label class="name" for="move-pw" id="move-pw-label" data-i18n="popupMasterPassword">Master password</label>
-          <input class="input" id="move-pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1024">
+          <span id="move-pw-part">
+            <label class="name" for="move-pw" id="move-pw-label" data-i18n="popupMasterPassword">Master password</label>
+            <input class="input" id="move-pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1024">
+          </span>
           <span id="move-sk-part" hidden>
             <label class="name" for="move-secret-key" data-i18n="accountSecretKey">Secret Key</label>
             <input class="input" id="move-secret-key" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="128">

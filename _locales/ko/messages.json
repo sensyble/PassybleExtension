@@ -3442,6 +3442,21 @@
   "moveText": {
     "message": "여기서 보관함을 삭제할 때까지 항목은 이 브라우저에도 남아 있어요."
   },
+  "itemChanged": {
+    "message": "그동안 이 항목이 변경됐어요"
+  },
+  "itemChangedEdit": {
+    "message": "그동안 이 항목이 변경됐어요. 저장하면 여기서 바꾼 내용만 기록돼요."
+  },
+  "itemDeleted": {
+    "message": "그동안 이 항목이 삭제됐어요"
+  },
+  "itemShowNew": {
+    "message": "새 버전 보기"
+  },
+  "movePasswordHint": {
+    "message": "이 브라우저의 보관함 비밀번호를 입력하세요."
+  },
   "moveStart": {
     "message": "항목 옮기기"
   },

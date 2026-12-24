@@ -312,7 +312,7 @@ export function mountQuickActions({ row, body, setHeading, call, request, tab, s
       const go = el('button', { class: 'btn primary', type: 'submit', id: 'qa-draft-continue' }, t('draftContinue'));
       const no = el('button', { class: 'btn danger', type: 'button', id: 'qa-draft-discard', onclick: () => done('discard') }, t('discardOk'));
       clear();
-      mount('draft', heading, [el('p', { class: 'ed-confirm-title' }, t('draftWaiting')), el('p', { class: 'muted' }, t('draftOffer', momentText(draft.changed_at)))],
+      mount('draft', heading, [el('div', {}, el('p', { class: 'ed-confirm-title' }, t('draftWaiting')), el('p', { class: 'muted' }, t('draftOffer', momentText(draft.changed_at))))],
         { primary: go, bar: el('div', { class: 'ed-actions qa-actions' }, no, go), onPrimary: () => done('continue') });
       answer = resolve;
       go.focus();

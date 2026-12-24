@@ -24,7 +24,6 @@ function world() {
       withAgent: async (fn) => fn({ ensureKeyset: () => ok({ fingerprint: 'fp', public_keys: {} }), homeSummaries: () => ok({ vault_id: 'home', summaries: [] }),
         pinSet: () => ok({}), pinKeys: () => ok({}), openShared }, { locked: w.locked, generation: 1 }),
       request: async () => ({}), releaseCopy: () => {},
-      keptCall: async (name, [ids]) => { assert.equal(name, `draftsDropVaults`); w.dropped.push(JSON.parse(ids)); return {}; },
     },
     account: { current: async () => w.account, base: async () => 'https://account.example.test' },
     orgApi: {
@@ -40,7 +39,7 @@ function world() {
     },
     files: { download: async () => ({ file: new Uint8Array([1]), etag: 'e1' }), upload: async () => ({ etag: 'e2' }) },
     sends: {}, store: memoryTeamsStore(), seen: { get: async () => w.seen, set: async (s) => { w.seen = { ...w.seen, ...s }; } },
-    deviceName: () => 'Browser', homeName: () => 'My vault', now: () => w.clock, log: { debug() {} }, random: () => 0.5, cloudAlarm: async () => {}, online: () => true,
+    dropDrafts: async (ids) => { if (w.held) throw new Error('not in browser mode'); w.dropped.push(ids); }, deviceName: () => 'Browser', homeName: () => 'My vault', now: () => w.clock, log: { debug() {} }, random: () => 0.5, cloudAlarm: async () => {}, online: () => true,
   });
   w.check = async (change = {}) => { Object.assign(w, change); w.clock += 60 * 60_000; await w.teams.refresh({ force: true }).catch(() => {}); return w.dropped.splice(0); };
   return w;
@@ -63,6 +62,13 @@ test('not without a fresh answer, nor while a sign-in rule holds something back,
   assert.deepEqual(await w.check({ left: false, deviceError: null, orgsError: err }), []);
   assert.deepEqual(await w.check({ orgsError: null, signIn: false, shared: [vault('v-a')] }), []);
   assert.deepEqual(await w.check({ signIn: true, account: { id: 'acc-2', email: 'other@example.com' } }), []);
+});
+
+test('refused while the vault waits for its move into the app: the next answer does it', async () => {
+  const w = world();
+  await w.check();
+  assert.deepEqual(await w.check({ held: true, shared: [vault('v-a')] }), []);
+  assert.deepEqual(await w.check({ held: false }), [['v-b']]);
 });
 
 test('locked at that moment: the next answer after the unlock does it', async () => {

@@ -8,6 +8,7 @@ const created = [];
 const downloads = [];
 const timers = []; // timers of 1 s or more (the sync refresh, the "Saved" flash): kept, run by hand
 let reply = () => ({ ok: true, result: null });
+let tell = () => {}; // a message from the background
 let instance = 0;
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -34,7 +35,7 @@ before(() => {
     runtime: {
       id: 'pass-ext',
       sendMessage: async (msg) => { messages.push(msg); return reply(msg); },
-      onMessage: { addListener: () => {} },
+      onMessage: { addListener: (fn) => { tell = fn; } },
       getManifest: () => ({ version: '1.2.3' }),
       getURL: (p) => `chrome-extension://pass-ext/${p}`,
     },
@@ -337,6 +338,31 @@ test('the move card without a count (the vault here was locked), and for a vault
   assert.equal($('move-pw-label').textContent, 'Passyble password');
   assert.equal($('move-sk-part').hidden, false);
   assert.equal($('move-vault-part').hidden, true, 'one vault: no choice');
+});
+
+test('the app is found while this page is open: it shows the app and the move at once, without a password while the vault here is unlocked', async () => {
+  let direct = true;
+  let state = LOCAL;
+  background(LOCAL, {
+    'vault.state': () => ({ ok: true, result: state }),
+    'vault.move-targets': () => ({ ok: true, result: { vaults: [{ id: 'home', name: '', home: true }], linked: null, direct } }),
+    'vault.move': () => { direct = false; return { ok: false, error: { code: 'verification_required', message: 'x' } }; },
+  });
+  const { $ } = await openOptions();
+  assert.equal($('vault').hidden, false);
+  assert.equal($('move').hidden, true);
+  state = { ...APP, app_installed: true, has_vault: true, move: MOVE };
+  tell({ type: 'vault_mode' });
+  await settle();
+  assert.equal($('vault').hidden, true);
+  assert.equal($('move').hidden, false);
+  $('move-start').click();
+  await settle();
+  assert.equal($('move-pw-part').hidden, true);
+  $('move-form').dispatchEvent(new globalThis.Event('submit', { cancelable: true }));
+  await settle();
+  assert.deepEqual(sent('vault.move'), [{ type: 'vault.move' }]);
+  assert.equal($('move-pw-part').hidden, false, 'it locked meanwhile');
 });
 
 test('Delete asks for a copy first: once the copy is downloaded the open form goes on, no closing and opening it again', async () => {

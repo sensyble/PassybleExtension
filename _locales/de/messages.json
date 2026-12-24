@@ -3641,6 +3641,21 @@
   "moveText": {
     "message": "Sie bleiben auch in diesem Browser, bis du den Tresor hier löschst."
   },
+  "itemChanged": {
+    "message": "Dieser Eintrag wurde inzwischen geändert"
+  },
+  "itemChangedEdit": {
+    "message": "Dieser Eintrag wurde inzwischen geändert. Beim Speichern wird nur geschrieben, was du hier geändert hast."
+  },
+  "itemDeleted": {
+    "message": "Dieser Eintrag wurde inzwischen gelöscht"
+  },
+  "itemShowNew": {
+    "message": "Neue Version anzeigen"
+  },
+  "movePasswordHint": {
+    "message": "Gib das Passwort des Tresors in diesem Browser ein."
+  },
   "moveStart": {
     "message": "Einträge verschieben"
   },
