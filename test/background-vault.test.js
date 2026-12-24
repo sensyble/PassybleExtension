@@ -752,11 +752,11 @@ test('switching to the app: the browser vault is locked and kept; the next reque
   assert.equal(state.mode, 'app');
   assert.equal(state.has_vault, true, 'kept, inactive');
   assert.equal(session.passBrowserVault, undefined);
-  const ports = native.ports;
-  native.answer = (msg) => (msg.method === 'status' ? { locked: true, version: '1', features: [] } : {});
+  const asked = []; // not the connections: the one opened by the switch itself may serve this request too
+  native.answer = (msg) => { asked.push(msg.method); return msg.method === 'status' ? { locked: true, version: '1', features: [] } : {}; };
   const status = await ok({ type: 'popup.status' });
   assert.equal(status.version, '1');
-  assert.ok(native.ports > ports);
+  assert.ok(asked.includes('status'), 'the native host was asked');
   await settle();
   assert.equal(local.vaultHostSeen, 'present', 'the app answered: installed');
   // While the app is installed, browser mode isn't offered.
