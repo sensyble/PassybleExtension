@@ -1990,9 +1990,21 @@ const contentHandlers = {
     const offer = crossOfferFor(sender, msg);
     if (!offer.password) throw new PassError(ErrorCode.NOT_FOUND, 'Nothing to save', Reason.NOTHING_TO_SAVE);
     const params = { url: offer.url, username: offer.username, password: offer.password };
-    const res = await withUnlock(() => agent('logins.save', params));
+    // Asked about like a submitted login when that username has one here already.
+    const save = { ...params, kind: 'login', guessed: false, generated: false, frameId: 0, at: Date.now(), shown: false,
+      token: crypto.randomUUID(), cap: crypto.randomUUID(), vault: openVaultId(), filledItemId: null, canonical: null, form: '' };
+    const forgotten = timesForgotten;
+    const res = await withUnlock(() => addLogin(save, params));
+    if (res?.ask && forgotten !== timesForgotten) throw new PassError(ErrorCode.NOT_FOUND, 'Nothing to save', Reason.NOTHING_TO_SAVE);
     offer.answered = 'copied';
     forgetCrossSecrets(offer);
+    if (res?.ask) {
+      const s = tabState(sender.tab.id);
+      s.crossOffer = null; // the form's submit is asked about as any other
+      putSave(s, save);
+      purgeLater(s, save);
+      return { ask: await bannerInfo(save, res.ask) };
+    }
     refreshActiveBadges();
     return { id: res?.id ?? null, unchanged: res?.unchanged === true };
   },
@@ -3323,7 +3335,7 @@ const pageHandlers = {
   async 'popup.typed-delete'(msg) {
     await requireBrowserMode();
     const id = itemId(msg.id);
-    return withUnlock(() => local.typedDelete(id), promptFor(msg));
+    return withUnlock(() => withGrant((grant) => local.typedDelete(id, grant)), promptFor(msg));
   },
 
   /** Secure note titles for the popup (`notes.list`), never a note's text. */
@@ -3391,7 +3403,8 @@ const pageHandlers = {
   /** Moves the copy to the trash (the normal delete). */
   async 'popup.quarantine-delete'(msg) {
     if (!(await inBrowserMode())) throw new PassError(ErrorCode.NOT_SUPPORTED, 'The Passyble app reviews this copy');
-    return local.deleteQuarantined(itemId(msg.id));
+    const id = itemId(msg.id);
+    return withUnlock(() => withGrant((grant) => local.deleteQuarantined(id, grant)), promptFor(msg));
   },
 
   /**

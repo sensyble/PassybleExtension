@@ -7,12 +7,12 @@ import { memoryTeamsStore } from '../src/background/teams/teams-store.js';
 
 const ok = (result) => JSON.stringify({ result });
 const fail = (code) => JSON.stringify({ error: { code, message: code } });
-const GLUE = { multiForUrl: (groups) => ok(JSON.parse(groups).flatMap((g) => (g.vault_id === 'v-team' ? g.summaries : []).map((summary) => ({ vault_id: g.vault_id, summary })))), multiSearch: () => ok([]), multiDefaultSaveVault: () => ok(null), policyCheck: () => ok([]),
+const GLUE = { multiForUrl: (groups, url) => ok(!url ? [] : JSON.parse(groups).flatMap((g) => (g.vault_id === 'v-team' ? g.summaries : []).map((summary) => ({ vault_id: g.vault_id, summary })))), multiSearch: () => ok([]), multiDefaultSaveVault: () => ok(null), policyCheck: () => ok([]),
   publicKeysCheck: () => ok({ valid: true, fingerprint: 'fp' }), sendSeal: () => ok({}), sendLink: () => ok('') };
 const refuse = async () => { throw new Error('the home vault was asked'); };
 
 async function world({ role = 'edit', verify = false } = {}) {
-  const w = { clock: 10_000_000, uploads: 0, verify, live: new Map([['s1', { id: 's1', kind: 'login', title: 'Router', username: 'ops', password: 'demo-1', totp: 'JBSWY3DPEHPK3PXP' }]]), gone: new Map() };
+  const w = { copied: [], clock: 10_000_000, uploads: 0, verify, live: new Map([['s1', { id: 's1', kind: 'login', title: 'Router', username: 'ops', password: 'demo-1', totp: 'JBSWY3DPEHPK3PXP' }]]), gone: new Map() };
   const sv = {
     info: () => ok({ vault_id: 'v-team', role, members: [], anchored: true }),
     summaries: () => ok({ vault_id: 'v-team', role, can_edit: role === 'edit', can_reveal: role !== 'fill',
@@ -32,7 +32,7 @@ async function world({ role = 'edit', verify = false } = {}) {
       withAgent: async (fn) => fn({ ensureKeyset: () => ok({ fingerprint: 'fp-demo', public_keys: {} }),
         homeSummaries: () => ok({ vault_id: 'home', can_edit: true, can_reveal: true, summaries: [] }),
         pinSet: () => ok({}), pinKeys: () => ok({}), openShared: () => sv }, { locked: false, generation: 1 }),
-      request: async () => ({}), releaseCopy: () => {},
+      request: async () => ({}), releaseCopy: (text) => w.copied.push(text),
     },
     account: { current: async () => ({ id: 'acc-demo', email: 'demo@example.com' }), base: async () => 'https://account.example.test' },
     orgApi: { orgs: async () => ({ organisations: [{ id: 'org', name: 'Demo Team', kind: 'team', role: 'member', keys: 'ok', policy: null }] }),
@@ -73,6 +73,44 @@ test('each use confirmed: a shared login is shown and changed only with a grant,
   await w.teams.refresh({ force: true });
   await assert.rejects(call('logins.get_for_edit'), asked, 'and for the next account after a sign-out');
   assert.equal(await w.teams.code('other'), null, 'none of the shared vaults\' logins');
+});
+
+test('each use confirmed: a shared password or 2FA code is copied, a code read and an item deleted for good only with a grant', async () => {
+  const w = await world({ verify: true });
+  const url = 'https://router.example/';
+  const call = (method, extra = {}, grant = null) => w.teams.handle(method, { id: 's1', url, ...extra }, refuse, { grant });
+  const asked = { code: 'verification_required' };
+  await assert.rejects(call('logins.copy', { field: 'password' }), asked);
+  await assert.rejects(call('logins.copy', { field: 'totp' }), asked);
+  await assert.rejects(call('totp.get'), asked);
+  assert.deepEqual(w.copied, []);
+  await call('logins.copy', { field: 'username' });
+  await call('logins.copy', { field: 'password' }, 'grant');
+  await call('logins.copy', { field: 'totp' }, 'grant');
+  assert.deepEqual(w.copied.slice(0, 2), ['ops', 'demo-1']);
+  assert.match(w.copied[2], /^\d{6}$/);
+  assert.match((await call('totp.get', {}, 'grant')).code, /^\d{6}$/);
+  await assert.rejects(call('totp.get'), asked, 'one check, one code');
+
+  // The code right after a checked fill belongs to that fill, on the login's site only and not for long.
+  await call('logins.fill', {}, 'grant');
+  assert.match((await call('totp.get')).code, /^\d{6}$/);
+  await call('logins.copy', { field: 'totp' });
+  await assert.rejects(call('logins.copy', { field: 'totp', url: undefined }), asked);
+  await assert.rejects(call('logins.copy', { field: 'password' }), asked);
+  w.clock += 3 * 60_000;
+  await assert.rejects(call('totp.get'), asked);
+  await call('logins.fill', {}, 'grant');
+  w.teams.lock();
+  await assert.rejects(call('totp.get'), asked, 'nor after a lock');
+
+  await call('logins.delete', {}, 'grant');
+  await assert.rejects(w.teams.trashPurge('v-team', 's1'), asked);
+  assert.ok(w.gone.has('s1'));
+  await w.teams.trashRestore('v-team', 's1');
+  await call('logins.delete', {}, 'grant');
+  await w.teams.trashPurge('v-team', 's1', 'grant');
+  assert.ok(!w.gone.has('s1'));
 });
 
 test('a save that may only add: a username the shared vault has for the site is neither changed nor doubled', async () => {

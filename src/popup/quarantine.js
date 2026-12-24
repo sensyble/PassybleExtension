@@ -122,17 +122,30 @@ export function mountQuarantineReview({ body, call, showView, onClose, onChanged
   async function remove() {
     if (!current || busy) return;
     busy = true;
+    const { id } = current;
     try {
-      await call('popup.quarantine-delete', { id: current.id });
+      await call('popup.quarantine-delete', { id });
     } catch (err) {
       busy = false;
       report(err);
       return;
     }
     clear();
-    snack(t('quarantineDeleted'));
+    snack(t('quarantineDeleted'), { action: t('commonUndo'), onAction: () => undo(id) });
     onChanged();
     onClose();
+  }
+
+  /** Out of the trash again, still an unverified copy. */
+  async function undo(id) {
+    try {
+      await call('popup.trash-restore', { id });
+    } catch (err) {
+      report(err);
+      return;
+    }
+    onChanged();
+    snack(t('popupRestored'));
   }
 
   return {

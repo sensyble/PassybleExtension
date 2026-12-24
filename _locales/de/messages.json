@@ -4466,6 +4466,9 @@
   "typedHonorific": {
     "message": "Anrede"
   },
+  "typedHonorificPlaceholder": {
+    "message": "Herr, Frau, Dr."
+  },
   "typedFirstName": {
     "message": "Vorname"
   },

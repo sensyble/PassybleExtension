@@ -225,6 +225,20 @@ test('the card on a lookalike repeats the warning, with no main action; "Not now
   assert.equal(doc.querySelector('pass-banner'), null);
 });
 
+test('Save a copy for a username that has a login here: the "Update password?" banner takes the card\'s place', async () => {
+  reset(SIGNIN);
+  responses['save.query'] = () => ok({ cross: { ...CARD, can_add: false } });
+  responses['cross.copy'] = () => ok({ ask: { mode: 'update', host: 'amazon.co.uk', username: 'ann', title: 'Amazon UK', token: 'ask-token', editable: false } });
+  await command({ type: 'save.recheck' });
+  await tick(60);
+  const card = rootOf('pass-banner');
+  await tick(VISIBLE);
+  await click(card.querySelector('.cross-actions .btn'));
+  await tick(60);
+  assert.equal(doc.querySelectorAll('pass-banner').length, 1);
+  assert.equal(rootOf('pass-banner').querySelector('.title').textContent, t('bannerUpdatePassword'));
+});
+
 test('the card comes instead of the save banner after the submit; an older desktop app offers the copy only', async () => {
   reset(SIGNIN);
   responses['save.query'] = () => ok({ cross: { ...CARD, can_add: false } });

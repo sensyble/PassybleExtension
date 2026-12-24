@@ -241,6 +241,14 @@ test('the vault in this browser: New item picks a type, the form saves the kind\
   assert.equal($('view-item').hidden, false);
   const kinds = [...$('ti-picker').querySelectorAll('button[data-kind]')].map((b) => b.dataset.kind);
   assert.deepEqual(kinds, ['note', 'card', 'identity', 'ssh_key', 'api_credential', 'bank_account', 'passport', 'driver_licence', 'wifi', 'software_licence', 'crypto_wallet']);
+  $('ti-picker').querySelector('button[data-kind="identity"]').click();
+  await flush();
+  assert.equal($('ti-f-identity-honorific').placeholder, 'Mr, Ms, Dr', 'told apart from the item\'s own title');
+  $('ti-cancel').click();
+  await flush();
+  $('menu-btn').click();
+  document.getElementById('menu-new-item').click();
+  await flush();
   $('ti-picker').querySelector('button[data-kind="wifi"]').click();
   await flush();
   assert.equal($('item-heading').textContent, 'New Wi-Fi network');

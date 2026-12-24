@@ -24,14 +24,14 @@ export function createOwnItems({ local, teams, browserOnly, run, itemId, editFie
     return { items, retention_ms: Number(own.retention_ms) || 0 };
   }
 
-  /** `call(vault, ...)` on the vault whose trash holds the item: a shared one takes its id first. */
+  /** `call(vault, grant, ...)` on the vault whose trash holds the item: a shared one takes its id first. */
   async function onTrashed(msg, call) {
     await browserOnly();
     const id = itemId(msg.id);
     if (msg.vault !== undefined && (typeof msg.vault !== 'string' || msg.vault.length > 128)) throw badItem();
-    const res = await run(async () => {
+    const res = await run(async (grant) => {
       const shared = msg.vault ? await teams() : null;
-      return shared && shared.has(msg.vault) ? call(shared, msg.vault, id) : call(local, id);
+      return shared && shared.has(msg.vault) ? call(shared, grant, msg.vault, id) : call(local, grant, id);
     }, msg);
     changed();
     return res;
@@ -86,8 +86,8 @@ export function createOwnItems({ local, teams, browserOnly, run, itemId, editFie
       return run(trash, msg);
     },
 
-    'popup.trash-restore': (msg) => onTrashed(msg, (vault, ...of) => vault.trashRestore(...of)),
-    'popup.trash-delete': (msg) => onTrashed(msg, (vault, ...of) => vault.trashPurge(...of)),
+    'popup.trash-restore': (msg) => onTrashed(msg, (vault, _grant, ...of) => vault.trashRestore(...of)),
+    'popup.trash-delete': (msg) => onTrashed(msg, (vault, grant, ...of) => vault.trashPurge(...of, grant)),
   };
   return { pageHandlers };
 }
