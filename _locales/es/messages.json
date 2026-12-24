@@ -4540,6 +4540,9 @@
   "typedHonorific": {
     "message": "Tratamiento"
   },
+  "typedHonorificPlaceholder": {
+    "message": "Sr., Sra., Dr."
+  },
   "typedFirstName": {
     "message": "Nombre"
   },
