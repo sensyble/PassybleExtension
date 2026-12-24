@@ -97,6 +97,7 @@ export function fromAgent(plan, limits, res) {
   }
   if (password.length < 8 || (!plan.symbols && !isPlainPassword(password))) return null;
   if (!agentCanMake(plan)) {
+    if (password.length !== plan.length) return null;
     if ((!plan.uppercase && /[A-Z]/.test(password)) || (!plan.lowercase && /[a-z]/.test(password)) || (!plan.digits && /\d/.test(password))) return null;
     if (plan.symbols && plan.symbolSet && [...password].some((c) => !/[a-z\d]/i.test(c) && !plan.symbolSet.includes(c))) return null;
   }

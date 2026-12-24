@@ -90,9 +90,10 @@ test('agentParams: what the app is asked for, and an answer that is not that is 
 
   [plan, params] = ask(opts({ digits: false }), { symbolSet: '!_' });
   assert.deepEqual(params, { length: plan.length, symbols: true, uppercase: true, lowercase: true, digits: false, symbol_set: '!_' });
-  assert.equal(fromAgent(plan, {}, { password: 'abcDEF!_ghiJKL' }).mode, 'password');
-  assert.equal(fromAgent(plan, {}, { password: 'abcDEF!_ghiJKL4' }), null, 'a digit');
-  assert.equal(fromAgent(plan, {}, { password: 'abcDEF!_ghiJKL#' }), null, 'a special character the site refuses');
+  assert.equal(fromAgent(plan, {}, { password: 'abcDEF!_ghiJKL'.padEnd(plan.length, 'm') }).mode, 'password');
+  assert.equal(fromAgent(plan, {}, { password: 'abcDEF!_ghiJKL' }), null, 'shorter than asked for');
+  assert.equal(fromAgent(plan, {}, { password: 'abcDEF!_ghiJKL4'.padEnd(plan.length, 'm') }), null, 'a digit');
+  assert.equal(fromAgent(plan, {}, { password: 'abcDEF!_ghiJKL#'.padEnd(plan.length, 'm') }), null, 'a special character the site refuses');
 });
 
 test('planFor: a PIN fits the field and is a password where the app cannot make PINs', () => {
