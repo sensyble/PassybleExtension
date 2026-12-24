@@ -68,6 +68,10 @@ test('each use confirmed: a shared login is shown and changed only with a grant,
   await call('logins.get_for_edit', {}, 'grant');
   w.teams.lock();
   await assert.rejects(call('logins.get_for_edit'), asked, 'and after a lock');
+  await call('logins.get_for_edit', {}, 'grant');
+  await w.teams.signedOut();
+  await w.teams.refresh({ force: true });
+  await assert.rejects(call('logins.get_for_edit'), asked, 'and for the next account after a sign-out');
   assert.equal(await w.teams.code('other'), null, 'none of the shared vaults\' logins');
 });
 

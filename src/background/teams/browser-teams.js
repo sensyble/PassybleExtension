@@ -801,6 +801,7 @@ export function createBrowserTeams({ glue, local, account, orgApi, files, sends,
    */
   async function signedOut({ keepUnsent = false, dropKept = false } = {}) {
     closeAll();
+    editsVerified.clear();
     orgs = [];
     shared = [];
     held = [];
