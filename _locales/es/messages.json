@@ -976,6 +976,45 @@
   "draftBack": {
     "message": "Recuperamos tus cambios sin guardar"
   },
+  "draftNew": {
+    "message": "Aún sin guardar"
+  },
+  "draftShow": {
+    "message": "Mostrar"
+  },
+  "draftDiscard": {
+    "message": "Descartar cambios: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftOffer": {
+    "message": "Son del $TIME$. Si los descartas, editarás la versión guardada.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftConflictTitle": {
+    "message": "Este elemento cambió mientras tanto"
+  },
+  "draftConflictText": {
+    "message": "También cambiaste esto: $FIELDS$. Elige qué queda en el formulario.",
+    "placeholders": {
+      "fields": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftKeepSaved": {
+    "message": "Mantener lo guardado"
+  },
+  "draftUseMine": {
+    "message": "Usar lo mío"
+  },
   "editorLoginFallback": {
     "message": "Inicio de sesión"
   },
@@ -1815,6 +1854,64 @@
   },
   "genRegenerate": {
     "message": "Regenerar"
+  },
+  "generatedTitle": {
+    "message": "Generadas recientemente"
+  },
+  "generatedHint": {
+    "message": "Contraseñas que copiaste o rellenaste en los últimos 30 días, solo en este navegador."
+  },
+  "generatedClear": {
+    "message": "Borrar todo"
+  },
+  "generatedClearTitle": {
+    "message": "¿Borrar las contraseñas generadas recientemente?"
+  },
+  "generatedClearText": {
+    "message": "Se pierden las contraseñas que no estén guardadas en un inicio de sesión. Tus elementos guardados se conservan."
+  },
+  "generatedSavedIn": {
+    "message": "Guardada en $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedShow": {
+    "message": "Mostrar contraseña: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedHide": {
+    "message": "Ocultar contraseña: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedCopy": {
+    "message": "Copiar contraseña: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedDelete": {
+    "message": "Eliminar contraseña: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedNoSite": {
+    "message": "Sin sitio web"
   },
   "genDone": {
     "message": "Listo"

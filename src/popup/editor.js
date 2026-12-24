@@ -10,7 +10,7 @@ import { formatCode } from '../shared/otp-logic.js';
 import { getSettings, setSettings } from '../shared/settings.js';
 import { t } from '../shared/i18n.js';
 import { CHECK_DEBOUNCE_MS, issueTexts, looksStrong, wantsStrongPassword } from '../shared/password-issues.js';
-import { askDiscard } from './form-keeper.js';
+import { askConflict, askDiscard } from './form-keeper.js';
 import { vaultName } from './vault-filter.js';
 import { notesCounter } from './notes-counter.js';
 
@@ -144,7 +144,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     };
   }
 
-  /** Puts kept values (`read`, the changed ones only) back into the form just rendered. */
+  /** Puts kept values (`read`, or the changed ones only) back into the form just rendered. */
   function apply(values) {
     for (const name of ['title', 'username', 'password', 'notes']) if (typeof values[name] === 'string') inputs[name].value = values[name];
     if (values.title) current.titleAuto = false;
@@ -153,7 +153,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
       if (!inputs.urls.firstElementChild) inputs.urls.append(urlRow());
       inputs.showDetails();
     }
-    if (inputs.vault && current.targets.some((v) => v.id === values.vault)) inputs.vault.value = values.vault;
+    if (inputs.vault && values.vault && current.targets.some((v) => v.id === values.vault)) inputs.vault.value = values.vault;
     if (values.totp?.kind === 'new' || values.totp?.kind === 'removed') {
       current.totp = values.totp;
       renderTotp();
@@ -830,7 +830,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
   // Never leave the form's contents behind (popup closed, navigated, or put in the back/forward cache).
   document.defaultView?.addEventListener('pagehide', clear);
 
-  const watch = () => keeper.start({ kind: 'login', id: current.id, siteBound: !current.any, about: current.any ? { any: true } : {}, root, read });
+  const watch = () => keeper.start({ kind: 'login', id: current.id, inVault: current.vault, siteBound: !current.any, about: current.any ? { any: true } : {}, root, read });
 
   const api = {
     get isOpen() { return !!current; },
@@ -858,7 +858,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
         return true;
       }
       try {
-        const data = item.any ? await send('popup.login-get', { id: item.id }) : await send('popup.edit-get', { tabId: tab().id, id: item.id });
+        const data = item.data ?? (item.any ? await send('popup.login-get', { id: item.id }) : await send('popup.edit-get', { tabId: tab().id, id: item.id }));
         const vault = typeof data.vault?.id === 'string' ? data.vault.id : item.vault_id;
         const targets = state()?.can_move && !data.read_only ? vaults() : [];
         current = { id: data.id || item.id, any: item.any === true, hadTotp: !!data.totp,
@@ -884,6 +884,20 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
       if (!(await api.open(id ? { id, any, failed } : null)) && !(gone && await api.open(null))) return false;
       apply(values || {});
       keeper.restored();
+      return true;
+    },
+    /** Opens an unsaved login from the vault's drafts: `{ draft, item }` of `popup.draft-open`. */
+    async continueDraft({ draft, item }) {
+      if (!(await api.open(item ? { id: draft.item_id, any: true, vault_id: draft.vault, data: item } : null))) return false;
+      const { values, conflicts } = await keeper.merge(draft);
+      if (!item) current.titleAuto = !values.title;
+      apply(values);
+      keeper.restored(draft.id);
+      if (conflicts.length) {
+        const label = { title: t('editorTitle'), username: t('commonUsername'), password: t('commonPassword'), notes: t('editorNotes'), urls: t('editorWebsites'), vault: t('editorVault') };
+        askConflict(root.querySelector('.ed-actions'), conflicts.map((c) => label[c] || t('editorTotp')))
+          .then((mine) => { if (mine && current) apply(Object.fromEntries(conflicts.map((c) => [c, draft.mine[c] ?? (c === 'urls' ? [] : '')]))); });
+      }
       return true;
     },
     /** Once its view shows: a hidden field takes no focus. */

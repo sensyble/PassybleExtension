@@ -893,6 +893,45 @@
   "draftBack": {
     "message": "保存していない変更を復元しました"
   },
+  "draftNew": {
+    "message": "まだ保存されていません"
+  },
+  "draftShow": {
+    "message": "表示"
+  },
+  "draftDiscard": {
+    "message": "変更を破棄: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftOffer": {
+    "message": "$TIME$ の変更です。破棄すると、保存済みの内容を編集します。",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftConflictTitle": {
+    "message": "このアイテムはその間に変更されました"
+  },
+  "draftConflictText": {
+    "message": "こちらも変更しています: $FIELDS$。フォームに残すほうを選んでください。",
+    "placeholders": {
+      "fields": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftKeepSaved": {
+    "message": "保存済みを残す"
+  },
+  "draftUseMine": {
+    "message": "自分の変更を使う"
+  },
   "editorLoginFallback": {
     "message": "ログイン情報"
   },
@@ -1732,6 +1771,64 @@
   },
   "genRegenerate": {
     "message": "再生成"
+  },
+  "generatedTitle": {
+    "message": "最近生成したもの"
+  },
+  "generatedHint": {
+    "message": "過去 30 日間にコピーまたは入力したパスワード。このブラウザーにのみ保存されます。"
+  },
+  "generatedClear": {
+    "message": "すべて消去"
+  },
+  "generatedClearTitle": {
+    "message": "最近生成したパスワードを消去しますか？"
+  },
+  "generatedClearText": {
+    "message": "ログイン情報に保存していないパスワードは失われます。保存済みのアイテムは残ります。"
+  },
+  "generatedSavedIn": {
+    "message": "$TITLE$ に保存済み",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedShow": {
+    "message": "パスワードを表示: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedHide": {
+    "message": "パスワードを隠す: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedCopy": {
+    "message": "パスワードをコピー: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedDelete": {
+    "message": "パスワードを削除: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedNoSite": {
+    "message": "ウェブサイトなし"
   },
   "genDone": {
     "message": "完了"

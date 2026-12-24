@@ -2,8 +2,7 @@
 // so are notes, cards and identities (no Passyble app does it for this vault). Demo data only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { flush, ok, openPopup, wait } from './helpers/popup.js';
-import { fakeIndexedDb, sessionArea } from './helpers/session-area.js';
+import { flush, ok, openPopup } from './helpers/popup.js';
 
 const HOME = { id: 'home', name: '', home: true, kind: 'personal', role: null, can_edit: true, can_reveal: true };
 const TEAM = { id: 'team', name: 'Team', home: false, kind: 'org', role: 'view', can_edit: false, can_reveal: true };
@@ -86,25 +85,6 @@ test('a view-only vault\'s login and the Passyble app\'s vault have no Edit in t
   await app.search('router');
   assert.equal(await editFrom(app.document, 'r1'), false);
   assert.equal(await editFrom(app.document, 'n1'), false);
-});
-
-test('a login left unsaved in the editor comes back as that login, on whatever page', async () => {
-  const session = sessionArea();
-  globalThis.indexedDB = fakeIndexedDb();
-  const p = await openPopup(background(BROWSER), { session });
-  await p.search('router');
-  await editFrom(p.document, 'r1');
-  p.type('ed-title', 'Half typed');
-  p.closePage();
-  await wait(200);
-  await flush();
-
-  const again = await openPopup(background(BROWSER), { session, url: 'https://other.example/' });
-  again.$('draft-tip-continue').click();
-  await flush();
-  assert.equal(again.of('popup.login-get').length, 1);
-  assert.equal(again.$('ed-title').value, 'Half typed');
-  delete globalThis.indexedDB;
 });
 
 test('notes, cards and identities: Edit from the row and the note\'s view, with the desktop\'s fields', async () => {

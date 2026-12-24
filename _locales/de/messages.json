@@ -941,6 +941,45 @@
   "draftBack": {
     "message": "Deine nicht gespeicherten Änderungen sind wieder da"
   },
+  "draftNew": {
+    "message": "Noch nicht gespeichert"
+  },
+  "draftShow": {
+    "message": "Anzeigen"
+  },
+  "draftDiscard": {
+    "message": "Änderungen verwerfen: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftOffer": {
+    "message": "Sie sind von $TIME$. Wenn du sie verwirfst, bearbeitest du die gespeicherte Version.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftConflictTitle": {
+    "message": "Dieser Eintrag wurde inzwischen geändert"
+  },
+  "draftConflictText": {
+    "message": "Das hast du auch geändert: $FIELDS$. Wähle, was im Formular bleibt.",
+    "placeholders": {
+      "fields": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftKeepSaved": {
+    "message": "Gespeicherte behalten"
+  },
+  "draftUseMine": {
+    "message": "Meine verwenden"
+  },
   "editorLoginFallback": {
     "message": "Login"
   },
@@ -1780,6 +1819,64 @@
   },
   "genRegenerate": {
     "message": "Neu erzeugen"
+  },
+  "generatedTitle": {
+    "message": "Zuletzt generiert"
+  },
+  "generatedHint": {
+    "message": "Passwörter, die du in den letzten 30 Tagen kopiert oder ausgefüllt hast, nur in diesem Browser."
+  },
+  "generatedClear": {
+    "message": "Alle löschen"
+  },
+  "generatedClearTitle": {
+    "message": "Zuletzt generierte Passwörter löschen?"
+  },
+  "generatedClearText": {
+    "message": "Passwörter, die in keinem Login gespeichert sind, gehen verloren. Deine gespeicherten Einträge bleiben."
+  },
+  "generatedSavedIn": {
+    "message": "Gespeichert in $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedShow": {
+    "message": "Passwort anzeigen: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedHide": {
+    "message": "Passwort ausblenden: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedCopy": {
+    "message": "Passwort kopieren: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedDelete": {
+    "message": "Passwort löschen: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedNoSite": {
+    "message": "Keine Website"
   },
   "genDone": {
     "message": "Fertig"

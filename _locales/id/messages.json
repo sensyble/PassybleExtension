@@ -893,6 +893,45 @@
   "draftBack": {
     "message": "Perubahan yang belum disimpan sudah kembali"
   },
+  "draftNew": {
+    "message": "Belum disimpan"
+  },
+  "draftShow": {
+    "message": "Tampilkan"
+  },
+  "draftDiscard": {
+    "message": "Buang perubahan: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftOffer": {
+    "message": "Perubahan ini dari $TIME$. Jika dibuang, Anda mengedit versi yang tersimpan.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftConflictTitle": {
+    "message": "Item ini sudah berubah"
+  },
+  "draftConflictText": {
+    "message": "Anda juga mengubah ini: $FIELDS$. Pilih mana yang tetap ada di formulir.",
+    "placeholders": {
+      "fields": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftKeepSaved": {
+    "message": "Pertahankan yang tersimpan"
+  },
+  "draftUseMine": {
+    "message": "Gunakan milik saya"
+  },
   "editorLoginFallback": {
     "message": "Info masuk"
   },
@@ -1732,6 +1771,64 @@
   },
   "genRegenerate": {
     "message": "Buat ulang"
+  },
+  "generatedTitle": {
+    "message": "Baru saja dibuat"
+  },
+  "generatedHint": {
+    "message": "Kata sandi yang Anda salin atau isi dalam 30 hari terakhir, hanya di browser ini."
+  },
+  "generatedClear": {
+    "message": "Hapus semua"
+  },
+  "generatedClearTitle": {
+    "message": "Hapus kata sandi yang baru dibuat?"
+  },
+  "generatedClearText": {
+    "message": "Kata sandi yang tidak disimpan di info masuk akan hilang. Item tersimpan Anda tetap ada."
+  },
+  "generatedSavedIn": {
+    "message": "Disimpan di $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedShow": {
+    "message": "Tampilkan kata sandi: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedHide": {
+    "message": "Sembunyikan kata sandi: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedCopy": {
+    "message": "Salin kata sandi: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedDelete": {
+    "message": "Hapus kata sandi: $FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedNoSite": {
+    "message": "Tanpa situs web"
   },
   "genDone": {
     "message": "Selesai"

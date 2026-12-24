@@ -893,6 +893,45 @@
   "draftBack": {
     "message": "已恢复你未保存的更改"
   },
+  "draftNew": {
+    "message": "尚未保存"
+  },
+  "draftShow": {
+    "message": "显示"
+  },
+  "draftDiscard": {
+    "message": "放弃更改：$TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftOffer": {
+    "message": "更改时间：$TIME$。如果放弃，将编辑已保存的版本。",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftConflictTitle": {
+    "message": "此项目在此期间已被更改"
+  },
+  "draftConflictText": {
+    "message": "你也更改了：$FIELDS$。请选择在表单中保留哪一个。",
+    "placeholders": {
+      "fields": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftKeepSaved": {
+    "message": "保留已保存的"
+  },
+  "draftUseMine": {
+    "message": "使用我的"
+  },
   "editorLoginFallback": {
     "message": "登录信息"
   },
@@ -1732,6 +1771,64 @@
   },
   "genRegenerate": {
     "message": "重新生成"
+  },
+  "generatedTitle": {
+    "message": "最近生成"
+  },
+  "generatedHint": {
+    "message": "过去 30 天内复制或填充的密码，仅保存在此浏览器中。"
+  },
+  "generatedClear": {
+    "message": "全部清除"
+  },
+  "generatedClearTitle": {
+    "message": "清除最近生成的密码？"
+  },
+  "generatedClearText": {
+    "message": "未保存到登录信息的密码将会丢失。你已保存的项目会保留。"
+  },
+  "generatedSavedIn": {
+    "message": "已保存在 $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedShow": {
+    "message": "显示密码：$FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedHide": {
+    "message": "隐藏密码：$FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedCopy": {
+    "message": "复制密码：$FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedDelete": {
+    "message": "删除密码：$FROM$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatedNoSite": {
+    "message": "无网站"
   },
   "genDone": {
     "message": "完成"

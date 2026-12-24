@@ -181,9 +181,11 @@
         <button class="icon-btn" id="move-tip-close" type="button" title="Not now" aria-label="Not now" data-i18n-title="bannerNotNow" data-i18n-aria-label="bannerNotNow" data-icon="close" data-icon-size="16"></button>
       </div>
       <div class="app-tip" id="draft-tip" role="status" hidden>
-        <span class="app-tip-text" data-i18n="draftWaiting">You have unsaved changes</span>
+        <span class="app-tip-text" id="draft-tip-text" data-i18n="draftWaiting">You have unsaved changes</span>
+        <button class="icon-btn" id="draft-tip-discard" type="button" hidden></button>
         <button class="btn ghost" id="draft-tip-continue" type="button"><span data-i18n="draftContinue">Continue</span></button>
       </div>
+      <ul class="draft-list" id="draft-list" hidden></ul>
       <div class="local-reminder" id="local-reminder" role="note" hidden>
         <span class="local-reminder-icon" data-icon="alert" data-icon-size="18" aria-hidden="true"></span>
         <div class="local-reminder-body">

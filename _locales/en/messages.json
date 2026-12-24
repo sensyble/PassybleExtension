@@ -1197,6 +1197,56 @@
     "message": "Your unsaved changes are back",
     "description": "Short notice: the form is open again as it was left"
   },
+  "draftNew": {
+    "message": "Not saved yet",
+    "description": "Popup, under an unsaved form in the list: it is a new item"
+  },
+  "draftShow": {
+    "message": "Show",
+    "description": "Popup, button beside \"You have unsaved changes\" when there are several: lists them"
+  },
+  "draftDiscard": {
+    "message": "Discard changes: $TITLE$",
+    "description": "Button (tooltip) that throws away the unsaved changes of an item, after a question; $TITLE$ is the item",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Example"
+      }
+    }
+  },
+  "draftOffer": {
+    "message": "They are from $TIME$. If you discard them, you edit the saved version.",
+    "description": "Popup, before an item with unsaved changes is edited; $TIME$ is a date and time. Buttons: Discard, Continue",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "Dec 24, 2026, 4:05 PM"
+      }
+    }
+  },
+  "draftConflictTitle": {
+    "message": "This item was changed meanwhile",
+    "description": "Popup editor: the unsaved changes were put back, but the saved item has other values by now"
+  },
+  "draftConflictText": {
+    "message": "You changed this too: $FIELDS$. Choose which one stays in the form.",
+    "description": "Under \"This item was changed meanwhile\"; $FIELDS$ is a list of field names. Buttons: Keep saved, Use mine",
+    "placeholders": {
+      "fields": {
+        "content": "$1",
+        "example": "Password, Notes"
+      }
+    }
+  },
+  "draftKeepSaved": {
+    "message": "Keep saved",
+    "description": "Button: the form keeps the values that are saved now, not the unsaved ones"
+  },
+  "draftUseMine": {
+    "message": "Use mine",
+    "description": "Button: the form takes the user's unsaved values instead of the saved ones"
+  },
   "editorLoginFallback": {
     "message": "Login",
     "description": "Name of a deleted login without a title, in \"Deleted …\"."
@@ -2274,6 +2324,80 @@
   "genRegenerate": {
     "message": "Regenerate",
     "description": "Generator's options card: button that makes a new password with the same options."
+  },
+  "generatedTitle": {
+    "message": "Recently generated",
+    "description": "Popup, password generator: heading of the list of passwords that were copied or filled lately"
+  },
+  "generatedHint": {
+    "message": "Passwords you copied or filled in the last 30 days, kept only in this browser.",
+    "description": "Under \"Recently generated\" in the popup"
+  },
+  "generatedClear": {
+    "message": "Clear all",
+    "description": "Button: deletes the whole list of recently generated passwords, after a question"
+  },
+  "generatedClearTitle": {
+    "message": "Clear recently generated passwords?",
+    "description": "Question before the list of recently generated passwords is deleted"
+  },
+  "generatedClearText": {
+    "message": "Passwords that aren't saved in a login are lost. Your saved items stay.",
+    "description": "Under the question whether to clear the recently generated passwords"
+  },
+  "generatedSavedIn": {
+    "message": "Saved in $TITLE$",
+    "description": "Under a recently generated password: the login that has it",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Example"
+      }
+    }
+  },
+  "generatedShow": {
+    "message": "Show password: $FROM$",
+    "description": "Button (tooltip) that shows a recently generated password; $FROM$ is its website",
+    "placeholders": {
+      "from": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "generatedHide": {
+    "message": "Hide password: $FROM$",
+    "description": "Button (tooltip) that hides a recently generated password again; $FROM$ is its website",
+    "placeholders": {
+      "from": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "generatedCopy": {
+    "message": "Copy password: $FROM$",
+    "description": "Button (tooltip) that copies a recently generated password; $FROM$ is its website",
+    "placeholders": {
+      "from": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "generatedDelete": {
+    "message": "Delete password: $FROM$",
+    "description": "Button (tooltip) that deletes one recently generated password from the list; $FROM$ is its website",
+    "placeholders": {
+      "from": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "generatedNoSite": {
+    "message": "No website",
+    "description": "In place of the website of a recently generated password when none is known"
   },
   "genDone": {
     "message": "Done",
