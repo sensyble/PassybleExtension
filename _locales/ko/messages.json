@@ -1870,19 +1870,22 @@
     "message": "Passyble에서 업데이트했어요"
   },
   "toastDraftChangeDetail": {
-    "message": "변경 내용을 제출할 때까지 별도의 로그인 정보로 보관돼요"
+    "message": "Passyble의 확인 창에서 업데이트를 누를 때까지 별도의 로그인 정보로 보관돼요"
   },
   "toastHeldLocked": {
     "message": "Passyble이 잠겨 있어요. 잠금을 해제하면 비밀번호가 저장돼요."
   },
+  "toastHeldVault": {
+    "message": "$VAULT$에 저장할까요?",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Passyble에서 삭제했어요"
-  },
-  "toastAutoUpdated": {
-    "message": "Passyble에서 비밀번호를 업데이트했어요"
-  },
-  "toastAutoRestored": {
-    "message": "이전 비밀번호로 되돌렸어요"
   },
   "bannerSave": {
     "message": "Passyble에 로그인 정보를 저장할까요?"

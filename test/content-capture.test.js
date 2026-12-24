@@ -27,13 +27,14 @@ test('a press: a button without words of its own after the field may have sent i
   assert.equal(means(`<form>${PW}<button>Sign in</button><button type="button" id="go">Next</button></form>`), 'weak');
 });
 
-test('a press: closing, resetting, another tab, another way in and links elsewhere give it up', () => {
+test('a press: closing, resetting, another tab, another way in and links beside the form give it up', () => {
   for (const button of ['<button id="go">Cancel</button>', '<button id="go" aria-label="Close"><svg></svg></button>', '<button id="go">Abbrechen</button>',
     '<button id="go" type="reset">New</button>', '<button id="go" role="tab">Sign up</button>', '<button id="go">Continue with Google</button>',
     '<a id="go" href="/forgot">Forgot your password?</a>', '<a id="go" href="/signup">Sign up</a>', '<a id="go" href="https://other.test/">Home</a>']) {
     assert.equal(means(`<form>${PW}<button>Sign in</button>${button}</form>`), 'leave', button);
   }
   assert.equal(means(`<form>${PW}<a id="go" href="#">Sign in</a></form>`), 'strong', 'a link that is a button');
+  assert.equal(means(`<nav><ul><li><a id="go" href="/inbox">Inbox</a></li></ul></nav><main>${'<div>'.repeat(8)}<form>${PW}</form>${'</div>'.repeat(8)}</main>`), null, 'the site\'s own menu');
 });
 
 test('a press: another form\'s own button says nothing about this field', () => {
@@ -58,7 +59,7 @@ test('fieldKey: the same for a field made anew', () => {
 let s;
 function setup(html, { kind = 'login' } = {}) {
   const { document, window } = makeDom(html);
-  s = { document, window, log: [], sure: [], sent: 0, action: 0, rescans: 0 };
+  s = { document, window, log: [], sent: 0, action: 0, rescans: 0 };
   s.observers = [];
   window.PerformanceObserver = class { constructor(cb) { this.cb = cb; } observe() { s.observers.push(this); } disconnect() { this.off = true; } };
   const visible = (el) => el.isConnected && !el.closest('[hidden]');
@@ -75,7 +76,7 @@ function setup(html, { kind = 'login' } = {}) {
     send: async (login) => { s.log.push(`send ${login.username}:${login.password}`); return `id${++s.sent}`; },
     drop: (id) => s.log.push(`drop ${id}`),
     identify: (g) => s.log.push(`name ${g.username.value}`),
-    used: (id, sure) => { s.log.push(`used ${id}`); s.sure.push(sure); },
+    used: (id) => s.log.push(`used ${id}`),
   });
 }
 const $ = (sel) => s.document.querySelector(sel);
@@ -253,16 +254,16 @@ test('given up: a cancel takes a submit back; closing after typing sends nothing
 test('the page is left: right after the press it was used by that, later not; a refused one never', async () => {
   setup(FORM());
   type('[data-pw]', 'secret');
-  assert.equal(s.capture.leaving(), null, 'nothing pressed');
+  assert.equal(s.capture.leaving(), false, 'nothing pressed');
   press('#go');
   await pass(2000);
-  assert.deepEqual(s.capture.leaving(), { sure: false }, 'no form\'s submit button');
+  assert.equal(s.capture.leaving(), true);
   assert.deepEqual(s.log, ['send :secret']);
   setup(FORM());
   type('[data-pw]', 'secret');
   press('#go');
   await pass(11_000);
-  assert.equal(s.capture.leaving(), null);
+  assert.equal(s.capture.leaving(), false);
   assert.deepEqual(s.log, []);
 });
 
@@ -306,7 +307,7 @@ test('nothing runs while no login waits', async () => {
   assert.equal(s.capture.waiting, false);
 });
 
-// ---- how sure: only a clear submit with a settled outcome may update a saved login without asking ----
+// ---- given up, refused, or gone on with ----
 
 test('buttons that give up a change, in the languages of the app, and the eye of a password field', () => {
   for (const word of ['Discard', 'Discard changes', 'Never mind', 'Maybe later', 'No thanks', 'No, thanks', 'Later', 'Don\'t save', 'Don’t save', '✕ Close',
@@ -320,32 +321,6 @@ test('buttons that give up a change, in the languages of the app, and the eye of
   }
   assert.equal(means(`<form>${PW}<button id="go">Save new password</button></form>`), 'strong');
   assert.equal(means(`<div>${PW}<button id="go">Next</button></div>`), 'strong');
-});
-
-test('sure: a clear submit whose request was answered and whose field stayed away', async () => {
-  setup(`<form>${FORM()}</form>`, { kind: 'change' });
-  type('[data-pw]', 'Generated-1');
-  press('#go');
-  answer();
-  $('main').remove();
-  await pass(5000);
-  assert.deepEqual([s.log.at(-1), s.sure], ['used id1', [true]]);
-});
-
-test('not sure: a button that may mean anything, or nobody answered', async () => {
-  setup(FORM(), { kind: 'change' });
-  type('[data-pw]', 'Generated-1');
-  press('#go');
-  answer();
-  $('main').remove();
-  await pass(5000);
-  assert.deepEqual([s.log.at(-1), s.sure], ['used id1', [false]]);
-  setup(`<form>${FORM()}</form>`, { kind: 'change' });
-  type('[data-pw]', 'Generated-1');
-  press('#go');
-  $('main').remove();
-  await pass(5000);
-  assert.deepEqual([s.log.at(-1), s.sure], ['used id1', [false]]);
 });
 
 test('discarded, or the eye and then Esc: nothing is offered', async () => {
@@ -381,18 +356,57 @@ test('a spinner in place of the form, then the form again with an error: refused
   assert.deepEqual(s.log.filter((x) => x.startsWith('used')), []);
 });
 
-test('left by a clear submit: sure; after a request that left the form there, not', async () => {
-  setup(`<form>${FORM()}</form>`, { kind: 'change' });
-  type('[data-pw]', 'Generated-1');
+for (const gone of ['hidden', 'removed']) {
+  for (const wait of [700, 1200, 1600, 3000]) {
+    test(`"Stay signed in?" answered ${wait} ms after the sign-in, the form ${gone}: the login was used`, async () => {
+      for (const next of ['<button type="button" id="no">No</button>', '<button type="button" id="no">Not now</button>', '<button type="button" id="no">Skip for now</button>',
+        '<button type="button" id="no">Maybe later</button>', '<a id="no" href="/inbox">Inbox</a>']) {
+        for (const answered of [false, true]) {
+          setup(`<main><div id="step"><input name="user"><input data-pw type="password" name="pw"><button id="go">Sign in</button></div><div id="next" hidden><p>Stay signed in?</p>${next}<button>Yes</button></div></main>`);
+          type('[data-pw]', 'secret');
+          press('#go');
+          await pass(300);
+          if (answered) answer();
+          if (gone === 'hidden') $('#step').hidden = true; else $('#step').remove();
+          $('#next').hidden = false;
+          await pass(wait - 300);
+          s.action = Date.now();
+          press('#no');
+          await pass(6000);
+          assert.deepEqual(s.log, ['send :secret', 'used id1'], `${next} ${answered}`);
+          s.capture.stop();
+        }
+      }
+    });
+  }
+}
+
+for (const wait of [700, 1200, 1600, 3000]) {
+  test(`the server answers after ${wait} ms: a form still shown until then is judged by the answer`, async () => {
+    for (const refused of [true, false]) {
+      setup(`<form>${FORM()}</form><div id="m"></div>`, { kind: 'login' });
+      type('[data-pw]', 'secret');
+      press('#go');
+      await pass(wait);
+      assert.deepEqual(s.log, ['send :secret'], 'not before');
+      answer();
+      if (refused) $('#m').innerHTML = '<p class="error">Wrong password</p>'; else $('form').hidden = true;
+      await pass(6000);
+      assert.equal(s.log.at(-1), refused ? 'drop id1' : 'used id1');
+      s.capture.stop();
+    }
+  });
+}
+
+test('"Cancel" beside a form that is still shown gives the login up', async () => {
+  setup(`<form>${FORM('<button id="go">Save</button><button type="button" id="no">Cancel</button>')}</form>`, { kind: 'change' });
+  type('[data-pw]', 'secret');
   press('#go');
-  await pass(500);
-  assert.deepEqual(s.capture.leaving(), { sure: true });
-  setup(`<form>${FORM()}</form>`, { kind: 'change' });
-  type('[data-pw]', 'Generated-1');
-  press('#go');
-  answer();
-  await pass(3000);
-  assert.deepEqual(s.capture.leaving(), { sure: false });
+  await pass(700);
+  press('#no');
+  $('form').remove();
+  await pass(6000);
+  assert.deepEqual(s.log, ['send :secret', 'drop id1']);
 });
 
 test('a page is not scanned again for presses once the login is over, and once per press before', async () => {

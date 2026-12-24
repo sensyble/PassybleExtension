@@ -154,7 +154,7 @@ test('picking the generated password fills password + confirmation; submit captu
   responses['save.query'] = (msg) => ok(msg.sameDocument ? { mode: 'save', host: 'shop.example', username: 'new@user.test', title: null, token: 't1' } : null);
   await dispatchTrusted(doc.getElementById('f'), new w.Event('submit', { bubbles: true, cancelable: true }));
   const capture = sent.filter((m) => m.type === 'save.capture').at(-1);
-  assert.deepEqual(capture, { type: 'save.capture', username: 'new@user.test', password: AGENT_PW, kind: 'signup', strength: 'strong', form: 'password|email' });
+  assert.deepEqual(capture, { type: 'save.capture', username: 'new@user.test', password: AGENT_PW, kind: 'signup', form: 'password|email' });
 
   setBody('<h1>Welcome!</h1><p>Your account is ready.</p>');
   await tick(2400); // the form stays away -> form-gone check -> save.query (same document) -> banner
@@ -329,7 +329,7 @@ test('desktop app missing and vault locked: the password is generated locally, f
   doc.querySelector('[name=confirm]').value = '';
   await dispatchTrusted(doc.getElementById('f3'), new w.Event('submit', { bubbles: true, cancelable: true }));
   const capture = sent.filter((m) => m.type === 'save.capture').at(-1);
-  assert.deepEqual(capture, { type: 'save.capture', username: 'locked@user.test', password: local, kind: 'signup', strength: 'strong', form: 'password|email' });
+  assert.deepEqual(capture, { type: 'save.capture', username: 'locked@user.test', password: local, kind: 'signup', form: 'password|email' });
   responses = { ...defaults };
 });
 

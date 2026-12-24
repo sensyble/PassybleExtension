@@ -94,8 +94,7 @@ function agentWith({ decided = { action: 'save_new' }, items = [], save = (p) =>
 /** Fills `password` as generated in the form on `formUrl`, submits it, and asks on `nextUrl`. */
 async function generateAndSubmit(at, { formUrl, nextUrl = formUrl, username = '', password, kind = 'signup', typed = null }) {
   await send({ type: 'generate.filled', password }, at(formUrl));
-  await send({ type: 'save.capture', username, password: typed ?? password, kind, strength: 'strong' }, at(formUrl));
-  await send({ type: 'save.left', sure: true }, at(formUrl)); // a clear submit that led to the next page
+  await send({ type: 'save.capture', username, password: typed ?? password, kind }, at(formUrl));
   return (await send({ type: 'save.query' }, at(nextUrl))).result;
 }
 
@@ -118,26 +117,23 @@ test('sign-up with a generated password on a site without logins: saved, no bann
   assert.equal((await send({ type: 'save.undo', token: info.token }, at('https://shop.example/welcome'))).ok, false, 'once');
 });
 
-test('a generated password whose username has a login on the site: that login is updated; Undo restores it', async () => {
+test('a generated password whose username has a login on the site: the banner asks, and only its click updates that login', async () => {
   const at = newTab();
   agentWith({ decided: { action: 'update_password', id: 'gh', title: 'GitHub' } });
+  const saves = callsOf('logins.save').length;
   const info = await generateAndSubmit(at, { formUrl: 'https://github.com/password_reset', username: 'octo', password: 'Gen-B-1', kind: 'change' });
-  assert.equal(info.autosaved, 'updated');
+  assert.deepEqual([info.autosaved, info.mode, callsOf('logins.save').length], [undefined, 'update', saves]);
+  await send({ type: 'save.commit', token: info.token }, at('https://github.com/'));
   assert.deepEqual(lastCall('logins.save'), { url: 'https://github.com/password_reset', username: 'octo', password: 'Gen-B-1', id: 'gh' });
-  const restores = callsOf('logins.restore').length;
-  const undo = await send({ type: 'save.undo', token: info.token }, at('https://github.com/'));
-  assert.deepEqual(undo.result, { undone: 'updated' });
-  assert.deepEqual(callsOf('logins.restore').slice(restores), [{ url: 'https://github.com/password_reset', id: 'gh' }], 'no draft to bring back');
 });
 
 test('the canonical address goes to the auto-save as it would to the banner\'s save', async () => {
   const at = newTab();
-  agentWith({ decided: { action: 'update_password', id: 'ex' } });
+  agentWith();
   await send({ type: 'generate.filled', password: 'Gen-C-1' }, at('https://app.example.com/reset'));
-  await send({ type: 'save.capture', username: 'me', password: 'Gen-C-1', kind: 'change', strength: 'strong', canonical: 'https://example.com/' }, at('https://app.example.com/reset'));
-  await send({ type: 'save.left', sure: true }, at('https://app.example.com/reset'));
+  await send({ type: 'save.capture', username: 'me', password: 'Gen-C-1', kind: 'signup', canonical: 'https://example.com/' }, at('https://app.example.com/reset'));
   const info = (await send({ type: 'save.query' }, at('https://app.example.com/'))).result;
-  assert.equal(info.autosaved, 'updated');
+  assert.equal(info.autosaved, 'saved');
   assert.equal(lastCall('logins.save').canonical_url, 'https://example.com');
 });
 

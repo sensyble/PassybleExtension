@@ -1870,19 +1870,22 @@
     "message": "Passyble で更新しました"
   },
   "toastDraftChangeDetail": {
-    "message": "変更を送信するまで、別のログイン情報として保持されます"
+    "message": "Passyble の確認で「更新」を押すまで、別のログイン情報として保持されます"
   },
   "toastHeldLocked": {
     "message": "Passyble はロックされています。ロックを解除するとパスワードが保存されます。"
   },
+  "toastHeldVault": {
+    "message": "$VAULT$ に保存しますか？",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Passyble から削除しました"
-  },
-  "toastAutoUpdated": {
-    "message": "Passyble のパスワードを更新しました"
-  },
-  "toastAutoRestored": {
-    "message": "以前のパスワードに戻しました"
   },
   "bannerSave": {
     "message": "ログイン情報を Passyble に保存しますか？"

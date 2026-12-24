@@ -2015,19 +2015,22 @@
     "message": "Actualizado en Passyble"
   },
   "toastDraftChangeDetail": {
-    "message": "Se conserva como un inicio de sesión aparte hasta que envíes el cambio"
+    "message": "Se conserva como un inicio de sesión aparte hasta que pulses Actualizar en el aviso de Passyble"
   },
   "toastHeldLocked": {
     "message": "Passyble está bloqueado. La contraseña se guardará cuando lo desbloquees."
   },
+  "toastHeldVault": {
+    "message": "¿Guardar en $VAULT$?",
+    "placeholders": {
+      "vault": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "toastDraftRemoved": {
     "message": "Quitado de Passyble"
-  },
-  "toastAutoUpdated": {
-    "message": "Contraseña actualizada en Passyble"
-  },
-  "toastAutoRestored": {
-    "message": "Contraseña anterior restaurada"
   },
   "bannerSave": {
     "message": "¿Guardar el inicio de sesión en Passyble?"

@@ -405,29 +405,24 @@ test('a generated password is reported to the background when filled (its submit
   doc.querySelectorAll('pass-action-toast').forEach((n) => n.remove());
 });
 
-for (const [kind, text, undone] of [
-  ['updated', 'Password updated in Passyble', 'Previous password restored'],
-  ['saved', 'Saved to Passyble', 'Removed from Passyble'],
-]) {
-  test(`an auto-saved submit (${kind}): no banner, "${text}" with Undo (save.undo, token only)`, async () => {
-    reset('<p>Welcome</p>');
-    doc.querySelectorAll('pass-banner, pass-action-toast').forEach((n) => n.remove());
-    responses['save.query'] = () => ok({ autosaved: kind, token: `auto-${kind}`, host: 'shop.example' });
-    responses['save.undo'] = () => ok({ undone: kind });
-    history.pushState({}, '', `/account/auto-${kind}`);
-    await tick(400); // SPA navigation → checkSaveBanner(true)
-    assert.equal(doc.querySelector('pass-banner'), null, 'no banner');
-    const toast = rootOf('pass-action-toast');
-    assert.ok(toast, 'notice shown');
-    assert.equal(toast.querySelector('.title').textContent, text);
-    await tick(VISIBLE);
-    await click(toast.querySelector('.btn.primary'));
-    await tick(20);
-    assert.deepEqual(sent.find((m) => m.type === 'save.undo'), { type: 'save.undo', token: `auto-${kind}` });
-    assert.equal(toast.querySelector('.title').textContent, undone);
-    responses = { ...defaults };
-  });
-}
+test('an auto-saved submit: no banner, "Saved to Passyble" with Undo (save.undo, token only)', async () => {
+  reset('<p>Welcome</p>');
+  doc.querySelectorAll('pass-banner, pass-action-toast').forEach((n) => n.remove());
+  responses['save.query'] = () => ok({ autosaved: 'saved', token: 'auto-1', host: 'shop.example' });
+  responses['save.undo'] = () => ok({ undone: 'saved' });
+  history.pushState({}, '', '/account/auto-1');
+  await tick(400); // SPA navigation → checkSaveBanner(true)
+  assert.equal(doc.querySelector('pass-banner'), null, 'no banner');
+  const toast = rootOf('pass-action-toast');
+  assert.ok(toast, 'notice shown');
+  assert.equal(toast.querySelector('.title').textContent, 'Saved to Passyble');
+  await tick(VISIBLE);
+  await click(toast.querySelector('.btn.primary'));
+  await tick(20);
+  assert.deepEqual(sent.find((m) => m.type === 'save.undo'), { type: 'save.undo', token: 'auto-1' });
+  assert.equal(toast.querySelector('.title').textContent, 'Removed from Passyble');
+  responses = { ...defaults };
+});
 
 test('"Fill on this page" for another site\'s login: fills the form; cancelled in the desktop app shows nothing', async () => {
   reset('<form><input type="text" name="user" autocomplete="username"><input type="password" name="pw" autocomplete="current-password"><button>Sign in</button></form>');
@@ -575,9 +570,9 @@ test('only the user\'s own typing and presses count: a page\'s script can\'t hav
 test('the save at the unlock was declined: the page says so and tries again on request', async () => {
   reset(SIGNUP);
   await tick(300);
-  await command({ type: 'draft.failed', error: { code: 'cancelled', message: 'raw text' }, origin: 'https://other.example' });
+  await command({ type: 'draft.waits', error: { code: 'cancelled', message: 'raw text' }, origin: 'https://other.example' });
   assert.doesNotMatch(rootOf('pass-action-toast')?.textContent || '', /not saved yet/);
-  await command({ type: 'draft.failed', error: { code: 'cancelled', message: 'raw text' }, origin: w.location.origin });
+  await command({ type: 'draft.waits', error: { code: 'cancelled', message: 'raw text' }, origin: w.location.origin });
   await tick(VISIBLE + 30);
   const toast = rootOf('pass-action-toast');
   assert.match(toast.textContent, /Password filled, not saved yet\./);
@@ -585,6 +580,32 @@ test('the save at the unlock was declined: the page says so and tries again on r
   await click([...toast.querySelectorAll('button')].find((b) => b.textContent === 'Try again'));
   await tick(10);
   assert.equal(sent.filter((m) => m.type === 'draft.retry').length, 1);
+});
+
+test('"Try again" while Passyble is locked again: it says so and offers Unlock', async () => {
+  reset(SIGNUP);
+  await tick(300);
+  responses['draft.retry'] = () => ok({ held: true });
+  await command({ type: 'draft.waits', error: { code: 'cancelled', message: 'x' }, origin: w.location.origin });
+  await tick(VISIBLE + 30);
+  await click([...rootOf('pass-action-toast').querySelectorAll('button')].find((b) => b.textContent === 'Try again'));
+  await tick(VISIBLE + 30);
+  const toast = rootOf('pass-action-toast');
+  assert.match(toast.textContent, /Passyble is locked\. The password is saved when you unlock it\./);
+  assert.ok([...toast.querySelectorAll('button')].some((b) => b.textContent === 'Unlock'));
+});
+
+test('the vault the password was made for is unknown: asked with the open one\'s name, saved with Save', async () => {
+  reset(SIGNUP);
+  await tick(300);
+  await command({ type: 'draft.waits', vault: 'Family', origin: w.location.origin });
+  await tick(VISIBLE + 30);
+  const toast = rootOf('pass-action-toast');
+  assert.match(toast.textContent, /Save to Family\?/);
+  assert.ok(!sent.some((m) => m.type === 'draft.retry'));
+  await click([...toast.querySelectorAll('button')].find((b) => b.textContent === 'Save'));
+  await tick(10);
+  assert.deepEqual(sent.filter((m) => m.type === 'draft.retry'), [{ type: 'draft.retry', vault: true }]);
 });
 
 test('a form sent by a script, without an action of the user, is not captured', async () => {

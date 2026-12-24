@@ -44,13 +44,9 @@ export function createGeneratedPasswords({ now = () => Date.now(), ttl = GENERAT
 }
 
 /**
- * What the submit of a generated password does: `update` an existing login of this username, `create` a new
- * one, or `prompt` with the save banner when the agent's decision (null while locked) can't tell.
+ * Whether the submit of a generated password may save a new login without asking. Never into a login that is there
+ * already: its password changes only with a click in the banner.
  */
-export function autoSavePlan(decided, { username = '', siteLogins = null } = {}) {
-  if (!decided) return 'prompt';
-  if (decided.action === 'update_password') return decided.id ? 'update' : 'prompt';
-  if (decided.action !== 'save_new') return 'prompt';
-  if (String(username).trim()) return 'create';
-  return siteLogins === 0 ? 'create' : 'prompt';
+export function mayAutoSave(decided, { username = '', siteLogins = null } = {}) {
+  return decided?.action === 'save_new' && (!!String(username).trim() || siteLogins === 0);
 }

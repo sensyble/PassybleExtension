@@ -329,20 +329,44 @@ test('generated on the first step, the address on the next: one login with both'
   assert.deepEqual([agent.items.length, agent.items[0].password], [1, GENERATED]);
 }));
 
+/** Clicks a button of the banner: its closed shadow root is reached through CDP's pierced DOM. */
+async function clickInBanner(page, text) {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    const { root } = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
+    const kids = (n) => [...(n.children || []), ...(n.shadowRoots || [])];
+    const find = (n, is) => (is(n) ? n : kids(n).reduce((found, k) => found || find(k, is), null));
+    const textOf = (n) => (n.nodeType === 3 ? n.nodeValue : kids(n).map(textOf).join(''));
+    const banner = find(root, (n) => n.localName === 'pass-banner');
+    const button = find(banner, (n) => n.localName === 'button' && textOf(n).trim() === text);
+    const { model } = await cdp.send('DOM.getBoxModel', { nodeId: button.nodeId });
+    const [x, y, , , x2, y2] = model.border;
+    await page.mouse.click((x + x2) / 2, (y + y2) / 2);
+  } finally {
+    await cdp.detach();
+  }
+}
+
 const OLD_LOGIN = { items: [{ id: 'l1', title: 'Demo', username: ALICE, password: 'Demo-old-pass-1' }] };
 const oldPassword = () => agent.items.find((it) => it.id === 'l1').password;
-for (const [what, go, name, after] of [
-  ['sent and accepted behind a spinner: the login is updated without asking', '#go', 'change-dialog?ok', GENERATED],
-  ['refused behind a spinner: the login stays as it was', '#go', 'change-dialog', 'Demo-old-pass-1'],
-  ['discarded: the login stays as it was', '#no', 'change-dialog?ok', 'Demo-old-pass-1'],
+for (const [what, go, name, asks] of [
+  ['sent and accepted behind a spinner: only the banner\'s Update changes the login', '#go', 'change-dialog?ok', true],
+  ['refused behind a spinner: the login stays as it was', '#go', 'change-dialog'],
+  ['discarded: the login stays as it was', '#no', 'change-dialog?ok'],
 ]) {
   test(`a generated password in a change, ${what}`, { skip }, () => open(name, async (page) => {
     await generate(page);
     await type(page, '#old', 'Demo-old-pass-1', { byKey: true });
     await press(page, go);
-    if (after === GENERATED) await waitFor(() => oldPassword() === GENERATED, { what: 'the update' });
+    if (asks) await waitFor(() => bannerOn(page), { timeout: 9000, what: 'the banner' });
     else await sleep(6000);
-    assert.equal(oldPassword(), after);
+    assert.equal(await bannerOn(page), !!asks);
+    assert.equal(oldPassword(), 'Demo-old-pass-1');
     assert.ok(agent.items.some((it) => it.password === GENERATED), 'the generated password is kept');
+    if (!asks) return;
+    await sleep(700); // a click counts once the banner has been on screen for a moment
+    await clickInBanner(page, 'Update');
+    await waitFor(() => oldPassword() === GENERATED, { what: 'the update' });
+    await waitFor(() => agent.items.length === 1, { what: 'the draft to go' });
   }, OLD_LOGIN));
 }
