@@ -1,3 +1,4 @@
+// Items other than logins in the popup. The vault in this browser edits notes, cards and identities here too.
 // The typed kinds in the popup (SSH key, API credential, bank account, passport, driver's license, Wi-Fi
 // network, software license, crypto wallet): the detail view, the type picker and, for the vault in this
 // browser, the editor. Secret fields stay masked until Show; a value shown, the Wi-Fi QR code and the
@@ -9,7 +10,7 @@ import { friendlyError } from '../shared/messages.js';
 import { fetchAttachment, formatSize, safeFileName } from '../shared/attachments.js';
 import { askDiscard } from './form-keeper.js';
 import {
-  TYPED_KINDS, choices, detailRows, editorHeading, formValues, kindIcon, kindLabel, namedByField, sshErrorKey, titleHint, typedEdit,
+  EDITOR_KINDS, badYear, choices, detailRows, editorHeading, formValues, kindIcon, kindLabel, namedByField, sshErrorKey, titleHint, typedEdit,
   typedForm, urlLabel,
 } from '../shared/item-types.js';
 
@@ -335,7 +336,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     current = { mode: 'pick' };
     setHeading(t('typedNewItem'));
     const list = el('ul', { class: 'list ti-picker', id: 'ti-picker', 'aria-label': t('typedChooseType') },
-      TYPED_KINDS.map((kind) => el('li', { class: 'item' },
+      EDITOR_KINDS.map((kind) => el('li', { class: 'item' },
         el('button', { class: 'item-main', type: 'button', 'data-kind': kind, onclick: () => openEditor(kind, null) },
           el('span', { class: 'avatar' }, icon(kindIcon(kind))),
           el('span', { class: 'item-text' }, el('span', { class: 'title' }, kindLabel(kind)))))));
@@ -361,7 +362,8 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
       if (mine !== seq) return false;
       kind = item.kind;
     }
-    current = { mode: 'edit', kind, item };
+    // Opened from its details, Cancel goes back there; from a list, back to the list.
+    current = { mode: 'edit', kind, item, back: current?.mode === 'detail' };
     renderEditor(kind, item, values);
     showView();
     return true;
@@ -382,9 +384,9 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         autocomplete: 'off', 'aria-label': t(f.label), readonly: !!f.readonly, class: f.mono ? 'qa-mono ti-mono' : null });
       control.value = String(value ?? '');
     } else {
-      const type = f.type === 'secret' ? 'password' : f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : 'text';
+      const type = f.type === 'secret' ? 'password' : f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : f.type === 'tel' ? 'tel' : 'text';
       control = el('input', { id, 'data-key': f.key, type, autocomplete: 'off', spellcheck: 'false', 'aria-label': t(f.label),
-        class: f.mono ? 'ti-mono' : null });
+        class: f.mono ? 'ti-mono' : null, inputmode: f.digits ? 'numeric' : null });
       control.value = String(value ?? '');
     }
     const parts = [el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t(f.label))];
@@ -404,12 +406,13 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
   }
 
   function renderEditor(kind, item, kept) {
+    const { back } = current;
     setHeading(editorHeading(kind, !!item));
     const values = formValues(item, kind);
     const title = el('input', { id: 'ti-title', type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: 500,
       placeholder: titleHint(kind), 'aria-label': t('editorTitle') });
     title.value = item?.title || '';
-    const fields = typedForm(kind).map((f) => input(f, values[f.key]));
+    const fields = typedForm(kind).flatMap((f) => [f.group ? el('h3', { class: 'section-title ti-group' }, t(f.group)) : null, input(f, values[f.key])].filter(Boolean));
     const passphrase = kind === 'ssh_key'
       ? el('div', { class: 'ed-field', id: 'ti-passphrase-field', hidden: true },
         el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('typedSshPassphrase')),
@@ -423,13 +426,13 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         el('div', { class: 'ed-field' }, el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('editorTitle')), el('div', { class: 'ed-box' }, title)),
         ...fields, passphrase,
         el('div', { class: 'ed-field' }, el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('editorNotes')), notes),
-        item?.id ? el('button', { class: 'btn ghost danger ti-delete', type: 'button', id: 'ti-delete', onclick: () => askRemove() }, icon('trash'), t('typedDelete')) : null,
+        item?.id ? el('button', { class: 'btn ghost danger ti-delete', type: 'button', id: 'ti-delete', onclick: (e) => remove(e.currentTarget) }, icon('trash'), t('typedDelete')) : null,
         msg)),
       el('div', { class: 'ed-actions' },
-        el('button', { class: 'btn', type: 'button', id: 'ti-cancel', onclick: () => leave(() => (item?.id ? open({ id: item.id }) : close())) }, t('commonCancel')),
+        el('button', { class: 'btn', type: 'button', id: 'ti-cancel', onclick: () => leave(() => (item?.id && back ? open({ id: item.id }) : close())) }, t('commonCancel')),
         el('button', { class: 'btn primary', type: 'submit', id: 'ti-save' }, t('commonSave'))));
     body.replaceChildren(form);
-    (item ? title : fields[0]?.querySelector('input, textarea, select') || title).focus?.();
+    (item ? title : fields.find((n) => n.matches('.ed-field'))?.querySelector('input, textarea, select') || title).focus?.();
 
     function read() {
       const out = {};
@@ -461,6 +464,11 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         title.focus();
         return;
       }
+      if (badYear(kind, now)) {
+        msg.textContent = t('typedYearDigits');
+        form.querySelector('[data-key="card.expiry_year"]').focus();
+        return;
+      }
       const edit = typedEdit(item, kind, now, { title: title.value, notes: notes.value });
       const pass = form.querySelector('#ti-passphrase');
       if (pass?.value) edit.passphrase = pass.value;
@@ -488,30 +496,29 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
       open({ id: res?.id || item?.id });
     }
 
-    // No undo for these here, so it asks first.
-    function askRemove() {
-      const footer = form.querySelector('.ed-actions');
-      const back = () => { box.remove(); footer.hidden = false; form.querySelector('#ti-delete')?.focus(); };
-      const yes = el('button', { class: 'btn primary danger-fill', type: 'button', id: 'ti-delete-ok', onclick: () => { yes.disabled = true; remove().finally(() => { yes.disabled = false; }); } },
-        t('typedDelete'));
-      const box = el('div', { class: 'ed-confirm', role: 'alertdialog', 'aria-labelledby': 'ti-delete-text' },
-        el('p', { id: 'ti-delete-text' }, t('typedDeleteConfirm', item.title || kindLabel(kind))),
-        el('div', { class: 'ed-actions' }, el('button', { class: 'btn', type: 'button', id: 'ti-delete-cancel', onclick: back }, t('commonCancel')), yes));
-      footer.hidden = true;
-      footer.after(box);
-      box.querySelector('#ti-delete-cancel').focus();
-    }
-
-    async function remove() {
+    async function remove(button) {
+      button.disabled = true;
       try {
         await call('popup.typed-delete', { id: item.id });
+      } catch (err) {
+        button.disabled = false;
+        report(err);
+        return;
+      }
+      onChanged();
+      close();
+      snack(t('popupDeleted', item.title || kindLabel(kind)), { action: t('commonUndo'), onAction: () => undo(item.id) });
+    }
+
+    async function undo(id) {
+      try {
+        await call('popup.trash-restore', { id });
       } catch (err) {
         report(err);
         return;
       }
-      snack(t('popupDeleted', item.title || kindLabel(kind)));
       onChanged();
-      close();
+      snack(t('popupRestored'));
     }
   }
 
@@ -522,7 +529,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     open,
     openPicker,
     openEditor,
-    resume: (draft) => (TYPED_KINDS.includes(draft.itemKind) ? openEditor(draft.itemKind, draft.id, draft.values || {}) : false),
+    resume: (draft) => (EDITOR_KINDS.includes(draft.itemKind) ? openEditor(draft.itemKind, draft.id, draft.values || {}) : false),
     close: () => leave(),
     clear,
     mask,

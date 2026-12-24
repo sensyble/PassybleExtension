@@ -2393,6 +2393,76 @@
   "optionsDeleteForGood": {
     "message": "हमेशा के लिए हटाएं"
   },
+  "trashTitle": {
+    "message": "ट्रैश"
+  },
+  "trashIntroText": {
+    "message": "हटाए गए आइटम यहां 30 दिनों तक रहते हैं, फिर हमेशा के लिए हटा दिए जाते हैं। रीस्टोर करने पर आइटम आपके सभी डिवाइस पर वापस आ जाता है।"
+  },
+  "trashEmpty": {
+    "message": "ट्रैश खाली है"
+  },
+  "trashRestore": {
+    "message": "रीस्टोर करें"
+  },
+  "trashRestored": {
+    "message": "“$TITLE$” रीस्टोर किया गया",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmTitle": {
+    "message": "हमेशा के लिए हटाएं?"
+  },
+  "trashConfirmText": {
+    "message": "“$TITLE$” आपके सभी डिवाइस से हटा दिया जाएगा। इसे पहले जैसा नहीं किया जा सकता।",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashGone": {
+    "message": "“$TITLE$” हमेशा के लिए हटा दिया गया",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashToday": {
+    "message": "आज हमेशा के लिए हटा दिया जाएगा"
+  },
+  "trashTomorrow": {
+    "message": "कल हमेशा के लिए हटा दिया जाएगा"
+  },
+  "trashInDays_one": {
+    "message": "$COUNT$ दिन में हमेशा के लिए हटा दिया जाएगा",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashInDays_other": {
+    "message": "$COUNT$ दिन में हमेशा के लिए हटा दिया जाएगा",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashLocked": {
+    "message": "हटाए गए आइटम देखने के लिए वॉल्ट अनलॉक करें"
+  },
+  "importTitle": {
+    "message": "पासवर्ड आयात करें"
+  },
+  "importNeedsAppText": {
+    "message": "किसी दूसरे पासवर्ड मैनेजर या ब्राउज़र से पासवर्ड लाने के लिए Passyble ऐप का इस्तेमाल करें।"
+  },
   "optionsDeleted": {
     "message": "इस ब्राउज़र से वॉल्ट हटा दिया गया"
   },
@@ -4330,6 +4400,105 @@
   "typedDownloadPage": {
     "message": "डाउनलोड पेज"
   },
+  "typedNewCard": {
+    "message": "नया कार्ड"
+  },
+  "typedNewIdentity": {
+    "message": "नई पहचान"
+  },
+  "typedEditNote": {
+    "message": "नोट बदलें"
+  },
+  "typedEditCard": {
+    "message": "कार्ड बदलें"
+  },
+  "typedEditIdentity": {
+    "message": "पहचान बदलें"
+  },
+  "typedTitleHintNote": {
+    "message": "जैसे घर का Wi-Fi"
+  },
+  "typedTitleHintCard": {
+    "message": "वैकल्पिक: खाली छोड़ने पर Visa •••• 1234"
+  },
+  "typedTitleHintIdentity": {
+    "message": "वैकल्पिक: खाली छोड़ने पर नाम"
+  },
+  "typedCardholder": {
+    "message": "कार्डधारक का नाम"
+  },
+  "typedCardNumber": {
+    "message": "कार्ड नंबर"
+  },
+  "typedCardExpires": {
+    "message": "समाप्ति"
+  },
+  "typedMonth": {
+    "message": "महीना"
+  },
+  "typedExpiryMonth": {
+    "message": "समाप्ति का महीना"
+  },
+  "typedExpiryYear": {
+    "message": "समाप्ति का साल"
+  },
+  "typedYearDigits": {
+    "message": "समाप्ति का साल चार अंकों में दर्ज करें (जैसे 2031)"
+  },
+  "typedSecurityCode": {
+    "message": "सुरक्षा कोड (CVV)"
+  },
+  "typedGroupName": {
+    "message": "नाम"
+  },
+  "typedHonorific": {
+    "message": "संबोधन"
+  },
+  "typedFirstName": {
+    "message": "पहला नाम"
+  },
+  "typedMiddleName": {
+    "message": "बीच का नाम"
+  },
+  "typedLastName": {
+    "message": "उपनाम"
+  },
+  "typedGroupContact": {
+    "message": "संपर्क"
+  },
+  "typedEmail": {
+    "message": "ईमेल"
+  },
+  "typedPhone": {
+    "message": "फ़ोन"
+  },
+  "typedGroupAddress": {
+    "message": "पता"
+  },
+  "typedStreet": {
+    "message": "पता"
+  },
+  "typedAddress2": {
+    "message": "पता, पंक्ति 2"
+  },
+  "typedAddress3": {
+    "message": "पता, पंक्ति 3"
+  },
+  "typedCity": {
+    "message": "शहर"
+  },
+  "typedProvince": {
+    "message": "राज्य, प्रांत या काउंटी"
+  },
+  "typedPostalCode": {
+    "message": "पिन कोड"
+  },
+  "typedCountry": {
+    "message": "देश"
+  },
+  "typedGroupOther": {
+    "message": "अन्य"
+  },
   "typedWalletType": {
     "message": "वॉलेट का प्रकार"
   },
@@ -4458,15 +4627,6 @@
   },
   "typedDelete": {
     "message": "ट्रैश में भेजें"
-  },
-  "typedDeleteConfirm": {
-    "message": "“$TITLE$” को ट्रैश में ले जाएं? इसे यहां वापस नहीं लाया जा सकता।",
-    "placeholders": {
-      "title": {
-        "content": "$1",
-        "example": "Home Wi-Fi"
-      }
-    }
   },
   "typedTitleNeeded": {
     "message": "शीर्षक दर्ज करें"
@@ -5020,11 +5180,5 @@
         "example": "Changes stay in this browser until a manager's app has synced"
       }
     }
-  },
-  "importTitle": {
-    "message": "पासवर्ड आयात करें"
-  },
-  "importNeedsAppText": {
-    "message": "किसी दूसरे पासवर्ड मैनेजर या ब्राउज़र से पासवर्ड लाने के लिए Passyble ऐप का इस्तेमाल करें।"
   }
 }

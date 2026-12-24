@@ -133,6 +133,21 @@ export class LocalBackend {
     return this._vaultCall('deleteTypedItem', [String(id)]);
   }
 
+  /**
+   * Login `id` whole for the editor, whatever its site (own-items.js): the answer of `logins.get_for_edit`. This and the
+   * next three answer `verification_required` without a grant when each use is confirmed.
+   */
+  loginItem(id, grant = null) { return this._vaultCall('getLogin', [String(id), grantArg(grant)]); }
+  loginCode(id, grant = null) { return this._vaultCall('getLoginCode', [String(id), grantArg(grant)]); }
+  loginSave(id, fields, grant = null) { return this._vaultCall('saveLogin', [String(id), JSON.stringify(fields ?? {}), grantArg(grant)]); }
+  loginDelete(id, grant = null) { return this._vaultCall('deleteLogin', [String(id), grantArg(grant)]); }
+  totpPreview(text) { return this._vaultCall('totpPreview', [String(text)]); }
+
+  /** The trash: `{ items: [{ id, kind, title, detail, trashed_at, purge_at }], retention_ms }`, no secrets. */
+  trash() { return this._vaultCall('trash', []); }
+  trashRestore(id) { return this._vaultCall('restoreTrashed', [String(id)]); }
+  trashPurge(id) { return this._vaultCall('purgeTrashed', [String(id)]); }
+
   // The automatic breach checks (breach-watch.js). None of them counts as a use of the vault.
   breachWatchEnabled() { return this._vaultCall('breachWatchEnabled', []); }
   setBreachWatchEnabled(on) { return this._vaultCall('setBreachWatchEnabled', [!!on]); }

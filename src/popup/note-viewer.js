@@ -16,7 +16,8 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-export function mountNoteViewer({ body, setHeading, call, showView, onClose, snack, copy }) {
+/** `editNote(note)`: opens its editor, or null where notes aren't edited here (the Passyble app does that). */
+export function mountNoteViewer({ body, setHeading, call, showView, onClose, snack, copy, editNote = () => null }) {
   let current = null; // { id, text } of the note on screen
   let seq = 0;        // the latest open wins; Close calls off one still on its way
 
@@ -50,10 +51,13 @@ export function mountNoteViewer({ body, setHeading, call, showView, onClose, sna
       ? el('pre', { class: 'note-text', id: 'note-text', tabindex: 0, 'aria-label': t('popupNoteText') }, text)
       : el('div', { class: 'empty note-empty', id: 'note-text' }, el('div', { class: 'state-icon', 'aria-hidden': 'true' }, icon('note', { size: 22 })),
         el('p', { class: 'empty-title' }, t('popupNoteEmpty')));
-    const closeBtn = el('button', { class: 'btn', type: 'button', id: 'note-close', onclick: () => close() }, t('commonClose'));
     const copyBtn = el('button', { class: 'btn primary', type: 'button', id: 'note-copy', disabled: !text,
       onclick: () => copyNote(note) }, icon('copy'), t('popupCopyNote'));
-    body.replaceChildren(content, el('div', { class: 'ed-actions note-actions' }, closeBtn, copyBtn));
+    const edit = editNote(note);
+    // Two buttons fit in every language: Edit takes the place of Close, which the header's Back does too.
+    const first = edit ? el('button', { class: 'btn', type: 'button', id: 'note-edit', onclick: () => edit() }, icon('edit'), t('popupEdit'))
+      : el('button', { class: 'btn', type: 'button', id: 'note-close', onclick: () => close() }, t('commonClose'));
+    body.replaceChildren(content, el('div', { class: 'ed-actions note-actions' }, first, copyBtn));
     showView();
     content.focus?.();
   }

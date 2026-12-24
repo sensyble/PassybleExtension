@@ -18,6 +18,7 @@ import { generatorOptions, prefersNoSymbols, rememberSymbols, rememberOptions } 
 import { generateNow } from './shared/generate-now.js';
 import { createCommands } from './background/commands.js';
 import { MENU_SAVE_SELECTION, createNoteClip } from './background/note-clip.js';
+import { createOwnItems } from './background/local/own-items.js';
 import { createHttpAuth } from './background/http-auth.js';
 import { generatePassword, isPlainPassword, DEFAULT_LENGTH, PIN_DEFAULT_LENGTH, PIN_MIN_LENGTH, PIN_MAX_LENGTH, wordsOf } from './shared/generator.js';
 import { autoSavePlan, createGeneratedPasswords } from './background/generated.js';
@@ -30,7 +31,7 @@ import { friendlyError, isHostMissing } from './shared/messages.js';
 import { LocalBackend, TICK_ALARM } from './background/local/local-backend.js';
 import { loadWasm } from './background/local/wasm.js';
 import { BREACH_NOTIFICATION, breachNotice, createBreachWatch } from './background/local/breach-watch.js';
-import { TYPED_KINDS } from './shared/item-types.js';
+import { EDITOR_KINDS, TYPED_KINDS } from './shared/item-types.js';
 import { defaultVaultStore } from './background/local/vault-store.js';
 import { keySession } from './background/local/session.js';
 import { createAccount, deviceName, DEV_BASE_KEY } from './background/account.js';
@@ -3951,7 +3952,7 @@ function typedEditParam(edit) {
     if (!TYPED_EDIT_KEYS.has(key)) throw badParams('Bad item');
     out[key] = value;
   }
-  if (!TYPED_KINDS.includes(out.kind)) throw badParams('Bad kind');
+  if (!EDITOR_KINDS.includes(out.kind)) throw badParams('Bad kind');
   if (out.id !== undefined) out.id = itemId(out.id);
   for (const key of ['title', 'notes', 'username', 'password', 'passphrase']) {
     if (out[key] !== undefined && typeof out[key] !== 'string') throw badParams(`Bad ${key}`);
@@ -4112,6 +4113,13 @@ const cardSave = createCardSave({
 Object.assign(contentHandlers, cardSave.contentHandlers);
 Object.assign(pageHandlers, cardSave.pageHandlers);
 
+const ownItems = createOwnItems({
+  local, browserOnly: requireBrowserMode, itemId, editFields, totpParam, changed: () => vaultChanged(),
+  teams: async () => { const teams = browserTeams(); return (await teams.ensureOpen().catch(() => false)) ? teams : null; },
+  run: (fn, msg) => withUnlock(() => withGrant(fn), promptFor(msg)),
+});
+Object.assign(pageHandlers, ownItems.pageHandlers);
+
 const noteClip = createNoteClip({ ext, agent, editCall, noteFields, itemId });
 Object.assign(pageHandlers, noteClip.pageHandlers);
 
@@ -4125,7 +4133,9 @@ const CONTENT_WHILE_READ_ONLY = new Set(['ui.font', 'menu.target', 'clipboard.co
 const REFUSED_WHILE_READ_ONLY = new Set([
   'popup.fill', 'popup.fill-cross', 'popup.copy', 'popup.totp', 'popup.edit-get', 'popup.edit-save', 'popup.edit-move', 'popup.edit-delete',
   'popup.edit-restore', 'popup.totp-check', 'popup.totp-scan', 'popup.totp-attach', 'popup.note-create', 'popup.generate-email', 'popup.server-pair',
-  'popup.identity-copy', 'popup.typed-get', 'popup.typed-save', 'popup.typed-delete', 'clip.append', 'clip.create', 'save.edit-get', 'save.edit-set', 'card.edit-get', 'card.edit-set', 'vault.create', 'vault.open-file',
+  'popup.identity-copy', 'popup.typed-get', 'popup.typed-save', 'popup.typed-delete',
+  'popup.login-get', 'popup.login-code', 'popup.login-save', 'popup.login-delete', 'popup.login-totp-check', 'popup.trash-restore', 'popup.trash-delete',
+  'clip.append', 'clip.create', 'save.edit-get', 'save.edit-set', 'card.edit-get', 'card.edit-set', 'vault.create', 'vault.open-file',
 ]);
 
 ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {

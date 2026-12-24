@@ -2459,6 +2459,84 @@
   "optionsDeleteForGood": {
     "message": "Eliminar definitivamente"
   },
+  "trashTitle": {
+    "message": "Papelera"
+  },
+  "trashIntroText": {
+    "message": "Los elementos eliminados permanecen aquí 30 días y después se borran definitivamente. Restaurar devuelve un elemento a todos tus dispositivos."
+  },
+  "trashEmpty": {
+    "message": "La papelera está vacía"
+  },
+  "trashRestore": {
+    "message": "Restaurar"
+  },
+  "trashRestored": {
+    "message": "«$TITLE$» restaurado",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmTitle": {
+    "message": "¿Eliminar definitivamente?"
+  },
+  "trashConfirmText": {
+    "message": "«$TITLE$» se eliminará en todos tus dispositivos. Esta acción no se puede deshacer.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashGone": {
+    "message": "«$TITLE$» eliminado definitivamente",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashToday": {
+    "message": "Se elimina definitivamente hoy"
+  },
+  "trashTomorrow": {
+    "message": "Se elimina definitivamente mañana"
+  },
+  "trashInDays_one": {
+    "message": "Se elimina definitivamente en $COUNT$ día",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashInDays_many": {
+    "message": "Se elimina definitivamente en $COUNT$ días",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashInDays_other": {
+    "message": "Se elimina definitivamente en $COUNT$ días",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashLocked": {
+    "message": "Desbloquea la bóveda para ver los elementos eliminados"
+  },
+  "importTitle": {
+    "message": "Importar contraseñas"
+  },
+  "importNeedsAppText": {
+    "message": "Para traer contraseñas de otro gestor de contraseñas o navegador, usa la app de Passyble."
+  },
   "optionsDeleted": {
     "message": "Bóveda eliminada de este navegador"
   },
@@ -4396,6 +4474,105 @@
   "typedDownloadPage": {
     "message": "Página de descarga"
   },
+  "typedNewCard": {
+    "message": "Tarjeta nueva"
+  },
+  "typedNewIdentity": {
+    "message": "Identidad nueva"
+  },
+  "typedEditNote": {
+    "message": "Editar nota"
+  },
+  "typedEditCard": {
+    "message": "Editar tarjeta"
+  },
+  "typedEditIdentity": {
+    "message": "Editar identidad"
+  },
+  "typedTitleHintNote": {
+    "message": "p. ej., Wi-Fi de casa"
+  },
+  "typedTitleHintCard": {
+    "message": "Opcional: si se deja vacío, Visa •••• 1234"
+  },
+  "typedTitleHintIdentity": {
+    "message": "Opcional: si se deja vacío, el nombre"
+  },
+  "typedCardholder": {
+    "message": "Titular de la tarjeta"
+  },
+  "typedCardNumber": {
+    "message": "Número de tarjeta"
+  },
+  "typedCardExpires": {
+    "message": "Caduca"
+  },
+  "typedMonth": {
+    "message": "Mes"
+  },
+  "typedExpiryMonth": {
+    "message": "Mes de caducidad"
+  },
+  "typedExpiryYear": {
+    "message": "Año de caducidad"
+  },
+  "typedYearDigits": {
+    "message": "Introduce el año de caducidad con cuatro cifras (p. ej., 2031)"
+  },
+  "typedSecurityCode": {
+    "message": "Código de seguridad (CVV)"
+  },
+  "typedGroupName": {
+    "message": "Nombre"
+  },
+  "typedHonorific": {
+    "message": "Tratamiento"
+  },
+  "typedFirstName": {
+    "message": "Nombre"
+  },
+  "typedMiddleName": {
+    "message": "Segundo nombre"
+  },
+  "typedLastName": {
+    "message": "Apellidos"
+  },
+  "typedGroupContact": {
+    "message": "Contacto"
+  },
+  "typedEmail": {
+    "message": "Correo electrónico"
+  },
+  "typedPhone": {
+    "message": "Teléfono"
+  },
+  "typedGroupAddress": {
+    "message": "Dirección"
+  },
+  "typedStreet": {
+    "message": "Dirección"
+  },
+  "typedAddress2": {
+    "message": "Dirección (línea 2)"
+  },
+  "typedAddress3": {
+    "message": "Dirección (línea 3)"
+  },
+  "typedCity": {
+    "message": "Ciudad"
+  },
+  "typedProvince": {
+    "message": "Estado, provincia o región"
+  },
+  "typedPostalCode": {
+    "message": "Código postal"
+  },
+  "typedCountry": {
+    "message": "País"
+  },
+  "typedGroupOther": {
+    "message": "Otros"
+  },
   "typedWalletType": {
     "message": "Tipo de monedero"
   },
@@ -4524,15 +4701,6 @@
   },
   "typedDelete": {
     "message": "Mover a la papelera"
-  },
-  "typedDeleteConfirm": {
-    "message": "¿Mover «$TITLE$» a la papelera? Aquí no se puede deshacer.",
-    "placeholders": {
-      "title": {
-        "content": "$1",
-        "example": "Home Wi-Fi"
-      }
-    }
   },
   "typedTitleNeeded": {
     "message": "Escribe un título"
@@ -5096,11 +5264,5 @@
         "example": "Changes stay in this browser until a manager's app has synced"
       }
     }
-  },
-  "importTitle": {
-    "message": "Importar contraseñas"
-  },
-  "importNeedsAppText": {
-    "message": "Para traer contraseñas de otro gestor de contraseñas o navegador, usa la app de Passyble."
   }
 }

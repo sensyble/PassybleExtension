@@ -193,6 +193,54 @@ test('Options: where the vault is, "only on this device", and Download a copy', 
   await options.close();
 });
 
+test('a login without a website and a note: edited, deleted, restored from the options page and deleted for good', { skip }, async () => {
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 360, height: 560 });
+  await popup.goto(extUrl('src/popup/popup.html')); // its own tab is no website
+  const edit = async (id) => {
+    await popup.locator(`li[data-id="${id}"]`).hover();
+    await popup.locator(`li[data-id="${id}"] .actions button`).last().click();
+    await popup.click('#row-edit');
+  };
+  const search = async (text) => { await popup.fill('#search', ''); await popup.fill('#search', text); };
+
+  const [found] = (await bg('popup.search', { query: 'Example (Bob)' })).items;
+  await search('Example (Bob)');
+  await edit(found.id);
+  await waitFor(async () => (await popup.inputValue('#ed-password')) === 'bob@example.com-Pw-2026', { what: 'the editor' });
+  await popup.fill('#ed-title', 'Bob elsewhere');
+  await popup.click('#ed-save');
+  await waitFor(async () => (await bg('popup.login-get', { id: found.id })).title === 'Bob elsewhere', { what: 'saved' });
+
+  await popup.click('#menu-btn');
+  await popup.click('#menu-new-item');
+  await popup.click('#ti-picker button[data-kind="note"]');
+  await popup.fill('#ti-title', 'Door code');
+  await popup.fill('#ti-notes', 'Demo 4711');
+  await popup.click('#ti-save');
+  const note = await waitFor(async () => (await bg('popup.notes')).items.find((n) => n.title === 'Door code'), { what: 'the note' });
+  assert.equal((await bg('popup.note-get', { id: note.id })).notes, 'Demo 4711');
+  await popup.close();
+
+  await bg('popup.login-delete', { id: found.id });
+  await bg('popup.typed-delete', { id: note.id });
+  assert.equal((await bg('popup.find', { url: `${base}/email/bootstrap` })).items.length, 2);
+  const options = await context.newPage();
+  await options.goto(extUrl('src/options/options.html#vault'));
+  const row = (id) => options.locator(`.trash-row[data-id="${id}"]`);
+  await row(found.id).waitFor({ state: 'visible', timeout: 10_000 });
+  assert.match(await row(note.id).textContent(), /Door code.*Removed for good in (29|30) days/);
+  await shot(options, 'options-trash');
+  await row(found.id).locator('[data-act="restore"]').click();
+  await waitFor(async () => (await bg('popup.find', { url: `${base}/email/bootstrap` })).items.length === 3, { what: 'restored' });
+  assert.equal((await bg('popup.login-get', { id: found.id })).password, 'bob@example.com-Pw-2026');
+  await row(note.id).locator('[data-act="delete"]').click();
+  await options.click('#trash-list [data-act="confirm"]');
+  await waitFor(async () => (await bg('popup.trash')).items.length === 0, { what: 'the trash is empty' });
+  await options.close();
+  await bg('popup.login-save', { id: found.id, fields: { title: 'Example (Bob)' } });
+});
+
 test('lock, unlock, and a stopped service worker comes back unlocked (the key in storage.session)', { skip }, async () => {
   await bg('popup.lock');
   assert.equal((await bg('popup.status')).locked, true);

@@ -335,6 +335,64 @@ test('typed items in browser mode: made and changed by the vault here, listed an
   await settle();
 });
 
+test('logins of any site in browser mode: read, changed, deleted and restored for extension pages only', async () => {
+  const saved = await ok({ type: 'popup.edit-save', tabId: 1, fields: { title: 'Router', username: 'admin', password: 'demo-router-1', urls: [] } });
+  // The tab in front is another site's (or none): the login is found by its id alone.
+  const got = await ok({ type: 'popup.login-get', id: saved.id, inline: true });
+  assert.deepEqual([got.title, got.password], ['Router', 'demo-router-1']);
+  await ok({ type: 'popup.login-save', id: saved.id, fields: { title: 'Attic router', password: 'demo-router-2' }, inline: true });
+  assert.equal((await ok({ type: 'popup.login-get', id: saved.id, inline: true })).title, 'Attic router');
+  assert.equal((await send({ type: 'popup.login-save', id: saved.id, fields: { title: 7 } }, page)).error.code, 'invalid_params');
+  assert.equal((await send({ type: 'popup.login-get', id: 7 }, page)).error.code, 'invalid_params');
+  assert.equal((await ok({ type: 'popup.login-totp-check', totp: 'JBSWY3DPEHPK3PXP', inline: true })).code, '123456');
+  assert.equal((await send({ type: 'popup.login-totp-check', totp: 'no', inline: true }, page)).error.code, 'invalid_params');
+
+  assert.deepEqual(await ok({ type: 'popup.login-delete', id: saved.id, inline: true }), { deleted: true });
+  const trash = await ok({ type: 'popup.trash', inline: true });
+  assert.equal(trash.items.find((i) => i.id === saved.id).title, 'Attic router');
+  assert.equal(JSON.stringify(trash).includes('demo-router'), false, 'no secret in the trash');
+  await ok({ type: 'popup.trash-restore', id: saved.id, inline: true });
+  assert.equal((await ok({ type: 'popup.login-get', id: saved.id, inline: true })).password, 'demo-router-2');
+
+  // No content script reaches any of them, nor the app's window (E9).
+  for (const type of ['popup.login-get', 'popup.login-code', 'popup.login-save', 'popup.login-delete', 'popup.login-totp-check', 'popup.trash',
+    'popup.trash-restore', 'popup.trash-delete', 'popup.show-item', 'popup.new-item']) {
+    assert.equal(await send({ type, id: saved.id, any: true, fields: {}, totp: 'JBSWY3DPEHPK3PXP' }, content), undefined, type);
+  }
+  assert.equal((await ok({ type: 'popup.login-get', id: saved.id, inline: true })).title, 'Attic router', 'nothing was deleted');
+
+  // "Confirm each fill" counts for showing one too.
+  await ok({ type: 'vault.settings', settings: { vaultVerifyEachFill: true } });
+  const popup = openPopupPort();
+  const reading = send({ type: 'popup.login-get', id: saved.id, inline: true }, page);
+  await settle();
+  const ask = await ok({ type: 'popup.ask-get' });
+  assert.equal(ask.kind, 'verify');
+  await ok({ type: 'popup.ask-answer', token: ask.token, password: MASTER });
+  assert.equal((await reading).result.title, 'Attic router');
+  popup.close();
+  await ok({ type: 'vault.settings', settings: { vaultVerifyEachFill: false } });
+
+  await ok({ type: 'popup.login-delete', id: saved.id, inline: true });
+  assert.deepEqual(await ok({ type: 'popup.trash-delete', id: saved.id, inline: true }), { purged: true });
+  assert.equal((await send({ type: 'popup.trash-restore', id: saved.id, inline: true }, page)).error.code, 'not_found');
+  await settle();
+});
+
+test('notes, cards and identities are made by the same editor in browser mode', async () => {
+  for (const edit of [{ kind: 'note', title: 'Door', notes: '4711' }, { kind: 'card', title: 'Visa', data: { expiry_month: 4 } },
+    { kind: 'identity', title: 'Ann', data: { first_name: 'Ann' } }]) {
+    const made = await ok({ type: 'popup.typed-save', edit, inline: true });
+    assert.equal(made.kind, edit.kind);
+    await ok({ type: 'popup.typed-delete', id: made.id, inline: true });
+    await ok({ type: 'popup.trash-restore', id: made.id, inline: true });
+    assert.equal((await ok({ type: 'popup.typed-get', id: made.id, inline: true })).title, edit.title);
+    await ok({ type: 'popup.typed-delete', id: made.id, inline: true });
+    await ok({ type: 'popup.trash-delete', id: made.id, inline: true });
+  }
+  await settle();
+});
+
 test('automatic breach checks in browser mode: off by default; on, an alarm while unlocked, prefix-only requests, one notification, the login marked', async () => {
   const { BREACH_ALARM, RANGE_URL } = await import('../src/background/local/breach-watch.js');
   const agent = fakeAgents.findLast((a) => !a.freed && a.unlocked);

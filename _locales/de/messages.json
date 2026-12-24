@@ -2393,6 +2393,76 @@
   "optionsDeleteForGood": {
     "message": "Endgültig löschen"
   },
+  "trashTitle": {
+    "message": "Papierkorb"
+  },
+  "trashIntroText": {
+    "message": "Gelöschte Einträge bleiben 30 Tage hier und werden dann endgültig entfernt. Mit „Wiederherstellen“ kommt ein Eintrag auf allen deinen Geräten zurück."
+  },
+  "trashEmpty": {
+    "message": "Der Papierkorb ist leer"
+  },
+  "trashRestore": {
+    "message": "Wiederherstellen"
+  },
+  "trashRestored": {
+    "message": "„$TITLE$“ wiederhergestellt",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmTitle": {
+    "message": "Endgültig löschen?"
+  },
+  "trashConfirmText": {
+    "message": "„$TITLE$“ wird auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashGone": {
+    "message": "„$TITLE$“ endgültig gelöscht",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashToday": {
+    "message": "Wird heute endgültig gelöscht"
+  },
+  "trashTomorrow": {
+    "message": "Wird morgen endgültig gelöscht"
+  },
+  "trashInDays_one": {
+    "message": "Wird in $COUNT$ Tag endgültig gelöscht",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashInDays_other": {
+    "message": "Wird in $COUNT$ Tagen endgültig gelöscht",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashLocked": {
+    "message": "Entsperre den Tresor, um gelöschte Einträge zu sehen"
+  },
+  "importTitle": {
+    "message": "Passwörter importieren"
+  },
+  "importNeedsAppText": {
+    "message": "Um Passwörter aus einem anderen Passwortmanager oder Browser zu übernehmen, nutze die Passyble-App."
+  },
   "optionsDeleted": {
     "message": "Tresor aus diesem Browser gelöscht"
   },
@@ -4330,6 +4400,105 @@
   "typedDownloadPage": {
     "message": "Downloadseite"
   },
+  "typedNewCard": {
+    "message": "Neue Karte"
+  },
+  "typedNewIdentity": {
+    "message": "Neue Identität"
+  },
+  "typedEditNote": {
+    "message": "Notiz bearbeiten"
+  },
+  "typedEditCard": {
+    "message": "Karte bearbeiten"
+  },
+  "typedEditIdentity": {
+    "message": "Identität bearbeiten"
+  },
+  "typedTitleHintNote": {
+    "message": "z. B. WLAN zu Hause"
+  },
+  "typedTitleHintCard": {
+    "message": "Optional: Visa •••• 1234, wenn leer"
+  },
+  "typedTitleHintIdentity": {
+    "message": "Optional: der Name, wenn leer"
+  },
+  "typedCardholder": {
+    "message": "Name des Karteninhabers"
+  },
+  "typedCardNumber": {
+    "message": "Kartennummer"
+  },
+  "typedCardExpires": {
+    "message": "Läuft ab"
+  },
+  "typedMonth": {
+    "message": "Monat"
+  },
+  "typedExpiryMonth": {
+    "message": "Ablaufmonat"
+  },
+  "typedExpiryYear": {
+    "message": "Ablaufjahr"
+  },
+  "typedYearDigits": {
+    "message": "Gib das Ablaufjahr vierstellig ein (z. B. 2031)"
+  },
+  "typedSecurityCode": {
+    "message": "Sicherheitscode (CVV)"
+  },
+  "typedGroupName": {
+    "message": "Name"
+  },
+  "typedHonorific": {
+    "message": "Anrede"
+  },
+  "typedFirstName": {
+    "message": "Vorname"
+  },
+  "typedMiddleName": {
+    "message": "Zweiter Vorname"
+  },
+  "typedLastName": {
+    "message": "Nachname"
+  },
+  "typedGroupContact": {
+    "message": "Kontakt"
+  },
+  "typedEmail": {
+    "message": "E-Mail"
+  },
+  "typedPhone": {
+    "message": "Telefon"
+  },
+  "typedGroupAddress": {
+    "message": "Adresse"
+  },
+  "typedStreet": {
+    "message": "Adresse"
+  },
+  "typedAddress2": {
+    "message": "Adresszeile 2"
+  },
+  "typedAddress3": {
+    "message": "Adresszeile 3"
+  },
+  "typedCity": {
+    "message": "Ort"
+  },
+  "typedProvince": {
+    "message": "Bundesland oder Region"
+  },
+  "typedPostalCode": {
+    "message": "Postleitzahl"
+  },
+  "typedCountry": {
+    "message": "Land"
+  },
+  "typedGroupOther": {
+    "message": "Sonstiges"
+  },
   "typedWalletType": {
     "message": "Wallet-Art"
   },
@@ -4458,15 +4627,6 @@
   },
   "typedDelete": {
     "message": "In den Papierkorb"
-  },
-  "typedDeleteConfirm": {
-    "message": "„$TITLE$“ in den Papierkorb verschieben? Das lässt sich hier nicht rückgängig machen.",
-    "placeholders": {
-      "title": {
-        "content": "$1",
-        "example": "Home Wi-Fi"
-      }
-    }
   },
   "typedTitleNeeded": {
     "message": "Gib einen Titel ein"
@@ -5020,11 +5180,5 @@
         "example": "Changes stay in this browser until a manager's app has synced"
       }
     }
-  },
-  "importTitle": {
-    "message": "Passwörter importieren"
-  },
-  "importNeedsAppText": {
-    "message": "Um Passwörter aus einem anderen Passwortmanager oder Browser zu übernehmen, nutze die Passyble-App."
   }
 }
