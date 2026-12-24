@@ -101,7 +101,7 @@ test('Vault: open vaults the user may edit, pinned first; to the home vault with
   $('ed-save').click();
   await flush();
   assert.equal($('ed-move-text'), null, 'the home vault: nobody else sees it');
-  assert.deepEqual(types().filter((t) => t.startsWith('popup.edit-')), ['popup.edit-get', 'popup.edit-save', 'popup.edit-move']);
+  assert.deepEqual(types().filter((t) => t.startsWith('popup.edit-')), ['popup.edit-get', 'popup.edit-move'], 'nothing was changed in its fields');
   assert.deepEqual(sent('popup.edit-move'), [{ type: 'popup.edit-move', tabId: 1, id: 'gl', vault: 'home' }]);
   assert.equal($('view-list').hidden, false);
   const row = $('list').querySelector('[data-id="gl-moved"]');
@@ -141,12 +141,14 @@ test('the same vault saves as before; a move the app declines keeps the saved fi
   reply = agent({ over: { 'popup.edit-move': () => fail('cancelled') } });
   const $ = await openPopup();
   await edit($, 'gl');
+  $('ed-title').value = 'GitHub office';
   $('ed-save').click();
   await flush();
   assert.equal(sent('popup.edit-move').length, 0);
   assert.equal($('snack').textContent, 'Saved');
 
   await edit($, 'gl');
+  $('ed-title').value = 'GitHub office';
   $('ed-vault').value = 'home';
   $('ed-save').click();
   await flush();

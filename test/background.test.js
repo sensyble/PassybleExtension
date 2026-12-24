@@ -707,7 +707,8 @@ test('a read lost with a native port that just closed is sent once more on a fre
   assert.equal(found.ok, true, JSON.stringify(found));
   assert.equal(found.result.items[0].id, 'gh');
   assert.equal(ports.length, opened + 1, 'on a fresh port (a new native host)');
-  assert.deepEqual(calls.slice(before).map((c) => c[0]), ['logins.find', 'logins.find']);
+  assert.deepEqual(calls.slice(before).map((c) => c[0]), ['logins.find', 'logins.find', 'status'], 'then: what was missed meanwhile?');
+  await new Promise((r) => setTimeout(r, 200)); // the notices of that
 
   // A fill may have reached the agent (and its Windows Hello prompt): never sent twice.
   dieOnNextMessage();

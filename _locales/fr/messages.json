@@ -3618,6 +3618,21 @@
   "moveText": {
     "message": "Ils restent aussi dans ce navigateur jusqu’à ce que vous supprimiez le coffre ici."
   },
+  "itemChanged": {
+    "message": "Cet élément a été modifié entre-temps"
+  },
+  "itemChangedEdit": {
+    "message": "Cet élément a été modifié entre-temps. L’enregistrement n’écrit que ce que vous avez modifié ici."
+  },
+  "itemDeleted": {
+    "message": "Cet élément a été supprimé entre-temps"
+  },
+  "itemShowNew": {
+    "message": "Afficher la nouvelle version"
+  },
+  "movePasswordHint": {
+    "message": "Saisissez le mot de passe du coffre de ce navigateur."
+  },
   "moveStart": {
     "message": "Déplacer les éléments"
   },

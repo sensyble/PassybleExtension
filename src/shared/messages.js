@@ -272,3 +272,9 @@ export function friendlyError(err, { context } = {}) {
   if (text === MSG.generic || text === MSG.unlockFailed) logDetail(err, context);
   return text;
 }
+
+/** What moving the vault in this browser into the app did (`move` of `vault.state`). */
+export function moveResultText(move) {
+  return move.state === 'partial' ? t('movePartialText', String(move.added), String(move.skipped), String(move.failed_count))
+    : t('moveDoneText', String(move.added), String(move.skipped));
+}

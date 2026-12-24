@@ -80,6 +80,7 @@ export class NativeClient {
     this._now = now;
     this._port = null;
     this._answered = false; // this port answered something already
+    this._lost = false;     // a port that had answered closed by itself, and the app hasn't answered since
     this._heard = 0;        // messages received
     this._watchTimer = null;
     this._probeId = null;   // the `status` this client asked by itself
@@ -138,6 +139,7 @@ export class NativeClient {
 
   disconnect() {
     const port = this._port;
+    this._lost = false;
     this._dropPort();
     try { port?.disconnect(); } catch { /* already closed */ }
     this._rejectAll('Disconnected');
@@ -226,9 +228,14 @@ export class NativeClient {
     if (msg.id !== undefined && msg.id !== null) {
       const id = typeof msg.id === 'string' ? Number(msg.id) : msg.id;
       this._settle(id, msg.result, msg.error);
-      return;
+    } else if (typeof msg.event === 'string') {
+      this._emit(msg.event, msg.data ?? {});
     }
-    if (typeof msg.event === 'string') this._emit(msg.event, msg.data ?? {});
+    // The host answers `agent_unavailable` by itself while the app isn't there yet.
+    if (this._lost && msg.error?.code !== ErrorCode.AGENT_UNAVAILABLE) {
+      this._lost = false;
+      this._emit('reconnected', {});
+    }
   }
 
   _settle(id, result, error) {
@@ -262,6 +269,7 @@ export class NativeClient {
     if (this._port !== port) return;
     const reason = p?.error?.message || this._lastError()?.message || 'Native host disconnected';
     this.lastDisconnectReason = reason;
+    if (this._answered) this._lost = true;
     this._dropPort();
     this._rejectAll(reason);
     this._emit('disconnect', { reason });

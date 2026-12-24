@@ -1,7 +1,7 @@
 import { ext, isGecko } from '../shared/api.js';
 import { askForNotifications, getSettings, setSettings } from '../shared/settings.js';
 import { mountServerPair } from '../ui/server-pair.js';
-import { friendlyError, isHostMissing, startError } from '../shared/messages.js';
+import { friendlyError, isHostMissing, moveResultText, startError } from '../shared/messages.js';
 import { hydrateIcons, fillWordmark } from '../shared/svg-icon.js';
 import { getNeverSave, removeNeverSave, NEVER_SAVE_KEY, NEVER_SAVE_CARDS_KEY } from '../shared/never-save.js';
 import { applyI18n, t, tp } from '../shared/i18n.js';
@@ -328,8 +328,9 @@ function onRecordKey(e) {
 }
 
 const renderTrash = mountTrash({ list: $('trash-list'), send, flash });
-// Deleted, restored, synced, locked or unlocked somewhere else.
+// Deleted, restored, synced, locked or unlocked somewhere else; or the Passyble app was found and is used from now on.
 ext.runtime.onMessage?.addListener((msg) => {
+  if (msg?.type === 'vault_mode') { renderVault(); return; }
   if (msg?.type !== 'vault_changed' && msg?.type !== 'lock_state') return;
   if (vault?.mode !== 'browser' || !vault.has_vault) return;
   if (msg.type === 'lock_state') renderVault();
@@ -378,9 +379,7 @@ function renderMove() {
   const partial = move.state === 'partial';
   $('move-title').textContent = moved ? t('moveDoneTitle') : partial ? t('movePartialTitle')
     : Number.isInteger(move.count) && move.count > 0 ? tp('moveOffer', move.count) : t('moveOfferAny');
-  $('move-text').textContent = moved ? t('moveDoneText', String(move.added), String(move.skipped))
-    : partial ? t('movePartialText', String(move.added), String(move.skipped), String(move.failed_count))
-      : t('moveText');
+  $('move-text').textContent = moved || partial ? moveResultText(move) : t('moveText');
   $('move-start').hidden = moved;
   $('move-start').querySelector('span').textContent = partial ? t('popupRetry') : t('moveStart');
   $('move-delete-start').hidden = !moved;

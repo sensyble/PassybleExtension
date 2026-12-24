@@ -4617,6 +4617,26 @@
     "message": "They stay in this browser too, until you delete the vault here.",
     "description": "Options, under the move offer: moving copies the items; nothing is removed from the browser."
   },
+  "itemChanged": {
+    "message": "This item was changed meanwhile",
+    "description": "Popup, above an open item: it was changed in the Passyble app or on another device while it was open here."
+  },
+  "itemChangedEdit": {
+    "message": "This item was changed meanwhile. Save writes only what you changed here.",
+    "description": "The same, while the item is being edited in the popup: what was typed stays, and saving never writes the other fields."
+  },
+  "itemDeleted": {
+    "message": "This item was deleted meanwhile",
+    "description": "Popup, above an open item: it was deleted in the Passyble app or on another device while it was open here."
+  },
+  "itemShowNew": {
+    "message": "Show new version",
+    "description": "Button beside \"This item was changed meanwhile\": reads the item again; what was typed in its form is dropped."
+  },
+  "movePasswordHint": {
+    "message": "Enter the password of the vault in this browser.",
+    "description": "Popup, under the offer to move this browser's items into the app: the vault in this browser is locked, so its password is asked once."
+  },
   "moveStart": {
     "message": "Move items",
     "description": "Options button: opens the form to move the browser's items into the desktop app."

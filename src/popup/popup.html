@@ -180,6 +180,19 @@
         <button class="btn ghost" id="move-tip-move" type="button"><span data-i18n="moveConfirm">Move</span></button>
         <button class="icon-btn" id="move-tip-close" type="button" title="Not now" aria-label="Not now" data-i18n-title="bannerNotNow" data-i18n-aria-label="bannerNotNow" data-icon="close" data-icon-size="16"></button>
       </div>
+      <!-- The vault in this browser locked meanwhile: its own password, no autofill. -->
+      <form class="move-form" id="move-form" hidden novalidate>
+        <p id="move-form-text" data-i18n="movePasswordHint">Enter the password of the vault in this browser.</p>
+        <input class="input" id="move-password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"
+          maxlength="1024" aria-describedby="move-form-text move-msg">
+        <input class="input" id="move-secret-key" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false"
+          maxlength="128" hidden placeholder="Secret Key (P1-XXXXX)" aria-label="Secret Key" data-i18n-placeholder="accountSecretKeyPlaceholder" data-i18n-aria-label="accountSecretKey">
+        <p class="error" id="move-msg" role="status" aria-live="polite"></p>
+        <div class="move-form-actions">
+          <button class="btn" id="move-cancel" type="button"><span data-i18n="commonCancel">Cancel</span></button>
+          <button class="btn primary" id="move-submit" type="submit"><span data-i18n="moveConfirm">Move</span></button>
+        </div>
+      </form>
       <div class="app-tip" id="draft-tip" role="status" hidden>
         <span class="app-tip-text" data-i18n="draftWaiting">You have unsaved changes</span>
         <button class="btn ghost" id="draft-tip-continue" type="button"><span data-i18n="draftContinue">Continue</span></button>
@@ -266,6 +279,12 @@
       </div>
       <div id="qa-body"></div>
     </section>
+
+    <!-- Above the item that is open (note, details or its form): popup.js puts it into that view. -->
+    <div class="app-tip" id="changed-tip" role="status" hidden>
+      <span class="app-tip-text" id="changed-tip-text"></span>
+      <button class="btn ghost" id="changed-tip-show" type="button"><span data-i18n="itemShowNew">Show new version</span></button>
+    </div>
 
     <section class="view" id="view-note" hidden>
       <div class="view-head">

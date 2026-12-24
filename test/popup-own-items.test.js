@@ -61,7 +61,7 @@ test('a login of another site or none, found by the search: Edit, save, its code
   p.$('ed-save').click();
   await flush();
   const [save] = p.of('popup.login-save');
-  assert.deepEqual([save.id, save.fields.title, save.fields.urls, 'totp' in save.fields], ['r1', 'Attic router', [], false]);
+  assert.deepEqual([save.id, save.fields], ['r1', { title: 'Attic router' }]);
   assert.equal(p.of('popup.edit-save').length, 0);
   assert.equal(p.view(), 'list');
 
