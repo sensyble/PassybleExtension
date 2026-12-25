@@ -172,6 +172,19 @@ test('type filter: a new popup starts on All, also after a filter; Cards and Add
   assert.deepEqual(kindNames(), ['All', 'Logins', '2FA', 'Passkey']);
 });
 
+test('type filter: Passkey searches the vault for logins with a passkey too', async () => {
+  store = {}; storageBroken = false;
+  reply = agent({ extra: { 'popup.search': () => ok({ items: [
+    { id: 'p1', title: 'Shop', username: 'x', domain: 'p1.test', vault_id: 'home', has_passkey: true },
+    { id: 'p2', title: 'Shop old', username: 'y', domain: 'p2.test', vault_id: 'home', has_passkey: false }], vaults: [HOME] }) } });
+  const $ = await openPopup();
+  await press('passkeys');
+  $('search').value = 'shop';
+  $('search').dispatchEvent(new Event('input'));
+  await new Promise((r) => setTimeout(r, 300));
+  assert.deepEqual([...$('result-list').children].map((li) => li.dataset.id), ['p1']);
+});
+
 test('type filter: a storage that fails is no problem', async () => {
   store = {}; storageBroken = true;
   reply = agent();

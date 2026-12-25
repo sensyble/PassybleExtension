@@ -19,7 +19,7 @@ const KINDS = {
     browse: true, needs: 'favorites' },
   logins: { label: 'popupTypeLogins', login: always, forms: [], keep: always, search: true },
   twofa: { label: 'commonBadge2fa', login: (i) => !!i?.has_totp, forms: [], keep: always, search: true },
-  passkeys: { label: 'commonPasskey', login: (i) => !!i?.has_passkey, forms: [], keep: always },
+  passkeys: { label: 'commonPasskey', login: (i) => !!i?.has_passkey, forms: [], keep: always, search: true },
   cards: { label: 'popupTypeCards', login: never, forms: ['cards'], keep: always, only: true, browse: true, needs: 'cards' },
   addresses: { label: 'popupTypeAddresses', login: never, forms: ['addresses'], keep: always, only: true, browse: true,
     needs: 'addresses' },

@@ -152,7 +152,7 @@ test('page: Passyble not installed: download link and Try again; nothing else as
   assert.equal(document.title, 'Welcome to Passyble');
   assert.deepEqual(step('install'), { hidden: false, state: 'current', shown: ['active', 'active'] });
   const download = $('download');
-  assert.equal(download.href, 'https://github.com/sensyble/pass-releases/releases/latest');
+  assert.equal(download.href, 'https://www.passyble.com/download');
   assert.equal(download.target, '_blank');
   assert.match(download.rel, /noopener/);
   assert.equal(download.textContent.trim(), 'Download');
