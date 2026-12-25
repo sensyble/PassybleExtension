@@ -1,6 +1,6 @@
 // The popup with the vault in this browser: that vault's sealed drafts keep the unsaved forms (background/local/kept.js),
 // and its generator lists what was generated lately.
-import { test, beforeEach } from 'node:test';
+import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { STATE, answers, flush, ok, openPopup, wait } from './helpers/popup.js';
 import { keptVault } from './helpers/kept.js';
@@ -14,6 +14,8 @@ const BROWSER = { ...STATE, browser: true, can_typed_edit: true };
 const settle = async () => { await wait(350); await flush(); await flush(); };
 
 beforeEach(() => { globalThis.indexedDB = fakeIndexedDb(); });
+// All popups of a test run share one fake `chrome`: a draft the last popup still has to write would reach the next test's vault.
+afterEach(settle);
 
 const reads = (w) => ({
   'popup.search': { items: [{ id: 'r1', title: 'Router', username: 'admin', domain: 'router.example' }], vaults: [] },
