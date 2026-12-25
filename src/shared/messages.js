@@ -40,6 +40,8 @@ export const MSG = Object.freeze({
   webPagesOnly: t('errWebPagesOnly'),
   websiteNeeded: t('errWebsiteNeeded'),
   pickInPopup: t('errPickInPopup'),
+  noLoginForm: t('commonNoLoginForm'),
+  notFilled: t('noticeNotFilled'),
   nothingToSave: t('errNothingToSave'),
   nothingToUndo: t('errNothingToUndo'),
   generic: t('errGeneric'),
@@ -163,6 +165,8 @@ function reasonText(reason, context) {
     case 'web_pages_only': return MSG.webPagesOnly;
     case 'website_needed': return MSG.websiteNeeded;
     case 'pick_in_popup': return MSG.pickInPopup;
+    case 'no_login_form': return MSG.noLoginForm;
+    case 'not_filled': return MSG.notFilled;
     case 'nothing_to_save': return MSG.nothingToSave;
     case 'nothing_to_undo': return MSG.nothingToUndo;
     case 'passkeys_need_app': return MSG.passkeysNeedApp;

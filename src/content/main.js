@@ -1826,7 +1826,10 @@ async function commandGenerateHere(symbols, { focused = false } = {}) {
 async function commandFillCross(id) {
   rescanNow();
   const target = targetGroup();
-  if (!target?.field) { showNotice(t('commonNoLoginForm')); return false; }
+  if (!target?.field) {
+    showNotice(t('commonNoLoginForm'));
+    throw Object.assign(new Error('No login form'), { reason: 'no_login_form' }); // the popup, still open, says it too
+  }
   let creds;
   try {
     creds = await bg('logins.fill_cross', { id });
@@ -1838,7 +1841,8 @@ async function commandFillCross(id) {
   if (target.group) result = fillLoginGroup(target.group, creds, { field: target.focused ? target.field : null });
   else result = { username: usernameScore(target.field) > 0 && fillInput(target.field, creds.username), password: false };
   if (!creds.cross) bg('fill.done', { id, otp: !!result.otp }).catch(() => {});
-  return tellUnfilled(result);
+  if (!tellUnfilled(result)) throw Object.assign(new Error('Nothing filled'), { reason: 'not_filled' });
+  return true;
 }
 
 const filledAny = (r) => !!(r.username || r.password || r.otp);

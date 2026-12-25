@@ -56,6 +56,15 @@ test('a page with a 2FA field only: the popup hears "filled" for a login and for
   assert.equal(texts.some((x) => NOTE.test(x)), false);
 });
 
+test('"Fill on this page": the popup, still open, hears why nothing was filled', async () => {
+  await page('<p>Nothing to sign in to</p>');
+  assert.equal((await command({ type: 'cmd.fill-cross', id: 'other' })).error.reason, 'no_login_form');
+  assert.ok(texts.some((x) => /No login form found on this page/.test(x)), 'the page says it as before');
+  await page('<form><input type="email" name="email"><input type="password" name="password"><button>Sign in</button></form>');
+  for (const el of w.document.querySelectorAll('input')) el.addEventListener('input', () => { el.value = ''; });
+  assert.equal((await command({ type: 'cmd.fill-cross', id: 'other' })).error.reason, 'not_filled');
+});
+
 test('fields that take nothing: the shortcut and "Fill on this page" say so on the page', async () => {
   const form = '<form><h1>Sign in</h1><input type="email" name="email"><input type="password" name="password"><button>Sign in</button></form>';
   const refuse = () => { for (const el of w.document.querySelectorAll('input')) el.addEventListener('input', () => { el.value = ''; }); };

@@ -11,6 +11,8 @@ let frames; // frameId -> { url, origin?, area?, claims? }
 let filled;
 let topHasForm;
 let asked;
+let crossTo = [];
+let frameAsks = true;
 
 function port() {
   const p = { onMessage: evt(), onDisconnect: evt(), disconnect: () => {} };
@@ -32,6 +34,12 @@ async function toTab(tabId, msg, opts) {
       await send({ type: 'frame.login', token: f.token ?? msg.token, area: f.area ?? 100, url: f.claims }, { url: f.url, origin: f.origin ?? new URL(f.url).origin, frameId: Number(frameId), tab: { id: f.tab ?? tabId, url: TOP } });
     }
     return { ok: true };
+  }
+  if (msg.type === 'cmd.fill-cross') {
+    crossTo.push(opts.frameId);
+    // The frame asks for the login; the person says no in the app.
+    if (frameAsks) await send({ type: 'logins.fill_cross', id: msg.id }, { url: 'https://sso.example.com/login', frameId: opts.frameId, tab: { id: tabId, url: TOP } });
+    return { ok: false };
   }
   if (msg.type === 'cmd.fill-item') { filled.push(opts.frameId); return { ok: opts.frameId !== 0 || topHasForm }; }
   return { ok: true };
@@ -81,4 +89,17 @@ test('a sandboxed frame, a wrong token, another tab: not taken', async () => {
     await popupFill();
     assert.deepEqual(filled, [0], JSON.stringify(odd));
   }
+});
+
+test("another site's login refused in the focused frame: the top frame isn't asked as well", async () => {
+  const page = { url: 'https://sso.example.com/login', frameId: 5, tab: { id: 1, url: TOP } };
+  await send({ type: 'focus' }, page);
+  const cross = () => send({ type: 'popup.fill-cross', tabId: 1, id: 'other' }, { url: 'chrome-extension://pass-ext/src/popup/popup.html' });
+  assert.equal((await cross()).result.ok, false);
+  assert.deepEqual(crossTo, [5]);
+  // A frame without a form never asked: the top frame may have one.
+  crossTo = [];
+  frameAsks = false;
+  await cross();
+  assert.deepEqual(crossTo, [5, 0]);
 });

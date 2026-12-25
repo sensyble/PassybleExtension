@@ -38,6 +38,9 @@ export const Reason = Object.freeze({
   WEB_PAGES_ONLY: 'web_pages_only',
   WEBSITE_NEEDED: 'website_needed',
   PICK_IN_POPUP: 'pick_in_popup',
+  // The answer of a page to "Fill on this page".
+  NO_LOGIN_FORM: 'no_login_form',
+  NOT_FILLED: 'not_filled',
   NOTHING_TO_SAVE: 'nothing_to_save',
   NOTHING_TO_UNDO: 'nothing_to_undo',
   BAD_REQUEST: 'bad_request',

@@ -4820,7 +4820,8 @@ async function sendToFillFrame(tabId, message) {
   if (frameId !== 0) {
     try {
       const res = await sendToFrame(tabId, message, frameId);
-      if (res?.ok) return res;
+      // Another site's login is asked for once: refused or used up there, no other frame is tried.
+      if (res?.ok || (message.type === 'cmd.fill-cross' && !tabState(tabId).crossFill)) return res;
     } catch { /* frame gone: fall back to the top frame */ }
   }
   const want = FRAME_COMMANDS[message.type];
