@@ -2409,7 +2409,7 @@
     "message": "回收站"
   },
   "trashIntroText": {
-    "message": "已删除的项目会在这里保留 30 天，之后将被永久删除。恢复会让项目回到你的所有设备上。"
+    "message": "已删除的项目会在这里保留 30 天，之后将被永久删除。恢复会让项目回到你的密码库中。"
   },
   "trashEmpty": {
     "message": "回收站是空的"
@@ -2430,6 +2430,14 @@
   },
   "trashConfirmText": {
     "message": "“$TITLE$”将在你的所有设备上被删除。此操作无法撤销。",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmLocalText": {
+    "message": "“$TITLE$”将从此浏览器的密码库中删除。此操作无法撤销。",
     "placeholders": {
       "title": {
         "content": "$1"
@@ -2487,6 +2495,9 @@
   },
   "optionsUseApp": {
     "message": "使用应用"
+  },
+  "optionsAppMissingText": {
+    "message": "这台电脑上没有 Passyble 应用。你的密码库仍保留在此浏览器中。"
   },
   "optionsUseBrowserVault": {
     "message": "使用此浏览器中的密码库"
@@ -4370,6 +4381,9 @@
   "typedYearDigits": {
     "message": "请用四位数字输入到期年份（例如 2031）"
   },
+  "typedCardNumberHint": {
+    "message": "此卡号似乎有误。你仍然可以保存。"
+  },
   "typedSecurityCode": {
     "message": "安全码（CVV）"
   },
@@ -4558,6 +4572,20 @@
   },
   "typedTitleNeeded": {
     "message": "请输入标题"
+  },
+  "typedFillOne": {
+    "message": "请至少填写一项"
+  },
+  "typedFillNamed": {
+    "message": "请填写“$TITLE$”或“$FIELD$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "field": {
+        "content": "$2"
+      }
+    }
   },
   "typedAttachments_other": {
     "message": "已附加 $COUNT$ 个文件",

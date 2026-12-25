@@ -141,7 +141,7 @@ async function showNewVersion() {
   if (view === 'note') await noteViewer.reload();
   else if (view === 'item') await itemViewer.reload();
   else if (await editor.reload()) editor.focus();
-  else show('list');
+  else backTo('list');
 }
 
 let lastStatus = null; // the last setStatus kind, drawn again when the view changes (show)
@@ -155,6 +155,7 @@ function show(view) {
   if (lastStatus !== null) setStatus(lastStatus);
   renderSyncButton(view);
   renderStuck(view);
+  $('locked-tip').hidden = !(view === 'list' && state?.locked && state.soft_locked);
   // What is being typed stays while the unlock form asks for it: its Cancel comes back to the filled form.
   const standsIn = view === 'locked';
   if (view !== 'edit' && !standsIn && editor?.isOpen) editor.clear();
@@ -169,6 +170,12 @@ function show(view) {
   // An unverified copy's review is read again each time it opens (its version must be the one shown).
   if (view !== 'review' && quarantineReview?.isOpen) quarantineReview.clear();
   if (view !== 'oldcopy' && oldCopy?.isOpen) oldCopy.clear();
+}
+
+/** Back from a view the focus was in: hidden with it, the focus would be lost. */
+function backTo(view) {
+  show(view);
+  (view === 'list' ? $('search') : $(`view-${view}`).querySelector('button, input'))?.focus();
 }
 
 /** The app's windows hang, but it answers: said above what still works. */
@@ -1373,10 +1380,10 @@ function applyFilter() {
     if (visible || typeFilter.noLogins) setEmpty('');
     else if (q && state?.can_search) setEmpty('');
     else if (typeFilter.browses) settleFavoritesEmpty();
+    else if (typeFilter.searches && !q && state?.can_search) setEmpty(typeFilter.anyLogin ? noLoginsText() : t('popupNoFilterMatches'), { iconName: 'search', searchVault: true, caption: t('updateSearchHint') });
     else if (typeFilter.active) setEmpty(t('popupNoFilterMatches'), { iconName: 'search' });
     else if (q) setEmpty(t('popupNoSiteMatches'), { iconName: 'search' });
-    else if (vaultFilter.selected) setEmpty(t('popupNoLoginsInVault', vaultName(vaultFilter.selected)), { addLogin: true, caption: t('popupNoSiteLoginsText') });
-    else setEmpty(siteHost() ? t('commonNoLoginsFor', siteHost()) : t('popupNoSiteLogins'), { addLogin: true, caption: t('popupNoSiteLoginsText') });
+    else setEmpty(noLoginsText(), { addLogin: true, caption: t('popupNoSiteLoginsText') });
   }
   showAddLogin();
   $('similar').hidden = vaultOnly || !!q || visible > 0 || !$('similar-list').children.length;
@@ -1389,6 +1396,11 @@ function applyFilter() {
   if (looksLikeSite) {
     lookup.replaceChildren(el('button', { class: 'btn', type: 'button', onclick: () => lookupSite(site) }, icon('search'), el('span', {}, t('popupLookUp', site))));
   }
+}
+
+function noLoginsText() {
+  if (vaultFilter.selected) return t('popupNoLoginsInVault', vaultName(vaultFilter.selected));
+  return siteHost() ? t('commonNoLoginsFor', siteHost()) : t('popupNoSiteLogins');
 }
 
 function siteHost() {
@@ -1440,7 +1452,7 @@ async function load() {
     state = await send('popup.state', { tabId: tab.id });
   } catch (err) {
     if (err.code === 'agent_unavailable') {
-      showOffline(offlineKind(err));
+      await showUnreachable(err);
       return;
     }
     if (err.code === 'locked') {
@@ -1896,7 +1908,7 @@ const editor = mountEditor($('editor'), {
   setHeading: (text) => { $('edit-heading').textContent = text; },
   vaults: () => pinnedFirst(moveTargets(vaultsInfo?.vaults, answersHome()), vaultFilter.pins),
   onClose: (changed, info) => {
-    if (!changed) { show('list'); return; }
+    if (!changed) { backTo('list'); return; }
     load().then(() => {
       if (info?.deleted) {
         const { id, title, vault } = info.deleted;
@@ -2085,9 +2097,19 @@ $('qa-back').addEventListener('click', () => quick.back());
 
 $('add-login').addEventListener('click', () => openEditor(null));
 $('edit-back').addEventListener('click', () => editor.close());
-$('search-vault').addEventListener('click', startVaultSearch);
+$('search-vault').addEventListener('click', () => { if (state?.supported === false) startVaultSearch(); else $('search').focus(); });
 $('setup-guide').addEventListener('click', () => { openWelcome().catch(() => {}).finally(closePopup); });
-$('browser-vault').addEventListener('click', () => { openWelcome('browser').catch(() => {}).finally(closePopup); });
+/** Straight back to the vault this browser keeps; without one (or while the app counts as installed) the setup guide. */
+$('browser-vault').addEventListener('click', async () => {
+  if (browserVaultKept) {
+    try {
+      await send('vault.set-mode', { mode: 'browser' });
+      await load();
+      return;
+    } catch { /* the setup guide says what is possible */ }
+  }
+  openWelcome('browser').catch(() => {}).finally(closePopup);
+});
 $('novault-create').addEventListener('click', () => { openWelcome(state?.broken ? 'browser' : 'create').catch(() => {}).finally(closePopup); });
 $('novault-drive').addEventListener('click', () => { openWelcome('sync').catch(() => {}).finally(closePopup); });
 $('novault-signin').addEventListener('click', () => { openWelcome('browser').catch(() => {}).finally(closePopup); });
@@ -2150,6 +2172,7 @@ async function askMovePassword() {
 
 $('move-tip-move').addEventListener('click', () => { moveItems(); });
 $('move-cancel').addEventListener('click', () => { showMoveForm(false); $('search').focus(); });
+$('move-form').addEventListener('input', () => { if (!moving) $('move-msg').textContent = ''; });
 $('move-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const password = $('move-password').value;
@@ -2205,12 +2228,35 @@ const OFFLINE = {
   frozen: { title: 'popupFrozenTitle', text: 'popupFrozenText', icon: 'alert' },
 };
 
+let browserVaultKept = false; // a vault is kept in this browser while the app is used
+
+/** The app can't be reached. Someone who has neither it nor a vault here yet has nothing to try again: they start with a vault. */
+async function showUnreachable(err) {
+  const kind = offlineKind(err);
+  const run = loads;
+  const vault = kind === 'host' && browserVaultSupported() ? await send('vault.state').catch(() => null) : null;
+  if (run !== loads) return; // read again meanwhile
+  browserVaultKept = vault?.has_vault === true;
+  if (vault?.supported && !browserVaultKept && !vault.app_installed && !vault.app_gone) {
+    state = { locked: true, no_vault: true, browser: true };
+    showNoVault();
+    return;
+  }
+  showOffline(kind);
+}
+
 /**
  * `stopped`: Passyble isn't running. `host`: the browser has no native messaging host registration, and `frozen`:
  * the app runs but stopped answering (Start can't help with either).
  */
 function showOffline(kind) {
+  const kept = kind === 'host' && browserVaultKept;
   $('browser-vault').hidden = !(kind === 'host' && browserVaultSupported());
+  $('browser-vault').className = kept ? 'btn primary' : 'btn';
+  $('browser-vault').querySelector('span').textContent = t(kept ? 'welcomeChoiceExisting' : 'popupUseBrowserVault');
+  $('retry').className = kept ? 'btn' : 'btn primary';
+  if (kept) $('retry').before($('browser-vault'));
+  else $('retry').after($('browser-vault'));
   vaultSwitch.hide();
   setStatus('offline');
   show('offline');
@@ -2225,7 +2271,7 @@ function showOffline(kind) {
   $('start').hidden = !canStart;
   $('retry').hidden = canStart;
   $('start-msg').textContent = '';
-  (canStart ? $('start') : $('retry')).focus();
+  (canStart ? $('start') : kept ? $('browser-vault') : $('retry')).focus();
 }
 
 /** The background reopens the native host, which starts the desktop app (~15 s max). */
@@ -2240,7 +2286,7 @@ async function startPass() {
     $('start-msg').textContent = '';
     await load();
   } catch (err) {
-    if (isHostMissing(err) || isAppFrozen(err)) showOffline(offlineKind(err));
+    if (isHostMissing(err) || isAppFrozen(err)) await showUnreachable(err);
     else $('start-msg').textContent = startError(err);
   } finally {
     btn.disabled = false;
@@ -2385,7 +2431,7 @@ function unlockDone(result = {}) {
     wait.resolve(result);
     queueMicrotask(() => {
       setStatus('ok');
-      show(wait.prev);
+      backTo(wait.prev);
       if (wait.prev === 'list') renderList();
     });
     return;
@@ -2408,7 +2454,7 @@ function cancelUnlock() {
   const wait = unlockWait;
   unlockWait = null;
   if (wait) {
-    show(wait.prev);
+    backTo(wait.prev);
     wait.reject(Object.assign(new Error('Cancelled'), { code: UNLOCK_CANCELLED }));
     return;
   }
@@ -2601,6 +2647,7 @@ async function syncNow() {
 
 $('sync-btn').addEventListener('click', () => { syncNow(); });
 
+$('locked-tip-unlock').addEventListener('click', () => $('lock-btn').click());
 $('lock-btn').addEventListener('click', async () => {
   const btn = $('lock-btn');
   if (btn.classList.contains('locked')) {
@@ -2615,7 +2662,7 @@ $('lock-btn').addEventListener('click', async () => {
     await send('popup.lock');
   } catch (err) {
     btn.disabled = false;
-    if (err.code === 'agent_unavailable') { showOffline(offlineKind(err)); return; }
+    if (err.code === 'agent_unavailable') { await showUnreachable(err); return; }
     snack(friendlyError(err));
     return;
   }
@@ -2688,10 +2735,11 @@ function askDone() {
   if (!done) return;
   if (done.opened) { closePopup(); return; }
   if (state) setStatus(state.soft_locked ? 'locked' : 'ok');
-  show(done.prev || 'list');
+  backTo(done.prev || 'list');
   if ((done.prev || 'list') === 'list' && state?.items) renderList();
 }
 
+$('ask-password').addEventListener('input', () => { if ($('ask-msg').classList.contains('error')) setAskMsg(''); });
 $('ask-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (askBusy || !askState) return;
@@ -2811,9 +2859,10 @@ $('search').addEventListener('keydown', (e) => {
     return;
   }
   if (e.key !== 'Enter') return;
+  // Else the same key press goes on in the view the click opens, and submits the empty unlock form.
+  e.preventDefault();
   const selected = activeIndex >= 0 ? selectableRows()[activeIndex] : null;
   if (selected) {
-    e.preventDefault();
     selected.querySelector('button.item-main')?.click();
     return;
   }

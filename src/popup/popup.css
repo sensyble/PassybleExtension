@@ -412,6 +412,7 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 .app-tip { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 8px; padding: 4px 4px 4px 12px;
   border-radius: var(--r-lg); background: var(--surface); font-size: var(--fs-sm); }
 .app-tip-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.app-tip-icon { flex: none; display: grid; color: var(--text-2); }
 .app-tip .btn { min-height: 32px; padding: 0 12px; }
 .draft-list { margin: 0 0 8px; padding: 0; list-style: none; }
 .draft-list[hidden] { display: none; }
@@ -540,8 +541,11 @@ body:has(.view:not([hidden]) .ed-actions) .snack { bottom: 72px; }
 .ti-picker { margin-top: 0; }
 .ti-check { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); cursor: pointer; }
 .ti-delete { align-self: flex-start; }
-.ti-msg { margin: 0; color: var(--danger); }
-.ti-msg:empty { display: none; }
+/* Between the scrolling form and its buttons, so it is in view wherever the form is scrolled to. */
+.ed-msg { flex: none; margin: 8px 0 0; color: var(--danger); font-size: var(--fs-sm); line-height: 1.4; overflow-wrap: anywhere; }
+.ed-msg:empty { display: none; }
+.ed-box:has(> [aria-invalid="true"]), .ed textarea[aria-invalid="true"] { border-color: var(--danger); }
+.ed-box:has(> [aria-invalid="true"]):focus-within { border-color: var(--danger); outline-color: var(--danger); }
 
 .ti-files-box { display: flex; flex-direction: column; gap: 8px; }
 .ti-file-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

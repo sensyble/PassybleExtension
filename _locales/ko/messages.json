@@ -2409,7 +2409,7 @@
     "message": "휴지통"
   },
   "trashIntroText": {
-    "message": "삭제한 항목은 30일 동안 여기에 남아 있다가 영구 삭제돼요. 복원하면 모든 기기에서 항목이 돌아와요."
+    "message": "삭제한 항목은 30일 동안 여기에 남아 있다가 영구 삭제돼요. 복원하면 항목이 보관함으로 돌아와요."
   },
   "trashEmpty": {
     "message": "휴지통이 비어 있어요"
@@ -2430,6 +2430,14 @@
   },
   "trashConfirmText": {
     "message": "“$TITLE$”이(가) 모든 기기에서 삭제돼요. 이 작업은 되돌릴 수 없어요.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmLocalText": {
+    "message": "“$TITLE$”이(가) 이 브라우저의 보관함에서 삭제돼요. 이 작업은 되돌릴 수 없어요.",
     "placeholders": {
       "title": {
         "content": "$1"
@@ -2487,6 +2495,9 @@
   },
   "optionsUseApp": {
     "message": "앱 사용"
+  },
+  "optionsAppMissingText": {
+    "message": "이 컴퓨터에 Passyble 앱이 없어요. 보관함은 이 브라우저에 그대로 있어요."
   },
   "optionsUseBrowserVault": {
     "message": "이 브라우저의 보관함 사용"
@@ -4370,6 +4381,9 @@
   "typedYearDigits": {
     "message": "만료 연도를 네 자리로 입력하세요(예: 2031)"
   },
+  "typedCardNumberHint": {
+    "message": "카드 번호가 올바르지 않은 것 같아요. 그래도 저장할 수 있어요."
+  },
   "typedSecurityCode": {
     "message": "보안 코드(CVV)"
   },
@@ -4558,6 +4572,20 @@
   },
   "typedTitleNeeded": {
     "message": "제목을 입력하세요"
+  },
+  "typedFillOne": {
+    "message": "하나 이상의 항목을 입력하세요"
+  },
+  "typedFillNamed": {
+    "message": "“$TITLE$” 또는 “$FIELD$”을(를) 입력하세요",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "field": {
+        "content": "$2"
+      }
+    }
   },
   "typedAttachments_other": {
     "message": "첨부 파일 $COUNT$개",

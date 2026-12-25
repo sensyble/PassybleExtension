@@ -2506,7 +2506,7 @@
     "message": "Papierkorb"
   },
   "trashIntroText": {
-    "message": "Gelöschte Einträge bleiben 30 Tage hier und werden dann endgültig entfernt. Mit „Wiederherstellen“ kommt ein Eintrag auf allen deinen Geräten zurück."
+    "message": "Gelöschte Einträge bleiben 30 Tage hier und werden dann endgültig entfernt. Mit „Wiederherstellen“ kommt ein Eintrag in deinen Tresor zurück."
   },
   "trashEmpty": {
     "message": "Der Papierkorb ist leer"
@@ -2527,6 +2527,14 @@
   },
   "trashConfirmText": {
     "message": "„$TITLE$“ wird auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmLocalText": {
+    "message": "„$TITLE$“ wird aus dem Tresor in diesem Browser gelöscht. Das lässt sich nicht rückgängig machen.",
     "placeholders": {
       "title": {
         "content": "$1"
@@ -2592,6 +2600,9 @@
   },
   "optionsUseApp": {
     "message": "App nutzen"
+  },
+  "optionsAppMissingText": {
+    "message": "Die Passyble-App ist nicht auf diesem Computer. Dein Tresor bleibt in diesem Browser."
   },
   "optionsUseBrowserVault": {
     "message": "Tresor in diesem Browser nutzen"
@@ -4569,6 +4580,9 @@
   "typedYearDigits": {
     "message": "Gib das Ablaufjahr vierstellig ein (z. B. 2031)"
   },
+  "typedCardNumberHint": {
+    "message": "Diese Kartennummer sieht falsch aus. Du kannst sie trotzdem speichern."
+  },
   "typedSecurityCode": {
     "message": "Sicherheitscode (CVV)"
   },
@@ -4757,6 +4771,20 @@
   },
   "typedTitleNeeded": {
     "message": "Gib einen Titel ein"
+  },
+  "typedFillOne": {
+    "message": "Fülle mindestens ein Feld aus"
+  },
+  "typedFillNamed": {
+    "message": "Fülle „$TITLE$“ oder „$FIELD$“ aus",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "field": {
+        "content": "$2"
+      }
+    }
   },
   "typedAttachments_one": {
     "message": "$COUNT$ Datei angehängt",

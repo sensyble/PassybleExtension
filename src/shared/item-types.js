@@ -276,6 +276,9 @@ export function namedByField(kind, values) {
   return [TITLE_FROM[kind] ?? []].flat().some((key) => String(values[key] ?? '').trim());
 }
 
+/** The field to fill in when an item has neither a title nor anything else to be listed by; null: only a title will do. */
+export const namingField = (kind) => [TITLE_FROM[kind] ?? []].flat()[0] ?? null;
+
 /** An expiry year is empty, or has two or four digits (31, 2031). */
 export const badYear = (kind, values) => kind === 'card' && !/^(?:\d{2}|2\d{3})?$/.test(String(values['card.expiry_year'] ?? '').trim());
 

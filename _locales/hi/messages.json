@@ -2506,7 +2506,7 @@
     "message": "ट्रैश"
   },
   "trashIntroText": {
-    "message": "हटाए गए आइटम यहां 30 दिनों तक रहते हैं, फिर हमेशा के लिए हटा दिए जाते हैं। रीस्टोर करने पर आइटम आपके सभी डिवाइस पर वापस आ जाता है।"
+    "message": "हटाए गए आइटम यहां 30 दिनों तक रहते हैं, फिर हमेशा के लिए हटा दिए जाते हैं। रीस्टोर करने पर आइटम आपके वॉल्ट में वापस आ जाता है।"
   },
   "trashEmpty": {
     "message": "ट्रैश खाली है"
@@ -2527,6 +2527,14 @@
   },
   "trashConfirmText": {
     "message": "“$TITLE$” आपके सभी डिवाइस से हटा दिया जाएगा। इसे पहले जैसा नहीं किया जा सकता।",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmLocalText": {
+    "message": "“$TITLE$” इस ब्राउज़र के वॉल्ट से हटा दिया जाएगा। इसे पहले जैसा नहीं किया जा सकता।",
     "placeholders": {
       "title": {
         "content": "$1"
@@ -2592,6 +2600,9 @@
   },
   "optionsUseApp": {
     "message": "ऐप इस्तेमाल करें"
+  },
+  "optionsAppMissingText": {
+    "message": "Passyble ऐप इस कंप्यूटर पर नहीं है। आपका वॉल्ट इसी ब्राउज़र में रहेगा।"
   },
   "optionsUseBrowserVault": {
     "message": "इस ब्राउज़र में वॉल्ट इस्तेमाल करें"
@@ -4569,6 +4580,9 @@
   "typedYearDigits": {
     "message": "समाप्ति का साल चार अंकों में दर्ज करें (जैसे 2031)"
   },
+  "typedCardNumberHint": {
+    "message": "यह कार्ड नंबर गलत लगता है। फिर भी आप इसे सेव कर सकते हैं।"
+  },
   "typedSecurityCode": {
     "message": "सुरक्षा कोड (CVV)"
   },
@@ -4757,6 +4771,20 @@
   },
   "typedTitleNeeded": {
     "message": "शीर्षक दर्ज करें"
+  },
+  "typedFillOne": {
+    "message": "कम से कम एक फ़ील्ड भरें"
+  },
+  "typedFillNamed": {
+    "message": "“$TITLE$” या “$FIELD$” भरें",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "field": {
+        "content": "$2"
+      }
+    }
   },
   "typedAttachments_one": {
     "message": "$COUNT$ फ़ाइल संलग्न",

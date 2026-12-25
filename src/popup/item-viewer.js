@@ -9,9 +9,11 @@ import { icon } from '../shared/svg-icon.js';
 import { friendlyError } from '../shared/messages.js';
 import { fetchAttachment, formatSize, safeFileName } from '../shared/attachments.js';
 import { answerFirst, askConflict, askDiscard } from './form-keeper.js';
+import { formMessage } from './form-message.js';
+import { validCardNumber } from '../shared/card-rules.js';
 import {
-  EDITOR_KINDS, badYear, choices, detailRows, editorHeading, formValues, kindIcon, kindLabel, namedByField, sshErrorKey, titleHint, typedEdit,
-  typedForm, urlLabel,
+  EDITOR_KINDS, badYear, choices, detailRows, editorHeading, formValues, kindIcon, kindLabel, namedByField, namingField, sshErrorKey, titleHint,
+  typedEdit, typedForm, urlLabel,
 } from '../shared/item-types.js';
 
 function el(tag, attrs = {}, ...children) {
@@ -344,7 +346,15 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     body.replaceChildren(el('div', { class: 'ti-scroll' }, el('p', { class: 'muted ti-lead' }, t('typedChooseType')), list),
       el('div', { class: 'ed-actions' }, el('button', { class: 'btn', type: 'button', onclick: () => close() }, t('commonCancel'))));
     showView();
-    list.querySelector('button')?.focus();
+    const kinds = [...list.querySelectorAll('button')];
+    list.addEventListener('keydown', (e) => {
+      const at = kinds.indexOf(document.activeElement);
+      const to = { ArrowDown: (at + 1) % kinds.length, ArrowUp: at <= 0 ? kinds.length - 1 : at - 1, Home: 0, End: kinds.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      kinds[to].focus();
+    });
+    kinds[0]?.focus();
   }
 
   // ---- Editor (the vault in this browser) ---------------------------------------------------------
@@ -417,7 +427,18 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
       parts.push(el('div', { class: 'ed-box' }, control, eye));
     } else parts.push(el('div', { class: 'ed-box' }, control));
     if (f.hint) parts.push(el('span', { class: 'muted small' }, t(f.hint)));
+    if (f.key === 'card.number') parts.push(numberHint(control));
     return el('div', { class: 'ed-field' }, ...parts);
+  }
+
+  /** Said once the field is left, gone as soon as the number is right; the card can be saved either way (a gift card, a test number). */
+  function numberHint(control) {
+    const hint = el('span', { class: 'muted small', id: `${control.id}-hint`, role: 'status' });
+    control.setAttribute('aria-describedby', hint.id);
+    const right = () => !control.value.trim() || !!validCardNumber(control.value.trim());
+    control.addEventListener('change', () => { hint.textContent = right() ? '' : t('typedCardNumberHint'); });
+    control.addEventListener('input', () => { if (right()) hint.textContent = ''; });
+    return hint;
   }
 
   /** Returns `put(values, draftId)`, which puts kept values into the form. */
@@ -436,14 +457,14 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
       : null;
     const notes = el('textarea', { id: 'ti-notes', rows: 3, spellcheck: 'false', maxlength: 20000, 'aria-label': t('editorNotes') });
     notes.value = item?.notes || '';
-    const msg = el('p', { class: 'muted small ti-msg', id: 'ti-msg', role: 'status', 'aria-live': 'polite' });
-    const form = el('form', { class: 'ed', id: 'ti-form', novalidate: true, onsubmit: (e) => { e.preventDefault(); save(); } },
+    const msg = formMessage('ti-msg');
+    const form = el('form', { class: 'ed', id: 'ti-form', novalidate: true, onsubmit: (e) => { e.preventDefault(); save(); }, oninput: msg.clear },
       el('div', { class: 'ed-scroll' }, el('div', { class: 'ed-body' },
         el('div', { class: 'ed-field' }, el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('editorTitle')), el('div', { class: 'ed-box' }, title)),
         ...fields, passphrase,
         el('div', { class: 'ed-field' }, el('span', { class: 'ed-label', 'aria-hidden': 'true' }, t('editorNotes')), notes),
-        item?.id ? el('button', { class: 'btn ghost danger ti-delete', type: 'button', id: 'ti-delete', onclick: (e) => remove(e.currentTarget) }, icon('trash'), t('typedDelete')) : null,
-        msg)),
+        item?.id ? el('button', { class: 'btn ghost danger ti-delete', type: 'button', id: 'ti-delete', onclick: (e) => remove(e.currentTarget) }, icon('trash'), t('typedDelete')) : null)),
+      msg.node,
       el('div', { class: 'ed-actions' },
         el('button', { class: 'btn', type: 'button', id: 'ti-cancel', onclick: () => leave(() => (item?.id && back ? open({ id: item.id }) : close())) }, t('commonCancel')),
         el('button', { class: 'btn primary', type: 'submit', id: 'ti-save' }, t('commonSave'))));
@@ -459,6 +480,7 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
       return out;
     }
 
+    const blank = JSON.stringify(Object.fromEntries(typedForm(kind).map((f) => [f.key, item ? '' : read()[f.key]])));
     keeper.start({ kind: 'typed', id: item?.id ?? null, about: { itemKind: kind }, root: body,
       read: () => ({ title: title.value, notes: notes.value, ...Object.fromEntries(Object.entries(read()).map(([k, v]) => [`f:${k}`, v])) }) });
     function put(was, draftId) {
@@ -477,16 +499,16 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
     async function save() {
       if (answerFirst()) return;
       const now = read();
+      const at = (key) => form.querySelector(`[data-key="${key}"]`);
       if (!title.value.trim() && !namedByField(kind, now)) {
-        msg.textContent = t('typedTitleNeeded');
-        title.focus();
+        // Some kinds are named by a field of their own (a card by its number): either will do.
+        const naming = namingField(kind);
+        const label = naming && t(typedForm(kind).find((f) => f.key === naming).label);
+        const empty = !notes.value.trim() && JSON.stringify(now) === blank;
+        msg.show(!naming ? t('typedTitleNeeded') : empty ? t('typedFillOne') : t('typedFillNamed', t('editorTitle'), label), naming ? at(naming) : title);
         return;
       }
-      if (badYear(kind, now)) {
-        msg.textContent = t('typedYearDigits');
-        form.querySelector('[data-key="card.expiry_year"]').focus();
-        return;
-      }
+      if (badYear(kind, now)) { msg.show(t('typedYearDigits'), at('card.expiry_year')); return; }
       const edit = typedEdit(item, kind, now, { title: title.value, notes: notes.value });
       const pass = form.querySelector('#ti-passphrase');
       if (pass?.value) edit.passphrase = pass.value;
@@ -499,12 +521,12 @@ export function mountItemViewer({ body, setHeading, call, showView, onClose, sna
         saveBtn.disabled = false;
         const ssh = sshErrorKey(err?.message);
         if (ssh) {
-          msg.textContent = t(ssh);
+          msg.show(t(ssh));
           if (passphrase && ssh !== 'typedSshInvalid') { passphrase.hidden = false; pass?.focus(); }
           return;
         }
-        if (/^title$/.test(String(err?.message || ''))) { msg.textContent = t('typedTitleNeeded'); return; }
-        if (err?.code !== 'cancelled') msg.textContent = friendlyError(err);
+        if (/^title$/.test(String(err?.message || ''))) { msg.show(t('typedTitleNeeded'), title); return; }
+        if (err?.code !== 'cancelled') msg.show(friendlyError(err));
         return;
       }
       if (pass) pass.value = '';

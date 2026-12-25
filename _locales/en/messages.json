@@ -3166,7 +3166,7 @@
     "description": "Settings, the vault in this browser: heading over the deleted items."
   },
   "trashIntroText": {
-    "message": "Deleted items stay here for 30 days, then they are removed for good. Restore brings an item back on all your devices.",
+    "message": "Deleted items stay here for 30 days, then they are removed for good. Restore puts an item back in your vault.",
     "description": "Line under the Trash heading."
   },
   "trashEmpty": {
@@ -3194,6 +3194,16 @@
   "trashConfirmText": {
     "message": "“$TITLE$” will be deleted on all your devices. This can't be undone.",
     "description": "Under the question. $TITLE$ is the item.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "trashConfirmLocalText": {
+    "message": "“$TITLE$” will be deleted from the vault in this browser. This can't be undone.",
+    "description": "Under the question, for an item of the vault that is only in this browser. $TITLE$ is the item.",
     "placeholders": {
       "title": {
         "content": "$1",
@@ -3278,6 +3288,10 @@
   "optionsUseApp": {
     "message": "Use the app",
     "description": "Button, Settings \"Where your vault is\": switch to the Passyble app (the vault in this browser stays, locked)."
+  },
+  "optionsAppMissingText": {
+    "message": "The Passyble app isn't on this computer. Your vault stays in this browser.",
+    "description": "Settings, after a click on \"Use the app\" when the Passyble app is not installed: nothing was switched. A link to download the app follows."
   },
   "optionsUseBrowserVault": {
     "message": "Use a vault in this browser",
@@ -5715,6 +5729,10 @@
     "message": "Enter the expiry year with four digits (e.g. 2031)",
     "description": "Editor of a card: the expiry year isn't a year."
   },
+  "typedCardNumberHint": {
+    "message": "This card number looks wrong. You can save it anyway.",
+    "description": "Under the card number of a card being added or edited: its length or check digit is wrong. Only a hint, saving still works."
+  },
   "typedSecurityCode": {
     "message": "Security code (CVV)",
     "description": "Field label of an item type (detail view and editor)."
@@ -5724,7 +5742,7 @@
     "description": "Editor of an identity: heading over title, first, middle and last name."
   },
   "typedHonorific": {
-    "message": "Title",
+    "message": "Salutation",
     "description": "Field label of an identity: Mr, Ms, Dr."
   },
   "typedHonorificPlaceholder": {
@@ -5954,6 +5972,24 @@
   "typedTitleNeeded": {
     "message": "Enter a title",
     "description": "Editor error: the item needs a title (no field gives it one)."
+  },
+  "typedFillOne": {
+    "message": "Fill in at least one field",
+    "description": "Under the form of a new card, identity, bank account and the like, when Save was clicked and nothing is filled in."
+  },
+  "typedFillNamed": {
+    "message": "Fill in “$TITLE$” or “$FIELD$”",
+    "description": "Under the form of an item that has nothing to be listed by yet. $TITLE$ and $FIELD$ are the labels of two fields; one of them is enough.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Title"
+      },
+      "field": {
+        "content": "$2",
+        "example": "Card number"
+      }
+    }
   },
   "typedAttachments_one": {
     "message": "$COUNT$ file attached",

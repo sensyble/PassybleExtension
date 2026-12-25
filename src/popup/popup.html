@@ -212,6 +212,12 @@
           </div>
         </div>
       </div>
+      <!-- Soft-locked: titles and usernames stay listed, everything else asks to unlock first. -->
+      <div class="app-tip" id="locked-tip" role="status" hidden>
+        <span class="app-tip-icon" aria-hidden="true" data-icon="lock" data-icon-size="16"></span>
+        <span class="app-tip-text" data-i18n="popupLockedTitle">Passyble is locked</span>
+        <button class="btn ghost" id="locked-tip-unlock" type="button"><span data-i18n="popupUnlock">Unlock</span></button>
+      </div>
       <!-- Stays in view while the lists scroll: the search, and "Add login" at the top of them. -->
       <div class="list-top">
       <div class="search-row">

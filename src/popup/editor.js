@@ -11,6 +11,7 @@ import { getSettings, setSettings } from '../shared/settings.js';
 import { t } from '../shared/i18n.js';
 import { CHECK_DEBOUNCE_MS, issueTexts, looksStrong, wantsStrongPassword } from '../shared/password-issues.js';
 import { answerFirst, askConflict, askDiscard } from './form-keeper.js';
+import { formMessage } from './form-message.js';
 import { vaultName } from './vault-filter.js';
 import { notesCounter } from './notes-counter.js';
 
@@ -449,7 +450,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
       box.replaceChildren(
         el('ul', { class: 'ed-issues', 'aria-label': t('issueListLabel') },
           list.map((i) => el('li', { class: i.severity }, icon('alert', { size: 14 }), el('span', {}, i.text)))),
-        wantsStrongPassword(result) ? textButton('dice', t('issueUseStrong'), () => inputs.generate?.(), { id: 'ed-use-strong' }) : null);
+        ...(wantsStrongPassword(result) ? [textButton('dice', t('issueUseStrong'), () => inputs.generate?.(), { id: 'ed-use-strong' })] : []));
     } else if (looksStrong(result)) {
       box.replaceChildren(el('span', { class: 'ed-strong' }, icon('check', { size: 14 }), el('span', {}, t('issueStrong'))));
     } else {
@@ -482,7 +483,8 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
       panel.hidden = false;
       toggle.setAttribute('aria-expanded', 'true');
       layers.push(layer);
-      panel.querySelector('input:checked').focus();
+      panel.querySelector('input:checked').focus({ preventScroll: true });
+      panel.scrollIntoView?.({ block: 'nearest' });
       if (isEmpty()) options.make();
     }
 
@@ -642,6 +644,7 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     passwordField.append(checkBox);
 
     const save = el('button', { class: 'btn primary', type: 'button', id: 'ed-save', onclick: () => submit(save) }, t('commonSave'));
+    inputs.message = formMessage('ed-msg');
     const footer = el('div', { class: 'ed-actions' },
       el('button', { class: 'btn', type: 'button', id: 'ed-cancel', onclick: () => leave() }, t('commonCancel')),
       save);
@@ -703,7 +706,8 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
       footer.classList.toggle('edge', scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1);
     };
     scroller.addEventListener('scroll', edge, { passive: true });
-    root.replaceChildren(el('form', { class: 'ed', autocomplete: 'off', onsubmit: (e) => { e.preventDefault(); submit(save); } }, scroller, footer));
+    root.replaceChildren(el('form', { class: 'ed', autocomplete: 'off', onsubmit: (e) => { e.preventDefault(); submit(save); }, oninput: () => inputs.message?.clear() },
+      scroller, inputs.message.node, footer));
     globalThis.requestAnimationFrame?.(edge);
     renderTotp();
     if (password.value) scheduleCheck(true);
@@ -745,10 +749,17 @@ export function mountEditor(root, { send, request = send, tab, state, snack, onC
     return Object.fromEntries(Object.entries(fields).filter(([key]) => !same(key)));
   }
 
+  /** A new login with nothing in it at all: no name, website, username, password, 2FA or notes. */
+  function isEmptyLogin() {
+    const { title, username, password, notes, urls, totp } = collect();
+    return !title && !username && !password && !notes.trim() && !urls.length && !totp;
+  }
+
   async function submit(button) {
     if (!current || button.disabled || answerFirst()) return;
     const opened = current;
     const isNew = !current.id;
+    if (isNew && isEmptyLogin()) { inputs.message.show(t('typedFillOne'), firstField); return; }
     const target = current.targets.find((v) => v.id === inputs.vault?.value && (isNew || v.id !== current.vault)) || null;
     button.disabled = true;
     // Into a shared vault its members see the login: the user says yes first.

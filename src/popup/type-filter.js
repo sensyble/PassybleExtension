@@ -10,15 +10,15 @@ const favorite = (entry) => !!entry?.favorite;
 /**
  * kind -> label key, which logins pass (`login`), which of the cards and addresses lists show (`forms`),
  * whether the notes list shows (`notes`), which of their entries pass (`keep`), `only`: no logins show,
- * `browse`: the cards, addresses and notes show without a search, `needs`: what the agent must list for it, `typed`: which
+ * `browse`: the cards, addresses and notes show without a search, `search`: the search over the vault finds more of them, `needs`: what the agent must list for it, `typed`: which
  * typed items show (`true`: any that pass `keep`; a kind: only those).
  */
 const KINDS = {
   all: { label: 'popupTypeAll', login: always, forms: ['cards', 'addresses'], keep: always },
   favorites: { label: 'popupTypeFavorites', login: favorite, forms: ['cards', 'addresses'], notes: true, typed: true, keep: favorite,
     browse: true, needs: 'favorites' },
-  logins: { label: 'popupTypeLogins', login: always, forms: [], keep: always },
-  twofa: { label: 'commonBadge2fa', login: (i) => !!i?.has_totp, forms: [], keep: always },
+  logins: { label: 'popupTypeLogins', login: always, forms: [], keep: always, search: true },
+  twofa: { label: 'commonBadge2fa', login: (i) => !!i?.has_totp, forms: [], keep: always, search: true },
   passkeys: { label: 'commonPasskey', login: (i) => !!i?.has_passkey, forms: [], keep: always },
   cards: { label: 'popupTypeCards', login: never, forms: ['cards'], keep: always, only: true, browse: true, needs: 'cards' },
   addresses: { label: 'popupTypeAddresses', login: never, forms: ['addresses'], keep: always, only: true, browse: true,
@@ -88,6 +88,8 @@ export function mountTypeFilter({ onChange }) {
     get noLogins() { return !!KINDS[selected].only; },
     get formsOnly() { return !!KINDS[selected].only && KINDS[selected].forms.length > 0; },
     get browses() { return !!KINDS[selected].browse; },
+    get searches() { return !!KINDS[selected].search; },
+    get anyLogin() { return KINDS[selected].login === always; },
     get active() { return selected !== 'all'; },
   };
 }

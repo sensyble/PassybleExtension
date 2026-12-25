@@ -2572,7 +2572,7 @@
     "message": "Papelera"
   },
   "trashIntroText": {
-    "message": "Los elementos eliminados permanecen aquí 30 días y después se borran definitivamente. Restaurar devuelve un elemento a todos tus dispositivos."
+    "message": "Los elementos eliminados permanecen aquí 30 días y después se borran definitivamente. Restaurar devuelve un elemento a tu bóveda."
   },
   "trashEmpty": {
     "message": "La papelera está vacía"
@@ -2593,6 +2593,14 @@
   },
   "trashConfirmText": {
     "message": "«$TITLE$» se eliminará en todos tus dispositivos. Esta acción no se puede deshacer.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmLocalText": {
+    "message": "«$TITLE$» se eliminará de la bóveda de este navegador. Esta acción no se puede deshacer.",
     "placeholders": {
       "title": {
         "content": "$1"
@@ -2666,6 +2674,9 @@
   },
   "optionsUseApp": {
     "message": "Usar la app"
+  },
+  "optionsAppMissingText": {
+    "message": "La app de Passyble no está en este equipo. Tu bóveda sigue en este navegador."
   },
   "optionsUseBrowserVault": {
     "message": "Usar una bóveda en este navegador"
@@ -4643,6 +4654,9 @@
   "typedYearDigits": {
     "message": "Introduce el año de caducidad con cuatro cifras (p. ej., 2031)"
   },
+  "typedCardNumberHint": {
+    "message": "Este número de tarjeta parece incorrecto. Puedes guardarlo de todos modos."
+  },
   "typedSecurityCode": {
     "message": "Código de seguridad (CVV)"
   },
@@ -4831,6 +4845,20 @@
   },
   "typedTitleNeeded": {
     "message": "Escribe un título"
+  },
+  "typedFillOne": {
+    "message": "Rellena al menos un campo"
+  },
+  "typedFillNamed": {
+    "message": "Rellena «$TITLE$» o «$FIELD$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "field": {
+        "content": "$2"
+      }
+    }
   },
   "typedAttachments_one": {
     "message": "$COUNT$ archivo adjunto",

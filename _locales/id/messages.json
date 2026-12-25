@@ -2409,7 +2409,7 @@
     "message": "Sampah"
   },
   "trashIntroText": {
-    "message": "Item yang dihapus tetap di sini selama 30 hari, lalu dihapus permanen. Pulihkan akan mengembalikan item di semua perangkat Anda."
+    "message": "Item yang dihapus tetap di sini selama 30 hari, lalu dihapus permanen. Pulihkan akan mengembalikan item ke brankas Anda."
   },
   "trashEmpty": {
     "message": "Sampah kosong"
@@ -2430,6 +2430,14 @@
   },
   "trashConfirmText": {
     "message": "“$TITLE$” akan dihapus di semua perangkat Anda. Tindakan ini tidak dapat dibatalkan.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmLocalText": {
+    "message": "“$TITLE$” akan dihapus dari brankas di browser ini. Tindakan ini tidak dapat dibatalkan.",
     "placeholders": {
       "title": {
         "content": "$1"
@@ -2487,6 +2495,9 @@
   },
   "optionsUseApp": {
     "message": "Gunakan aplikasi"
+  },
+  "optionsAppMissingText": {
+    "message": "Aplikasi Passyble tidak ada di komputer ini. Brankas Anda tetap di browser ini."
   },
   "optionsUseBrowserVault": {
     "message": "Gunakan brankas di browser ini"
@@ -4370,6 +4381,9 @@
   "typedYearDigits": {
     "message": "Masukkan tahun kedaluwarsa dengan empat digit (mis. 2031)"
   },
+  "typedCardNumberHint": {
+    "message": "Nomor kartu ini tampaknya salah. Anda tetap bisa menyimpannya."
+  },
   "typedSecurityCode": {
     "message": "Kode keamanan (CVV)"
   },
@@ -4558,6 +4572,20 @@
   },
   "typedTitleNeeded": {
     "message": "Masukkan judul"
+  },
+  "typedFillOne": {
+    "message": "Isi minimal satu kolom"
+  },
+  "typedFillNamed": {
+    "message": "Isi “$TITLE$” atau “$FIELD$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "field": {
+        "content": "$2"
+      }
+    }
   },
   "typedAttachments_other": {
     "message": "$COUNT$ file terlampir",

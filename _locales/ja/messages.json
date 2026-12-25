@@ -2409,7 +2409,7 @@
     "message": "ゴミ箱"
   },
   "trashIntroText": {
-    "message": "削除したアイテムは 30 日間ここに残り、その後完全に削除されます。復元すると、すべてのデバイスでアイテムが元に戻ります。"
+    "message": "削除したアイテムは 30 日間ここに残り、その後完全に削除されます。復元すると、アイテムが保管庫に戻ります。"
   },
   "trashEmpty": {
     "message": "ゴミ箱は空です"
@@ -2430,6 +2430,14 @@
   },
   "trashConfirmText": {
     "message": "「$TITLE$」はすべてのデバイスで削除されます。この操作は元に戻せません。",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmLocalText": {
+    "message": "「$TITLE$」はこのブラウザーの保管庫から削除されます。この操作は元に戻せません。",
     "placeholders": {
       "title": {
         "content": "$1"
@@ -2487,6 +2495,9 @@
   },
   "optionsUseApp": {
     "message": "アプリを使う"
+  },
+  "optionsAppMissingText": {
+    "message": "このコンピューターには Passyble アプリがありません。保管庫はこのブラウザーに残ります。"
   },
   "optionsUseBrowserVault": {
     "message": "このブラウザーで保管庫を使う"
@@ -4370,6 +4381,9 @@
   "typedYearDigits": {
     "message": "有効期限の年を 4 桁で入力してください（例: 2031）"
   },
+  "typedCardNumberHint": {
+    "message": "このカード番号は正しくないようです。このまま保存することもできます。"
+  },
   "typedSecurityCode": {
     "message": "セキュリティコード（CVV）"
   },
@@ -4558,6 +4572,20 @@
   },
   "typedTitleNeeded": {
     "message": "タイトルを入力してください"
+  },
+  "typedFillOne": {
+    "message": "少なくとも 1 つの項目を入力してください"
+  },
+  "typedFillNamed": {
+    "message": "「$TITLE$」または「$FIELD$」を入力してください",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "field": {
+        "content": "$2"
+      }
+    }
   },
   "typedAttachments_other": {
     "message": "添付ファイル $COUNT$ 件",

@@ -2572,7 +2572,7 @@
     "message": "Corbeille"
   },
   "trashIntroText": {
-    "message": "Les éléments supprimés restent ici 30 jours, puis sont supprimés définitivement. Restaurer remet un élément en place sur tous vos appareils."
+    "message": "Les éléments supprimés restent ici 30 jours, puis sont supprimés définitivement. Restaurer remet un élément dans votre coffre."
   },
   "trashEmpty": {
     "message": "La corbeille est vide"
@@ -2593,6 +2593,14 @@
   },
   "trashConfirmText": {
     "message": "« $TITLE$ » sera supprimé sur tous vos appareils. Cette action est irréversible.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "trashConfirmLocalText": {
+    "message": "« $TITLE$ » sera supprimé du coffre de ce navigateur. Cette action est irréversible.",
     "placeholders": {
       "title": {
         "content": "$1"
@@ -2666,6 +2674,9 @@
   },
   "optionsUseApp": {
     "message": "Utiliser l’application"
+  },
+  "optionsAppMissingText": {
+    "message": "L’application Passyble n’est pas installée sur cet ordinateur. Votre coffre reste dans ce navigateur."
   },
   "optionsUseBrowserVault": {
     "message": "Utiliser un coffre dans ce navigateur"
@@ -4643,6 +4654,9 @@
   "typedYearDigits": {
     "message": "Saisissez l’année d’expiration à quatre chiffres (p. ex. 2031)"
   },
+  "typedCardNumberHint": {
+    "message": "Ce numéro de carte semble incorrect. Vous pouvez quand même l’enregistrer."
+  },
   "typedSecurityCode": {
     "message": "Code de sécurité (CVV)"
   },
@@ -4831,6 +4845,20 @@
   },
   "typedTitleNeeded": {
     "message": "Saisissez un titre"
+  },
+  "typedFillOne": {
+    "message": "Remplissez au moins un champ"
+  },
+  "typedFillNamed": {
+    "message": "Remplissez « $TITLE$ » ou « $FIELD$ »",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "field": {
+        "content": "$2"
+      }
+    }
   },
   "typedAttachments_one": {
     "message": "$COUNT$ fichier joint",
