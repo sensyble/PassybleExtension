@@ -634,6 +634,10 @@ $('create-sync').addEventListener('click', showDrive);
 $('ready-sync').addEventListener('click', showDrive);
 $('vault-create').addEventListener('submit', createVault);
 $('vault-open').addEventListener('submit', openVaultFile);
+// An error says what was wrong when the button was clicked: it goes once the form is changed.
+for (const [form, msg] of [['vault-create', 'create-msg'], ['vault-open', 'open-msg']]) {
+  $(form).addEventListener('input', () => { if ($(msg).classList.contains('error')) setFormMsg(msg, ''); });
+}
 $('open-file').addEventListener('change', () => { vaultFilePicked(); });
 $('create-pw').addEventListener('input', onMasterInput);
 

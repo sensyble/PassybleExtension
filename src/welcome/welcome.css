@@ -130,7 +130,7 @@ main:has(#all-set:not([hidden])) { margin-top: -8px; }
 .strength .master-issues { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; color: var(--danger); }
 .strength .master-issues li { display: flex; align-items: flex-start; gap: 6px; overflow-wrap: anywhere; }
 .strength .master-issues li svg { flex: none; margin-top: 2px; }
-.strength p { margin: 0; }
+.strength p { display: inline; margin: 0; }
 .form-msg { min-height: 1.4em; }
 .form-msg.error { color: var(--danger); }
 

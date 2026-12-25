@@ -342,6 +342,7 @@ let vault = null; // vault.state, or null (an older background: the cards stay h
 async function renderVault({ probe = false } = {}) {
   try { vault = await send('vault.state', probe ? { probe: true } : {}); } catch { vault = null; }
   const on = !!vault?.supported;
+  $('app-missing').hidden = true;
   $('vault-mode').hidden = !on;
   const browser = on && vault.mode === 'browser';
   $('vault').hidden = !(browser && vault.has_vault);
@@ -569,15 +570,27 @@ async function switchMode(e) {
     return;
   }
   btn.disabled = true;
+  let missing = false;
   try {
-    vault = await send('vault.set-mode', { mode: vault.mode === 'browser' ? 'app' : 'browser' });
-    flash(t('optionsSaved'));
+    const toApp = vault.mode === 'browser';
+    // Without the app its vault can't be reached, and the one here would seem gone: nothing is switched.
+    missing = toApp && (await send('vault.check-app'))?.app === 'missing';
+    if (!missing) {
+      vault = await send('vault.set-mode', { mode: toApp ? 'app' : 'browser' });
+      flash(t('optionsSaved'));
+    }
   } catch (err) {
     flash(friendlyError(err));
   } finally {
     btn.disabled = false;
     await renderVault();
   }
+  if (!missing) return;
+  const note = $('app-missing');
+  $(btn.id === 'use-app' ? 'app-row' : 'mode-row').after(note);
+  $('app-missing-text').textContent = t(vault?.has_vault ? 'optionsAppMissingText' : 'driveAppMissing');
+  note.hidden = false;
+  btn.focus();
 }
 
 function showDelete(open) {
@@ -625,6 +638,9 @@ function setupVault() {
   $('delete-start').addEventListener('click', () => showDelete(true));
   $('delete-cancel').addEventListener('click', () => showDelete(false));
   $('delete-form').addEventListener('submit', deleteVault);
+  // What was wrong with the password goes once it is typed again; "Save a copy first" stays (Delete is off then).
+  $('delete-pw').addEventListener('input', () => { if (!$('delete-confirm').disabled) $('delete-msg').textContent = ''; });
+  $('move-form').addEventListener('input', () => { if ($('move-msg').classList.contains('error')) setMoveMsg(''); });
   $('master-tip-dismiss').addEventListener('click', dismissMasterTip);
   $('move-start').addEventListener('click', () => showMoveForm(true));
   $('move-cancel').addEventListener('click', () => showMoveForm(false));

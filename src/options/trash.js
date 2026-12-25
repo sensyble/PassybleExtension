@@ -81,7 +81,7 @@ export function mountTrash({ list, send, flash }) {
     const cancel = button(t('commonCancel'), '', back, { 'data-act': 'cancel' });
     const box = el('div', { class: 'row trash-ask', role: 'alertdialog', 'aria-labelledby': 'trash-ask-title', 'aria-describedby': 'trash-ask-text', 'data-id': item.id },
       el('span', { class: 'row-text' }, el('span', { class: 'name', id: 'trash-ask-title' }, t('trashConfirmTitle')),
-        el('span', { class: 'caption', id: 'trash-ask-text' }, t('trashConfirmText', nameOf(item)))),
+        el('span', { class: 'caption', id: 'trash-ask-text' }, t(item.vault ? 'trashConfirmText' : 'trashConfirmLocalText', nameOf(item)))),
       el('span', { class: 'status-actions' }, cancel,
         button(t('optionsDeleteForGood'), ' primary danger-fill', (e) => act(e.currentTarget, 'popup.trash-delete', item, 'trashGone'), { 'data-act': 'confirm' })));
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); back(); } });

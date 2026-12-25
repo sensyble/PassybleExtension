@@ -262,6 +262,9 @@ async function init() {
 
 $('pw-form').addEventListener('submit', passwordSignIn);
 $('approve').addEventListener('submit', approvalStart);
+for (const [form, msg] of [['pw-form', 'pw-msg'], ['approve', 'ap-msg']]) {
+  $(form).addEventListener('input', () => { if ($(msg).matches('.error:not(.loud)')) say(msg, ''); });
+}
 $('ap-cancel').addEventListener('click', approvalCancel);
 $('ap-match').addEventListener('click', () => approvalAnswer(true));
 $('ap-mismatch').addEventListener('click', () => approvalAnswer(false));

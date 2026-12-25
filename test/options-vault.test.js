@@ -144,7 +144,7 @@ test('browser mode, a vault kept only here: the Vault card with its settings and
   $('v-verifyEachFill').dispatchEvent(new window.Event('change'));
   await settle();
   assert.deepEqual(sent('vault.settings').map((m) => m.settings), [{ vaultAutoLockMins: 0 }, { vaultVerifyEachFill: true }]);
-  for (const row of $('vault').querySelectorAll('.card > .row')) {
+  for (const row of $('vault').querySelectorAll('.card > .row:not(#app-missing)')) {
     assert.equal(row.querySelectorAll(':scope > .row-icon > svg.pass-icon').length, 1);
     const label = row.querySelector('.name')?.textContent.trim() || '';
     assert.ok(label.length > 0 && label.length <= 44, label);
@@ -199,8 +199,23 @@ test('a vault kept only in this browser: Download a copy; Delete needs a copy fr
   assert.equal($('mode-text').textContent, 'No vault yet');
 });
 
+test('"Use the app" without the app on this computer: nothing is switched, and the row says why', async () => {
+  background(LOCAL, { 'vault.check-app': () => ({ ok: true, result: { app: 'missing', mode: 'browser' } }) });
+  const { $ } = await openOptions();
+  assert.equal($('app-missing').hidden, true);
+  $('use-app').click();
+  await settle();
+  assert.equal(sent('vault.set-mode').length, 0);
+  assert.equal($('vault').hidden, false, 'the vault is still there');
+  assert.equal($('app-missing').hidden, false);
+  assert.equal($('app-missing').getAttribute('role'), 'alert');
+  assert.equal($('app-missing-text').textContent, "The Passyble app isn't on this computer. Your vault stays in this browser.");
+  assert.equal($('app-row').nextElementSibling, $('app-missing'));
+  assert.equal($('app-download').getAttribute('href'), 'https://www.passyble.com/download');
+});
+
 test('browser mode: "Use the app" switches back (the vault here is kept)', async () => {
-  background(LOCAL);
+  background(LOCAL, { 'vault.check-app': () => ({ ok: true, result: { app: 'installed', mode: 'app' } }) });
   const { $ } = await openOptions();
   assert.equal($('mode-switch').textContent.trim(), 'Use the app');
   $('mode-switch').click();
@@ -431,6 +446,12 @@ test('the trash of the vault in this browser: what is in it and until when, Rest
     ['GitHuboctoRemoved for good in 12 days', 'DoorSecure note · Demo teamRemoved for good tomorrow']);
   assert.equal(sent('popup.trash')[0].inline, true, 'opening Settings asks nothing');
 
+  // An item of a shared vault goes everywhere, one of this browser's own vault only here.
+  actOf(rowsOf($)[1], 'delete').click();
+  assert.match($('trash-ask-text').textContent, /^“Door” will be deleted on all your devices\./);
+  actOf($('trash-list'), 'cancel').click();
+  assert.doesNotMatch($('h-trash').nextElementSibling.textContent, /devices/);
+
   actOf(rowsOf($)[1], 'restore').click();
   await settle();
   assert.deepEqual([sent('popup.trash-restore')[0].id, sent('popup.trash-restore')[0].vault], ['n1', 'team']);
@@ -438,7 +459,7 @@ test('the trash of the vault in this browser: what is in it and until when, Rest
 
   actOf(rowsOf($)[0], 'delete').click();
   const ask = $('trash-list').querySelector('[role="alertdialog"]');
-  assert.equal(ask.querySelector('.row-text').textContent, "Delete for good?“GitHub” will be deleted on all your devices. This can't be undone.");
+  assert.equal(ask.querySelector('.row-text').textContent, "Delete for good?“GitHub” will be deleted from the vault in this browser. This can't be undone.");
   assert.ok(actOf(ask, 'confirm').classList.contains('danger-fill'));
   assert.equal(sent('popup.trash-delete').length, 0);
   actOf(ask, 'cancel').click();

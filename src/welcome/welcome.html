@@ -25,6 +25,11 @@
     <section class="group" id="vault" aria-labelledby="h-vault" hidden>
       <h2 id="h-vault" class="sr-only" data-i18n="welcomeVaultHeading">Your vault</h2>
       <div class="card choice" id="vault-choice" hidden>
+        <button class="choice-item" id="choose-existing" type="button" hidden>
+          <span class="tip-icon" data-icon="lockOpen" data-icon-size="18" aria-hidden="true"></span>
+          <span class="choice-text"><span class="choice-title" data-i18n="welcomeChoiceExisting">Use the vault in this browser</span><span class="choice-cap" data-i18n="welcomeChoiceExistingText">The vault this browser already keeps.</span></span>
+        </button>
+        <p class="muted small form-msg error" id="choice-msg" role="status" aria-live="polite" hidden></p>
         <button class="choice-item recommended" id="choose-drive" type="button">
           <span class="tip-icon" data-icon="cloud" data-icon-size="18" aria-hidden="true"></span>
           <span class="choice-text"><span class="choice-head"><span class="choice-title" data-i18n="driveSyncTitle">Google Drive sync</span><span class="rec-chip" data-i18n="welcomeRecommended">Recommended</span></span><span class="choice-cap" data-i18n="welcomeChoiceDriveText">Needs the Passyble app on this computer.</span></span>
@@ -36,11 +41,6 @@
         <button class="choice-item" id="choose-open" type="button">
           <span class="tip-icon" data-icon="upload" data-icon-size="18" aria-hidden="true"></span>
           <span class="choice-text"><span class="choice-title" data-i18n="welcomeChoiceOpen">Open a vault file</span><span class="choice-cap" data-i18n="welcomeChoiceOpenText">A copy from another device, or a backup.</span></span>
-        </button>
-        <p class="muted small form-msg error" id="choice-msg" role="status" aria-live="polite" hidden></p>
-        <button class="choice-item" id="choose-existing" type="button" hidden>
-          <span class="tip-icon" data-icon="lockOpen" data-icon-size="18" aria-hidden="true"></span>
-          <span class="choice-text"><span class="choice-title" data-i18n="welcomeChoiceExisting">Use the vault in this browser</span><span class="choice-cap" data-i18n="welcomeChoiceExistingText">The vault this browser already keeps.</span></span>
         </button>
         <a class="choice-item" id="choose-app" href="https://github.com/sensyble/pass-releases/releases/latest" target="_blank" rel="noopener noreferrer" hidden>
           <span class="tip-icon" data-icon="monitor" data-icon-size="18" aria-hidden="true"></span>

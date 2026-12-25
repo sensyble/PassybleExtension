@@ -218,6 +218,9 @@ test('create a vault in this browser: the "only on this device" notice on the st
   assert.equal($('create-msg').textContent, "The passwords don't match. Type them again.");
   assert.equal($('create-pw2').value, '');
   assert.equal(sent('vault.create').length, 0);
+  $('create-pw2').value = 'L';
+  $('create-pw2').dispatchEvent(new Event('input', { bubbles: true }));
+  assert.equal($('create-msg').textContent, '', 'the error goes once it is typed again');
   $('create-pw2').value = 'Longer Password 2026!';
   await submit('vault-create');
   assert.deepEqual(sent('vault.create'), [{ type: 'vault.create', password: 'Longer Password 2026!', names: [] }]);
@@ -367,9 +370,10 @@ test('app mode: the app checklist as before (where to turn on Google Drive in th
 
 test('app mode with a vault kept here (#browser from Options): "Use the vault in this browser" switches', async () => {
   background({ ...inBrowser(STATE), mode: 'app', host: 'present', locked: true });
-  const { $, click } = await openWelcome({ hash: '#browser' });
+  const { $, document, click } = await openWelcome({ hash: '#browser' });
   assert.equal($('vault-choice').hidden, false);
   assert.equal($('choose-existing').hidden, false);
+  assert.equal(choices(document)[0], 'Use the vault in this browser', 'before "Create a vault"');
   await click('choose-existing');
   assert.deepEqual(sent('vault.set-mode'), [{ type: 'vault.set-mode', mode: 'browser' }]);
   assert.equal($('vault-ready').hidden, false);

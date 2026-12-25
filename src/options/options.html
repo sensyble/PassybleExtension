@@ -25,7 +25,7 @@
       <h2 id="h-vault-mode" data-i18n="optionsVaultModeHeading">Vault</h2>
       <p class="group-lead" data-i18n="optionsVaultModeLead">Where the vault this browser fills from is kept.</p>
       <div class="card">
-        <div class="row">
+        <div class="row" id="mode-row">
           <span class="row-icon" id="mode-icon" data-icon="monitor" data-icon-size="20"></span>
           <span class="row-text"><span class="name" id="mode-name"></span><span class="muted mode-text" id="mode-text"></span></span>
           <button class="btn" id="mode-switch" type="button"><span id="mode-switch-label"></span></button>
@@ -82,6 +82,12 @@
           <span class="row-text"><span class="name" data-i18n="optionsAppRowTitle">Passyble app</span><span class="caption" data-i18n="optionsAppRowText">Keep the vault in the Passyble app on this computer.</span></span>
           <button class="btn" id="use-app" type="button"><span data-i18n="optionsUseApp">Use the app</span></button>
         </div>
+        <!-- "Use the app" without the app installed: options.js puts it under the row that was clicked. -->
+        <div class="row" id="app-missing" role="alert" hidden>
+          <span class="row-icon" data-icon="alert" data-icon-size="20"></span>
+          <span class="row-text"><span class="name" id="app-missing-text"></span></span>
+          <a class="btn" id="app-download" href="https://www.passyble.com/download" target="_blank" rel="noopener noreferrer"><span data-i18n="driveDownloadApp">Download the Passyble app</span></a>
+        </div>
         <div class="row">
           <span class="row-icon" data-icon="download" data-icon-size="20"></span>
           <span class="row-text"><span class="name" data-i18n="optionsDownloadCopy">Download a copy</span><span class="caption" data-i18n="optionsDownloadCopyText">The encrypted vault file (.vault). It opens only with your master password.</span></span>
@@ -113,7 +119,7 @@
         </form>
       </div>
       <h3 class="card-label" id="h-trash" data-i18n="trashTitle">Trash</h3>
-      <p class="group-lead" data-i18n="trashIntroText">Deleted items stay here for 30 days, then they are removed for good. Restore brings an item back on all your devices.</p>
+      <p class="group-lead" data-i18n="trashIntroText">Deleted items stay here for 30 days, then they are removed for good. Restore puts an item back in your vault.</p>
       <div class="card trash-list" id="trash-list" role="list" aria-labelledby="h-trash"></div>
       <h3 class="card-label" data-i18n="optionsLocking">Locking</h3>
       <div class="card">
